@@ -84,27 +84,9 @@ importers:
 
   apps/ppt:
     dependencies:
-      '@ginkgolab/diagram':
-        specifier: ^0.3.0
-        version: 0.3.0(@types/node@24.19.5)(lucide-react@1.91.0(@types/react@19.3.3)(react@19.3.1))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
-      ajv:
-        specifier: ^8.20.0
-        version: 8.20.0
-      ajv-formats:
-        specifier: ^3.0.1
-        version: 3.0.1(ajv@8.20.0)
-      jszip:
-        specifier: ^3.10.1
-        version: 3.10.2
-      pptxgenjs:
-        specifier: ^4.0.1
-        version: 4.0.1
       sharp:
         specifier: 0.35.5
         version: 0.35.5(@types/node@24.19.5)
-      zod:
-        specifier: 4.6.7
-        version: 4.6.7
     devDependencies:
       '@ginkgolab/app-build':
         specifier: file:../../tooling/ginkgolab-app-build-0.3.0.tgz
@@ -115,6 +97,9 @@ importers:
       '@ginkgolab/components':
         specifier: file:../../tooling/ginkgolab-components-0.3.0.tgz
         version: file:tooling/ginkgolab-components-0.3.0.tgz(@modelcontextprotocol/sdk@1.32.2(zod@4.6.7))(@types/react-dom@19.3.0(@types/react@19.3.3))(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react-is@17.0.2)(react@19.3.1)(redux@5.0.1)
+      '@ginkgolab/diagram':
+        specifier: ^0.3.0
+        version: 0.3.0(@types/node@24.19.5)(lucide-react@1.91.0(@types/react@19.3.3)(react@19.3.1))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       '@ginkgolab/harness-core':
         specifier: file:../../tooling/ginkgolab-harness-core-0.3.0.tgz
         version: file:tooling/ginkgolab-harness-core-0.3.0.tgz(react@19.3.1)
@@ -142,9 +127,21 @@ importers:
       ai:
         specifier: 5.0.299
         version: 5.0.299(zod@4.6.7)
+      ajv:
+        specifier: ^8.20.0
+        version: 8.20.0
+      ajv-formats:
+        specifier: ^3.0.1
+        version: 3.0.1(ajv@8.20.0)
       jsdom:
         specifier: ^26.1.0
         version: 26.1.0
+      jszip:
+        specifier: ^3.10.1
+        version: 3.10.2
+      pptxgenjs:
+        specifier: ^4.0.1
+        version: 4.0.1
       react:
         specifier: ^19.2.0
         version: 19.3.1
@@ -160,6 +157,9 @@ importers:
       vitest:
         specifier: ^3.2.4
         version: 3.2.7(@types/node@24.19.5)(jsdom@26.1.0)
+      zod:
+        specifier: 4.6.7
+        version: 4.6.7
 
   apps/video:
     dependencies:

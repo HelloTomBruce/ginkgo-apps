@@ -16,7 +16,10 @@ importers:
   .: {}
 
   apps/design:
-    dependencies:
+    devDependencies:
+      '@ginkgolab/app-build':
+        specifier: file:../../tooling/ginkgolab-app-build-0.3.0.tgz
+        version: file:tooling/ginkgolab-app-build-0.3.0.tgz(tsup@8.5.1(postcss@8.5.35)(typescript@5.9.3))
       '@ginkgolab/app-sdk':
         specifier: file:../../tooling/ginkgolab-app-sdk-0.3.0.tgz
         version: file:tooling/ginkgolab-app-sdk-0.3.0.tgz(react@19.3.1)
@@ -26,22 +29,6 @@ importers:
       '@ginkgolab/sandbox':
         specifier: file:../../tooling/ginkgolab-sandbox-0.3.0.tgz
         version: file:tooling/ginkgolab-sandbox-0.3.0.tgz(react@19.3.1)
-      ajv:
-        specifier: ^8.20.0
-        version: 8.20.0
-      ajv-formats:
-        specifier: ^3.0.1
-        version: 3.0.1(ajv@8.20.0)
-      lucide-react:
-        specifier: ^1.73.0
-        version: 1.91.0(@types/react@19.3.3)(react@19.3.1)
-      zod:
-        specifier: 4.6.7
-        version: 4.6.7
-    devDependencies:
-      '@ginkgolab/app-build':
-        specifier: file:../../tooling/ginkgolab-app-build-0.3.0.tgz
-        version: file:tooling/ginkgolab-app-build-0.3.0.tgz(tsup@8.5.1(postcss@8.5.35)(typescript@5.9.3))
       '@testing-library/jest-dom':
         specifier: ^6.6.0
         version: 6.9.1
@@ -57,9 +44,18 @@ importers:
       '@types/react-dom':
         specifier: ^19.2.2
         version: 19.3.0(@types/react@19.3.3)
+      ajv:
+        specifier: ^8.20.0
+        version: 8.20.0
+      ajv-formats:
+        specifier: ^3.0.1
+        version: 3.0.1(ajv@8.20.0)
       jsdom:
         specifier: ^26.1.0
         version: 26.1.0
+      lucide-react:
+        specifier: ^1.73.0
+        version: 1.91.0(@types/react@19.3.3)(react@19.3.1)
       react:
         specifier: ^19.2.0
         version: 19.3.1
@@ -75,6 +71,9 @@ importers:
       vitest:
         specifier: ^3.2.4
         version: 3.2.7(@types/node@24.19.5)(jsdom@26.1.0)
+      zod:
+        specifier: 4.6.7
+        version: 4.6.7
 
 packages:
 

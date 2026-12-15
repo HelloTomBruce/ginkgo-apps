@@ -1,0 +1,67 @@
+{
+  "name": "@ginkgolab/app-video",
+  "version": "0.3.0",
+  "description": "视频创作工坊：HyperFrames 工程、关键帧故事板与确定性视频渲染",
+  "license": "MIT",
+  "type": "module",
+  "scripts": {
+    "dev": "tsup --watch",
+    "build": "tsup",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@ginkgolab/app-sdk": "^0.3.0",
+    "@ginkgolab/harness-core": "^0.3.0",
+    "@ginkgolab/sandbox": "^0.3.0",
+    "ajv": "^8.20.0",
+    "ajv-formats": "^3.0.1",
+    "hyperframes": "^0.10.17",
+    "zod": "4.6.7"
+  },
+  "devDependencies": {
+    "@ginkgolab/app-build": "^0.3.0",
+    "@ginkgolab/components": "^0.3.0",
+    "@ginkgolab/llm": "^0.3.0",
+    "@openuidev/react-lang": "^0.3.1",
+    "@testing-library/jest-dom": "^6.6.0",
+    "@testing-library/react": "^16.2.0",
+    "@types/node": "^24.10.1",
+    "@types/react": "^19.2.2",
+    "@types/react-dom": "^19.2.2",
+    "jsdom": "^26.1.0",
+    "react": "^19.2.0",
+    "react-dom": "^19.2.0",
+    "tsup": "^8.5.1",
+    "typescript": "^5.9.3",
+    "vitest": "^3.2.4"
+  },
+  "exports": {
+    ".": {
+      "types": "./dist/install.d.ts",
+      "import": "./dist/install.js",
+      "default": "./dist/install.js"
+    },
+    "./install": {
+      "types": "./dist/install.d.ts",
+      "import": "./dist/install.js",
+      "default": "./dist/install.js"
+    },
+    "./manifest": {
+      "types": "./dist/manifestMeta.d.ts",
+      "import": "./dist/manifestMeta.js"
+    },
+    "./server": {
+      "types": "./dist/server.d.ts",
+      "import": "./dist/server.js"
+    }
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "files": [
+    "dist"
+  ],
+  "engines": {
+    "node": ">=22.12"
+  }
+}

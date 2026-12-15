@@ -29,10 +29,22 @@ const PACKAGES = [
   "ginkgo-components",
   "ginkgo-harness-core",
   "ginkgo-sandbox",
+  "ginkgo-llm",
   "ginkgo-app-build",
 ];
 
 const fail = (msg) => { console.error(`[pack-platform] ${msg}`); process.exit(1); };
+
+function walkFiles(dir) {
+  const out = [];
+  if (!fssync.existsSync(dir)) return out;
+  for (const entry of fssync.readdirSync(dir, { withFileTypes: true })) {
+    const full = path.join(dir, entry.name);
+    if (entry.isDirectory()) out.push(...walkFiles(full));
+    else out.push(full);
+  }
+  return out;
+}
 
 async function main() {
   if (!fssync.existsSync(path.join(PLATFORM_REPO, "package.json"))) {
@@ -57,13 +69,42 @@ async function main() {
     const manifest = JSON.parse(await fs.readFile(manifestPath, "utf8"));
 
     if (manifest.exports && typeof manifest.exports === "object") {
+      // dist 实际文件清单：tsup 把子目录入口扁平化（src/context/index.ts →
+      // dist/context.js），naive 路径映射会产出不存在的文件——以探测为准
+      const distFiles = new Set(
+        walkFiles(path.join(pkgRoot, "dist"))
+          .map((f) => path.relative(path.join(pkgRoot, "dist"), f).replace(/\\/g, "/"))
+      );
+      const mapSourceFile = (file, ext) => {
+        // 平台包 exports 目标固定带 src/ 前缀（如 ./src/ui/button.tsx）；
+        // tsup 产物扁平化子目录入口（src/context/index.ts → dist/context.js），
+        // 因此映射以 dist 实际文件探测为准，多候选按优先级命中
+        const rel = file.replace(/^\.\//, "").replace(/\.tsx?$/, "").replace(/^src\//, "");
+        const stem = path.basename(rel);
+        const dirName = path.basename(path.dirname(rel));
+        const candidates = [];
+        if (stem === "index") {
+          // 子目录入口优先（src/context/index.ts → dist/context.js）；
+          // 根入口（src/index.ts → dist/index.js）兜底
+          if (dirName && dirName !== "." && dirName !== "src") candidates.push(`dist/${dirName}${ext}`);
+          candidates.push(`dist/${stem}${ext}`);
+        } else {
+          if (dirName && dirName !== ".") candidates.push(`dist/${dirName}/${stem}${ext}`);
+          candidates.push(`dist/${stem}${ext}`);
+          candidates.push(`dist/${rel}${ext}`);
+        }
+        for (const candidate of candidates) {
+          if (distFiles.has(candidate.replace(/^dist\//, ""))) return `./${candidate}`;
+        }
+        return `./${candidates[candidates.length - 1]}`;
+      };
       for (const [key, target] of Object.entries(manifest.exports)) {
         const entry = typeof target === "string" ? { import: target } : { ...target };
         const rewritten = {};
         for (const [cond, file] of Object.entries(entry)) {
-          if (cond === "types") { rewritten.types = file.replace(/^\.\/src\//, "./dist/").replace(/\.tsx?$/, ".d.ts"); continue; }
+          if (cond === "types") { rewritten.types = mapSourceFile(file, ".d.ts"); continue; }
           if (cond === "import" || cond === "default" || cond === "require") {
-            rewritten[cond] = file.replace(/^\.\/src\//, "./dist/").replace(/\.tsx?$/, ".js");
+            rewritten[cond] = mapSourceFile(file, ".js");
             continue;
           }
           rewritten[cond] = file;
@@ -71,6 +112,9 @@ async function main() {
         if (!rewritten.types) rewritten.types = rewritten.import.replace(/\.js$/, ".d.ts");
         manifest.exports[key] = rewritten;
       }
+      // 平台内部存在跨包深路径导入（如 llm → harness-core 子出口）：
+      // 追加通配出口，避免过渡态封堵
+      manifest.exports["./dist/*"] = "./dist/*";
     }
     if (manifest.main) manifest.main = manifest.main.replace(/^\.\/src\//, "./dist/").replace(/\.ts$/, ".js");
     if (manifest.dependencies) {
@@ -86,7 +130,11 @@ async function main() {
 
     const outName = manifest.name.replace(/^@/, "").replace("/", "-") + `-${manifest.version}.tgz`;
     const outPath = path.join(OUT_DIR, outName);
-    execFileSync("tar", ["-czf", outPath, "-C", extractDir, "package"]);
+    // COPYFILE_DISABLE：macOS bsdtar 会把 AppleDouble（._*）元数据文件打进
+// tarball 污染插件树（node 解析无碍，但 tarball 清洁度/安装器校验都受影响）
+execFileSync("tar", ["-czf", outPath, "--no-xattrs", "-C", extractDir, "package"], {
+  env: { ...process.env, COPYFILE_DISABLE: "1" },
+});
     console.log(`✅ ${name} → tooling/${outName}（exports 改写 ${Object.keys(manifest.exports ?? {}).length} 个出口）`);
   }
   await fs.rm(tmp, { recursive: true, force: true });

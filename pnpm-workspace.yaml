@@ -19,4 +19,5 @@ overrides:
   "@ginkgolab/sandbox": "file:./tooling/ginkgolab-sandbox-0.3.0.tgz"
   "@ginkgolab/models": "file:./tooling/ginkgolab-models-0.3.0.tgz"
   "@ginkgolab/components": "file:./tooling/ginkgolab-components-0.3.0.tgz"
+  "@ginkgolab/llm": "file:./tooling/ginkgolab-llm-0.3.0.tgz"
   "@ginkgolab/app-build": "file:./tooling/ginkgolab-app-build-0.3.0.tgz"

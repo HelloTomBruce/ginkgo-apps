@@ -1,0 +1,103 @@
+{
+  "name": "@ginkgolab/app-analytics",
+  "version": "0.3.0",
+  "description": "智能数据分析师：自然语言多数据源取数与流式可交互看板",
+  "license": "MIT",
+  "type": "module",
+  "scripts": {
+    "dev": "tsup --watch",
+    "build": "tsup",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@clickhouse/client": "^1.12.1",
+    "@duckdb/node-api": "2.0.0-r.1",
+    "@ginkgolab/datasources": "^0.3.0",
+    "@openuidev/lang-core": "^0.3.1",
+    "exceljs": "^4.4.0",
+    "mysql2": "^3.24.5",
+    "pg": "^8.23.1"
+  },
+  "devDependencies": {
+    "@ginkgolab/app-build": "^0.3.0",
+    "@ginkgolab/app-sdk": "^0.3.0",
+    "@ginkgolab/chart-spec": "^0.3.0",
+    "@ginkgolab/components": "^0.3.0",
+    "@ginkgolab/harness-core": "^0.3.0",
+    "@ginkgolab/llm": "^0.3.0",
+    "@ginkgolab/models": "^0.3.0",
+    "@testing-library/jest-dom": "^6.6.0",
+    "@testing-library/react": "^16.2.0",
+    "@types/node": "^24.10.1",
+    "@types/react": "^19.2.2",
+    "@types/react-dom": "^19.2.2",
+    "ai": "5.0.299",
+    "jsdom": "^26.1.0",
+    "react": "^19.2.0",
+    "react-dom": "^19.2.0",
+    "tsup": "^8.5.1",
+    "typescript": "^5.9.3",
+    "vitest": "^3.2.4",
+    "zod": "4.6.7"
+  },
+  "peerDependencies": {
+    "react": ">=18",
+    "react-dom": ">=18"
+  },
+  "exports": {
+    ".": "./src/index.ts",
+    "./client": "./src/client/index.ts",
+    "./definition": "./src/index.ts",
+    "./install": "./src/install.ts",
+    "./isomorphic": "./src/isomorphic/index.ts",
+    "./isomorphic/dashboardCapture": "./src/isomorphic/dashboardCapture.ts",
+    "./manifest": "./src/manifestMeta.ts",
+    "./server": "./src/server/index.ts"
+  },
+  "publishConfig": {
+    "access": "public",
+    "exports": {
+      ".": {
+        "types": "./dist/install.d.ts",
+        "import": "./dist/install.js",
+        "default": "./dist/install.js"
+      },
+      "./client": {
+        "types": "./dist/client.d.ts",
+        "import": "./dist/client.js"
+      },
+      "./definition": {
+        "types": "./dist/definition.d.ts",
+        "import": "./dist/definition.js"
+      },
+      "./install": {
+        "types": "./dist/install.d.ts",
+        "import": "./dist/install.js",
+        "default": "./dist/install.js"
+      },
+      "./isomorphic": {
+        "types": "./dist/isomorphic.d.ts",
+        "import": "./dist/isomorphic.js"
+      },
+      "./isomorphic/dashboardCapture": {
+        "types": "./dist/dashboardCapture.d.ts",
+        "import": "./dist/dashboardCapture.js"
+      },
+      "./manifest": {
+        "types": "./dist/manifestMeta.d.ts",
+        "import": "./dist/manifestMeta.js"
+      },
+      "./server": {
+        "types": "./dist/server.d.ts",
+        "import": "./dist/server.js"
+      }
+    }
+  },
+  "files": [
+    "dist",
+    "README.md"
+  ],
+  "engines": {
+    "node": ">=22.12"
+  }
+}

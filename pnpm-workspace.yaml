@@ -18,6 +18,8 @@ overrides:
   "@ginkgolab/harness-core": "file:./tooling/ginkgolab-harness-core-0.3.0.tgz"
   "@ginkgolab/sandbox": "file:./tooling/ginkgolab-sandbox-0.3.0.tgz"
   "@ginkgolab/models": "file:./tooling/ginkgolab-models-0.3.0.tgz"
+  "@ginkgolab/chart-spec": "file:./tooling/ginkgolab-chart-spec-0.3.0.tgz"
   "@ginkgolab/components": "file:./tooling/ginkgolab-components-0.3.0.tgz"
+  "@ginkgolab/datasources": "file:./tooling/ginkgolab-datasources-0.3.0.tgz"
   "@ginkgolab/llm": "file:./tooling/ginkgolab-llm-0.3.0.tgz"
   "@ginkgolab/app-build": "file:./tooling/ginkgolab-app-build-0.3.0.tgz"

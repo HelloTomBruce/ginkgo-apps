@@ -26,10 +26,12 @@ const OUT_DIR = path.resolve(import.meta.dirname.replace(/tooling$/, ""), "tooli
 const PACKAGES = [
   "ginkgo-app-sdk",
   "ginkgo-models",
+  "ginkgo-chart-spec",
   "ginkgo-components",
   "ginkgo-harness-core",
   "ginkgo-sandbox",
   "ginkgo-llm",
+  "ginkgo-datasources",
   "ginkgo-app-build",
 ];
 
@@ -92,6 +94,10 @@ async function main() {
           if (dirName && dirName !== ".") candidates.push(`dist/${dirName}/${stem}${ext}`);
           candidates.push(`dist/${stem}${ext}`);
           candidates.push(`dist/${rel}${ext}`);
+          // dist 条目名约定为 kebab-case（tsup entry key），dev 源文件名可为
+          // 驼峰（dashboardCapture.ts → dist/dashboard-capture.js）——兜底候选
+          const kebab = stem.replace(/([a-z0-9])([A-Z])/g, "$1-$2").toLowerCase();
+          if (kebab !== stem) candidates.push(`dist/${kebab}${ext}`);
         }
         for (const candidate of candidates) {
           if (distFiles.has(candidate.replace(/^dist\//, ""))) return `./${candidate}`;

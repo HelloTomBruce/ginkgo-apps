@@ -11,5 +11,8 @@
   },
   "engines": {
     "node": ">=22.12"
+  },
+  "devDependencies": {
+    "ai": "5.0.299"
   }
 }

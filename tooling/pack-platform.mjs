@@ -26,6 +26,7 @@ const OUT_DIR = path.resolve(import.meta.dirname.replace(/tooling$/, ""), "tooli
 const PACKAGES = [
   "ginkgo-app-sdk",
   "ginkgo-models",
+  "ginkgo-components",
   "ginkgo-harness-core",
   "ginkgo-sandbox",
   "ginkgo-app-build",
@@ -60,9 +61,9 @@ async function main() {
         const entry = typeof target === "string" ? { import: target } : { ...target };
         const rewritten = {};
         for (const [cond, file] of Object.entries(entry)) {
-          if (cond === "types") { rewritten.types = file.replace(/^\.\/src\//, "./dist/").replace(/\.ts$/, ".d.ts"); continue; }
+          if (cond === "types") { rewritten.types = file.replace(/^\.\/src\//, "./dist/").replace(/\.tsx?$/, ".d.ts"); continue; }
           if (cond === "import" || cond === "default" || cond === "require") {
-            rewritten[cond] = file.replace(/^\.\/src\//, "./dist/").replace(/\.ts$/, ".js");
+            rewritten[cond] = file.replace(/^\.\/src\//, "./dist/").replace(/\.tsx?$/, ".js");
             continue;
           }
           rewritten[cond] = file;

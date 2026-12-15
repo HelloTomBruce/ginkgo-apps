@@ -36,33 +36,27 @@
     "zod": "4.6.7"
   },
   "exports": {
-    ".": "./src/install.ts",
-    "./install": "./src/install.ts",
-    "./manifest": "./src/manifestMeta.ts",
-    "./server": "./src/server/index.ts"
+    ".": {
+      "types": "./dist/install.d.ts",
+      "import": "./dist/install.js",
+      "default": "./dist/install.js"
+    },
+    "./install": {
+      "types": "./dist/install.d.ts",
+      "import": "./dist/install.js",
+      "default": "./dist/install.js"
+    },
+    "./manifest": {
+      "types": "./dist/manifestMeta.d.ts",
+      "import": "./dist/manifestMeta.js"
+    },
+    "./server": {
+      "types": "./dist/server.d.ts",
+      "import": "./dist/server.js"
+    }
   },
   "publishConfig": {
-    "access": "public",
-    "exports": {
-      ".": {
-        "types": "./dist/install.d.ts",
-        "import": "./dist/install.js",
-        "default": "./dist/install.js"
-      },
-      "./install": {
-        "types": "./dist/install.d.ts",
-        "import": "./dist/install.js",
-        "default": "./dist/install.js"
-      },
-      "./manifest": {
-        "types": "./dist/manifestMeta.d.ts",
-        "import": "./dist/manifestMeta.js"
-      },
-      "./server": {
-        "types": "./dist/server.d.ts",
-        "import": "./dist/server.js"
-      }
-    }
+    "access": "public"
   },
   "files": [
     "dist"

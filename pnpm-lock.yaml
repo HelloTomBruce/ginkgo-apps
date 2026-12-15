@@ -163,15 +163,6 @@ importers:
 
   apps/video:
     dependencies:
-      '@ginkgolab/app-sdk':
-        specifier: file:../../tooling/ginkgolab-app-sdk-0.3.0.tgz
-        version: file:tooling/ginkgolab-app-sdk-0.3.0.tgz(react@19.3.1)
-      '@ginkgolab/harness-core':
-        specifier: file:../../tooling/ginkgolab-harness-core-0.3.0.tgz
-        version: file:tooling/ginkgolab-harness-core-0.3.0.tgz(react@19.3.1)
-      '@ginkgolab/sandbox':
-        specifier: file:../../tooling/ginkgolab-sandbox-0.3.0.tgz
-        version: file:tooling/ginkgolab-sandbox-0.3.0.tgz(react@19.3.1)
       ajv:
         specifier: ^8.20.0
         version: 8.20.0
@@ -181,19 +172,25 @@ importers:
       hyperframes:
         specifier: ^0.10.17
         version: 0.10.43(@types/node@24.19.5)
-      zod:
-        specifier: 4.6.7
-        version: 4.6.7
     devDependencies:
       '@ginkgolab/app-build':
         specifier: file:../../tooling/ginkgolab-app-build-0.3.0.tgz
         version: file:tooling/ginkgolab-app-build-0.3.0.tgz(tsup@8.5.1(postcss@8.5.35)(typescript@5.9.3))
+      '@ginkgolab/app-sdk':
+        specifier: file:../../tooling/ginkgolab-app-sdk-0.3.0.tgz
+        version: file:tooling/ginkgolab-app-sdk-0.3.0.tgz(react@19.3.1)
       '@ginkgolab/components':
         specifier: file:../../tooling/ginkgolab-components-0.3.0.tgz
         version: file:tooling/ginkgolab-components-0.3.0.tgz(@modelcontextprotocol/sdk@1.32.2(zod@4.6.7))(@types/react-dom@19.3.0(@types/react@19.3.3))(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react-is@17.0.2)(react@19.3.1)(redux@5.0.1)
+      '@ginkgolab/harness-core':
+        specifier: file:../../tooling/ginkgolab-harness-core-0.3.0.tgz
+        version: file:tooling/ginkgolab-harness-core-0.3.0.tgz(react@19.3.1)
       '@ginkgolab/llm':
         specifier: file:../../tooling/ginkgolab-llm-0.3.0.tgz
         version: file:tooling/ginkgolab-llm-0.3.0.tgz(react@19.3.1)
+      '@ginkgolab/sandbox':
+        specifier: file:../../tooling/ginkgolab-sandbox-0.3.0.tgz
+        version: file:tooling/ginkgolab-sandbox-0.3.0.tgz(react@19.3.1)
       '@openuidev/react-lang':
         specifier: ^0.3.1
         version: 0.3.2(@modelcontextprotocol/sdk@1.32.2(zod@4.6.7))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(zod@4.6.7)
@@ -230,6 +227,9 @@ importers:
       vitest:
         specifier: ^3.2.4
         version: 3.2.7(@types/node@24.19.5)(jsdom@26.1.0)
+      zod:
+        specifier: 4.6.7
+        version: 4.6.7
 
 packages:
 
@@ -642,7 +642,7 @@ packages:
     resolution: {integrity: sha512-HpCo8tmWzLVad5s2d19EhAz5zqrrQ6s69qd6moPMQvkOuSwDT1YgRfWSVuc4ennqrgv3OHppiOGMQ7oC13yIww==}
 
   '@ginkgolab/app-build@file:tooling/ginkgolab-app-build-0.3.0.tgz':
-    resolution: {integrity: sha512-sKuqYvBd97//Iz7y/TkwzIsLjW7muTuv6Ca243zcZQsBGbcuoFRBF8TOoV6uYiwCjNzCy7ALuwqdWnVQH5sWHA==, tarball: file:tooling/ginkgolab-app-build-0.3.0.tgz}
+    resolution: {integrity: sha512-5XJfeIuhJMJ2jQpsmv7YfQHpR+NoTpV+vQRBOQHFBRFnxmxizh1SrypC9MakfR1VM1FwWnq9Jt+Ak8FaX4Nbgw==, tarball: file:tooling/ginkgolab-app-build-0.3.0.tgz}
     version: 0.3.0
     engines: {node: '>=22.12'}
     peerDependencies:
@@ -652,7 +652,7 @@ packages:
         optional: true
 
   '@ginkgolab/app-sdk@file:tooling/ginkgolab-app-sdk-0.3.0.tgz':
-    resolution: {integrity: sha512-ntex28sMIhvZmqau5oUawO/h26Yw8U9WQEUwMbdOJE54MBwY7VPc8og3zaT3R7b/SCGfL7hET/vCShvj2wXIFA==, tarball: file:tooling/ginkgolab-app-sdk-0.3.0.tgz}
+    resolution: {integrity: sha512-s+bihfdntoEjp/F3nWzYJzzYxsUCBvsrHA53obUrs0VW818wiF1hpFZxENAgHWtXWxXr81UgXckG2x4bgE4IIQ==, tarball: file:tooling/ginkgolab-app-sdk-0.3.0.tgz}
     version: 0.3.0
     engines: {node: '>=22.12'}
     peerDependencies:
@@ -666,7 +666,7 @@ packages:
     engines: {node: '>=22.12'}
 
   '@ginkgolab/components@file:tooling/ginkgolab-components-0.3.0.tgz':
-    resolution: {integrity: sha512-1fB/Lc4I+3uYlPBwDC6beb3gk+keW+ulUt4XMAt886h6z9OBP1uBWrrZgC68e+ohf9j9qFiyAOHau1rqdIrrjw==, tarball: file:tooling/ginkgolab-components-0.3.0.tgz}
+    resolution: {integrity: sha512-oK4V8beS2Os3scBvJxgpJkypVVO4++SSu/Z0aJJ9Z7UFcIFGpy7ZVD+fBx0d+tJqBVwRJtgQceNu2Rb+JNnQJg==, tarball: file:tooling/ginkgolab-components-0.3.0.tgz}
     version: 0.3.0
     engines: {node: '>=22.12'}
     peerDependencies:
@@ -689,22 +689,22 @@ packages:
         optional: true
 
   '@ginkgolab/harness-core@file:tooling/ginkgolab-harness-core-0.3.0.tgz':
-    resolution: {integrity: sha512-kmCM64ORlSE4FJqhPLGQ7WkYhgtEgOoSfuh24uOx6+YWwZ7Vd5J5D3dt1S+piNE8hWwIYrbif9SM5JlEdA/bvw==, tarball: file:tooling/ginkgolab-harness-core-0.3.0.tgz}
+    resolution: {integrity: sha512-/pM41d7xr0ENO8VqVIOYFRgw7Q7si6d5/xLHNWQfyjT+ZELBTyWSr1HuoZJDkpDx03DaxIUVQlX4KAiV7VaNNw==, tarball: file:tooling/ginkgolab-harness-core-0.3.0.tgz}
     version: 0.3.0
     engines: {node: '>=22.12'}
 
   '@ginkgolab/llm@file:tooling/ginkgolab-llm-0.3.0.tgz':
-    resolution: {integrity: sha512-bQzv8VbLTQ5G2FgyskrHQhs9ZxCb62Ts/QZGzXNp0WIybp9UIJ+F+1zSDmXPQ6vN1+fv1REQNWIEs9A9pMSm2g==, tarball: file:tooling/ginkgolab-llm-0.3.0.tgz}
+    resolution: {integrity: sha512-pCbJtZMeOrVdiUaZ6hALce4ASHzO2HJgGMHKh7/UD6plp5sbyJF9Wex/8rP8d/ufmyvEwNPiA4qCiu/1+AwAPA==, tarball: file:tooling/ginkgolab-llm-0.3.0.tgz}
     version: 0.3.0
     engines: {node: '>=22.12'}
 
   '@ginkgolab/models@file:tooling/ginkgolab-models-0.3.0.tgz':
-    resolution: {integrity: sha512-5DdTxFR3pFVuJqUVHS7NxpOMsMUL7Cy9ksWev8Gu0UkJDUSzvd/vjbox4RMHYnvtjMWfbZV4RNHjZJZM3VgThw==, tarball: file:tooling/ginkgolab-models-0.3.0.tgz}
+    resolution: {integrity: sha512-YkJ2rO3baJV3ETqo9sPJKpHvDDUvvXPiU3Jss5/kim0bkzcTWgQaaL0ckqzunNmUWlb3AzYxxB0HDI1C4W2gfA==, tarball: file:tooling/ginkgolab-models-0.3.0.tgz}
     version: 0.3.0
     engines: {node: '>=22.12'}
 
   '@ginkgolab/sandbox@file:tooling/ginkgolab-sandbox-0.3.0.tgz':
-    resolution: {integrity: sha512-NDWTqEYCb6J34jxUYqkXHJsTDR5nW5Dhg/ba3mRz3KBNEMrl++I64dW1QYgVfc5Q+GI2wyz5WU6dp2aTAmsOZw==, tarball: file:tooling/ginkgolab-sandbox-0.3.0.tgz}
+    resolution: {integrity: sha512-buyxzObvgj0G6TK9dNgaVyhed1scXFxJNIJLiaubsNRczRo6puyHC6Trijco5DY5EEG00v59djthFfHQSm6Njg==, tarball: file:tooling/ginkgolab-sandbox-0.3.0.tgz}
     version: 0.3.0
     engines: {node: '>=22.12'}
 

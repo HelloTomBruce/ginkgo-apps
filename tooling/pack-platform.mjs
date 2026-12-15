@@ -99,6 +99,11 @@ async function main() {
         return `./${candidates[candidates.length - 1]}`;
       };
       for (const [key, target] of Object.entries(manifest.exports)) {
+        // 只改写 src 形态出口（platform dev exports）；已是产物形态的出口
+        // （如 app-build 的 .mjs 直出）保持原样——对空 dist 包套用映射会
+        // 产出损坏路径（实测 app-build/presets → dist/presets.mjs.js）
+        const targetFile = typeof target === "string" ? target : ((target.import ?? target.default ?? "") + "");
+        if (!targetFile.startsWith("./src/")) { manifest.exports[key] = target; continue; }
         const entry = typeof target === "string" ? { import: target } : { ...target };
         const rewritten = {};
         for (const [cond, file] of Object.entries(entry)) {

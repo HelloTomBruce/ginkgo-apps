@@ -10,18 +10,17 @@
     "test": "vitest run"
   },
   "dependencies": {
-    "@ginkgolab/app-sdk": "^0.3.0",
-    "@ginkgolab/harness-core": "^0.3.0",
-    "@ginkgolab/sandbox": "^0.3.0",
     "ajv": "^8.20.0",
     "ajv-formats": "^3.0.1",
-    "hyperframes": "^0.10.17",
-    "zod": "4.6.7"
+    "hyperframes": "^0.10.17"
   },
   "devDependencies": {
     "@ginkgolab/app-build": "^0.3.0",
+    "@ginkgolab/app-sdk": "^0.3.0",
     "@ginkgolab/components": "^0.3.0",
+    "@ginkgolab/harness-core": "^0.3.0",
     "@ginkgolab/llm": "^0.3.0",
+    "@ginkgolab/sandbox": "^0.3.0",
     "@openuidev/react-lang": "^0.3.1",
     "@testing-library/jest-dom": "^6.6.0",
     "@testing-library/react": "^16.2.0",
@@ -33,7 +32,8 @@
     "react-dom": "^19.2.0",
     "tsup": "^8.5.1",
     "typescript": "^5.9.3",
-    "vitest": "^3.2.4"
+    "vitest": "^3.2.4",
+    "zod": "4.6.7"
   },
   "exports": {
     ".": {

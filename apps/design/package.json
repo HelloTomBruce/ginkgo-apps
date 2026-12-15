@@ -1,0 +1,74 @@
+{
+  "name": "@ginkgolab/app-design",
+  "version": "0.3.0",
+  "description": "体验设计工坊：交互式画板视觉设计、Design System Token 规范管理与前端合规代码审查",
+  "license": "MIT",
+  "type": "module",
+  "scripts": {
+    "dev": "tsup --watch",
+    "build": "tsup",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@ginkgolab/app-sdk": "^0.3.0",
+    "@ginkgolab/harness-core": "^0.3.0",
+    "@ginkgolab/sandbox": "^0.3.0",
+    "ajv": "^8.20.0",
+    "ajv-formats": "^3.0.1",
+    "lucide-react": "^1.73.0",
+    "zod": "4.6.7"
+  },
+  "peerDependencies": {
+    "react": ">=18",
+    "react-dom": ">=18"
+  },
+  "devDependencies": {
+    "@ginkgolab/app-build": "^0.3.0",
+    "@testing-library/jest-dom": "^6.6.0",
+    "@testing-library/react": "^16.2.0",
+    "@types/react": "^19.2.2",
+    "@types/react-dom": "^19.2.2",
+    "jsdom": "^26.1.0",
+    "react": "^19.2.0",
+    "react-dom": "^19.2.0",
+    "tsup": "^8.5.1",
+    "typescript": "^5.9.3",
+    "vitest": "^3.2.4",
+    "@types/node": "^24.10.1"
+  },
+  "exports": {
+    ".": "./src/install.ts",
+    "./install": "./src/install.ts",
+    "./manifest": "./src/manifestMeta.ts",
+    "./server": "./src/server/index.ts"
+  },
+  "publishConfig": {
+    "access": "public",
+    "exports": {
+      ".": {
+        "types": "./dist/install.d.ts",
+        "import": "./dist/install.js",
+        "default": "./dist/install.js"
+      },
+      "./install": {
+        "types": "./dist/install.d.ts",
+        "import": "./dist/install.js",
+        "default": "./dist/install.js"
+      },
+      "./manifest": {
+        "types": "./dist/manifestMeta.d.ts",
+        "import": "./dist/manifestMeta.js"
+      },
+      "./server": {
+        "types": "./dist/server.d.ts",
+        "import": "./dist/server.js"
+      }
+    }
+  },
+  "files": [
+    "dist"
+  ],
+  "engines": {
+    "node": ">=22.12"
+  }
+}

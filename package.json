@@ -1,0 +1,15 @@
+{
+  "name": "ginkgo-apps",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Ginkgo 官方应用单仓：design / ppt / video / analytics（app-build 工具链构建，ginkgo dev 本地开发）",
+  "license": "MIT",
+  "scripts": {
+    "build": "pnpm -r build",
+    "test": "pnpm -r test",
+    "dev": "pnpm -r --parallel dev"
+  },
+  "engines": {
+    "node": ">=22.12"
+  }
+}

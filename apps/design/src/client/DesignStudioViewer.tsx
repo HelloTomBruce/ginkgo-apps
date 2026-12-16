@@ -72,6 +72,8 @@ function FileTreeNodeItem({
   if (isDir) {
     return (
       <div className="select-none">
+        {/* 插件私有截断宽度类（max-w-[..]）不进宿主 CSS——scoped style 兜底 */}
+        <style>{`.gk-ds-name { max-width: 110px; } @media (min-width: 640px) { .gk-ds-name { max-width: 180px; } } .gk-ds-meta { max-width: 180px; }`}</style>
         <button
           type="button"
           onClick={() => onToggleDir(node.path)}
@@ -216,7 +218,7 @@ export function DesignStudioViewer({
           </div>
           <div className="flex flex-col min-w-0">
             <div className="flex items-center gap-1.5">
-              <span className="font-semibold text-xs text-foreground truncate max-w-[110px] sm:max-w-[180px]">
+              <span className="gk-ds-name font-semibold text-xs text-foreground truncate">
                 {canvasTitle}
               </span>
               {hasCanvas && (
@@ -592,7 +594,7 @@ export function DesignStudioViewer({
 
               {activeDashboard && (
                 <div className="flex items-center gap-1.5 shrink-0">
-                  <span className="text-2xs text-foreground-subtle font-mono truncate max-w-[180px]">
+                  <span className="gk-ds-meta text-2xs text-foreground-subtle font-mono truncate">
                     {activeDashboard.relativePath}
                   </span>
                   <button

@@ -41,8 +41,9 @@ export const StyleDetailDialog: React.FC<StyleDetailDialogProps> = ({
       open
       onClose={onClose}
       label={`${st.label} 风格详情`}
-      panelClassName="bg-card border border-border rounded-xl shadow-xl max-w-lg w-full max-h-[88vh] overflow-y-auto"
+      panelClassName="gk-style-detail bg-card border border-border rounded-xl shadow-xl max-w-lg w-full max-h-[88vh] overflow-y-auto"
     >
+        <style>{`.gk-style-detail { max-height: 88vh; }`}</style>
         {/* 头部：标题 + 亮暗切换 + 关闭 */}
         <div className="flex items-center justify-between px-4 py-3 border-b border-border gap-2">
           <div className="flex items-center gap-2 min-w-0">

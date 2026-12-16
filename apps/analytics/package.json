@@ -12,20 +12,20 @@
   "dependencies": {
     "@clickhouse/client": "^1.12.1",
     "@duckdb/node-api": "2.0.0-r.1",
-    "@ginkgolab/datasources": "^0.3.0",
+    "@ginkgolab/datasources": "^0.4.1",
     "@openuidev/lang-core": "^0.3.1",
     "exceljs": "^4.4.0",
     "mysql2": "^3.24.5",
     "pg": "^8.23.1"
   },
   "devDependencies": {
-    "@ginkgolab/app-build": "^0.3.0",
-    "@ginkgolab/app-sdk": "^0.3.0",
-    "@ginkgolab/chart-spec": "^0.3.0",
-    "@ginkgolab/components": "^0.3.0",
-    "@ginkgolab/harness-core": "^0.3.0",
-    "@ginkgolab/llm": "^0.3.0",
-    "@ginkgolab/models": "^0.3.0",
+    "@ginkgolab/app-build": "^0.4.1",
+    "@ginkgolab/app-sdk": "^0.4.1",
+    "@ginkgolab/chart-spec": "^0.4.1",
+    "@ginkgolab/components": "^0.4.1",
+    "@ginkgolab/harness-core": "^0.4.1",
+    "@ginkgolab/llm": "^0.4.1",
+    "@ginkgolab/models": "^0.4.1",
     "@testing-library/jest-dom": "^6.6.0",
     "@testing-library/react": "^16.2.0",
     "@types/node": "^24.10.1",
@@ -99,5 +99,6 @@
   ],
   "engines": {
     "node": ">=22.12"
-  }
+  },
+  "private": true
 }

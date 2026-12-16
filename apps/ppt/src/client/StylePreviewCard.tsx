@@ -58,7 +58,12 @@ export const MiniSlideCanvas: React.FC<{
     <div
       ref={hostRef}
       className="w-full aspect-video relative overflow-hidden"
-      style={{ background: pal.bg }}
+      style={{
+        // aspect-video 未进宿主 CSS（外仓私有类，实测 0 命中）——缺失时布局高
+        // 度塌到内层未缩放幻灯片的 720px，卡片超高。内联声明兜底。
+        aspectRatio: "16 / 9",
+        background: pal.bg,
+      }}
     >
       <div
         className="layout-compose"

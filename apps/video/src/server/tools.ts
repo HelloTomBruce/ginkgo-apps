@@ -258,7 +258,7 @@ export function sampleEvenTimes(duration: number, max = 12): number[] {
 }
 
 /** video_snapshot：出静帧/关键帧 PNG（L1b 风格帧与 L3 故事板的像素通道） */
-function buildVideoSnapshotTool(sandboxDir: string) {
+function buildVideoSnapshotTool(sandboxDir: string, sessionId: string) {
   return zodTool({
     description:
       "对工程出 snapshot 静帧 PNG（秒级，零整片渲染），产物自动同步到工程 project/snapshots/ 并在工作台「故事板」Tab 展示。" +
@@ -288,12 +288,24 @@ function buildVideoSnapshotTool(sandboxDir: string) {
         // Storyboard Tab 消费的 project/snapshots/（不污染 L3 storyboard 门禁）。
         const fresh = listCacheSnapshotPngs(cwd).filter((file) => !before.has(file));
         const snapshots = syncSnapshotFiles(cwd, "snapshots", fresh);
+        // 快照展示路由 URL：沙箱文件只读投影（宿主 /api/workspace raw 直出，
+        // MIME 白名单内）。相对路径在聊天渲染面按页面根解析必然 404（实测），
+        // 模型向用户展示快照必须用这里的 urls，不得拼相对路径。
+        const snapshotUrls = snapshots.map(
+          (p) =>
+            `/api/workspace?${new URLSearchParams({
+              appId: "video",
+              sessionId,
+              filePath: p,
+              raw: "true",
+            })}`
+        );
         return {
           ok: true,
           cwd,
           output: r.stdout,
           ...(snapshots.length > 0
-            ? { copiedTo: "snapshots/", snapshots }
+            ? { copiedTo: "snapshots/", snapshots, urls: snapshotUrls }
             : { warning: "快照已生成，但未在 .hyperframes 缓存中发现本次新增 PNG（无法同步到工作台）" }),
         };
       } catch (err: unknown) {
@@ -597,7 +609,7 @@ function buildVideoRenderTool(sessionId: string, sandboxDir: string) {
   });
 }
 
-function buildVideoSnapshotStripTool(sandboxDir: string) {
+function buildVideoSnapshotStripTool(sandboxDir: string, sessionId: string) {
   return zodTool({
     description:
       "确定性采样全故事板：读 timeline 结构，按 clip 中点/黄金分割点自动选取关键帧时刻" +
@@ -640,11 +652,20 @@ function buildVideoSnapshotStripTool(sandboxDir: string) {
         const copied = syncSnapshotFiles(cwd, "storyboard", fresh, {
           clear: fresh.length > 0,
         });
+        const urls = copied.map(
+          (p) =>
+            `/api/workspace?${new URLSearchParams({
+              appId: "video",
+              sessionId,
+              filePath: p,
+              raw: "true",
+            })}`
+        );
         return {
           ok: true,
           times,
           ...(copied.length > 0
-            ? { copiedTo: "storyboard/", snapshots: copied }
+            ? { copiedTo: "storyboard/", snapshots: copied, urls }
             : { warning: "快照已生成，但未在 .hyperframes 缓存中发现本次新增 PNG（无法同步故事板）" }),
           output: r.stdout,
         };
@@ -717,8 +738,8 @@ export async function getVideoTools(ctx: AppServerContext) {
     tools.video_register_project = markMutating(
       buildVideoRegisterProjectTool(sandboxDir)
     );
-    tools.video_snapshot = markMutating(buildVideoSnapshotTool(sandboxDir));
-    tools.video_snapshot_strip = markMutating(buildVideoSnapshotStripTool(sandboxDir));
+    tools.video_snapshot = markMutating(buildVideoSnapshotTool(sandboxDir, ctx.sessionId ?? "default"));
+    tools.video_snapshot_strip = markMutating(buildVideoSnapshotStripTool(sandboxDir, ctx.sessionId ?? "default"));
     tools.video_render = markMutating(buildVideoRenderTool(ctx.sessionId ?? "default", sandboxDir));
     tools.video_preview_link = markMutating(buildVideoPreviewLinkTool(ctx.sessionId ?? "default", sandboxDir));
   }

@@ -24,9 +24,13 @@ export const StyleLibraryModal: React.FC<AppQuickActionModalProps> = ({
       open={open}
       onClose={onClose}
       label="幻灯片风格模板库"
-      panelClassName="bg-card border border-border rounded-2xl shadow-2xl max-w-4xl w-full max-h-[86vh] flex flex-col overflow-hidden"
+      panelClassName="gk-style-modal bg-card border border-border rounded-2xl shadow-2xl max-w-4xl w-full max-h-[86vh] flex flex-col overflow-hidden"
     >
-      <div className="flex items-center justify-between px-5 py-3.5 border-b border-border shrink-0">
+      {/* 插件布局关键尺寸用 scoped style 兜底：宿主 Tailwind content 扫描不含
+          外仓源码，本组件私有的 max-h-[86vh] 不会进入宿主 CSS（实测 0 命中
+          → 弹窗无高度上限撑出视口，header/footer 被裁掉）。gk- 前缀防冲突。 */}
+      <style>{`.gk-style-modal { max-height: 86vh; }`}</style>
+      <div className="flex items-center justify-between px-5 py-4 border-b border-border shrink-0">
         <div className="flex items-center gap-2.5 min-w-0">
           <div className="w-8 h-8 rounded-lg bg-brand-solid flex items-center justify-center text-brand-on-solid shrink-0">
             <Palette className="w-4 h-4" />

@@ -15,10 +15,10 @@
     "react-dom": ">=18"
   },
   "devDependencies": {
-    "@ginkgolab/app-build": "^0.3.0",
-    "@ginkgolab/app-sdk": "^0.3.0",
-    "@ginkgolab/harness-core": "^0.3.0",
-    "@ginkgolab/sandbox": "^0.3.0",
+    "@ginkgolab/app-build": "^0.4.1",
+    "@ginkgolab/app-sdk": "^0.4.1",
+    "@ginkgolab/harness-core": "^0.4.1",
+    "@ginkgolab/sandbox": "^0.4.1",
     "@testing-library/jest-dom": "^6.6.0",
     "@testing-library/react": "^16.2.0",
     "@types/node": "^24.10.1",
@@ -56,7 +56,31 @@
     }
   },
   "publishConfig": {
-    "access": "public"
+    "access": "public",
+    "exports": {
+      ".": {
+        "types": "./dist/install.d.ts",
+        "import": "./dist/install.js",
+        "default": "./dist/install.js"
+      },
+      "./definition": {
+        "types": "./dist/definition.d.ts",
+        "import": "./dist/definition.js"
+      },
+      "./install": {
+        "types": "./dist/install.d.ts",
+        "import": "./dist/install.js",
+        "default": "./dist/install.js"
+      },
+      "./manifest": {
+        "types": "./dist/manifestMeta.d.ts",
+        "import": "./dist/manifestMeta.js"
+      },
+      "./server": {
+        "types": "./dist/server.d.ts",
+        "import": "./dist/server.js"
+      }
+    }
   },
   "files": [
     "dist"

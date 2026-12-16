@@ -8,18 +8,20 @@ allowBuilds:
   sharp: false
   '@openuidev/lang-core': true
 
-# 过渡态：平台 0.3.0 尚未把 compat/package-resolution 等契约发布到 npm，
-# 依赖解析统一指向平台仓库 vendor 的 tarball（tooling/）。平台正式发版后
-# 删除本 overrides 段，design 的 package.json 已按目标 registry 版本声明。
+# 平台 0.4.1 起全部 @ginkgolab/* 契约发布到 npm（clean-build 守卫保证发布
+# 产物无双代 chunk）——vendor tarball 过渡态按设计移除，apps 依赖直连 registry。
+# 保留 ai 版本 pin：diagram(npm) 声明 ai@4.x，平台运行组合是 ai@5，强制单实例。
 overrides:
-  # diagram@0.3.0(npm) 仍声明 ai@4.x——平台运行组合是 ai@5，强制单实例
   "ai": "5.0.299"
-  "@ginkgolab/app-sdk": "file:./tooling/ginkgolab-app-sdk-0.3.0.tgz"
-  "@ginkgolab/harness-core": "file:./tooling/ginkgolab-harness-core-0.3.0.tgz"
-  "@ginkgolab/sandbox": "file:./tooling/ginkgolab-sandbox-0.3.0.tgz"
-  "@ginkgolab/models": "file:./tooling/ginkgolab-models-0.3.0.tgz"
-  "@ginkgolab/chart-spec": "file:./tooling/ginkgolab-chart-spec-0.3.0.tgz"
-  "@ginkgolab/components": "file:./tooling/ginkgolab-components-0.3.0.tgz"
-  "@ginkgolab/datasources": "file:./tooling/ginkgolab-datasources-0.3.0.tgz"
-  "@ginkgolab/llm": "file:./tooling/ginkgolab-llm-0.3.0.tgz"
-  "@ginkgolab/app-build": "file:./tooling/ginkgolab-app-build-0.3.0.tgz"
+
+minimumReleaseAgeExclude:
+  - "@ginkgolab/app-build@0.4.1"
+  - "@ginkgolab/app-sdk@0.4.1"
+  - "@ginkgolab/chart-spec@0.4.1"
+  - "@ginkgolab/components@0.4.1"
+  - "@ginkgolab/datasources@0.4.1"
+  - "@ginkgolab/diagram@0.4.1"
+  - "@ginkgolab/harness-core@0.4.1"
+  - "@ginkgolab/llm@0.4.1"
+  - "@ginkgolab/models@0.4.1"
+  - "@ginkgolab/sandbox@0.4.1"

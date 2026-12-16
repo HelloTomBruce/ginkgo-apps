@@ -54,7 +54,9 @@ export const videoClientData: AppClientContract = {
    * 标题必须声明为视频域文案，否则吃到宿主兜底「动态看板」（analytics 语境泄漏）。
    * pin/favorite/exportPdf 不启用：方案卡不是看板收藏/画布协同的对象。
    */
-  dashboardToolbar: { title: "方案卡" },
+  // dashboardToolbar 声明暂缺：宿主看板 REST（收藏/模板/重命名）由声明者
+  // 自行实现（analytics 的 httpHandlers 接缝），video 尚未实现——声明即被
+  // 解析为看板 REST 宿主却 404（dev-link 实测）。实现后再恢复声明。
   messageExtensions: {
     planConfirm: {
       patterns: [

@@ -123,7 +123,10 @@ export const StyleCatalogView: React.FC<StyleCatalogViewProps> = ({
 
         {/* 卡片网格 */}
         <div className="flex-1 overflow-y-auto p-4">
-          <div className={`grid ${gridColsClass} gap-3 auto-rows-min content-start`}>
+          <div
+            className={`grid ${gridColsClass} gap-3 auto-rows-min content-start`}
+            style={{ gridAutoRows: "min-content", alignContent: "start" }}
+          >
             {filtered.map((st) => (
               <StylePreviewCard
                 key={st.key}
@@ -136,7 +139,10 @@ export const StyleCatalogView: React.FC<StyleCatalogViewProps> = ({
               />
             ))}
             {filtered.length === 0 && (
-              <div className="text-center py-10 text-xs text-foreground-subtle px-2 col-span-full">
+              <div
+                className="text-center py-10 text-xs text-foreground-subtle px-2 col-span-full"
+                style={{ gridColumn: "1 / -1" }}
+              >
                 没有匹配的风格模板，试试切换分类或清空筛选词
               </div>
             )}

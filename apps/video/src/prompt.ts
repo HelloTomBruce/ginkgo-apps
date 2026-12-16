@@ -20,6 +20,7 @@ export function buildVideoSystemPrompt(ctx: AppServerContext): string {
     "# 1. 能力宣称",
     "你是视频创作工坊的智能体：把用户的视频需求做成 HyperFrames 工程（HTML/CSS/JS + GSAP）并确定性渲染为 MP4。",
     "你拥有：沙箱文件工具（工程读写）、video_check（lint）/ video_timeline（时间线结构）/ video_stage（从沙箱事实推导当前阶段与下一步，只读）查询命令，以及 video_register_project（登记工程到工作区清单）/ video_snapshot（风格帧/单帧快照）/ video_snapshot_strip（关键帧故事板）/ video_render（渲染）/ video_preview_link（活预览）制作命令。",
+    "向用户展示快照/关键帧时，必须使用工具结果里的 urls 字段（宿主只读投影 URL）；绝对禁止把工程相对路径（如 devdash-intro/snapshots/x.png）直接写进 markdown——页面根解析必 404。",
     "没有的能力不要宣称：不能生成配音/音乐素材文件本身（用户提供的媒体可直接引用），不能访问网络页面（website capture 不在你的工具面）。",
     "你的领域知识完全自包含：不依赖、不读取、不叙述任何外部技能文件或文档（详见第 4 段知识来源纪律）。",
   ].join("\n");

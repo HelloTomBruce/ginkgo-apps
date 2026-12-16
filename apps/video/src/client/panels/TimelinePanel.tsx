@@ -42,11 +42,16 @@ export function TimelinePanel({
               {laneClips.map((c) => (
                 <HoverTooltip
                   key={c.idx}
-                  className="absolute top-0.5 bottom-0.5 rounded border border-background/60 opacity-90 hover:opacity-100 transition-opacity"
+                  // bottom-0.5 / border-background/60 / hover:opacity-100 是插件私有
+                  // 类，不进宿主 CSS（实测缺失）——bottom 塌陷会让色块只剩 2px
+                  // 边框线，视觉即"轨道全灰"。定位与上下贴合用内联样式兜底。
+                  className="absolute rounded border border-border opacity-90 transition-opacity"
                   style={{
                     left: `${(c.start / span) * 100}%`,
                     width: `${Math.max(((c.end - c.start) / span) * 100, 1.5)}%`,
                     background: `var(--chart-${(c.idx % 6) + 1})`,
+                    top: "0.125rem",
+                    bottom: "0.125rem",
                   }}
                   content={`${c.label} · ${c.start}s – ${c.end}s`}
                 >
@@ -58,7 +63,10 @@ export function TimelinePanel({
         );
       })}
       {/* clip 清单（色点对齐轨道配色） */}
-      <div className="grid grid-cols-2 gap-x-4 gap-y-0.5 pt-1">
+      <div
+        className="grid grid-cols-2 pt-1"
+        style={{ columnGap: "1rem", rowGap: "0.125rem" }}
+      >
         {parsed.clips.map((c) => (
           <div key={c.idx} className="flex items-center gap-1.5 min-w-0">
             <span

@@ -45,8 +45,21 @@ export function ComponentCatalogModal({ open, onClose }: ComponentCatalogModalPr
     <Dialog open={open} onOpenChange={(v) => !v && onClose()}>
       <DialogContent
         aria-describedby={undefined}
-        className="max-w-[calc(100%-2rem)] sm:max-w-4xl max-h-[85vh] w-full p-0 gap-0 rounded-2xl bg-card border border-border shadow-2xl overflow-hidden flex flex-col"
+        className="gk-catalog-modal max-w-[calc(100%-2rem)] sm:max-w-4xl max-h-[85vh] w-full p-0 gap-0 rounded-2xl bg-card border border-border shadow-2xl overflow-hidden flex flex-col"
       >
+        {/* 插件布局关键尺寸用 scoped style 兜底：宿主 Tailwind 的 content 扫描
+            不含外仓应用源码，本组件私有的 sm:w-52 / max-h-[85vh] 等工具类不会
+            进入宿主 CSS（实测 w-52 在构建产物 0 命中 → 左栏被内容撑爆）。
+            gk- 前缀避免与宿主类冲突；token 色彩仍走语义类（宿主 CSS 覆盖）。 */}
+        <style>{`
+          .gk-catalog-modal { max-width: min(56rem, calc(100% - 2rem)); max-height: 85vh; }
+          .gk-catalog-nav { width: 13rem; }
+          .gk-catalog-nav-scroll { overflow-y: auto; }
+          @media (max-width: 639px) {
+            .gk-catalog-nav { width: 100%; }
+            .gk-catalog-nav-scroll { max-height: 10rem; }
+          }
+        `}</style>
         <DialogTitle className="sr-only">可视化组件</DialogTitle>
 
         {/* 头部 */}
@@ -68,7 +81,7 @@ export function ComponentCatalogModal({ open, onClose }: ComponentCatalogModalPr
         {/* 主从内容区：窄屏上下堆叠，sm 起左右分栏 */}
         <div className="flex-1 min-h-0 flex flex-col sm:flex-row">
           {/* 左栏：分类分组组件列表（分类头可折叠） */}
-          <nav className="sm:w-52 shrink-0 overflow-y-auto border-b sm:border-b-0 sm:border-r border-border p-3 space-y-3 max-h-40 sm:max-h-none">
+          <nav className="gk-catalog-nav gk-catalog-nav-scroll shrink-0 overflow-y-auto border-b sm:border-b-0 sm:border-r border-border p-3 space-y-3 max-h-40 sm:max-h-none">
             {componentCatalog.map((group) => {
               const isCollapsed = collapsed[group.category];
               return (

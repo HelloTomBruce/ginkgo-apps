@@ -48,7 +48,12 @@ export function SnapshotLightbox({
 
   return (
     <div
-      className="fixed inset-0 z-50 bg-surface-inverse/90 flex items-center justify-center p-8"
+      className="fixed inset-0 z-50 flex items-center justify-center p-8"
+      style={{
+        // bg-surface-inverse/90 为插件私有类（宿主 CSS 未生成，实测 0 命中）
+        // ——遮罩底色缺失会变成全透明，页面内容透出。内联兜底（恒暗语义）。
+        background: "rgba(9, 9, 11, 0.9)",
+      }}
       onClick={onClose}
       role="dialog"
       aria-modal="true"
@@ -63,10 +68,20 @@ export function SnapshotLightbox({
         <img
           src={workspaceFileUrl(appId, sessionId, current.path)}
           alt={current.name}
-          className="max-w-[90vw] max-h-[78vh] rounded-lg border border-border"
+          className="rounded-lg border border-border"
+          style={{
+            // max-w-[90vw]/max-h-[78vh] 插件私有类未进宿主 CSS——缺失时大图
+            // 原尺寸渲染撑出视口（header/footer 不可见同款机制）。内联兜底。
+            maxWidth: "90vw",
+            maxHeight: "78vh",
+            objectFit: "contain",
+          }}
         />
         {/* 常暗面板语义：surface-inverse 恒暗，前景/悬停都走配对 token，亮暗双模一致 */}
-        <div className="flex items-center gap-4 text-xs text-surface-inverse-foreground/85">
+        <div
+          className="flex items-center gap-4 text-xs"
+          style={{ color: "rgba(250, 250, 250, 0.85)" }}
+        >
           <button
             type="button"
             onClick={() => go(index - 1)}

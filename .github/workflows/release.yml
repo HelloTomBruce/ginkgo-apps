@@ -73,6 +73,24 @@ jobs:
             console.log('manifest 兼容声明:', JSON.stringify(manifest.engines), 'clientAbi', manifest.clientAbi);
           "
 
+      # npm publish 不支持 publishConfig.exports 改写（pnpm 专属能力）——
+      # 必须在发布前把 exports 显式改写为 dist 形态（与平台 publish-packages.mjs
+      # 同一规则），否则装上的包 exports 指向不随包分发的 src/*.ts，宿主解析
+      # 必失败（0.4.2 首发实测）。CI 工作区一次性改写，无需还原。
+      - name: Apply publish rewrites (exports src → dist)
+        run: |
+          node -e "
+            const fs = require('fs');
+            const f = 'apps/${APP}/package.json';
+            const pkg = JSON.parse(fs.readFileSync(f, 'utf-8'));
+            const pc = pkg.publishConfig ?? {};
+            if (!pc.exports) { console.error('::error::publishConfig.exports 缺失'); process.exit(1); }
+            pkg.exports = pc.exports;
+            delete pkg.private;
+            fs.writeFileSync(f, JSON.stringify(pkg, null, 2) + '\n');
+            console.log('exports 已改写为 dist 发布形态');
+          "
+
       - name: Publish to npm
         run: npm publish
         working-directory: apps/${{ env.APP }}

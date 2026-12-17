@@ -1,0 +1,80 @@
+name: Release App
+
+# 逐应用发布：push tag `app-<name>-v<version>`（如 app-analytics-v0.4.1）
+# → 校验 tag 与 package.json 版本一致 → 构建该应用 → npm publish
+# （publishConfig.exports 指向 dist，npm publish 自动应用发布形态改写）。
+# 前置：仓库 Secret 配置 NPM_TOKEN（automation token，@ginkgolab scope 发布权）。
+
+on:
+  push:
+    tags:
+      - "app-*-v*"
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Parse tag (app name + version)
+        run: |
+          TAG="${GITHUB_REF_NAME}"
+          APP="${TAG#app-}"
+          APP="${APP%%-v*}"
+          VERSION="${TAG##*-v}"
+          echo "APP=$APP" >> "$GITHUB_ENV"
+          echo "VERSION=$VERSION" >> "$GITHUB_ENV"
+          echo "发布目标: @ginkgolab/app-$APP@$VERSION"
+
+      - name: Verify tag matches package version
+        run: |
+          ACTUAL=$(node -p "require('./apps/${APP}/package.json').version")
+          if [ "$ACTUAL" != "$VERSION" ]; then
+            echo "::error::tag 版本 $VERSION 与 apps/${APP}/package.json 版本 $ACTUAL 不一致"
+            exit 1
+          fi
+          if [ ! -f "apps/${APP}/package.json" ]; then
+            echo "::error::应用不存在: apps/${APP}"
+            exit 1
+          fi
+
+      - name: Install pnpm
+        uses: pnpm/action-setup@v4
+        with:
+          version: 12
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+          registry-url: https://registry.npmjs.org
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Build app
+        run: pnpm --filter "@ginkgolab/app-${APP}" run build
+
+      - name: Verify publish artifacts
+        run: |
+          cd "apps/${APP}"
+          for f in dist/install.js dist/manifestMeta.js dist/client-runtime.global.js; do
+            [ -f "$f" ] || { echo "::error::发布产物缺失: $f"; exit 1; }
+          done
+          node --input-type=module -e "
+            const m = await import('./dist/manifestMeta.js');
+            const manifest = Object.values(m).find(x => x && typeof x === 'object' && 'engines' in x);
+            if (!manifest?.engines?.platform || !manifest.clientAbi) {
+              console.error('::error::manifest 缺 engines.platform / clientAbi（平台兼容门会拒绝）');
+              process.exit(1);
+            }
+            console.log('manifest 兼容声明:', JSON.stringify(manifest.engines), 'clientAbi', manifest.clientAbi);
+          "
+
+      - name: Publish to npm
+        run: npm publish
+        working-directory: apps/${{ env.APP }}
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}

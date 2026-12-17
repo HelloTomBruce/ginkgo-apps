@@ -12,7 +12,7 @@ export const designManifest: AppManifest = {
   version: "1.0.0",
   /** 平台版本契约（W1）：针对平台 0.3.x + 客户端 ABI 1 构建与验证 */
   clientEntry: "dist/client-runtime.global.js",
-  engines: { platform: ">=0.3.0 <0.4.0" },
+  engines: { platform: ">=0.4.1 <0.5.0" },
   clientAbi: 1,
   category: "设计与创意",
   tags: ["UI/UX", "画板", "设计系统", "Tokens", "原型"],

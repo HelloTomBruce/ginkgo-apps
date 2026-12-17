@@ -25,22 +25,20 @@ describe("createDesignTools", () => {
     expect(tools.design_canvas_init?.execute).toBeDefined();
     const result = (await tools.design_canvas_init!.execute!(
       { title: "营销落地页", width: 880, height: 560 },
-      { messages: [], toolCallId: "call-1" }
+      { messages: [], toolCallId: "call-1" },
     )) as { success: boolean; canvasJsonPath: string; mainDcPath: string };
 
     expect(result.success).toBe(true);
     expect(result.canvasJsonPath).toBe("project/canvas.json");
 
     // 验证文件存在
-    const canvasJson = JSON.parse(
-      await fs.readFile(path.join(tempDir, "project", "canvas.json"), "utf-8")
-    );
+    const canvasJson = JSON.parse(await fs.readFile(path.join(tempDir, "project", "canvas.json"), "utf-8"));
     expect(canvasJson.title).toBe("营销落地页");
     expect(canvasJson.boards["Main.dc.html"]).toBeDefined();
     expect(canvasJson.boards["Main.dc.html"].w).toBe(880);
 
     const mainDc = await fs.readFile(path.join(tempDir, "project", "Main.dc.html"), "utf-8");
-    expect(mainDc).toContain("<script src=\"./support.js\"></script>");
+    expect(mainDc).toContain('<script src="./support.js"></script>');
     expect(mainDc).toContain("<x-dc>");
     expect(mainDc).toContain("class Component extends DCLogic");
   });

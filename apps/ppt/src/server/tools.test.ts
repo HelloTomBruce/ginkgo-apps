@@ -21,10 +21,7 @@ const PLAN_BASELINE = [
 const PLAN_DIAGRAM_READONLY = ["diagram_check", "diagram_get_spec", "diagram_list_types"] as const;
 const PLAN_ALLOWED = new Set<string>([...PLAN_BASELINE, ...PLAN_DIAGRAM_READONLY, "diagram_import"]);
 
-function ctxOf(
-  mode: AppServerContext["mode"],
-  confirm?: boolean
-): AppServerContext {
+function ctxOf(mode: AppServerContext["mode"], confirm?: boolean): AppServerContext {
   return {
     appId: "ppt",
     sessionId: "test-sess-ppt-1",

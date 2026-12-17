@@ -1,8 +1,4 @@
-import {
-  buildEnvCheckReport,
-  type EnvCheckItem,
-  type EnvCheckReport,
-} from "@ginkgolab/app-sdk";
+import { buildEnvCheckReport, type EnvCheckItem, type EnvCheckReport } from "@ginkgolab/app-sdk";
 import { probeBrowser, probeFfmpeg, probeNode } from "./server/probes";
 import { HYPERFRAMES_FLOOR, REQUIRED_NODE, resolveHyperframesBin } from "./cliBridge";
 
@@ -67,9 +63,7 @@ function browserItem(p: { ok: boolean; detail: string }): EnvCheckItem {
     status: p.ok ? "ready" : "degraded",
     required: false,
     detail: p.detail,
-    remediationGuide: p.ok
-      ? undefined
-      : "安装 Chrome，或保持网络可用以允许 CLI 自动下载",
+    remediationGuide: p.ok ? undefined : "安装 Chrome，或保持网络可用以允许 CLI 自动下载",
   };
 }
 

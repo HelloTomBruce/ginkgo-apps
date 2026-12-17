@@ -14,11 +14,7 @@ import type { AppQuickActionModalProps } from "@ginkgolab/app-sdk";
 import { STYLE_PRESETS } from "./styleLibrary";
 import { StyleCatalogView } from "./StyleCatalogView";
 
-export const StyleLibraryModal: React.FC<AppQuickActionModalProps> = ({
-  open,
-  onClose,
-  onSelectPrompt,
-}) => {
+export const StyleLibraryModal: React.FC<AppQuickActionModalProps> = ({ open, onClose, onSelectPrompt }) => {
   return (
     <PlainDialog
       open={open}

@@ -7,15 +7,11 @@ const planParser = createParser(serverLibrary.toJSONSchema(), "Root");
 /** 在解析 AST 中泛型递归查找指定组件的 props(lang-core 元素以 typeName 标识组件名) */
 export function findComponentProps(
   node: unknown,
-  componentName: string
+  componentName: string,
 ): Record<string, unknown> | undefined {
   if (!node || typeof node !== "object") return undefined;
   const n = node as Record<string, unknown>;
-  if (
-    (n.typeName === componentName || n.name === componentName) &&
-    n.props &&
-    typeof n.props === "object"
-  ) {
+  if ((n.typeName === componentName || n.name === componentName) && n.props && typeof n.props === "object") {
     return n.props as Record<string, unknown>;
   }
   for (const value of Object.values(n)) {

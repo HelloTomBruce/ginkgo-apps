@@ -16,8 +16,29 @@ const ts = STYLE_PROFILES.swiss.typeScale;
 const palette = STYLE_PROFILES.swiss.light as unknown as Record<string, string>;
 
 const LAYOUT_ELEMENTS: ComposeElement[] = [
-  { type: "card", x: 40, y: 40, w: 584, h: 300, radius: 24, fill: "card", opacity: 0.6, border: true, borderColor: "border" },
-  { type: "text", x: 64, y: 40, w: 600, h: 30, text: "01 · 定位", scale: "tiny", color: "subtle", letterSpacing: 2 },
+  {
+    type: "card",
+    x: 40,
+    y: 40,
+    w: 584,
+    h: 300,
+    radius: 24,
+    fill: "card",
+    opacity: 0.6,
+    border: true,
+    borderColor: "border",
+  },
+  {
+    type: "text",
+    x: 64,
+    y: 40,
+    w: 600,
+    h: 30,
+    text: "01 · 定位",
+    scale: "tiny",
+    color: "subtle",
+    letterSpacing: 2,
+  },
   { type: "text", x: 64, y: 150, w: 1152, text: "主张句", scale: "display", color: "fg", weight: "bold" },
   { type: "divider", x: 64, y: 452, w: 1152, color: "border" },
   { type: "chip", x: 64, y: 486, w: 216, text: "关键筹码", color: "brandSoft" },
@@ -31,7 +52,7 @@ describe("SlideThumbnails（ppt 自持，同构内核渲染）", () => {
         typeScale={ts}
         palette={palette}
         slides={[LAYOUT_ELEMENTS]}
-      />
+      />,
     );
     const canvas = container.querySelector(".layout-compose");
     expect(canvas).toBeTruthy();
@@ -59,7 +80,7 @@ describe("SlideThumbnails（ppt 自持，同构内核渲染）", () => {
         typeScale={ts}
         palette={palette}
         slides={[LAYOUT_ELEMENTS]}
-      />
+      />,
     );
     const canvas = container.querySelector(".layout-compose") as HTMLElement;
     expect(canvas.style.getPropertyValue("--deck-brand")).toBe(palette.brand);
@@ -76,7 +97,7 @@ describe("SlideThumbnails（ppt 自持，同构内核渲染）", () => {
         slides={[LAYOUT_ELEMENTS, LAYOUT_ELEMENTS]}
         titles={["封面", "章节幕"]}
         scale={0.5}
-      />
+      />,
     );
     const shells = getAllByRole("img");
     expect(shells).toHaveLength(2);
@@ -94,7 +115,7 @@ describe("SlideThumbnails（ppt 自持，同构内核渲染）", () => {
         typeScale={ts}
         palette={palette}
         slides={[[{ type: "image", src: "assets/x.png", x: 64, y: 64, w: 400, h: 300 }]]}
-      />
+      />,
     );
     expect(container.innerHTML).toContain("dashed");
   });
@@ -107,7 +128,7 @@ describe("SlideThumbnails（ppt 自持，同构内核渲染）", () => {
         palette={palette}
         slides={[LAYOUT_ELEMENTS]}
         style="editorial"
-      />
+      />,
     );
     const canvas = container.querySelector(".layout-compose") as HTMLElement;
     expect(canvas.getAttribute("data-style")).toBe("editorial");

@@ -1,10 +1,4 @@
-import type {
-  ComposeElement,
-  ComposeScale,
-  SlideDecor,
-  SlideStyle,
-  SlideTransitionKind,
-} from "../pptSpec";
+import type { ComposeElement, ComposeScale, SlideDecor, SlideStyle, SlideTransitionKind } from "../pptSpec";
 
 /**
  * 演示工坊风格预设库（同构模块：零 Node / React 依赖）。
@@ -111,10 +105,7 @@ const DARK_TECH_TYPE_SCALE: Record<ComposeScale, number> = {
   tiny: 12,
 };
 
-export const BASE_PALETTES: Record<
-  SlideStyle,
-  { light: StyleColorSet; dark: StyleColorSet }
-> = {
+export const BASE_PALETTES: Record<SlideStyle, { light: StyleColorSet; dark: StyleColorSet }> = {
   classic: {
     light: {
       bg: "#f6f8f7",

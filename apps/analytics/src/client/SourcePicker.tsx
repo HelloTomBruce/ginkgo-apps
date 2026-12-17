@@ -76,11 +76,7 @@ export function SourcePicker({
         type="button"
         onClick={() => setOpen((v) => !v)}
         aria-expanded={open}
-        title={
-          disabled
-            ? "会话已开始，数据源选择已锁定"
-            : "选择当前会话可用的数据源"
-        }
+        title={disabled ? "会话已开始，数据源选择已锁定" : "选择当前会话可用的数据源"}
         className="flex items-center gap-1.5 h-8 px-2.5 rounded-lg text-xs font-medium text-foreground-subtle hover:text-foreground hover:bg-surface-raised transition-colors cursor-pointer select-none"
       >
         {disabled ? (
@@ -125,9 +121,7 @@ export function SourcePicker({
                 aria-label={s.name}
               />
               <span
-                className={`truncate flex-1 ${
-                  disabled ? "cursor-not-allowed text-foreground-faint" : ""
-                }`}
+                className={`truncate flex-1 ${disabled ? "cursor-not-allowed text-foreground-faint" : ""}`}
               >
                 {s.name}
               </span>

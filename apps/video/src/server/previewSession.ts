@@ -13,11 +13,7 @@ import { killProcessTree, runHyperframes, spawnCliProcess } from "../cliBridge";
  * Studio（--background 首次启动该工程时也会），平台要求由用户点击工作台
  * 链接才打开新窗口，不能让后台进程主动弹窗。
  */
-export const HYPERFRAMES_PREVIEW_ARGS = [
-  "preview",
-  "--background",
-  "--no-open",
-] as const;
+export const HYPERFRAMES_PREVIEW_ARGS = ["preview", "--background", "--no-open"] as const;
 
 /** 预览会话输出尾带（诊断用：启动失败时动作网关据此回传原因） */
 export function previewSessionOutputTail(sessionId: string): string {
@@ -26,7 +22,6 @@ export function previewSessionOutputTail(sessionId: string): string {
 }
 
 /** video_render_status：查询后台渲染作业状态（纯内存查询，任意权限档可轮询） */
-
 
 // ---------- 预览会话（L4 活预览：链接持久，跨轮次复用） ----------
 
@@ -102,21 +97,19 @@ const ensureInFlight = new Map<string, Promise<PreviewLinkResult | undefined>>()
 
 export async function ensurePreviewLink(
   sessionId: string,
-  sandboxDir: string
+  sandboxDir: string,
 ): Promise<PreviewLinkResult | undefined> {
   const key = sessionId || "default";
   const inFlight = ensureInFlight.get(key);
   if (inFlight) return inFlight;
-  const promise = ensurePreviewLinkInner(sessionId, sandboxDir).finally(() =>
-    ensureInFlight.delete(key)
-  );
+  const promise = ensurePreviewLinkInner(sessionId, sandboxDir).finally(() => ensureInFlight.delete(key));
   ensureInFlight.set(key, promise);
   return promise;
 }
 
 async function ensurePreviewLinkInner(
   sessionId: string,
-  sandboxDir: string
+  sandboxDir: string,
 ): Promise<PreviewLinkResult | undefined> {
   const key = sessionId || "default";
   const existing = previewSessions.get(key);
@@ -172,8 +165,6 @@ export async function stopPreviewSession(sessionId: string, sandboxDir: string):
 }
 
 /** video_snapshot_strip：确定性采样全故事板（一次调用覆盖全部场景） */
-
-
 
 /** 会话结束时的预览资源清理：kill wrapper + 显式 preview --stop 后台服务 */
 export async function releasePreviewResources(sessionId: string): Promise<void> {

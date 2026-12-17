@@ -55,9 +55,7 @@ describe("MethodologyModal 方法论查看", () => {
     renderModal();
 
     expect(fetchMock).toHaveBeenCalledWith("/api/apps/analytics/methodology");
-    expect(
-      await screen.findByText("趋势与同比环比")
-    ).toBeInTheDocument();
+    expect(await screen.findByText("趋势与同比环比")).toBeInTheDocument();
     expect(screen.getByText("指标随时间如何变化？")).toBeInTheDocument();
     expect(screen.getByText("按时间粒度聚合目标指标")).toBeInTheDocument();
     expect(screen.getByText("MetricCard")).toBeInTheDocument();

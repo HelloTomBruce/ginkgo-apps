@@ -15,7 +15,7 @@ export const SCHEMA_DIGEST_TOTAL_BUDGET_BYTES = 8 * 1024;
 export async function buildSchemaDigest(
   datasources: DatasourceManager,
   activeSources: ActiveSourceSummary[],
-  queryHint?: string
+  queryHint?: string,
 ): Promise<{ text?: string; omitted: number }> {
   if (activeSources.length === 0) return { omitted: 0 };
   const sections: string[] = [];
@@ -53,9 +53,7 @@ export function extractLatestUserQuery(messages: unknown[]): string | undefined 
       if (typeof m.content === "string") return m.content;
       if (Array.isArray(m.content)) {
         return m.content
-          .map((p) =>
-            typeof p === "object" && p && "text" in p ? String(p.text) : ""
-          )
+          .map((p) => (typeof p === "object" && p && "text" in p ? String(p.text) : ""))
           .join(" ");
       }
     }

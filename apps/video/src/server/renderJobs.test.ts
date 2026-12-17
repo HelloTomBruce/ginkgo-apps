@@ -27,9 +27,8 @@ spawnMock.mockImplementation(() => {
   return latestChild;
 });
 
-const { startRenderJob, getRenderStatus, getRunningRenderJobId, sweepRenderJobs } = await import(
-  "./renderJobs"
-);
+const { startRenderJob, getRenderStatus, getRunningRenderJobId, sweepRenderJobs } =
+  await import("./renderJobs");
 
 const sandboxDirPromise = fs.mkdtemp(path.join(os.tmpdir(), "app-video-renderjobs-"));
 const runningJobs: { child: FakeChild | undefined }[] = [];

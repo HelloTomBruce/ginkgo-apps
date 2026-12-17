@@ -10,13 +10,7 @@
  * 字样——「plan 档不宣称未装配能力」的同源纪律由生成层保证，而非测试 grep。
  */
 
-export type DeckStageName =
-  | "empty"
-  | "invalid"
-  | "drafting"
-  | "preview_ready"
-  | "filling"
-  | "deliverable";
+export type DeckStageName = "empty" | "invalid" | "drafting" | "preview_ready" | "filling" | "deliverable";
 
 export type WorkflowPermission = "readonly" | "full";
 
@@ -50,14 +44,12 @@ const STAGE_TEXT: Record<DeckStageName, StageText> = {
   },
   drafting: {
     label: "版式设计中",
-    readonly:
-      "完善版式库与逐页设计方案；可先输出草稿预览（ginkgo 围栏 DSL）与用户讨论，落盘需申请执行权限",
+    readonly: "完善版式库与逐页设计方案；可先输出草稿预览（ginkgo 围栏 DSL）与用户讨论，落盘需申请执行权限",
     full: "补全 spec：layouts 版式库 + deck 级 palette/typeScale + 每版式一页占位页，然后调用 compile_deck 生成版式预览",
   },
   preview_ready: {
     label: "版式待确认",
-    readonly:
-      "以草稿预览（ginkgo 围栏 DSL）与用户讨论版式；权威预览在执行阶段编译后以机械生成的结果为准",
+    readonly: "以草稿预览（ginkgo 围栏 DSL）与用户讨论版式；权威预览在执行阶段编译后以机械生成的结果为准",
     full: "把 compile_deck 返回的 previewDsl 原样粘贴给用户确认版式（禁止手写改动）；确认后逐页填充。若页面其实已全部填充完毕（等量全模板稿），直接重新编译并报告产物交付",
   },
   filling: {
@@ -95,8 +87,11 @@ export function stageProgress(stage: DeckStageName): { index: number; total: num
  * prompt 按当前权限档取表——readonly 表不含执行工具名，同源纪律由生成层保证。
  */
 export function workflowTable(permission: WorkflowPermission): string {
-  const rows = STAGE_ORDER.map((stage) => `- ${stageLabel(stage)}（${stage}）：${nextActionFor(stage, permission)}`);
-  return ["## 工作流速查（阶段机与工具返回的 nextAction 同源；不确定下一步时调用 deck_status）", ...rows].join(
-    "\n"
+  const rows = STAGE_ORDER.map(
+    (stage) => `- ${stageLabel(stage)}（${stage}）：${nextActionFor(stage, permission)}`,
   );
+  return [
+    "## 工作流速查（阶段机与工具返回的 nextAction 同源；不确定下一步时调用 deck_status）",
+    ...rows,
+  ].join("\n");
 }

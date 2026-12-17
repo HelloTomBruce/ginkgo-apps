@@ -38,7 +38,7 @@ describe("pptLibrary 自持组件库（与 analytics 同构）", () => {
 
   it("对象字面量作为调用参数会解析失败（故 prompt 必须用数组形态）", () => {
     const bad =
-      'root = Root([SlideThumbnails({ canvas: { width: 1280, height: 720 }, scale: 0.4, typeScale: {}, palette: {}, slides: [] })])';
+      "root = Root([SlideThumbnails({ canvas: { width: 1280, height: 720 }, scale: 0.4, typeScale: {}, palette: {}, slides: [] })])";
     const result = createParser(pptLibrary.toJSONSchema(), "Root").parse(bad);
     const children = (result.root?.props as { children?: unknown[] })?.children ?? [];
     // 对象形态拿不到 props（children 为空）——这正是线上「已就绪但无内容」的成因

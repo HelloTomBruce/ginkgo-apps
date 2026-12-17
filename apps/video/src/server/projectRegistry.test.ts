@@ -3,12 +3,7 @@ import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
-import {
-  readProjectRegistry,
-  registerProject,
-  REGISTRY_FILE,
-  RegistryError,
-} from "./projectRegistry";
+import { readProjectRegistry, registerProject, REGISTRY_FILE, RegistryError } from "./projectRegistry";
 
 let dir: string;
 
@@ -22,10 +17,7 @@ afterEach(() => {
 
 function makeProject(rel: string): void {
   mkdirSync(path.join(dir, rel), { recursive: true });
-  writeFileSync(
-    path.join(dir, rel, "index.html"),
-    '<html data-composition-id="main"></html>'
-  );
+  writeFileSync(path.join(dir, rel, "index.html"), '<html data-composition-id="main"></html>');
 }
 
 describe("readProjectRegistry 读取与 seed", () => {
@@ -52,7 +44,7 @@ describe("readProjectRegistry 读取与 seed", () => {
           { dir: "alive", title: "活工程", registeredAt: 1 },
           { dir: "ghost", title: "已删工程", registeredAt: 2 },
         ],
-      })
+      }),
     );
     const before = readFileSync(path.join(dir, REGISTRY_FILE), "utf-8");
     const r = readProjectRegistry(dir);
@@ -82,7 +74,7 @@ describe("readProjectRegistry 读取与 seed", () => {
           { dir: "/etc/passwd", registeredAt: 3 },
           { dir: ".", registeredAt: 4 },
         ],
-      })
+      }),
     );
     const r = readProjectRegistry(dir);
     expect(r.projects.map((p) => p.dir)).toEqual(["real"]);

@@ -13,7 +13,15 @@ import { STYLE_PROFILES } from "./deckStyles";
  */
 
 const PALETTE_KEYS = [
-  "bg", "card", "fg", "subtle", "brand", "brand-soft", "gold", "border", "muted",
+  "bg",
+  "card",
+  "fg",
+  "subtle",
+  "brand",
+  "brand-soft",
+  "gold",
+  "border",
+  "muted",
 ] as const;
 
 function minimalSpec(style: SlideStyle, theme?: "auto" | "light" | "dark"): SlideSpec {
@@ -28,9 +36,7 @@ function minimalSpec(style: SlideStyle, theme?: "auto" | "light" | "dark"): Slid
       {
         layout: "compose",
         notes: "n",
-        compose: [
-          { type: "text", x: 64, y: 100, w: 800, text: "构图页", scale: "display", color: "brand" },
-        ],
+        compose: [{ type: "text", x: 64, y: 100, w: 800, text: "构图页", scale: "display", color: "brand" }],
       },
     ],
   };
@@ -46,7 +52,7 @@ describe("渲染变体组合冒烟（style × theme 等价类）", () => {
         const css = roots!.join("\n");
         for (const key of PALETTE_KEYS) {
           expect(css, `${style}×${theme} 缺 --deck-${key}`).toMatch(
-            new RegExp(`--deck-${key}:\\s*#[0-9a-fA-F]`)
+            new RegExp(`--deck-${key}:\\s*#[0-9a-fA-F]`),
           );
         }
       });
@@ -74,10 +80,14 @@ describe("渲染变体组合冒烟（style × theme 等价类）", () => {
   it("页级 style 覆盖 typeScale → PPTX compose 与 HTML 同吃页级字阶（parity）", async () => {
     const spec: SlideSpec = {
       ...minimalSpec("classic", "auto"),
-      pages: [{
-        layout: "compose", notes: "n", style: "swiss",
-        compose: [{ type: "text", x: 64, y: 100, w: 800, text: "标题", scale: "title", color: "fg" }],
-      }],
+      pages: [
+        {
+          layout: "compose",
+          notes: "n",
+          style: "swiss",
+          compose: [{ type: "text", x: 64, y: 100, w: 800, text: "标题", scale: "title", color: "fg" }],
+        },
+      ],
     };
     // HTML：swiss title 30px
     const html = renderDeckHtml(spec, {});
@@ -101,9 +111,7 @@ describe("渲染变体组合冒烟（style × theme 等价类）", () => {
     const spec: SlideSpec = {
       ...minimalSpec("classic", "light"),
       palette: { brand: "#2f9dff" },
-      pages: [
-        { layout: "section", title: "章节", notes: "n", style: "editorial" },
-      ],
+      pages: [{ layout: "section", title: "章节", notes: "n", style: "editorial" }],
     };
     const html = renderDeckHtml(spec, {});
     // 根变量：classic + 覆盖
@@ -135,10 +143,11 @@ describe("渲染变体组合冒烟（style × theme 等价类）", () => {
       expect(zip.file("[Content_Types].xml")).toBeTruthy();
       // minimalSpec 第 2 页是 compose 页（含 color:"brand" 的文本元素）
       const slide2 = await zip.file("ppt/slides/slide2.xml")!.async("string");
-      const brandHex = (STYLE_PROFILES[style].forceDark
-        ? STYLE_PROFILES[style].dark.brand
-        : STYLE_PROFILES[style].light.brand
-      ).replace("#", "").toUpperCase();
+      const brandHex = (
+        STYLE_PROFILES[style].forceDark ? STYLE_PROFILES[style].dark.brand : STYLE_PROFILES[style].light.brand
+      )
+        .replace("#", "")
+        .toUpperCase();
       expect(slide2.toUpperCase()).toContain(brandHex);
     });
   }
@@ -154,7 +163,7 @@ describe("compose 资产收集（防字段枚举式收集再漏新通道）", ()
       // 1×1 PNG
       const png = Buffer.from(
         "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==",
-        "base64"
+        "base64",
       );
       await fs.mkdir(path.join(sandbox, "assets"), { recursive: true });
       await fs.writeFile(path.join(sandbox, "assets", "dot.png"), png);
@@ -167,9 +176,7 @@ describe("compose 资产收集（防字段枚举式收集再漏新通道）", ()
           {
             layout: "compose",
             notes: "n",
-            compose: [
-              { type: "image", src: "assets/dot.png", x: 64, y: 64, w: 200, h: 200 },
-            ],
+            compose: [{ type: "image", src: "assets/dot.png", x: 64, y: 64, w: 200, h: 200 }],
           },
         ],
       };

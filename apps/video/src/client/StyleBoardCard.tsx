@@ -46,10 +46,7 @@ export function buildStyleBoardSelectionPrompt(props: StyleBoardCardProps): stri
     .map(([k, v]) => `${k}=${v}`)
     .join("，");
   const fonts = (props.fonts ?? [])
-    .map(
-      (f) =>
-        `${f.family}${f.weight ? `(${f.weight})` : ""}${f.role ? `·${f.role}` : ""}`
-    )
+    .map((f) => `${f.family}${f.weight ? `(${f.weight})` : ""}${f.role ? `·${f.role}` : ""}`)
     .join("、");
   const parts = [
     `选定风格板方案：《${props.title}》`,
@@ -74,17 +71,8 @@ const PALETTE = {
 
 const HEX_RE = /^#[0-9a-fA-F]{3,8}$/;
 
-export function StyleBoardCard({
-  title,
-  palette,
-  fonts,
-  motion,
-  frame,
-  notes,
-}: StyleBoardCardProps) {
-  const swatches = Object.entries(palette ?? {}).filter(
-    ([, v]) => typeof v === "string" && HEX_RE.test(v)
-  );
+export function StyleBoardCard({ title, palette, fonts, motion, frame, notes }: StyleBoardCardProps) {
+  const swatches = Object.entries(palette ?? {}).filter(([, v]) => typeof v === "string" && HEX_RE.test(v));
   const triggerAction = useTriggerAction();
   const canTrigger = typeof triggerAction === "function";
   // 点击后置选中态：防同卡片重复发送
@@ -97,8 +85,8 @@ export function StyleBoardCard({
         triggerAction(
           buildStyleBoardSelectionPrompt({ title, palette, fonts, motion, frame, notes }),
           undefined,
-          { type: SELECT_STYLE_BOARD_ACTION_TYPE }
-        )
+          { type: SELECT_STYLE_BOARD_ACTION_TYPE },
+        ),
       ).catch((e) => console.error("[StyleBoardCard select error]:", e));
     } catch (e) {
       console.error("[StyleBoardCard select error]:", e);

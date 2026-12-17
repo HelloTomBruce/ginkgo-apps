@@ -22,14 +22,26 @@ export const designClientData: Pick<
   | "toolRenderers"
   | "messageExtensions"
   | "approvalRules"
-
-  | "messages"> = {
+  | "messages"
+> = {
   welcomeMessage:
     "你好！我是体验设计工坊（Design Studio）助手。我可以为你创建交互式视觉画板（支持桌面/平板/移动端多视口）、建立与管理 Design System Token，并审计前端样式合规度。你想设计点什么？",
   presetQueries: [
-    { id: "obs-dashboard", text: "帮我设计一套 SaaS 云原生可观测平台的监控大屏，包含核心 KPI 与实时告警", category: "视觉画板" },
-    { id: "dark-tokens", text: "为暗黑科技风设计一套完整的全局 Design Tokens（主色、辅助色、状态色与字阶）", category: "设计系统" },
-    { id: "audit-hardcoded", text: "扫描当前前端工作区代码，审查是否存在硬编码色值并输出 Audit 报告", category: "代码审查" },
+    {
+      id: "obs-dashboard",
+      text: "帮我设计一套 SaaS 云原生可观测平台的监控大屏，包含核心 KPI 与实时告警",
+      category: "视觉画板",
+    },
+    {
+      id: "dark-tokens",
+      text: "为暗黑科技风设计一套完整的全局 Design Tokens（主色、辅助色、状态色与字阶）",
+      category: "设计系统",
+    },
+    {
+      id: "audit-hardcoded",
+      text: "扫描当前前端工作区代码，审查是否存在硬编码色值并输出 Audit 报告",
+      category: "代码审查",
+    },
   ],
   // 界面文案多语言覆盖层（i18n-plan §4）：messages[locale]?.[field] ?? 扁平字段
   messages: {
@@ -84,8 +96,7 @@ export const designClientData: Pick<
       riskLevel: "warning",
       title: "设计规范全局文件写入",
       argsMatch: { field: "path", pattern: "design-system\\.json|canvas\\.json" },
-      defaultRejectFeedback:
-        "用户拒绝直接覆盖全局设计系统或画板结构，请重新确认配置方案。",
+      defaultRejectFeedback: "用户拒绝直接覆盖全局设计系统或画板结构，请重新确认配置方案。",
     },
   ],
   messageExtensions: {

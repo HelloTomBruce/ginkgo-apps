@@ -3,15 +3,8 @@ import { describe, it, expect, beforeEach, afterEach, vi } from "vitest";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
-import {
-  loadUserMethodCards,
-  createAppMethodology,
-} from "./methodologyLoader";
-import {
-  builtinMethodCards,
-  renderMethodIndex,
-  renderCardDetail,
-} from "../methodology";
+import { loadUserMethodCards, createAppMethodology } from "./methodologyLoader";
+import { builtinMethodCards, renderMethodIndex, renderCardDetail } from "../methodology";
 
 let dir: string;
 
@@ -51,11 +44,7 @@ describe("loadUserMethodCards", () => {
       { ...GOOD_CARD, id: "batch-b", name: "批量卡B" },
     ]);
     const { cards, skipped } = loadUserMethodCards(dir);
-    expect(cards.map((c) => c.id).sort()).toEqual([
-      "batch-a",
-      "batch-b",
-      "retail-gmv",
-    ]);
+    expect(cards.map((c) => c.id).sort()).toEqual(["batch-a", "batch-b", "retail-gmv"]);
     expect(skipped).toEqual([]);
   });
 
@@ -67,9 +56,7 @@ describe("loadUserMethodCards", () => {
     const { cards, skipped } = loadUserMethodCards(dir);
     expect(cards).toHaveLength(1);
     expect(skipped[0].cardId).toBe("broken.json");
-    expect(warnSpy).toHaveBeenCalledWith(
-      expect.stringContaining("broken.json")
-    );
+    expect(warnSpy).toHaveBeenCalledWith(expect.stringContaining("broken.json"));
   });
 
   it("形态不完整卡（缺 steps/非法 id）跳过并 warn", () => {
@@ -96,22 +83,16 @@ describe("createAppMethodology（三级扩展链路）", () => {
     expect(skipped).toEqual([]);
     // 新 id 可检索且详情可渲染
     expect(library.find("retail-gmv")?.name).toBe("GMV 分解分析");
-    expect(renderCardDetail(library.find("retail-gmv")!)).toContain(
-      "### Method retail-gmv"
-    );
+    expect(renderCardDetail(library.find("retail-gmv")!)).toContain("### Method retail-gmv");
     // 同 id 覆盖内置
     expect(library.find("trend")?.name).toBe("定制趋势法");
-    expect(library.find("trend")?.when).not.toBe(
-      builtinMethodCards.find((c) => c.id === "trend")?.when
-    );
+    expect(library.find("trend")?.when).not.toBe(builtinMethodCards.find((c) => c.id === "trend")?.when);
     // 覆盖在索引渲染中立即可见（11 卡超 1KB 预算会截断尾部，断言头部条目）
     expect(renderMethodIndex(library.cards)).toContain("- trend: 定制趋势法");
   });
 
   it("零用户卡：纯内置库（与 handler 缺省等价）", () => {
     const { library } = createAppMethodology(dir);
-    expect(library.cards.map((c) => c.id)).toEqual(
-      builtinMethodCards.map((c) => c.id)
-    );
+    expect(library.cards.map((c) => c.id)).toEqual(builtinMethodCards.map((c) => c.id));
   });
 });

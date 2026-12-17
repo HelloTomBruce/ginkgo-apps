@@ -65,20 +65,15 @@ interface TrajectoryMetric {
 }
 
 async function makeFixtureManager(): Promise<DatasourceManager> {
-  const configPath = path.join(
-    fs.mkdtempSync(path.join(os.tmpdir(), "tier-b-eval-")),
-    "datasources.json"
-  );
+  const configPath = path.join(fs.mkdtempSync(path.join(os.tmpdir(), "tier-b-eval-")), "datasources.json");
   fs.writeFileSync(
     configPath,
     JSON.stringify({
       sources: [{ id: "fixture", name: "市场渠道样例", kind: "file", enabled: true }],
-    })
+    }),
   );
   const manager = createDatasourceManager({ configPath });
-  await manager.ingestFiles("fixture", [
-    { name: "marketing.csv", data: Buffer.from(FIXTURE_CSV, "utf-8") },
-  ]);
+  await manager.ingestFiles("fixture", [{ name: "marketing.csv", data: Buffer.from(FIXTURE_CSV, "utf-8") }]);
   return manager;
 }
 
@@ -120,165 +115,159 @@ describe.skipIf(!hasApiKey)("Tier B 真实模型行为评估(需 OPENAI_API_KEY)
   });
 
   for (const question of QUESTIONS) {
-    it(
-      `问题评估:${question.slice(0, 18)}…`,
-      { timeout: 300_000 },
-      async () => {
-        const events: HarnessEvent[] = [];
-        const sink: TelemetrySink = { emit: (e) => events.push(e) };
-        // 与宿主组合根同构装配：analytics 深度编排经应用工厂注入编排层
-        const analyticsServer = createAnalyticsServer({ datasources: manager });
-        const evalHandler = createAnalyzeHandler({
-          defaultAppId: "analytics",
-          deliverable: analyticsDeliverable,
-          noApiKeyMessage: analyticsNoApiKeyMessage,
-          summaryPromptBuilder: buildAnalyticsSummaryPrompt,
-          resolveAppPrompt: (appId, ctx) => analyticsServer.buildSystemPrompt(ctx),
-          resolveAppTools: (appId, ctx) => analyticsServer.getTools(ctx),
-          onTaskFinish: (event) => analyticsServer.onTaskFinish(event),
-          telemetry: sink,
-        });
+    it(`问题评估:${question.slice(0, 18)}…`, { timeout: 300_000 }, async () => {
+      const events: HarnessEvent[] = [];
+      const sink: TelemetrySink = { emit: (e) => events.push(e) };
+      // 与宿主组合根同构装配：analytics 深度编排经应用工厂注入编排层
+      const analyticsServer = createAnalyticsServer({ datasources: manager });
+      const evalHandler = createAnalyzeHandler({
+        defaultAppId: "analytics",
+        deliverable: analyticsDeliverable,
+        noApiKeyMessage: analyticsNoApiKeyMessage,
+        summaryPromptBuilder: buildAnalyticsSummaryPrompt,
+        resolveAppPrompt: (appId, ctx) => analyticsServer.buildSystemPrompt(ctx),
+        resolveAppTools: (appId, ctx) => analyticsServer.getTools(ctx),
+        onTaskFinish: (event) => analyticsServer.onTaskFinish(event),
+        telemetry: sink,
+      });
 
-        const res = await evalHandler(
-          makeRequest({
-            messages: [{ role: "user", content: question }],
-            apiKey: process.env.OPENAI_API_KEY ?? process.env.LLM_API_KEY,
-            sessionId: `tierb_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
-            sources: ["fixture"],
-            mode: "direct",
-            maxSteps: 12,
-          })
-        );
-        const raw = await res.text();
-        const report = extractText(raw);
+      const res = await evalHandler(
+        makeRequest({
+          messages: [{ role: "user", content: question }],
+          apiKey: process.env.OPENAI_API_KEY ?? process.env.LLM_API_KEY,
+          sessionId: `tierb_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
+          sources: ["fixture"],
+          mode: "direct",
+          maxSteps: 12,
+        }),
+      );
+      const raw = await res.text();
+      const report = extractText(raw);
 
-        const stepEvents = events.filter((e) => e.type === "step_finish");
-        const toolEvents = events.filter((e) => e.type === "tool_result");
-        const finish = events.find((e) => e.type === "task_finish") as
-          | Extract<HarnessEvent, { type: "task_finish" }>
-          | undefined;
+      const stepEvents = events.filter((e) => e.type === "step_finish");
+      const toolEvents = events.filter((e) => e.type === "tool_result");
+      const finish = events.find((e) => e.type === "task_finish") as
+        Extract<HarnessEvent, { type: "task_finish" }> | undefined;
 
-        const blockMatch = report.match(/```ginkgo\n([\s\S]*?)```/);
-        const hasDashboardBlock = Boolean(blockMatch);
-        let dashboardParsed = false;
-        let dashboardParseErrors: string[] = ["未产出 ```ginkgo 看板代码块"];
-        if (blockMatch) {
-          const parsed = parser.parse(blockMatch[1]);
-          dashboardParsed = parsed.root !== null && parsed.meta.errors.length === 0;
-          dashboardParseErrors = parsed.meta.errors.map((e) => String(e));
-        }
-
-        const metric: TrajectoryMetric = {
-          question,
-          passed: hasDashboardBlock && dashboardParsed,
-          steps: stepEvents.length,
-          toolCalls: toolEvents.length,
-          totalPromptTokens: finish?.totalPromptTokens,
-          totalCompletionTokens: finish?.totalCompletionTokens,
-          termination: finish?.termination,
-          status: finish?.status,
-          durationMs: finish?.durationMs,
-          hasDashboardBlock,
-          dashboardParsed,
-          dashboardParseErrors,
-        };
-
-        // 结构硬断言:看板产出且通过 schema 解析
-        expect(metric.hasDashboardBlock, `问题未产出看板块:${report.slice(0, 300)}`).toBe(true);
-        expect(metric.dashboardParsed, `看板解析失败:${JSON.stringify(dashboardParseErrors)}`).toBe(
-          true
-        );
-
-        // 基线落盘 + 差异打印(人工审阅;硬阈值在 run 级汇总用例统一判定,避免单题波动卡 CI)
-        fs.mkdirSync(baselineDir, { recursive: true });
-        const baselinePath = path.join(baselineDir, `${safeModel}.json`);
-        type BaselineEntry = {
-          model: string;
-          evaluatedAt: string;
-          question: string;
-          metric: TrajectoryMetric;
-        };
-        const entry: BaselineEntry = { model: modelName, evaluatedAt: new Date().toISOString(), question, metric };
-        let history: BaselineEntry[] = [];
-        if (fs.existsSync(baselinePath)) {
-          try {
-            history = JSON.parse(fs.readFileSync(baselinePath, "utf-8")) as BaselineEntry[];
-          } catch {
-            history = [];
-          }
-        }
-        const prev = [...history]
-          .reverse()
-          .find((h) => h.question === question && h.metric.passed);
-        if (prev) {
-          const stepDelta = metric.steps - prev.metric.steps;
-          const tokenDelta =
-            metric.totalPromptTokens && prev.metric.totalPromptTokens
-              ? metric.totalPromptTokens - prev.metric.totalPromptTokens
-              : null;
-          console.log(
-            `[Tier B 基线对比] "${question.slice(0, 18)}…" 步数 ${prev.metric.steps}→${metric.steps}(${stepDelta >= 0 ? "+" : ""}${stepDelta})` +
-              (tokenDelta !== null ? ` promptTokens ${prev.metric.totalPromptTokens}→${metric.totalPromptTokens}(${tokenDelta >= 0 ? "+" : ""}${tokenDelta})` : "")
-          );
-        }
-        history.push(entry);
-        fs.writeFileSync(baselinePath, JSON.stringify(history, null, 2));
-        runMetrics.push(metric);
+      const blockMatch = report.match(/```ginkgo\n([\s\S]*?)```/);
+      const hasDashboardBlock = Boolean(blockMatch);
+      let dashboardParsed = false;
+      let dashboardParseErrors: string[] = ["未产出 ```ginkgo 看板代码块"];
+      if (blockMatch) {
+        const parsed = parser.parse(blockMatch[1]);
+        dashboardParsed = parsed.root !== null && parsed.meta.errors.length === 0;
+        dashboardParseErrors = parsed.meta.errors.map((e) => String(e));
       }
-    );
+
+      const metric: TrajectoryMetric = {
+        question,
+        passed: hasDashboardBlock && dashboardParsed,
+        steps: stepEvents.length,
+        toolCalls: toolEvents.length,
+        totalPromptTokens: finish?.totalPromptTokens,
+        totalCompletionTokens: finish?.totalCompletionTokens,
+        termination: finish?.termination,
+        status: finish?.status,
+        durationMs: finish?.durationMs,
+        hasDashboardBlock,
+        dashboardParsed,
+        dashboardParseErrors,
+      };
+
+      // 结构硬断言:看板产出且通过 schema 解析
+      expect(metric.hasDashboardBlock, `问题未产出看板块:${report.slice(0, 300)}`).toBe(true);
+      expect(metric.dashboardParsed, `看板解析失败:${JSON.stringify(dashboardParseErrors)}`).toBe(true);
+
+      // 基线落盘 + 差异打印(人工审阅;硬阈值在 run 级汇总用例统一判定,避免单题波动卡 CI)
+      fs.mkdirSync(baselineDir, { recursive: true });
+      const baselinePath = path.join(baselineDir, `${safeModel}.json`);
+      type BaselineEntry = {
+        model: string;
+        evaluatedAt: string;
+        question: string;
+        metric: TrajectoryMetric;
+      };
+      const entry: BaselineEntry = {
+        model: modelName,
+        evaluatedAt: new Date().toISOString(),
+        question,
+        metric,
+      };
+      let history: BaselineEntry[] = [];
+      if (fs.existsSync(baselinePath)) {
+        try {
+          history = JSON.parse(fs.readFileSync(baselinePath, "utf-8")) as BaselineEntry[];
+        } catch {
+          history = [];
+        }
+      }
+      const prev = [...history].reverse().find((h) => h.question === question && h.metric.passed);
+      if (prev) {
+        const stepDelta = metric.steps - prev.metric.steps;
+        const tokenDelta =
+          metric.totalPromptTokens && prev.metric.totalPromptTokens
+            ? metric.totalPromptTokens - prev.metric.totalPromptTokens
+            : null;
+        console.log(
+          `[Tier B 基线对比] "${question.slice(0, 18)}…" 步数 ${prev.metric.steps}→${metric.steps}(${stepDelta >= 0 ? "+" : ""}${stepDelta})` +
+            (tokenDelta !== null
+              ? ` promptTokens ${prev.metric.totalPromptTokens}→${metric.totalPromptTokens}(${tokenDelta >= 0 ? "+" : ""}${tokenDelta})`
+              : ""),
+        );
+      }
+      history.push(entry);
+      fs.writeFileSync(baselinePath, JSON.stringify(history, null, 2));
+      runMetrics.push(metric);
+    });
   }
 
   // WS-13 常态化:run 级汇总(在全部问题用例之后执行)——合规率与成本预算硬阈值
-  it(
-    "基线对比与预算闸门",
-    { timeout: 30_000 },
-    () => {
-      expect(runMetrics.length).toBeGreaterThan(0);
-      const passRate = runMetrics.filter((m) => m.passed).length / runMetrics.length;
-      const totalTokens = runMetrics.reduce(
-        (sum, m) => sum + (m.totalPromptTokens ?? 0) + (m.totalCompletionTokens ?? 0),
-        0
-      );
-      const budget = Number(process.env.LLM_TIER_B_BUDGET);
-      const prevSummaryPath = path.join(baselineDir, `${safeModel}-summary.json`);
-      let prevSummary: { passRate: number; evaluatedAt: string } | undefined;
-      if (fs.existsSync(prevSummaryPath)) {
-        try {
-          prevSummary = JSON.parse(fs.readFileSync(prevSummaryPath, "utf-8")) as {
-            passRate: number;
-            evaluatedAt: string;
-          };
-        } catch {
-          prevSummary = undefined;
-        }
+  it("基线对比与预算闸门", { timeout: 30_000 }, () => {
+    expect(runMetrics.length).toBeGreaterThan(0);
+    const passRate = runMetrics.filter((m) => m.passed).length / runMetrics.length;
+    const totalTokens = runMetrics.reduce(
+      (sum, m) => sum + (m.totalPromptTokens ?? 0) + (m.totalCompletionTokens ?? 0),
+      0,
+    );
+    const budget = Number(process.env.LLM_TIER_B_BUDGET);
+    const prevSummaryPath = path.join(baselineDir, `${safeModel}-summary.json`);
+    let prevSummary: { passRate: number; evaluatedAt: string } | undefined;
+    if (fs.existsSync(prevSummaryPath)) {
+      try {
+        prevSummary = JSON.parse(fs.readFileSync(prevSummaryPath, "utf-8")) as {
+          passRate: number;
+          evaluatedAt: string;
+        };
+      } catch {
+        prevSummary = undefined;
       }
-
-      if (prevSummary) {
-        const drop = prevSummary.passRate - passRate;
-        console.log(
-          `[Tier B 汇总] 合规率 ${prevSummary.passRate.toFixed(3)}→${passRate.toFixed(3)}(降 ${drop.toFixed(3)}),总 token ${totalTokens}`
-        );
-        expect(
-          drop,
-          `终态合规率较基线下降 ${(drop * 100).toFixed(1)}pt(阈值 5pt):${prevSummary.evaluatedAt} → 本轮。若为模型正常波动请人工更新基线。`
-        ).toBeLessThanOrEqual(0.05);
-      }
-      if (Number.isFinite(budget) && budget > 0) {
-        expect(
-          totalTokens,
-          `本轮总 token ${totalTokens} 超出 LLM_TIER_B_BUDGET=${budget}:评测成本失控,请检查模型/步数配置`
-        ).toBeLessThanOrEqual(budget);
-      }
-
-      fs.mkdirSync(baselineDir, { recursive: true });
-      fs.writeFileSync(
-        prevSummaryPath,
-        JSON.stringify(
-          { model: modelName, evaluatedAt: new Date().toISOString(), passRate, totalTokens },
-          null,
-          2
-        )
-      );
     }
-  );
+
+    if (prevSummary) {
+      const drop = prevSummary.passRate - passRate;
+      console.log(
+        `[Tier B 汇总] 合规率 ${prevSummary.passRate.toFixed(3)}→${passRate.toFixed(3)}(降 ${drop.toFixed(3)}),总 token ${totalTokens}`,
+      );
+      expect(
+        drop,
+        `终态合规率较基线下降 ${(drop * 100).toFixed(1)}pt(阈值 5pt):${prevSummary.evaluatedAt} → 本轮。若为模型正常波动请人工更新基线。`,
+      ).toBeLessThanOrEqual(0.05);
+    }
+    if (Number.isFinite(budget) && budget > 0) {
+      expect(
+        totalTokens,
+        `本轮总 token ${totalTokens} 超出 LLM_TIER_B_BUDGET=${budget}:评测成本失控,请检查模型/步数配置`,
+      ).toBeLessThanOrEqual(budget);
+    }
+
+    fs.mkdirSync(baselineDir, { recursive: true });
+    fs.writeFileSync(
+      prevSummaryPath,
+      JSON.stringify(
+        { model: modelName, evaluatedAt: new Date().toISOString(), passRate, totalTokens },
+        null,
+        2,
+      ),
+    );
+  });
 });

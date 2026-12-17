@@ -39,7 +39,7 @@ describe("HyperFrames 预览启动不主动弹窗", () => {
     });
     vi.stubGlobal(
       "fetch",
-      vi.fn(async () => ({ ok: true }) as Response)
+      vi.fn(async () => ({ ok: true }) as Response),
     );
 
     const result = await ensurePreviewLink("sess-no-open-test", "/tmp/video-demo");
@@ -47,7 +47,7 @@ describe("HyperFrames 预览启动不主动弹窗", () => {
     expect(spawnCliProcess).toHaveBeenCalledWith(
       expect.arrayContaining(["--no-open"]),
       "/tmp/video-demo",
-      "sess-no-open-test"
+      "sess-no-open-test",
     );
     vi.unstubAllGlobals();
   });

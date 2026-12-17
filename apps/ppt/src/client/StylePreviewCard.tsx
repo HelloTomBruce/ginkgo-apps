@@ -5,18 +5,9 @@
  */
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import { Check, Copy, Sparkles } from "lucide-react";
-import {
-  paletteToCssVars,
-  renderComposeHtml,
-  STYLE_PREVIEW_FONTS,
-} from "../compose/renderHtml";
+import { paletteToCssVars, renderComposeHtml, STYLE_PREVIEW_FONTS } from "../compose/renderHtml";
 import { ensureComposeStyle } from "./composeStyleDom";
-import {
-  activePalette,
-  BASE_STYLE_LABEL,
-  buildStylePreviewSlide,
-  type StyleItem,
-} from "./styleLibrary";
+import { activePalette, BASE_STYLE_LABEL, buildStylePreviewSlide, type StyleItem } from "./styleLibrary";
 
 const SLIDE_W = 1280;
 const SLIDE_H = 720;
@@ -50,7 +41,7 @@ export const MiniSlideCanvas: React.FC<{
   const previewElements = useMemo(() => buildStylePreviewSlide(styleItem), [styleItem]);
   const previewHtml = useMemo(
     () => renderComposeHtml(previewElements, styleItem.typeScale),
-    [previewElements, styleItem.typeScale]
+    [previewElements, styleItem.typeScale],
   );
   const fontFamily = STYLE_PREVIEW_FONTS[styleItem.baseStyle] ?? STYLE_PREVIEW_FONTS.classic;
 
@@ -114,22 +105,16 @@ export const StylePreviewCard: React.FC<StylePreviewCardProps> = ({
       >
         <MiniSlideCanvas styleItem={st} />
         <span className="absolute top-2 right-2 text-2xs px-1.5 py-0.5 rounded bg-black/55 text-white backdrop-blur-xs">
-          {st.forceDark ? "恒暗" : BASE_STYLE_LABEL[st.baseStyle] ?? st.baseStyle}
+          {st.forceDark ? "恒暗" : (BASE_STYLE_LABEL[st.baseStyle] ?? st.baseStyle)}
         </span>
       </button>
 
       <div className="p-2.5 flex-1 flex flex-col gap-1.5">
         <div className="flex items-start justify-between gap-2">
-          <button
-            type="button"
-            onClick={onPreview}
-            className="text-left min-w-0 flex-1 cursor-pointer"
-          >
+          <button type="button" onClick={onPreview} className="text-left min-w-0 flex-1 cursor-pointer">
             <div className="text-xs font-semibold text-foreground truncate">{st.label}</div>
             {st.subtitle && (
-              <div className="text-11 text-foreground-subtle line-clamp-1 mt-0.5">
-                {st.subtitle}
-              </div>
+              <div className="text-11 text-foreground-subtle line-clamp-1 mt-0.5">{st.subtitle}</div>
             )}
           </button>
           <div className="flex items-center gap-0.5 shrink-0 pt-0.5">

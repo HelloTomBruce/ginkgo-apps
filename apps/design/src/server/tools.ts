@@ -34,7 +34,8 @@ export function createDesignTools(workspaceDir: string, isReadonly: boolean = fa
 
   // 2. 设计系统与画板专用工具
   const design_canvas_init = zodTool({
-    description: "在工作区初始化画板项目结构，创建标准的 project/canvas.json 与首个 Main.dc.html 画板文件骨架",
+    description:
+      "在工作区初始化画板项目结构，创建标准的 project/canvas.json 与首个 Main.dc.html 画板文件骨架",
     inputSchema: z.object({
       title: z.string().describe("画板项目标题，例如 '用户增长分析看板'、'移动端登录流'"),
       width: z.number().optional().default(880).describe("初始主画板宽度（默认 880px）"),
@@ -207,7 +208,8 @@ class Component extends DCLogic {
   });
 
   const design_system_audit = zodTool({
-    description: "调用 claude-design-system audit 扫描指定目录的前端源码，检查是否硬编码颜色或违规使用样式 Token",
+    description:
+      "调用 claude-design-system audit 扫描指定目录的前端源码，检查是否硬编码颜色或违规使用样式 Token",
     inputSchema: z.object({
       targetDir: z.string().optional().describe("待审查的目标代码目录，缺省为当前工作区根目录"),
     }),
@@ -249,8 +251,7 @@ class Component extends DCLogic {
  * import 宿主模块，故经环境变量契约对齐，避免兜底路径仍写 cwd 造成分裂存储。
  */
 function resolveWorkspaceRoot(appDir: string): string {
-  const explicit =
-    process.env.GINKGO_HOME?.trim() || process.env.GINKGO_DATA_DIR?.trim();
+  const explicit = process.env.GINKGO_HOME?.trim() || process.env.GINKGO_DATA_DIR?.trim();
   if (explicit) return path.join(path.resolve(explicit), "data", "workspaces", appDir);
   const resolved = process.env.GINKGO_RESOLVED_HOME?.trim();
   if (resolved) return path.join(path.resolve(resolved), "data", "workspaces", appDir);
@@ -259,8 +260,7 @@ function resolveWorkspaceRoot(appDir: string): string {
 
 export function getDesignTools(ctx: AppServerContext) {
   const workspaceDir =
-    ctx.workspace?.sandboxDir ||
-    path.join(resolveWorkspaceRoot("design"), ctx.sessionId || "default");
+    ctx.workspace?.sandboxDir || path.join(resolveWorkspaceRoot("design"), ctx.sessionId || "default");
   // 严格安全防御：与通用助手及平台机制一致，仅在显式 plan 模式下装配只读工具与提权审批；execute / direct 均拥有完整构建写权限
   const isReadonly = permissionForMode(ctx.mode) === "readonly";
   return createDesignTools(workspaceDir, isReadonly);

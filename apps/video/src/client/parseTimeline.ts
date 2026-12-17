@@ -8,7 +8,7 @@ export type TimelineClip = { idx: number; label: string; start: number; end: num
 
 export function parseTimeline(
   output: string,
-  labels?: Record<string, string>
+  labels?: Record<string, string>,
 ): { clips: TimelineClip[]; total: number } | null {
   if (!output?.trim()) return null;
   let data: unknown;
@@ -29,8 +29,7 @@ export function parseTimeline(
       const start = Number(obj.absStart ?? obj.start);
       const end = Number(obj.absEnd ?? obj.end);
       if (Number.isFinite(start) && Number.isFinite(end) && end > start) {
-        const label =
-          (obj.name ?? obj.label ?? obj.file ?? obj.id ?? obj.compositionId ?? "clip") + "";
+        const label = (obj.name ?? obj.label ?? obj.file ?? obj.id ?? obj.compositionId ?? "clip") + "";
         const lane = Number(obj.lane ?? obj.trackIndex ?? obj.track ?? 1) || 1;
         clips.push({ idx: clips.length, label, start, end, lane });
       }

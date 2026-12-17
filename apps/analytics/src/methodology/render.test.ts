@@ -1,11 +1,6 @@
 import { describe, it, expect } from "vitest";
 import { builtinMethodCards } from "./cards";
-import {
-  renderMethodIndex,
-  renderCardDetail,
-  INDEX_BUDGET_BYTES,
-  DETAIL_BUDGET_BYTES,
-} from "./render";
+import { renderMethodIndex, renderCardDetail, INDEX_BUDGET_BYTES, DETAIL_BUDGET_BYTES } from "./render";
 import type { MethodCard } from "./types";
 
 describe("renderMethodIndex", () => {

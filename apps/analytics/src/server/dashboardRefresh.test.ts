@@ -18,7 +18,7 @@ function seedRecord(overrides: Partial<DashboardRecord>): DashboardRecord {
     id: "dash_ab12cd34",
     title: "渠道看板",
     dsl: [
-      'root = Root([chart, table])',
+      "root = Root([chart, table])",
       'chart = AnalyticsChart("bar", "t", "s", "channel", [{"channel":"A","deals":1},{"channel":"B","deals":2}], [])',
       'table = DataTable("明细", [], [{"channel":"A","deals":1},{"channel":"B","deals":2}])',
     ].join("\n"),
@@ -198,7 +198,12 @@ describe("refreshDashboard 刷新成功", () => {
   it("tool 重放：payload JSON 解析出 tool/args 传给 callTool", async () => {
     const callTool = vi.fn(async () => mcpResult([{ name: "r1", value: 9 }]));
     const gateway = makeGateway({ sources: ["gl1"], callTool });
-    const q = { id: "q_aabbccdd", sourceId: "gl1", kind: "tool" as const, payload: '{"tool":"list_projects","args":{"membership":true}}' };
+    const q = {
+      id: "q_aabbccdd",
+      sourceId: "gl1",
+      kind: "tool" as const,
+      payload: '{"tool":"list_projects","args":{"membership":true}}',
+    };
     const record = seedRecord({
       dsl: 'root = Root([t])\nt = DataTable("x", [], [{"name":"r1","value":0}])',
       queries: [q],
@@ -208,9 +213,7 @@ describe("refreshDashboard 刷新成功", () => {
     const verdict = await refreshDashboard(record, gateway);
     expect(verdict.ok && verdict.stale).toEqual([]);
     expect(callTool).toHaveBeenCalledWith("list_projects", { membership: true });
-    expect(verdict.ok && (await parseDataAt(verdict.dsl, "t"))).toEqual([
-      { name: "r1", value: 9 },
-    ]);
+    expect(verdict.ok && (await parseDataAt(verdict.dsl, "t"))).toEqual([{ name: "r1", value: 9 }]);
   });
 
   it("tool 白名单（安全边界）：写语义工具拒绝重放且不触达源，组件 stale", async () => {
@@ -240,9 +243,7 @@ describe("refreshDashboard 刷新成功", () => {
       const verdict = await refreshDashboard(record, gateway);
       expect(verdict).toMatchObject({ ok: false, reason: "replay-failed" });
       expect(callTool).not.toHaveBeenCalled(); // 白名单层拦截，未触达源
-      expect(warnSpy).toHaveBeenCalledWith(
-        expect.stringContaining("不在只读白名单")
-      );
+      expect(warnSpy).toHaveBeenCalledWith(expect.stringContaining("不在只读白名单"));
     } finally {
       warnSpy.mockRestore();
     }
@@ -289,10 +290,7 @@ describe("refreshDashboard 刷新成功", () => {
         expect(verdict.error).toContain("重新分析");
       }
       // 失败逐条留痕（不再静默吞掉基础设施错误）
-      expect(warnSpy).toHaveBeenCalledWith(
-        expect.stringContaining("重放失败"),
-        expect.anything()
-      );
+      expect(warnSpy).toHaveBeenCalledWith(expect.stringContaining("重放失败"), expect.anything());
     } finally {
       warnSpy.mockRestore();
     }
@@ -303,10 +301,13 @@ describe("refreshDashboard 降级语义", () => {
   it("单查询失败：该查询绑定组件 stale 保留旧数据，其余组件正常刷新", async () => {
     const callTool = vi.fn(async (_name: string, args: { sql?: string }) => {
       if (args.sql?.includes("FROM deals")) {
-        throw new Error("column \"channel\" does not exist"); // schema 漂移
+        throw new Error('column "channel" does not exist'); // schema 漂移
       }
       return mcpResult({
-        rows: [{ channel: "A", deals: 11 }, { channel: "B", deals: 22 }],
+        rows: [
+          { channel: "A", deals: 11 },
+          { channel: "B", deals: 22 },
+        ],
       });
     });
     const gateway = makeGateway({ callTool });
@@ -346,7 +347,7 @@ describe("refreshDashboard 降级语义", () => {
     const qOk = { ...QUERY_SQL, id: "q_44444444", payload: "SELECT 1" };
     const verdictPartial = await refreshDashboard(
       seedRecord({ queries: [q, qOk], bindings: { chart: q.id, table: qOk.id } }),
-      gateway
+      gateway,
     );
     expect(verdictPartial.ok && verdictPartial.stale).toEqual(["chart"]);
   });
@@ -365,8 +366,15 @@ describe("refreshDashboard 降级语义", () => {
     const disabled = await refreshDashboard(
       record,
       Object.assign({}, gateway, {
-        get: (id: string) => ({ id, name: id, kind: "db" as const, dbType: "postgres" as const, connectionString: "x", enabled: false }),
-      })
+        get: (id: string) => ({
+          id,
+          name: id,
+          kind: "db" as const,
+          dbType: "postgres" as const,
+          connectionString: "x",
+          enabled: false,
+        }),
+      }),
     );
     expect(disabled).toMatchObject({ ok: false, reason: "source-unavailable" });
   });

@@ -2,27 +2,13 @@ import path from "node:path";
 import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
 import { z } from "zod";
 import { zodTool } from "@ginkgolab/harness-core";
-import {
-  toolFailure,
-  type AppServerContext,
-  type AppWorkspaceContext,
-} from "@ginkgolab/app-sdk";
-import {
-  createSandboxTools,
-  permissionForMode,
-} from "@ginkgolab/sandbox";
+import { toolFailure, type AppServerContext, type AppWorkspaceContext } from "@ginkgolab/app-sdk";
+import { createSandboxTools, permissionForMode } from "@ginkgolab/sandbox";
 import { parseCheckErrorCount, runHyperframes } from "../cliBridge";
 import { buildSemanticLabels, listProjectDirs } from "./artifacts";
-import {
-  getRenderStatus,
-  releaseRenderResources,
-  startRenderJob,
-} from "./renderJobs";
+import { getRenderStatus, releaseRenderResources, startRenderJob } from "./renderJobs";
 import { clearSessionEnvCache } from "../cliBridge";
-import {
-  ensurePreviewLink,
-  releasePreviewResources,
-} from "./previewSession";
+import { ensurePreviewLink, releasePreviewResources } from "./previewSession";
 import { registerProject, RegistryError } from "./projectRegistry";
 import { listCacheSnapshotPngs, syncSnapshotFiles } from "./snapshotSync";
 
@@ -40,19 +26,14 @@ import { listCacheSnapshotPngs, syncSnapshotFiles } from "./snapshotSync";
 
 /** 工作区根目录（仅作 ctx.workspace 缺失时的兜底，app-general/ppt 同款环境变量契约） */
 function resolveWorkspaceRoot(appDir: string): string {
-  const explicit =
-    process.env.GINKGO_HOME?.trim() || process.env.GINKGO_DATA_DIR?.trim();
-  if (explicit)
-    return path.join(path.resolve(explicit), "data", "workspaces", appDir);
+  const explicit = process.env.GINKGO_HOME?.trim() || process.env.GINKGO_DATA_DIR?.trim();
+  if (explicit) return path.join(path.resolve(explicit), "data", "workspaces", appDir);
   const resolved = process.env.GINKGO_RESOLVED_HOME?.trim();
-  if (resolved)
-    return path.join(path.resolve(resolved), "data", "workspaces", appDir);
+  if (resolved) return path.join(path.resolve(resolved), "data", "workspaces", appDir);
   return path.join(process.cwd(), "data", "workspaces", appDir);
 }
 
-export function resolveSandboxDir(
-  ctx: AppServerContext | AppWorkspaceContext
-): string {
+export function resolveSandboxDir(ctx: AppServerContext | AppWorkspaceContext): string {
   const ws = (ctx as AppServerContext).workspace?.sandboxDir;
   if (ws) return ws;
   // 动作网关形态（AppActionContext）：宿主已归一化的会话工作区根目录
@@ -132,10 +113,7 @@ function buildVideoCheckTool(sandboxDir: string) {
         // check 有 violations 时 CLI 以非零码退出且 stdout 仍带 JSON：透传给模型修
         const e = err as { stdout?: string; message?: string };
         if (e?.stdout) return { ok: false, cwd: undefined, output: e.stdout };
-        return toolFailure(
-          "video_check",
-          e?.message ?? String(err)
-        );
+        return toolFailure("video_check", e?.message ?? String(err));
       }
     },
   });
@@ -170,10 +148,7 @@ function buildVideoTimelineTool(sandboxDir: string) {
         return { ok: true, cwd, labels, output: r.stdout };
       } catch (err: unknown) {
         if (err instanceof Error && err.name === "AbortError") throw err;
-        return toolFailure(
-          "video_timeline",
-          err instanceof Error ? err.message : String(err)
-        );
+        return toolFailure("video_timeline", err instanceof Error ? err.message : String(err));
       }
     },
   });
@@ -181,7 +156,10 @@ function buildVideoTimelineTool(sandboxDir: string) {
 
 // ---------- 确定性关键帧采样（timeline JSON → 采样时刻） ----------
 
-interface TimelineWindow { start: number; end: number }
+interface TimelineWindow {
+  start: number;
+  end: number;
+}
 
 /** 服务端 timeline JSON 深遍历：收集带数值起止的 clip 窗口（结构与客户端解析同约定） */
 export function extractWindows(output: string): TimelineWindow[] {
@@ -212,10 +190,7 @@ export function extractWindows(output: string): TimelineWindow[] {
  * 确定性采样：每个 clip 取中点与 0.618 黄金点，全片排序后按 0.4s 最小间隔
  * 去重，均匀截断到 max。同一输入永远得到同一组时刻（渲染契约同源的确定性）。
  */
-export function sampleKeyframeTimes(
-  windows: readonly TimelineWindow[],
-  max = 12
-): number[] {
+export function sampleKeyframeTimes(windows: readonly TimelineWindow[], max = 12): number[] {
   const raw: number[] = [];
   for (const w of windows) {
     raw.push((w.start + w.end) / 2);
@@ -266,11 +241,8 @@ function buildVideoSnapshotTool(sandboxDir: string, sessionId: string) {
     inputSchema: z.object({
       at: z.number().optional().describe("采样时刻（秒），缺省 0"),
       composition: z.string().optional().describe("限定子合成 id"),
-      range: z.string().optional().describe("采样区间，如 \"1.0-2.0\""),
-      project: z
-        .string()
-        .optional()
-        .describe("工程在沙箱内的相对路径；缺省自动定位唯一/最新工程"),
+      range: z.string().optional().describe('采样区间，如 "1.0-2.0"'),
+      project: z.string().optional().describe("工程在沙箱内的相对路径；缺省自动定位唯一/最新工程"),
     }),
     execute: async ({ at, composition, range, project }) => {
       try {
@@ -298,7 +270,7 @@ function buildVideoSnapshotTool(sandboxDir: string, sessionId: string) {
               sessionId,
               filePath: p,
               raw: "true",
-            })}`
+            })}`,
         );
         return {
           ok: true,
@@ -310,10 +282,7 @@ function buildVideoSnapshotTool(sandboxDir: string, sessionId: string) {
         };
       } catch (err: unknown) {
         if (err instanceof Error && err.name === "AbortError") throw err;
-        return toolFailure(
-          "video_snapshot",
-          err instanceof Error ? err.message : String(err)
-        );
+        return toolFailure("video_snapshot", err instanceof Error ? err.message : String(err));
       }
     },
   });
@@ -344,9 +313,7 @@ export interface VideoStageReport {
 
 function countFilesIn(dir: string, ext: ".html" | ".png" | ".mp4"): number {
   try {
-    return readdirSync(dir, { withFileTypes: true }).filter(
-      (f) => f.isFile() && f.name.endsWith(ext)
-    ).length;
+    return readdirSync(dir, { withFileTypes: true }).filter((f) => f.isFile() && f.name.endsWith(ext)).length;
   } catch {
     return 0;
   }
@@ -378,7 +345,13 @@ function readLatestLintErrorCount(projectDir: string): number | null {
 export function deriveVideoStage(sandboxDir: string): VideoStageReport {
   const projects = listProjectDirs(sandboxDir);
   const base = {
-    facts: { project: false, compositions: 0, storyboardFrames: 0, renders: 0, lintErrorCount: null as number | null },
+    facts: {
+      project: false,
+      compositions: 0,
+      storyboardFrames: 0,
+      renders: 0,
+      lintErrorCount: null as number | null,
+    },
     blockers: [] as string[],
   };
   if (projects.length === 0) {
@@ -398,7 +371,13 @@ export function deriveVideoStage(sandboxDir: string): VideoStageReport {
   const lintErrorCount = readLatestLintErrorCount(projectDir);
 
   const stage: VideoStage =
-    renders > 0 ? "rendered" : storyboardFrames > 0 ? "storyboarded" : compositions > 0 ? "built" : "styleframe";
+    renders > 0
+      ? "rendered"
+      : storyboardFrames > 0
+        ? "storyboarded"
+        : compositions > 0
+          ? "built"
+          : "styleframe";
 
   const blockers: string[] = [];
   if (lintErrorCount != null && lintErrorCount > 0) {
@@ -445,7 +424,7 @@ const FRESHNESS_SKIP = new Set(["storyboard", "renders", ".hyperframes", "node_m
 function countStoryboardFrames(projectDir: string): number {
   try {
     return readdirSync(path.join(projectDir, "storyboard"), { withFileTypes: true }).filter(
-      (f) => f.isFile() && f.name.endsWith(".png")
+      (f) => f.isFile() && f.name.endsWith(".png"),
     ).length;
   } catch {
     return 0;
@@ -506,7 +485,7 @@ function newestSourceMtime(projectDir: string): number {
 /** 从 check --json 输出解析 lint error 数（不可解析返回 null） */
 async function lintPreFlight(
   cwd: string,
-  sessionId: string
+  sessionId: string,
 ): Promise<{ ok: boolean; errorCount?: number; summary: string }> {
   try {
     const r = await runHyperframes(["check", "--json"], { cwd, timeoutMs: 180_000, sessionId });
@@ -546,10 +525,7 @@ function buildVideoRenderTool(sessionId: string, sandboxDir: string) {
       "重新 strip 刷新并请用户再次确认）。用户明确表示跳过关键帧确认时，" +
       "传 skipStoryboard=true 并在回复中说明。完成后回报 renders/ 下的产物路径与时长。",
     inputSchema: z.object({
-      project: z
-        .string()
-        .optional()
-        .describe("工程在沙箱内的相对路径；缺省自动定位唯一/最新工程"),
+      project: z.string().optional().describe("工程在沙箱内的相对路径；缺省自动定位唯一/最新工程"),
       skipStoryboard: z
         .boolean()
         .optional()
@@ -563,7 +539,7 @@ function buildVideoRenderTool(sessionId: string, sandboxDir: string) {
         if (!lint.ok) {
           return toolFailure(
             "video_render",
-            `渲染前置校验未通过：${lint.summary}。请先运行 video_check 修掉全部 error 再渲染。`
+            `渲染前置校验未通过：${lint.summary}。请先运行 video_check 修掉全部 error 再渲染。`,
           );
         }
         // 硬门禁二（产物事实）：关键帧故事板已产出——它是用户确认渲染的依据，
@@ -575,7 +551,7 @@ function buildVideoRenderTool(sessionId: string, sandboxDir: string) {
             return toolFailure(
               "video_render",
               "渲染前置校验未通过：工程 storyboard/ 下还没有关键帧。请先 video_snapshot_strip 出故事板，" +
-                "把关键帧作为附图请用户确认后再渲染；用户明确表示不需要关键帧确认时，可传 skipStoryboard=true 跳过本门禁。"
+                "把关键帧作为附图请用户确认后再渲染；用户明确表示不需要关键帧确认时，可传 skipStoryboard=true 跳过本门禁。",
             );
           }
           // 硬门禁三（新鲜度）：出帧之后工程源文件有过修改 = 用户手里的确认物已过期，
@@ -587,7 +563,7 @@ function buildVideoRenderTool(sessionId: string, sandboxDir: string) {
               "video_render",
               "渲染前置校验未通过：关键帧已过期——storyboard/ 出帧之后工程源文件（.html/.css）有过修改，" +
                 "用户确认的是旧画面。请重新 video_snapshot_strip 刷新故事板并请用户再次确认；" +
-                "用户明确表示无需重新确认时，可传 skipStoryboard=true 跳过本门禁。"
+                "用户明确表示无需重新确认时，可传 skipStoryboard=true 跳过本门禁。",
             );
           }
         }
@@ -600,10 +576,7 @@ function buildVideoRenderTool(sessionId: string, sandboxDir: string) {
             : "渲染已后台启动。用 video_render_status 轮询状态（status=done 后产物在 renders/ 目录）。",
         };
       } catch (err: unknown) {
-        return toolFailure(
-          "video_render",
-          err instanceof Error ? err.message : String(err)
-        );
+        return toolFailure("video_render", err instanceof Error ? err.message : String(err));
       }
     },
   });
@@ -617,10 +590,7 @@ function buildVideoSnapshotStripTool(sandboxDir: string, sessionId: string) {
       "（工作台故事板 Tab 自动同步）。**必须 video_check 全绿后调用**——每场景至少一帧，" +
       "无需逐个指定 --at。maxFrames 缺省 12。",
     inputSchema: z.object({
-      maxFrames: z
-        .number()
-        .optional()
-        .describe("关键帧数量上限（缺省 12，最少 3）"),
+      maxFrames: z.number().optional().describe("关键帧数量上限（缺省 12，最少 3）"),
       project: z.string().optional().describe("工程相对路径；缺省自动定位"),
     }),
     execute: async ({ maxFrames, project }) => {
@@ -639,7 +609,7 @@ function buildVideoSnapshotStripTool(sandboxDir: string, sessionId: string) {
         if (times.length === 0) {
           return toolFailure(
             "video_snapshot_strip",
-            "timeline 中既没有 clip 窗口也没有总时长——先搭建场景或补全根元素 data-duration"
+            "timeline 中既没有 clip 窗口也没有总时长——先搭建场景或补全根元素 data-duration",
           );
         }
         const before = new Set(listCacheSnapshotPngs(cwd));
@@ -659,7 +629,7 @@ function buildVideoSnapshotStripTool(sandboxDir: string, sessionId: string) {
               sessionId,
               filePath: p,
               raw: "true",
-            })}`
+            })}`,
         );
         return {
           ok: true,
@@ -671,10 +641,7 @@ function buildVideoSnapshotStripTool(sandboxDir: string, sessionId: string) {
         };
       } catch (err: unknown) {
         if (err instanceof Error && err.name === "AbortError") throw err;
-        return toolFailure(
-          "video_snapshot_strip",
-          err instanceof Error ? err.message : String(err)
-        );
+        return toolFailure("video_snapshot_strip", err instanceof Error ? err.message : String(err));
       }
     },
   });
@@ -687,10 +654,7 @@ function buildVideoPreviewLinkTool(sessionId: string, sandboxDir: string) {
       "启动 HyperFrames 后台预览服务并返回可交互预览链接（L4 活预览；以 --no-open 启动，不会自动弹出浏览器）：用户在工作台点击链接于独立窗口打开 Studio（跨源嵌入受其安全策略限制，不走 iframe），实时拖动播放、直接编辑工程。" +
       "方案确认后、正式渲染前使用——比关键帧故事板更直观。预览服务会话内持续存活，重复调用返回同一链接。",
     inputSchema: z.object({
-      project: z
-        .string()
-        .optional()
-        .describe("工程在沙箱内的相对路径；缺省自动定位唯一/最新工程"),
+      project: z.string().optional().describe("工程在沙箱内的相对路径；缺省自动定位唯一/最新工程"),
     }),
     execute: async ({ project }) => {
       try {
@@ -699,7 +663,7 @@ function buildVideoPreviewLinkTool(sessionId: string, sandboxDir: string) {
         if (!link) {
           return toolFailure(
             "video_preview_link",
-            "预览服务启动超时（30s 内未产出链接），请稍后重试或改用 video_snapshot"
+            "预览服务启动超时（30s 内未产出链接），请稍后重试或改用 video_snapshot",
           );
         }
         return {
@@ -710,10 +674,7 @@ function buildVideoPreviewLinkTool(sessionId: string, sandboxDir: string) {
         };
       } catch (err: unknown) {
         if (err instanceof Error && err.name === "AbortError") throw err;
-        return toolFailure(
-          "video_preview_link",
-          err instanceof Error ? err.message : String(err)
-        );
+        return toolFailure("video_preview_link", err instanceof Error ? err.message : String(err));
       }
     },
   });
@@ -735,13 +696,15 @@ export async function getVideoTools(ctx: AppServerContext) {
   // 不装配即不宣称，编排层同时按
   // mutating 标记硬拦截，双保险）
   if (permission === "full") {
-    tools.video_register_project = markMutating(
-      buildVideoRegisterProjectTool(sandboxDir)
-    );
+    tools.video_register_project = markMutating(buildVideoRegisterProjectTool(sandboxDir));
     tools.video_snapshot = markMutating(buildVideoSnapshotTool(sandboxDir, ctx.sessionId ?? "default"));
-    tools.video_snapshot_strip = markMutating(buildVideoSnapshotStripTool(sandboxDir, ctx.sessionId ?? "default"));
+    tools.video_snapshot_strip = markMutating(
+      buildVideoSnapshotStripTool(sandboxDir, ctx.sessionId ?? "default"),
+    );
     tools.video_render = markMutating(buildVideoRenderTool(ctx.sessionId ?? "default", sandboxDir));
-    tools.video_preview_link = markMutating(buildVideoPreviewLinkTool(ctx.sessionId ?? "default", sandboxDir));
+    tools.video_preview_link = markMutating(
+      buildVideoPreviewLinkTool(ctx.sessionId ?? "default", sandboxDir),
+    );
   }
   return tools;
 }
@@ -754,7 +717,7 @@ function buildVideoRegisterProjectTool(sandboxDir: string) {
       "**工程 index.html 落盘后必须调用一次**：project=沙箱内相对路径（如 intro-video），" +
       "title=作品语义名（如「产品介绍片」，工作台显示用），note=一句话备注（可选）。" +
       "多视频工作区每个工程都要登记；重复登记同一路径即更新标题与备注。\n" +
-      "登记时会自动把与 CLI 同版本的 GSAP 拷入工程 assets/gsap.min.js（已存在则不覆盖）——动画脚本直接 <script src=\"assets/gsap.min.js\"></script> 引用即可，禁止 CDN 引用或从其他目录搜罗 gsap 文件。",
+      '登记时会自动把与 CLI 同版本的 GSAP 拷入工程 assets/gsap.min.js（已存在则不覆盖）——动画脚本直接 <script src="assets/gsap.min.js"></script> 引用即可，禁止 CDN 引用或从其他目录搜罗 gsap 文件。',
     inputSchema: z.object({
       project: z.string().describe("工程在沙箱内的相对路径（含 index.html 的子目录）"),
       title: z.string().optional().describe("作品语义名（工作台显示；缺省目录名）"),

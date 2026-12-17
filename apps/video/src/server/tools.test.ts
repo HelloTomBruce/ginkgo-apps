@@ -27,7 +27,7 @@ describe("getVideoTools 权限档装配（plan 档写工具不注册）", () => 
         "request_build_permission",
         "video_check",
         "video_timeline",
-      ])
+      ]),
     );
     expect(tools.write_file).toBeUndefined();
     expect(tools.edit_file).toBeUndefined();

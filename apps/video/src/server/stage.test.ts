@@ -70,7 +70,7 @@ describe("deriveVideoStage（状态即产物）", () => {
     await fs.writeFile(path.join(p, "renders", "final.mp4"), "mp4");
     await fs.writeFile(
       path.join(p, ".hyperframes", "artifacts", "checks", "latest.json"),
-      JSON.stringify({ lint: { ok: false, errorCount: 3 } })
+      JSON.stringify({ lint: { ok: false, errorCount: 3 } }),
     );
     const r = deriveVideoStage(sandbox);
     expect(r.stage).toBe("rendered");

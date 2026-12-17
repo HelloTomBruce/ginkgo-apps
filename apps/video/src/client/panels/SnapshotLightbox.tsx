@@ -29,7 +29,7 @@ export function SnapshotLightbox({
       const clamped = Math.max(0, Math.min(snapshots.length - 1, next));
       if (clamped !== index) onNavigate(clamped);
     },
-    [index, onNavigate, snapshots.length]
+    [index, onNavigate, snapshots.length],
   );
 
   // 打开时支持 Esc 关闭与 ‹ › 键切换
@@ -64,7 +64,6 @@ export function SnapshotLightbox({
         className="relative flex flex-col items-center gap-3 max-w-full"
         onClick={(e) => e.stopPropagation()}
       >
-        {/* eslint-disable-next-line @next/next/no-img-element */}
         <img
           src={workspaceFileUrl(appId, sessionId, current.path)}
           alt={current.name}
@@ -78,10 +77,7 @@ export function SnapshotLightbox({
           }}
         />
         {/* 常暗面板语义：surface-inverse 恒暗，前景/悬停都走配对 token，亮暗双模一致 */}
-        <div
-          className="flex items-center gap-4 text-xs"
-          style={{ color: "rgba(250, 250, 250, 0.85)" }}
-        >
+        <div className="flex items-center gap-4 text-xs" style={{ color: "rgba(250, 250, 250, 0.85)" }}>
           <button
             type="button"
             onClick={() => go(index - 1)}

@@ -22,9 +22,10 @@ describe("hyperframes 依赖树解析", () => {
   it("能从应用包依赖树解析到 hyperframes CLI（版本不低于安全下限）", () => {
     const root = resolveHyperframesRoot();
     expect(root).toBeTruthy();
-    const pkg = JSON.parse(
-      fs.readFileSync(path.join(root!, "package.json"), "utf-8")
-    ) as { name?: string; version?: string };
+    const pkg = JSON.parse(fs.readFileSync(path.join(root!, "package.json"), "utf-8")) as {
+      name?: string;
+      version?: string;
+    };
     expect(pkg.name).toBe("hyperframes");
     expect(isVersionAtLeast(pkg.version ?? "0.0.0", HYPERFRAMES_FLOOR)).toBe(true);
     expect(resolveCliBin()).toBeTruthy();

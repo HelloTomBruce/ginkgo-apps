@@ -24,9 +24,7 @@ describe("ComponentCatalogModal 可视化组件查看（主从布局）", () => 
       expect(screen.getByText(group.category)).toBeInTheDocument();
     }
     const total = FLAT_NAMES.length;
-    expect(
-      screen.getByText(`${componentCatalog.length} 个分类 · ${total} 个组件`)
-    ).toBeInTheDocument();
+    expect(screen.getByText(`${componentCatalog.length} 个分类 · ${total} 个组件`)).toBeInTheDocument();
   });
 
   it("默认选中第一个带演示的组件并展示其实况预览", () => {
@@ -65,7 +63,19 @@ describe("ComponentCatalogModal 可视化组件查看（主从布局）", () => 
 
     fireEvent.click(screen.getByRole("button", { name: "SpecChart" }));
     expect(screen.getByText("11 种图表类型")).toBeInTheDocument();
-    for (const t of ["bar", "stacked-bar", "line", "area", "combo", "pie", "donut", "scatter", "gauge", "heatmap", "table"]) {
+    for (const t of [
+      "bar",
+      "stacked-bar",
+      "line",
+      "area",
+      "combo",
+      "pie",
+      "donut",
+      "scatter",
+      "gauge",
+      "heatmap",
+      "table",
+    ]) {
       expect(screen.getByText(t)).toBeInTheDocument();
     }
   });
@@ -86,10 +96,7 @@ describe("ComponentCatalogModal 可视化组件查看（主从布局）", () => 
     // 折叠「图表」组：组内组件按钮消失，分类头与计数仍在
     fireEvent.click(screen.getByRole("button", { name: /图表/ }));
     expect(screen.queryByRole("button", { name: "FunnelChart" })).toBeNull();
-    expect(screen.getByRole("button", { name: /图表/ })).toHaveAttribute(
-      "aria-expanded",
-      "false"
-    );
+    expect(screen.getByRole("button", { name: /图表/ })).toHaveAttribute("aria-expanded", "false");
 
     // 其他组不受影响
     expect(screen.getByRole("button", { name: "MetricCard" })).toBeInTheDocument();

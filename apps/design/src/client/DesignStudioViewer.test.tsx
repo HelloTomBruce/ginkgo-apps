@@ -58,7 +58,7 @@ describe("DesignStudioViewer", () => {
           };
         }
         return { ok: true, json: async () => ({}) };
-      })
+      }),
     );
   });
 
@@ -82,7 +82,7 @@ describe("DesignStudioViewer", () => {
     // 切到数据看板 Tab 触发 srcdoc iframe 渲染
     fireEvent.click(screen.getByRole("button", { name: /数据看板/ }));
 
-    const dashIframe = await screen.findByTitle(/Claude Data - 业务大盘/) as HTMLIFrameElement;
+    const dashIframe = (await screen.findByTitle(/Claude Data - 业务大盘/)) as HTMLIFrameElement;
     expect(dashIframe.getAttribute("sandbox")).not.toContain("allow-same-origin");
     expect(dashIframe.getAttribute("sandbox")).toContain("allow-scripts");
   });
@@ -105,9 +105,7 @@ describe("DesignStudioViewer", () => {
       hasCanvas: true,
       canvasTitle: "营销页面设计",
       boardCount: 1,
-      boardsDetail: [
-        { key: "Main.dc.html", title: "主页面", width: 880, height: 560 },
-      ],
+      boardsDetail: [{ key: "Main.dc.html", title: "主页面", width: 880, height: 560 }],
       hasDesignSystem: true,
       designSystem: { colors: { primary: "#38bdf8" } },
     };
@@ -125,8 +123,7 @@ describe("DesignStudioViewer", () => {
             return {
               ok: true,
               json: async () => ({
-                error:
-                  "project/design-system.json is missing or not a valid design system index",
+                error: "project/design-system.json is missing or not a valid design system index",
               }),
             };
           }
@@ -136,7 +133,7 @@ describe("DesignStudioViewer", () => {
           return { ok: true, json: async () => ({ files: [] }) };
         }
         return { ok: true, json: async () => ({ content: "" }) };
-      })
+      }),
     );
 
     render(<DesignStudioViewer sessionId="sess-viewer-test" appId="design" />);
@@ -148,9 +145,7 @@ describe("DesignStudioViewer", () => {
     fireEvent.click(startBtn);
 
     const alert = await screen.findByTestId("design-action-error");
-    expect(alert.textContent).toContain(
-      "not a valid design system index"
-    );
+    expect(alert.textContent).toContain("not a valid design system index");
   });
 
   it("支持切换到设计系统 Tab 并默认展示交互预览 iframe，支持切到体检与 Tokens", async () => {
@@ -160,7 +155,7 @@ describe("DesignStudioViewer", () => {
     fireEvent.click(dsTabBtn);
 
     // 默认展示交互预览 iframe
-    const dsIframe = await screen.findByTitle("Ginkgo Design System Preview") as HTMLIFrameElement;
+    const dsIframe = (await screen.findByTitle("Ginkgo Design System Preview")) as HTMLIFrameElement;
     expect(dsIframe).toBeInTheDocument();
     expect(dsIframe.src).toBe("http://127.0.0.1:4792/system/mock/");
 

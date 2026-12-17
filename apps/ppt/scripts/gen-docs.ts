@@ -23,7 +23,7 @@ const readmePath = path.join(here, "..", "README.md");
 const before = readFileSync(readmePath, "utf-8");
 if (!before.includes(LAYOUT_CONTRACT_BEGIN) || !before.includes(LAYOUT_CONTRACT_END)) {
   console.error(
-    `README 缺少标记对：\n  ${LAYOUT_CONTRACT_BEGIN}\n  ${LAYOUT_CONTRACT_END}\n请先在 README 中手工补上标记对再运行本脚本。`
+    `README 缺少标记对：\n  ${LAYOUT_CONTRACT_BEGIN}\n  ${LAYOUT_CONTRACT_END}\n请先在 README 中手工补上标记对再运行本脚本。`,
   );
   process.exit(1);
 }

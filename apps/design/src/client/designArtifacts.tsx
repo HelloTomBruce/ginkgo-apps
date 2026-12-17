@@ -1,12 +1,6 @@
 "use client";
 
-import {
-  Palette,
-  ShieldCheck,
-  FileCode,
-  Layers,
-  BarChart3,
-} from "lucide-react";
+import { Palette, ShieldCheck, FileCode, Layers, BarChart3 } from "lucide-react";
 
 export type DesignStudioTab = "canvas" | "data" | "system" | "files";
 
@@ -35,7 +29,7 @@ export function isDesignArtifact(filePath: string): boolean {
  * 将平铺文件列表组装为嵌套层级树，并进行目录在前、字母升序排序
  */
 export function buildFileTree(
-  items: Array<{ name: string; path: string; type?: string; size?: number; updatedAt?: number }>
+  items: Array<{ name: string; path: string; type?: string; size?: number; updatedAt?: number }>,
 ): FileTreeNode[] {
   const rootNodes: FileTreeNode[] = [];
   const nodeMap = new Map<string, FileTreeNode>();

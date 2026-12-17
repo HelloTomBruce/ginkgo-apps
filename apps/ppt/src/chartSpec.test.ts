@@ -1,10 +1,5 @@
 import { describe, it, expect } from "vitest";
-import {
-  validateSlideChart,
-  chartSeriesOf,
-  CHART_LAYOUT_TYPES,
-  type SlideChartSpec,
-} from "./chartSpec";
+import { validateSlideChart, chartSeriesOf, CHART_LAYOUT_TYPES, type SlideChartSpec } from "./chartSpec";
 
 /**
  * chart 布局逐类型校验：11 种类型的合法夹具全通过 + 关键非法形态给出可自修文案。
@@ -19,18 +14,60 @@ function errs(chart: SlideChartSpec): string[] {
 
 const VALID: SlideChartSpec[] = [
   { type: "bar", labels: ["A", "B"], values: [1, 2] },
-  { type: "bar", labels: ["A", "B"], series: [{ name: "2024", values: [1, 2] }, { name: "2025", values: [3, 4] }] },
-  { type: "stacked-bar", labels: ["A", "B"], series: [{ name: "线上", values: [1, 2] }, { name: "线下", values: [2, 1] }] },
+  {
+    type: "bar",
+    labels: ["A", "B"],
+    series: [
+      { name: "2024", values: [1, 2] },
+      { name: "2025", values: [3, 4] },
+    ],
+  },
+  {
+    type: "stacked-bar",
+    labels: ["A", "B"],
+    series: [
+      { name: "线上", values: [1, 2] },
+      { name: "线下", values: [2, 1] },
+    ],
+  },
   { type: "line", labels: ["A", "B"], values: [5, 3] },
   { type: "area", labels: ["A", "B", "C"], values: [1, 3, 2] },
-  { type: "combo", labels: ["A", "B", "C"], series: [{ name: "销量", values: [3, 5, 2] }, { name: "增速", values: [8, 6, 9] }] },
+  {
+    type: "combo",
+    labels: ["A", "B", "C"],
+    series: [
+      { name: "销量", values: [3, 5, 2] },
+      { name: "增速", values: [8, 6, 9] },
+    ],
+  },
   { type: "pie", labels: ["甲", "乙"], values: [60, 40] },
   { type: "donut", labels: ["甲", "乙"], values: [60, 40] },
-  { type: "scatter", points: [{ x: 1, y: 2 }, { x: 3, y: 5 }] },
+  {
+    type: "scatter",
+    points: [
+      { x: 1, y: 2 },
+      { x: 3, y: 5 },
+    ],
+  },
   { type: "gauge", value: 72 },
   { type: "gauge", value: 18, min: 10, max: 30 },
-  { type: "heatmap", rows: ["华东", "华南"], columns: ["Q1", "Q2"], matrix: [[1, 5], [3, 7]] },
-  { type: "table", tableColumns: ["项目", "状态"], tableRows: [["交付", "完成"], ["验收", "进行中"]] },
+  {
+    type: "heatmap",
+    rows: ["华东", "华南"],
+    columns: ["Q1", "Q2"],
+    matrix: [
+      [1, 5],
+      [3, 7],
+    ],
+  },
+  {
+    type: "table",
+    tableColumns: ["项目", "状态"],
+    tableRows: [
+      ["交付", "完成"],
+      ["验收", "进行中"],
+    ],
+  },
 ];
 
 describe("validateSlideChart 逐类型校验", () => {
@@ -59,7 +96,7 @@ describe("validateSlideChart 逐类型校验", () => {
         labels: ["A", "B"],
         values: [1, 2],
         series: [{ values: [1, 2] }, { values: [3, 4] }],
-      })[0]
+      })[0],
     ).toContain("以 series 为准，请移除冗余 values");
   });
 
@@ -68,7 +105,10 @@ describe("validateSlideChart 逐类型校验", () => {
     const e = errs({
       type: "stacked-bar",
       labels: ["A", "B"],
-      series: [{ name: "x", values: [1] }, { name: "y", values: [2, 3] }],
+      series: [
+        { name: "x", values: [1] },
+        { name: "y", values: [2, 3] },
+      ],
     });
     expect(e[0]).toContain("series 各序列必须与 labels 等长");
   });
@@ -77,7 +117,10 @@ describe("validateSlideChart 逐类型校验", () => {
     const e = errs({
       type: "stacked-bar",
       labels: ["A", "B"],
-      series: [{ name: "盈", values: [3, 5] }, { name: "亏", values: [-2, 1] }],
+      series: [
+        { name: "盈", values: [3, 5] },
+        { name: "亏", values: [-2, 1] },
+      ],
     });
     expect(e[0]).toContain("非负");
     expect(e[0]).toContain("改用 bar 多序列或 combo");
@@ -86,8 +129,11 @@ describe("validateSlideChart 逐类型校验", () => {
       errs({
         type: "stacked-bar",
         labels: ["A", "B"],
-        series: [{ name: "a", values: [3, 5] }, { name: "b", values: [2, 1] }],
-      })
+        series: [
+          { name: "a", values: [3, 5] },
+          { name: "b", values: [2, 1] },
+        ],
+      }),
     ).toEqual([]);
   });
 
@@ -103,15 +149,19 @@ describe("validateSlideChart 逐类型校验", () => {
   });
 
   it("combo：需恰好两个 series 且首柱次线", () => {
-    expect(errs({ type: "combo", labels: ["A"], series: [{ values: [1] }] })[0]).toContain(
-      "恰好两个 series"
-    );
+    expect(errs({ type: "combo", labels: ["A"], series: [{ values: [1] }] })[0]).toContain("恰好两个 series");
   });
 
   it("scatter：点位不足或非数值给字段级文案", () => {
     expect(errs({ type: "scatter", points: [{ x: 1, y: 2 }] })[0]).toContain("≥2 项");
     expect(
-      errs({ type: "scatter", points: [{ x: 1, y: 2 }, { x: Number.NaN, y: 3 }] })[0]
+      errs({
+        type: "scatter",
+        points: [
+          { x: 1, y: 2 },
+          { x: Number.NaN, y: 3 },
+        ],
+      })[0],
     ).toContain("有限数值");
   });
 
@@ -123,7 +173,7 @@ describe("validateSlideChart 逐类型校验", () => {
 
   it("heatmap：形状不匹配与行列超预算分别给文案", () => {
     expect(
-      errs({ type: "heatmap", rows: ["华东", "华南"], columns: ["Q1", "Q2"], matrix: [[1, 5]] })[0]
+      errs({ type: "heatmap", rows: ["华东", "华南"], columns: ["Q1", "Q2"], matrix: [[1, 5]] })[0],
     ).toContain("rows×columns 形状");
     expect(
       errs({
@@ -131,16 +181,16 @@ describe("validateSlideChart 逐类型校验", () => {
         rows: Array.from({ length: 13 }, (_v, i) => `r${i}`),
         columns: ["Q1"],
         matrix: Array.from({ length: 13 }, () => [1]),
-      })[0]
+      })[0],
     ).toContain("行列数超出预算");
   });
 
   it("table：行数超限与列数不齐给文案", () => {
     expect(errs({ type: "table", tableColumns: ["A"], tableRows: [] })[0]).toContain(
-      "tableRows 每行须为与 tableColumns 等长的字符串数组（1-12 行）"
+      "tableRows 每行须为与 tableColumns 等长的字符串数组（1-12 行）",
     );
-    expect(
-      errs({ type: "table", tableColumns: ["A", "B"], tableRows: [["只有一格"]] })[0]
-    ).toContain("1-12 行");
+    expect(errs({ type: "table", tableColumns: ["A", "B"], tableRows: [["只有一格"]] })[0]).toContain(
+      "1-12 行",
+    );
   });
 });

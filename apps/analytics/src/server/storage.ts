@@ -13,8 +13,7 @@ import path from "node:path";
  * 模块加载期固化路径会重新引入「宿主搬到新根、包内仍写 cwd」的分裂存储。
  */
 export function resolveAnalyticsStorageRoot(): string {
-  const explicit =
-    process.env.GINKGO_HOME?.trim() || process.env.GINKGO_DATA_DIR?.trim();
+  const explicit = process.env.GINKGO_HOME?.trim() || process.env.GINKGO_DATA_DIR?.trim();
   if (explicit) return path.resolve(explicit);
 
   const resolved = process.env.GINKGO_RESOLVED_HOME?.trim();

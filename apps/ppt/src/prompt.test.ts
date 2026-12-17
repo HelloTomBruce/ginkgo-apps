@@ -3,10 +3,7 @@ import type { AppServerContext } from "@ginkgolab/app-sdk";
 import { buildPptSystemPrompt } from "./prompt";
 import { SLIDE_LAYOUTS } from "./pptSpec";
 
-function ctxOf(
-  mode: AppServerContext["mode"],
-  confirm?: boolean
-): AppServerContext {
+function ctxOf(mode: AppServerContext["mode"], confirm?: boolean): AppServerContext {
   return {
     appId: "ppt",
     sessionId: "test-sess-ppt-2",

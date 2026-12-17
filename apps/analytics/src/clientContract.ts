@@ -23,8 +23,8 @@ export const analyticsClientData: Pick<
   | "sidebarTabs"
   | "dashboardToolbar"
   | "messageExtensions"
-
-  | "messages"> = {
+  | "messages"
+> = {
   welcomeMessage:
     "你好！我是智能数据分析师。我可以连接你的数据库与数据源，通过自然语言生成指标看板、归因漏斗与业务复盘报告。请问你想分析什么？",
   defaultSessionTitle: "营销获客与商业分析会话",
@@ -42,8 +42,7 @@ export const analyticsClientData: Pick<
       workspaceTitle: "Analytics Canvas",
       sidebarTabs: { dashboards: "Dashboards", presets: "Presets" },
       presetQueries: {
-        "explore-metrics":
-          "Analyze core business metrics and anomaly fluctuations over the last 30 days",
+        "explore-metrics": "Analyze core business metrics and anomaly fluctuations over the last 30 days",
         "channel-funnel": "Review acquisition cost and conversion funnel by channel",
         "delivery-load": "Analyze iteration delivery progress and team load distribution",
       },
@@ -70,8 +69,7 @@ export const analyticsClientData: Pick<
     planConfirm: {
       patterns: ["请确认以下分析方案", "澄清点说明", "分析思路确认"],
       label: "按此思路开始分析",
-      actionPrompt:
-        "请按上述已确认的分析思路开始执行，产出完整的分析报告与看板。",
+      actionPrompt: "请按上述已确认的分析思路开始执行，产出完整的分析报告与看板。",
     },
     completion: {
       title: "数据取数与分析计算已全部完成",

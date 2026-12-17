@@ -8,9 +8,7 @@ export function CheckPanel({ check, loading }: { check: string; loading: boolean
   if (!parsed) {
     return (
       <pre className="whitespace-pre-wrap font-mono text-11 text-foreground m-0">
-        {loading
-          ? "正在执行工程检查（hyperframes check，首次较慢）…"
-          : check || "（点开本 Tab 加载）"}
+        {loading ? "正在执行工程检查（hyperframes check，首次较慢）…" : check || "（点开本 Tab 加载）"}
       </pre>
     );
   }

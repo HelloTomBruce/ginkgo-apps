@@ -15,16 +15,14 @@
 export const SHARP_UNAVAILABLE_HINT =
   "请在有完整平台依赖的环境重跑（或改用 SVG/HTML 直接交付：HTML 导出不依赖 sharp）。";
 
-export async function loadSharp(): Promise<
-  typeof import("sharp").default
-> {
+export async function loadSharp(): Promise<typeof import("sharp").default> {
   try {
     return (await import("sharp")).default;
   } catch (err: unknown) {
     throw new Error(
       `sharp（图像光栅化）在当前安装态不可用：${
         err instanceof Error ? err.message : String(err)
-      }。${SHARP_UNAVAILABLE_HINT}`
+      }。${SHARP_UNAVAILABLE_HINT}`,
     );
   }
 }

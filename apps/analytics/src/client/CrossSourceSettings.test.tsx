@@ -123,13 +123,16 @@ describe("CrossSourceSettings 跨源映射分区", () => {
 
     await waitFor(() => expect(screen.queryByLabelText("项目标识")).toBeNull());
     expect(lastPutBody()).toEqual({
-      mappings: [MAPPING, {
-        projectSource: "zentao-cli",
-        project: "43",
-        projectName: "结算中心",
-        repoSource: "gitlab",
-        repo: "backend/checkout",
-      }],
+      mappings: [
+        MAPPING,
+        {
+          projectSource: "zentao-cli",
+          project: "43",
+          projectName: "结算中心",
+          repoSource: "gitlab",
+          repo: "backend/checkout",
+        },
+      ],
     });
     expect(screen.getByText("backend/checkout")).toBeInTheDocument();
     expect(screen.getByText("结算中心")).toBeInTheDocument();
@@ -169,9 +172,7 @@ describe("CrossSourceSettings 跨源映射分区", () => {
     putFailure = {
       status: 400,
       body: {
-        errors: [
-          "第 2 条映射：项目 42（源 zentao-cli）重复映射，同一项目只能对应一个仓库",
-        ],
+        errors: ["第 2 条映射：项目 42（源 zentao-cli）重复映射，同一项目只能对应一个仓库"],
       },
     };
     renderSection();
@@ -180,9 +181,7 @@ describe("CrossSourceSettings 跨源映射分区", () => {
     fillCreateForm();
     fireEvent.click(screen.getByRole("button", { name: "保存" }));
 
-    expect(
-      await screen.findByText(/重复映射，同一项目只能对应一个仓库/)
-    ).toBeInTheDocument();
+    expect(await screen.findByText(/重复映射，同一项目只能对应一个仓库/)).toBeInTheDocument();
     expect(screen.getByLabelText("项目标识")).toBeInTheDocument();
     // 清单未被改动
     expect(screen.getAllByText("backend/trading-platform")).toHaveLength(1);

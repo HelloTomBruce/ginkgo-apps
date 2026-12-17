@@ -3,10 +3,12 @@ import { render, screen, waitFor } from "@testing-library/react";
 import { PptWorkspace } from "./PptWorkspace";
 
 /** 按请求路由 mock：POST deck_status / GET /api/workspace 文件内容 */
-function stubFetch(routes: Array<{
-  match: (url: string, init?: RequestInit) => boolean;
-  body: unknown;
-}>) {
+function stubFetch(
+  routes: Array<{
+    match: (url: string, init?: RequestInit) => boolean;
+    body: unknown;
+  }>,
+) {
   const fetchMock = vi.fn(async (input: RequestInfo | URL, init?: RequestInit) => {
     const url = String(input);
     const route = routes.find((r) => r.match(url, init));
@@ -53,13 +55,11 @@ describe("PptWorkspace 幻灯片产物工作台", () => {
     stubFetch([
       {
         match: (url, init) =>
-          url.includes("/api/apps/ppt/action") &&
-          String(init?.body ?? "").includes("deck_status"),
+          url.includes("/api/apps/ppt/action") && String(init?.body ?? "").includes("deck_status"),
         body: deckPayload,
       },
       {
-        match: (url) =>
-          url.includes("/api/workspace") && url.includes("launch-2026.html"),
+        match: (url) => url.includes("/api/workspace") && url.includes("launch-2026.html"),
         body: { content: "<!doctype html><html><body>deck-html</body></html>" },
       },
     ]);
@@ -80,8 +80,7 @@ describe("PptWorkspace 幻灯片产物工作台", () => {
     stubFetch([
       {
         match: (url, init) =>
-          url.includes("/api/apps/ppt/action") &&
-          String(init?.body ?? "").includes("deck_status"),
+          url.includes("/api/apps/ppt/action") && String(init?.body ?? "").includes("deck_status"),
         body: {
           decksDir: "decks",
           total: 1,
@@ -109,8 +108,7 @@ describe("PptWorkspace 幻灯片产物工作台", () => {
     stubFetch([
       {
         match: (url, init) =>
-          url.includes("/api/apps/ppt/action") &&
-          String(init?.body ?? "").includes("deck_status"),
+          url.includes("/api/apps/ppt/action") && String(init?.body ?? "").includes("deck_status"),
         body: {
           decksDir: "decks",
           total: 1,
@@ -139,9 +137,7 @@ describe("PptWorkspace 幻灯片产物工作台", () => {
       createObjectURL,
       revokeObjectURL,
     });
-    const clickSpy = vi
-      .spyOn(HTMLAnchorElement.prototype, "click")
-      .mockImplementation(() => {});
+    const clickSpy = vi.spyOn(HTMLAnchorElement.prototype, "click").mockImplementation(() => {});
 
     const customRequest = vi.fn(async (input: string) => {
       if (input.includes("/api/apps/ppt/action")) {
@@ -163,13 +159,7 @@ describe("PptWorkspace 幻灯片产物工作台", () => {
     });
 
     render(
-      <PptWorkspace
-        data={null}
-        onClose={() => {}}
-        sessionId="s1"
-        appId="ppt"
-        request={customRequest}
-      />
+      <PptWorkspace data={null} onClose={() => {}} sessionId="s1" appId="ppt" request={customRequest} />,
     );
 
     const downloadBtn = await screen.findByRole("button", { name: "下载 .pptx" });
@@ -177,9 +167,9 @@ describe("PptWorkspace 幻灯片产物工作台", () => {
 
     await waitFor(() => {
       expect(
-        customRequest.mock.calls.some(([url]) =>
-          String(url).includes("launch-2026.pptx") && String(url).includes("raw=true")
-        )
+        customRequest.mock.calls.some(
+          ([url]) => String(url).includes("launch-2026.pptx") && String(url).includes("raw=true"),
+        ),
       ).toBe(true);
       expect(clickSpy).toHaveBeenCalledTimes(1);
     });
@@ -196,13 +186,11 @@ describe("PptWorkspace 幻灯片产物工作台", () => {
     });
 
     const { rerender } = render(
-      <PptWorkspace data={null} onClose={() => {}} sessionId="s1" appId="ppt" request={req} />
+      <PptWorkspace data={null} onClose={() => {}} sessionId="s1" appId="ppt" request={req} />,
     );
     expect(await screen.findByText("launch-2026")).toBeTruthy();
 
-    rerender(
-      <PptWorkspace data={null} onClose={() => {}} sessionId="s2" appId="ppt" request={req} />
-    );
+    rerender(<PptWorkspace data={null} onClose={() => {}} sessionId="s2" appId="ppt" request={req} />);
     expect(await screen.findByText("幻灯片工作台就绪")).toBeTruthy();
     expect(screen.queryByText("launch-2026")).toBeNull();
   });
@@ -211,8 +199,7 @@ describe("PptWorkspace 幻灯片产物工作台", () => {
     stubFetch([
       {
         match: (url, init) =>
-          url.includes("/api/apps/ppt/action") &&
-          String(init?.body ?? "").includes("deck_status"),
+          url.includes("/api/apps/ppt/action") && String(init?.body ?? "").includes("deck_status"),
         body: {
           decksDir: "decks",
           total: 1,

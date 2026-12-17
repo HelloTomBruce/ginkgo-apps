@@ -1,10 +1,7 @@
 import { readdirSync, readFileSync, statSync, type Dirent } from "node:fs";
 import { join, relative } from "node:path";
 import { backfillCurrentRevisionSnapshots } from "./snapshotSync";
-import type {
-  AppArtifactItem,
-  AppWorkspaceContext,
-} from "@ginkgolab/app-sdk";
+import type { AppArtifactItem, AppWorkspaceContext } from "@ginkgolab/app-sdk";
 
 /**
  * 产物枚举：扫描会话沙箱内全部 HyperFrames 工程的 renders/*.mp4。
@@ -98,10 +95,7 @@ const SNAPSHOT_DIRS = ["storyboard", "snapshots"] as const;
  * 关键帧快照枚举：扫描各工程的 storyboard/*.png（兼容工程根与 snapshots/）。
  * 预览阶梯 L3 故事板的数据源——工作台「故事板」Tab 经 video_list_snapshots 消费。
  */
-function collectProjectSnapshots(
-  sandboxDir: string,
-  project: string
-): AppArtifactItem[] {
+function collectProjectSnapshots(sandboxDir: string, project: string): AppArtifactItem[] {
   const items: AppArtifactItem[] = [];
   for (const sub of SNAPSHOT_DIRS) {
     const dir = sub ? join(project, sub) : project;
@@ -172,8 +166,7 @@ export function buildSemanticLabels(projectDir: string): Record<string, string> 
       return;
     }
     const id =
-      /data-composition-id="([^"]+)"/.exec(text)?.[1] ??
-      /data-composition-id='([^']+)'/.exec(text)?.[1];
+      /data-composition-id="([^"]+)"/.exec(text)?.[1] ?? /data-composition-id='([^']+)'/.exec(text)?.[1];
     let headline = "";
     const varsRaw =
       /data-composition-variables='([^']+)'/.exec(text)?.[1] ??

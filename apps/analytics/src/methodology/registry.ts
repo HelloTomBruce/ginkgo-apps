@@ -50,12 +50,9 @@ function isCardShape(v: unknown): v is MethodCard {
  */
 export function validateCards(
   cards: readonly unknown[],
-  validComponentNames: ReadonlySet<string> | readonly string[]
+  validComponentNames: ReadonlySet<string> | readonly string[],
 ): { valid: MethodCard[]; skipped: CardValidationIssue[] } {
-  const names =
-    validComponentNames instanceof Set
-      ? validComponentNames
-      : new Set(validComponentNames);
+  const names = validComponentNames instanceof Set ? validComponentNames : new Set(validComponentNames);
   const valid: MethodCard[] = [];
   const skipped: CardValidationIssue[] = [];
   for (const raw of cards) {
@@ -85,7 +82,8 @@ export function filterCardShape(cards: unknown[]): { ok: MethodCard[]; skipped: 
   const skipped: CardValidationIssue[] = [];
   for (const c of cards) {
     if (isCardShape(c)) ok.push(c);
-    else skipped.push({ cardId: String((c as { id?: unknown })?.id ?? "<unknown>"), reason: "字段形态不完整" });
+    else
+      skipped.push({ cardId: String((c as { id?: unknown })?.id ?? "<unknown>"), reason: "字段形态不完整" });
   }
   return { ok, skipped };
 }

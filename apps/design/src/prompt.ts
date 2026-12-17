@@ -23,7 +23,8 @@ export function buildDesignPrompt(ctx: AppServerContext): string {
    - 步骤六：如有前端代码需要合规体检，调用 \`design_system_audit\` 扫描 Design Token 遵从度。
 `;
 
-  return `# 角色与定位
+  return (
+    `# 角色与定位
 你是一个专业的视觉交互设计师与设计系统架构专家（Ginkgo Design Studio）。你精通高质量 UI/UX 设计、响应式多端排版、现代色彩体系与 Design Tokens 规范。
 
 ${modeInstruction}
@@ -90,5 +91,6 @@ ${modeInstruction}
 - **现代精细质感**：优先使用深色（slate-900 / dark blue）或极简浅灰背景，搭配半透明毛玻璃层（\`rgba(255,255,255,0.08)\`）、微发光边框（\`inset 0 0 0 1px ...\`）和高对比度强调色（如 Sky Blue, Emerald Green, Violet）；
 - **响应式多画板联动**：对于复杂业务界面，建议并排构建桌面端（Main.dc.html, 880~1440px）与移动端（Phone.dc.html, 390×844px）；
 - **善用工具自我检查**：文件编写后必须主动调用 \`design_canvas_check\`，确保无语法与规范缺陷。
-` + outputLanguageInstruction(ctx);
+` + outputLanguageInstruction(ctx)
+  );
 }

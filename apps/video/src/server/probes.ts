@@ -36,11 +36,7 @@ export async function probeFfmpeg(timeoutMs = 3_000): Promise<{ ok: boolean; det
 export function probeBrowser(): { ok: boolean; detail: string } {
   const candidates =
     process.platform === "darwin"
-      ? [
-          "/Applications/Google Chrome.app",
-          "/Applications/Chromium.app",
-          "/Applications/Microsoft Edge.app",
-        ]
+      ? ["/Applications/Google Chrome.app", "/Applications/Chromium.app", "/Applications/Microsoft Edge.app"]
       : process.platform === "linux"
         ? [
             "/usr/bin/google-chrome",
@@ -52,8 +48,6 @@ export function probeBrowser(): { ok: boolean; detail: string } {
   const found = candidates.find((p) => existsSync(p));
   return {
     ok: Boolean(found) || process.platform === "win32",
-    detail: found
-      ? found
-      : "未发现本机浏览器，首次渲染将由 CLI 自动下载 Chrome for Testing",
+    detail: found ? found : "未发现本机浏览器，首次渲染将由 CLI 自动下载 Chrome for Testing",
   };
 }

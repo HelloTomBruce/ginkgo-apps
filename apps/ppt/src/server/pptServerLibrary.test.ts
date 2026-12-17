@@ -11,10 +11,8 @@ import { buildPptSystemPrompt } from "../prompt";
  */
 describe("ppt UiSpec 双面库一致性", () => {
   it("两面组件名集合一致（Root + SlideThumbnails）", () => {
-    const serverNames = (pptServerLibrary as unknown as { components: Record<string, unknown> })
-      .components;
-    const clientNames = (pptLibrary as unknown as { components: Record<string, unknown> })
-      .components;
+    const serverNames = (pptServerLibrary as unknown as { components: Record<string, unknown> }).components;
+    const clientNames = (pptLibrary as unknown as { components: Record<string, unknown> }).components;
     expect(Object.keys(serverNames).sort()).toEqual(Object.keys(clientNames).sort());
   });
 
@@ -33,9 +31,7 @@ describe("ppt UiSpec 双面库一致性", () => {
     const doc = renderComponentKitDocumentation(pptServerLibrary);
     expect(doc).toContain("SlideThumbnails");
     // 签名顺序 = props 声明顺序 = DSL 位置参数顺序
-    expect(doc).toMatch(
-      /SlideThumbnails\(canvas, typeScale, palette, slides, titles\?, scale\?, style\?\)/
-    );
+    expect(doc).toMatch(/SlideThumbnails\(canvas, typeScale, palette, slides, titles\?, scale\?, style\?\)/);
     // Root 在语法规则里单独解释，不应出现在 kit 文档中
     expect(doc).not.toMatch(/^- \*\*Root/m);
   });

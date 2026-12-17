@@ -9,7 +9,7 @@ const DSL =
 describe("pptLibrary 生产渲染路径（宿主 UiSpecRenderer 同款 Renderer）", () => {
   it("pptLibrary 下的 SlideThumbnails 真实渲染出版式画布", () => {
     const { getByText, getAllByRole } = render(
-      <Renderer library={pptLibrary} response={DSL} isStreaming={false} />
+      <Renderer library={pptLibrary} response={DSL} isStreaming={false} />,
     );
     expect(getByText("WorkBuddy")).toBeTruthy();
     expect(getByText("封面 cover")).toBeTruthy();

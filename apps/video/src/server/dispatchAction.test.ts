@@ -94,7 +94,7 @@ describe("dispatchVideoAction 动作网关", () => {
   async function startAndReady(
     sessionId: string,
     dir: string,
-    opts: { port: number; project?: string; alive?: boolean; failWith?: string }
+    opts: { port: number; project?: string; alive?: boolean; failWith?: string },
   ) {
     const startLen = children.length;
     const pending = dispatchVideoAction("video_preview_link", {}, makeCtx(sessionId, dir));
@@ -108,7 +108,7 @@ describe("dispatchVideoAction 动作网关", () => {
       headAlive.set(`http://localhost:${opts.port}/`, opts.alive ?? false);
       child.stdout.emit(
         "data",
-        `Preview ready at http://localhost:${opts.port}/#project/${opts.project ?? "intro-video"}\n`
+        `Preview ready at http://localhost:${opts.port}/#project/${opts.project ?? "intro-video"}\n`,
       );
       child.exitCode = 0;
       child.emit("exit", 0, null);
@@ -130,11 +130,9 @@ describe("dispatchVideoAction 动作网关", () => {
     const dir = await sandboxDirPromise;
     await startAndReady("sess-dispatch-a", dir, { port: 4173, alive: true });
     const before = spawnMock.mock.calls.length;
-    const second = (await dispatchVideoAction(
-      "video_preview_link",
-      {},
-      makeCtx("sess-dispatch-a", dir)
-    )) as { ok?: boolean };
+    const second = (await dispatchVideoAction("video_preview_link", {}, makeCtx("sess-dispatch-a", dir))) as {
+      ok?: boolean;
+    };
     expect(second.ok).toBe(true);
     expect(spawnMock.mock.calls.length).toBe(before); // 零新 spawn：复用存活实例
   });
@@ -165,7 +163,7 @@ describe("dispatchVideoAction 动作网关", () => {
     const running = (await dispatchVideoAction(
       "video_render_status",
       { jobId: job.id },
-      makeCtx("sess-dispatch-render", dir)
+      makeCtx("sess-dispatch-render", dir),
     )) as { status?: string };
     expect(running.status).toBe("running");
 
@@ -173,18 +171,18 @@ describe("dispatchVideoAction 动作网关", () => {
     const done = (await dispatchVideoAction(
       "video_render_status",
       { jobId: job.id },
-      makeCtx("sess-dispatch-render", dir)
+      makeCtx("sess-dispatch-render", dir),
     )) as { status?: string };
     expect(done.status).toBe("done");
   });
 
   it("未知动作：toolFailure 语义（success:false + isError）", async () => {
     const dir = await sandboxDirPromise;
-    const r = (await dispatchVideoAction(
-      "bogus_action",
-      {},
-      makeCtx("sess-dispatch-x", dir)
-    )) as { success?: boolean; isError?: boolean; error?: string };
+    const r = (await dispatchVideoAction("bogus_action", {}, makeCtx("sess-dispatch-x", dir))) as {
+      success?: boolean;
+      isError?: boolean;
+      error?: string;
+    };
     expect(r.success).toBe(false);
     expect(r.isError).toBe(true);
     expect(r.error).toContain("未知动作");
@@ -192,11 +190,10 @@ describe("dispatchVideoAction 动作网关", () => {
 
   it("video_list_projects：空沙箱返回空清单（ok:true）", async () => {
     const dir = await sandboxDirPromise;
-    const r = (await dispatchVideoAction(
-      "video_list_projects",
-      {},
-      makeCtx("sess-dispatch-empty", dir)
-    )) as { ok?: boolean; projects?: string[] };
+    const r = (await dispatchVideoAction("video_list_projects", {}, makeCtx("sess-dispatch-empty", dir))) as {
+      ok?: boolean;
+      projects?: string[];
+    };
     expect(r.ok).toBe(true);
     expect(r.projects).toEqual([]);
   });
@@ -209,7 +206,10 @@ async function makeTwoProjects(): Promise<string> {
   const dir = await fs.mkdtemp(path.join(os.tmpdir(), "app-video-multiproj-"));
   const html = (title: string) =>
     `<!doctype html><html data-composition-variables='[{"id":"headline","type":"string","label":"标题","default":"${title}"}]'><body><div data-composition-id="main"></div></body></html>`;
-  for (const [name, title] of [["proj-a", "工程甲"], ["proj-b", "工程乙"]] as const) {
+  for (const [name, title] of [
+    ["proj-a", "工程甲"],
+    ["proj-b", "工程乙"],
+  ] as const) {
     mkdirSync(path.join(dir, name, "renders"), { recursive: true });
     writeFileSync(path.join(dir, name, "index.html"), html(title));
     writeFileSync(path.join(dir, name, "renders", "clip.mp4"), "fake");
@@ -249,18 +249,17 @@ describe("工程选择器（payload.project 透传）", () => {
     const picked = (await dispatchVideoAction(
       "video_list_variables",
       { project: "proj-a" },
-      makeCtx("sess-multi", dir)
+      makeCtx("sess-multi", dir),
     )) as { ok?: boolean; project?: string; groups?: { vars: { default?: unknown }[] }[] };
     expect(picked.ok).toBe(true);
     expect(picked.project).toBe("proj-a");
     expect(picked.groups?.[0]?.vars?.[0]?.default).toBe("工程甲");
 
     // 缺省（自动）：b 的 mtime 更新 → 落在 proj-b
-    const auto = (await dispatchVideoAction(
-      "video_list_variables",
-      {},
-      makeCtx("sess-multi", dir)
-    )) as { project?: string; groups?: { vars: { default?: unknown }[] }[] };
+    const auto = (await dispatchVideoAction("video_list_variables", {}, makeCtx("sess-multi", dir))) as {
+      project?: string;
+      groups?: { vars: { default?: unknown }[] }[];
+    };
     expect(auto.project).toBe("proj-b");
     expect(auto.groups?.[0]?.vars?.[0]?.default).toBe("工程乙");
   });
@@ -269,7 +268,7 @@ describe("工程选择器（payload.project 透传）", () => {
     const r = (await dispatchVideoAction(
       "video_list_variables",
       { project: "../outside" },
-      makeCtx("sess-multi", dir)
+      makeCtx("sess-multi", dir),
     )) as { success?: boolean; isError?: boolean };
     expect(r.success).toBe(false);
     expect(r.isError).toBe(true);
@@ -279,17 +278,15 @@ describe("工程选择器（payload.project 透传）", () => {
     mkdirSync(path.join(dir, "proj-a", "storyboard"), { recursive: true });
     writeFileSync(path.join(dir, "proj-a", "storyboard", "frame.png"), "fake");
 
-    const all = (await dispatchVideoAction(
-      "video_list_renders",
-      {},
-      makeCtx("sess-multi", dir)
-    )) as { renders?: { path?: string }[] };
+    const all = (await dispatchVideoAction("video_list_renders", {}, makeCtx("sess-multi", dir))) as {
+      renders?: { path?: string }[];
+    };
     expect(all.renders).toHaveLength(2); // 不带 project：跨工程聚合（现行为）
 
     const filtered = (await dispatchVideoAction(
       "video_list_renders",
       { project: "proj-a" },
-      makeCtx("sess-multi", dir)
+      makeCtx("sess-multi", dir),
     )) as { renders?: { path?: string }[] };
     expect(filtered.renders).toHaveLength(1);
     expect(filtered.renders?.[0]?.path).toContain("proj-a/");
@@ -297,7 +294,7 @@ describe("工程选择器（payload.project 透传）", () => {
     const snaps = (await dispatchVideoAction(
       "video_list_snapshots",
       { project: "proj-a" },
-      makeCtx("sess-multi", dir)
+      makeCtx("sess-multi", dir),
     )) as { snapshots?: { path?: string }[] };
     expect(snaps.snapshots).toHaveLength(1);
     expect(snaps.snapshots?.[0]?.path).toContain("proj-a/");
@@ -312,7 +309,7 @@ describe("工程选择器（payload.project 透传）", () => {
     const first = dispatchVideoAction(
       "video_preview_link",
       { project: "proj-a" },
-      makeCtx("sess-multi-a", dir)
+      makeCtx("sess-multi-a", dir),
     );
     await vi.waitFor(() => expect(children.length).toBe(firstStart + 1));
     const firstChild = children[firstStart];
@@ -324,7 +321,7 @@ describe("工程选择器（payload.project 透传）", () => {
     const second = dispatchVideoAction(
       "video_preview_link",
       { project: "proj-b" },
-      makeCtx("sess-multi-a", dir)
+      makeCtx("sess-multi-a", dir),
     );
     await vi.waitFor(() => expect(children.length).toBe(startLen + 1));
     const newChild = children[children.length - 1];
@@ -342,7 +339,7 @@ describe("工程选择器（payload.project 透传）", () => {
     const third = dispatchVideoAction(
       "video_preview_link",
       { project: "proj-a" },
-      makeCtx("sess-multi-a", dir)
+      makeCtx("sess-multi-a", dir),
     );
     await vi.waitFor(() => expect(children.length).toBe(thirdStart + 1));
     const thirdChild = children[children.length - 1];

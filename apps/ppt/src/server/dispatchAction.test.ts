@@ -9,10 +9,7 @@ describe("dispatchPptAction 动作分发", () => {
   let workspaceDir: string;
   let ctx: AppActionContext;
 
-  const writeDeck = async (
-    name: string,
-    files: Array<{ file: string; mtimeMs?: number }>
-  ) => {
+  const writeDeck = async (name: string, files: Array<{ file: string; mtimeMs?: number }>) => {
     await fs.mkdir(path.join(workspaceDir, "decks"), { recursive: true });
     for (const { file, mtimeMs } of files) {
       const abs = path.join(workspaceDir, "decks", file);
@@ -85,11 +82,10 @@ describe("dispatchPptAction 动作分发", () => {
   it("空沙箱返回空集（空态而非错误）", async () => {
     const emptyDir = await fs.mkdtemp(path.join(os.tmpdir(), "ginkgo-ppt-empty-"));
     try {
-      const result = (await dispatchPptAction(
-        "deck_status",
-        {},
-        { ...ctx, workspaceDir: emptyDir } as AppActionContext
-      )) as { decks: unknown[]; total: number };
+      const result = (await dispatchPptAction("deck_status", {}, {
+        ...ctx,
+        workspaceDir: emptyDir,
+      } as AppActionContext)) as { decks: unknown[]; total: number };
       expect(result.decks).toEqual([]);
       expect(result.total).toBe(0);
     } finally {
@@ -98,11 +94,10 @@ describe("dispatchPptAction 动作分发", () => {
   });
 
   it("payload.dir 路径穿越被收敛为 toolFailure", async () => {
-    const result = (await dispatchPptAction(
-      "deck_status",
-      { dir: "../../etc" },
-      ctx
-    )) as { error?: string; message?: string };
+    const result = (await dispatchPptAction("deck_status", { dir: "../../etc" }, ctx)) as {
+      error?: string;
+      message?: string;
+    };
     // toolFailure 形态：error 带 [toolName] 前缀
     expect(JSON.stringify(result)).toContain("deck_status");
   });
@@ -119,7 +114,11 @@ describe("dispatchPptAction 动作分发", () => {
       await fs.writeFile(path.join(dir, "decks", "d1.spec.json"), "{}", "utf-8");
       await fs.writeFile(path.join(dir, "decks", "d1.html"), "<html/>", "utf-8");
       await fs.writeFile(path.join(dir, "decks", "d1-layouts-preview.html"), "<html/>", "utf-8");
-      await fs.utimes(path.join(dir, "decks", "d1.spec.json"), new Date(now - 10_000), new Date(now - 10_000));
+      await fs.utimes(
+        path.join(dir, "decks", "d1.spec.json"),
+        new Date(now - 10_000),
+        new Date(now - 10_000),
+      );
       await fs.utimes(path.join(dir, "decks", "d1.html"), new Date(now), new Date(now));
 
       const res = (await dispatchPptAction("deck_status", {}, { ...ctx, workspaceDir: dir })) as {
@@ -144,8 +143,12 @@ describe("dispatchPptAction 动作分发", () => {
       const res = (await dispatchPptAction(
         "deck_status",
         { dir: "custom-decks" },
-        { ...ctx, workspaceDir: dir }
-      )) as { decksDir: string; total: number; decks: Array<{ deckId: string; spec: { path: string } | null }> };
+        { ...ctx, workspaceDir: dir },
+      )) as {
+        decksDir: string;
+        total: number;
+        decks: Array<{ deckId: string; spec: { path: string } | null }>;
+      };
       expect(res.decksDir).toBe("custom-decks");
       expect(res.total).toBe(1);
       expect(res.decks[0]?.spec?.path).toBe("custom-decks/sub.spec.json");

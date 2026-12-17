@@ -45,7 +45,7 @@ describe("内置方法卡", () => {
     expect(byId.get("anomaly")?.chartPairing).toContain("InsightBox");
     expect(byId.get("anomaly")?.chartPairing).toContain("SpecChart");
     expect(byId.get("attribution")?.chartPairing).toEqual(
-      expect.arrayContaining(["FocusLayout", "ComparisonLayout"])
+      expect.arrayContaining(["FocusLayout", "ComparisonLayout"]),
     );
     expect(byId.get("goal-gap")?.chartPairing).toContain("GaugeProgress");
   });

@@ -20,7 +20,7 @@ describe("parseTimeline", () => {
           { clips: [{ start: 0, end: 3, name: "index" }] },
           { scenes: [{ absStart: 3, absEnd: 7.5, file: "compositions/scene-1.html", trackIndex: 2 }] },
         ],
-      })
+      }),
     );
     expect(r).not.toBeNull();
     expect(r!.clips).toHaveLength(2);
@@ -31,10 +31,9 @@ describe("parseTimeline", () => {
   });
 
   it("服务端标签优先（composition-id · 标题文案）", () => {
-    const r = parseTimeline(
-      JSON.stringify({ clips: [{ start: 0, end: 2, file: "index" }] }),
-      { index: "主时间线 · 产品介绍" }
-    );
+    const r = parseTimeline(JSON.stringify({ clips: [{ start: 0, end: 2, file: "index" }] }), {
+      index: "主时间线 · 产品介绍",
+    });
     expect(r!.clips[0].label).toBe("主时间线 · 产品介绍");
   });
 
@@ -44,7 +43,7 @@ describe("parseTimeline", () => {
         a: { start: 5, end: 5 }, // end == start → 跳过
         b: { start: "x", end: 9 }, // 非数值 → 跳过
         c: { start: 1, end: 4 },
-      })
+      }),
     );
     expect(r!.clips).toHaveLength(1);
     // 无任何命名字段的 clip → 默认文案 "clip"（原实现契约）

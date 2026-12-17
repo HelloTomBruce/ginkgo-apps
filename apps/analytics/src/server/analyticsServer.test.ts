@@ -16,13 +16,8 @@ import { createMethodLibrary, builtinMethodCards } from "../methodology";
 import type { AppServerContext } from "@ginkgolab/app-sdk";
 
 /** 真 manager 读临时配置文件；tools(IO) 覆写为 mock——等价迁移前 handler.test 的 fixture 语义 */
-async function makeFakeManager(
-  extraSources: Record<string, unknown>[] = []
-): Promise<DatasourceManager> {
-  const file = path.join(
-    fs.mkdtempSync(path.join(os.tmpdir(), "analytics-server-")),
-    "datasources.json"
-  );
+async function makeFakeManager(extraSources: Record<string, unknown>[] = []): Promise<DatasourceManager> {
+  const file = path.join(fs.mkdtempSync(path.join(os.tmpdir(), "analytics-server-")), "datasources.json");
   fs.writeFileSync(
     file,
     JSON.stringify({
@@ -37,7 +32,7 @@ async function makeFakeManager(
         },
         ...extraSources,
       ],
-    })
+    }),
   );
   const real = createDatasourceManager({ configPath: file });
   const tools = vi.fn(async (): Promise<never[]> => []);
@@ -47,7 +42,7 @@ async function makeFakeManager(
 function makeCtx(
   overrides: Partial<AppServerContext> & {
     warn?: (code: string, detail: string) => void;
-  } = {}
+  } = {},
 ): AppServerContext {
   return {
     appId: "analytics",
@@ -77,10 +72,7 @@ describe("createAnalyticsServer.getTools", () => {
     const tools = await server.getTools(makeCtx({ warn: warn as never }));
 
     expect(Object.keys(tools)).toHaveLength(0);
-    expect(warn).toHaveBeenCalledWith(
-      "TOOL_LOAD_FAILED",
-      expect.stringContaining("connection refused")
-    );
+    expect(warn).toHaveBeenCalledWith("TOOL_LOAD_FAILED", expect.stringContaining("connection refused"));
   });
 
   it("enabledSources 未知 id 被忽略（resolveActive 语义），不装载任何源", async () => {
@@ -93,29 +85,36 @@ describe("createAnalyticsServer.getTools", () => {
   });
 
   it("跨源 pair 配置且双侧源激活时注册 cross_source_link；单侧不注册", async () => {
-    const pairFile = path.join(
-      fs.mkdtempSync(path.join(os.tmpdir(), "analytics-pair-")),
-      "map.json"
-    );
+    const pairFile = path.join(fs.mkdtempSync(path.join(os.tmpdir(), "analytics-pair-")), "map.json");
     fs.writeFileSync(
       pairFile,
       JSON.stringify({
-        mappings: [
-          { projectSource: "zentao-cli", project: "42", repoSource: "gitlab", repo: "backend/x" },
-        ],
-      })
+        mappings: [{ projectSource: "zentao-cli", project: "42", repoSource: "gitlab", repo: "backend/x" }],
+      }),
     );
     reloadCrossSourceMap(pairFile);
     try {
       const manager = await makeFakeManager([
-        { id: "zentao-cli", name: "禅道", kind: "db", dbType: "postgres", connectionString: "postgres://localhost/z", enabled: true },
-        { id: "gitlab", name: "gitlab", kind: "db", dbType: "postgres", connectionString: "postgres://localhost/g", enabled: true },
+        {
+          id: "zentao-cli",
+          name: "禅道",
+          kind: "db",
+          dbType: "postgres",
+          connectionString: "postgres://localhost/z",
+          enabled: true,
+        },
+        {
+          id: "gitlab",
+          name: "gitlab",
+          kind: "db",
+          dbType: "postgres",
+          connectionString: "postgres://localhost/g",
+          enabled: true,
+        },
       ]);
       const server = createAnalyticsServer({ datasources: manager });
 
-      const withPair = await server.getTools(
-        makeCtx({ enabledSources: ["zentao-cli", "gitlab"] })
-      );
+      const withPair = await server.getTools(makeCtx({ enabledSources: ["zentao-cli", "gitlab"] }));
       expect(Object.keys(withPair)).toContain("cross_source_link");
 
       const singleSide = await server.getTools(makeCtx({ enabledSources: ["gitlab"] }));
@@ -141,7 +140,7 @@ describe("createAnalyticsServer.buildSystemPrompt", () => {
     const server = createAnalyticsServer({ datasources: manager });
 
     const system = await server.buildSystemPrompt(
-      makeCtx({ activeSources: [{ id: "gitlab", name: "GitLab 协同", tools: ["gitlab_search"] }] })
+      makeCtx({ activeSources: [{ id: "gitlab", name: "GitLab 协同", tools: ["gitlab_search"] }] }),
     );
 
     expect(system).toContain("Jira DB");
@@ -168,15 +167,20 @@ describe("createAnalyticsServer.buildSystemPrompt", () => {
 
   it("enabledSources 过滤：prompt 宣称的源 = 实际装配工具的源（防幻觉调用）", async () => {
     const manager = await makeFakeManager([
-      { id: "warehouse", name: "数仓", kind: "db", dbType: "postgres", connectionString: "postgres://localhost/wh", enabled: true },
+      {
+        id: "warehouse",
+        name: "数仓",
+        kind: "db",
+        dbType: "postgres",
+        connectionString: "postgres://localhost/wh",
+        enabled: true,
+      },
     ]);
     vi.mocked(manager.tools).mockImplementation(async (): Promise<never[]> => []);
     const server = createAnalyticsServer({ datasources: manager });
 
     // 只勾选 jira：prompt 不得宣称「数仓」可用
-    const system = await server.buildSystemPrompt(
-      makeCtx({ enabledSources: ["jira"] })
-    );
+    const system = await server.buildSystemPrompt(makeCtx({ enabledSources: ["jira"] }));
     expect(system).toContain("Jira DB");
     expect(system).not.toContain("数仓");
   });
@@ -194,7 +198,7 @@ describe("createAnalyticsServer.buildSystemPrompt", () => {
         sessionId: "sess_1",
         sessions: { getContext, updateContext } as never,
         messages: [{ role: "assistant", content: "不含方法名的旧规划" }],
-      })
+      }),
     );
 
     expect(system).toContain("Confirmed Plan Execution Mode");
@@ -202,7 +206,7 @@ describe("createAnalyticsServer.buildSystemPrompt", () => {
     // 消费即清空
     expect(updateContext).toHaveBeenCalledWith(
       "sess_1",
-      expect.objectContaining({ pendingPlan: { methodIds: [] } })
+      expect.objectContaining({ pendingPlan: { methodIds: [] } }),
     );
   });
 
@@ -223,7 +227,7 @@ describe("createAnalyticsServer.buildSystemPrompt", () => {
           clarifications: [{ question: "周期？", selection: "近90天" }],
         },
         messages: [{ role: "assistant", content: "不含方法名的旧规划" }],
-      })
+      }),
     );
 
     // 载荷里的方法优先于 pendingPlan；消费后仍清空持久状态
@@ -231,7 +235,7 @@ describe("createAnalyticsServer.buildSystemPrompt", () => {
     expect(system).not.toContain("### Method ranking");
     expect(updateContext).toHaveBeenCalledWith(
       "sess_payload",
-      expect.objectContaining({ pendingPlan: { methodIds: [] } })
+      expect.objectContaining({ pendingPlan: { methodIds: [] } }),
     );
     // 澄清答复以结构化段注入，不依赖模型从散文里解析；且按 DATA 口径呈现
     expect(system).toContain("Structured Confirmation");
@@ -253,7 +257,7 @@ describe("createAnalyticsServer.buildSystemPrompt", () => {
         actionPayload: {
           clarifications: [{ question: "周期？", selection: longText }],
         },
-      })
+      }),
     );
 
     expect(system).toContain("x".repeat(200) + "…");
@@ -272,10 +276,8 @@ describe("createAnalyticsServer.buildSystemPrompt", () => {
         sessionId: "sess_bad_ids",
         sessions: { getContext: vi.fn(async () => undefined), updateContext } as never,
         actionPayload: { methods: ["method-does-not-exist"] },
-        messages: [
-          { role: "assistant", content: "思路确认卡(方法:pareto + ranking),请确认以下分析方案。" },
-        ],
-      })
+        messages: [{ role: "assistant", content: "思路确认卡(方法:pareto + ranking),请确认以下分析方案。" }],
+      }),
     );
 
     expect(system).toContain("### Method pareto");
@@ -293,16 +295,14 @@ describe("createAnalyticsServer.buildSystemPrompt", () => {
         confirm: true,
         sessionId: "sess_2",
         sessions: { getContext, updateContext } as never,
-        messages: [
-          { role: "assistant", content: "思路确认卡(方法:pareto + ranking),请确认以下分析方案。" },
-        ],
-      })
+        messages: [{ role: "assistant", content: "思路确认卡(方法:pareto + ranking),请确认以下分析方案。" }],
+      }),
     );
 
     expect(system).toContain("### Method pareto");
     expect(updateContext).not.toHaveBeenCalledWith(
       "sess_2",
-      expect.objectContaining({ pendingPlan: expect.anything() })
+      expect.objectContaining({ pendingPlan: expect.anything() }),
     );
   });
 
@@ -317,9 +317,7 @@ describe("createAnalyticsServer.buildSystemPrompt", () => {
         {
           name: "issues",
           rowCount: 42,
-          columns: [
-            { name: "status", type: "text", cardinality: 3, topValues: ["open"] },
-          ],
+          columns: [{ name: "status", type: "text", cardinality: 3, topValues: ["open"] }],
         },
       ],
     };
@@ -345,7 +343,7 @@ describe("createAnalyticsServer.buildSystemPrompt", () => {
     const manager = await makeFakeManager();
     const certifiedFile = path.join(
       fs.mkdtempSync(path.join(os.tmpdir(), "analytics-certified-")),
-      "certified.json"
+      "certified.json",
     );
     fs.writeFileSync(
       certifiedFile,
@@ -358,7 +356,7 @@ describe("createAnalyticsServer.buildSystemPrompt", () => {
           sqlTemplate: "SELECT SUM(spend)/SUM(deals) AS cac FROM marketing",
           tags: ["CAC", "获客成本", "渠道", "分析"],
         },
-      ])
+      ]),
     );
     const { CertifiedQueryStore } = await import("@ginkgolab/datasources");
     const certifiedStore = new CertifiedQueryStore({ configPath: certifiedFile });
@@ -390,7 +388,7 @@ describe("createAnalyticsServer.onTaskFinish", () => {
 
     expect(updateContext).toHaveBeenCalledWith(
       "sess_plan",
-      expect.objectContaining({ pendingPlan: { methodIds: ["pareto"] } })
+      expect.objectContaining({ pendingPlan: { methodIds: ["pareto"] } }),
     );
   });
 
@@ -462,7 +460,7 @@ describe("方法论注入自定义库", () => {
         mode: "build",
         confirm: true,
         messages: [{ role: "assistant", content: "规划（方法 dora）" }],
-      })
+      }),
     );
     expect(execute).toContain("### Method dora · DORA 效能分析");
   });

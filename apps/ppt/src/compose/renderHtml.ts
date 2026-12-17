@@ -83,10 +83,7 @@ export function paletteToCssVars(palette: object): Record<string, string> {
 }
 
 function composeColorVar(color: unknown, fallback: string): string {
-  const key =
-    typeof color === "string" && COMPOSE_COLORS.includes(color as ComposeColor)
-      ? color
-      : fallback;
+  const key = typeof color === "string" && COMPOSE_COLORS.includes(color as ComposeColor) ? color : fallback;
   return `var(${composeCssVarName(key)})`;
 }
 
@@ -107,7 +104,7 @@ export type ComposeImageResolver = (src: string) => string;
 export function renderComposeElement(
   el: ComposeElement,
   ts: TypeScale,
-  resolveImage?: ComposeImageResolver
+  resolveImage?: ComposeImageResolver,
 ): string {
   switch (el.type) {
     case "text": {
@@ -119,21 +116,30 @@ export function renderComposeElement(
       const fs = posNum(ts[el.scale] ?? ts.body, 18);
       const lh = posNum(el.lineHeight, 1.4);
       const h = num(el.h, composeTextHeight(text, num(el.w), fs, lh));
-      const ls = el.letterSpacing && Number.isFinite(Number(el.letterSpacing)) ? Number(el.letterSpacing) : NaN;
+      const ls =
+        el.letterSpacing && Number.isFinite(Number(el.letterSpacing)) ? Number(el.letterSpacing) : NaN;
       const align = typeof el.align === "string" && ALIGN_VALUES.includes(el.align) ? el.align : "";
       const style = [
-        `left:${num(el.x)}px`, `top:${num(el.y)}px`, `width:${num(el.w)}px`, `height:${h}px`,
-        `font-size:${fs}px`, `color:${composeColorVar(el.color, "fg")}`,
+        `left:${num(el.x)}px`,
+        `top:${num(el.y)}px`,
+        `width:${num(el.w)}px`,
+        `height:${h}px`,
+        `font-size:${fs}px`,
+        `color:${composeColorVar(el.color, "fg")}`,
         `line-height:${lh}`,
         el.weight ? `font-weight:${el.weight === "bold" ? 700 : 400}` : "",
         Number.isFinite(ls) ? `letter-spacing:${ls}px` : "",
         align ? `text-align:${align}` : "",
-      ].filter(Boolean).join(";");
+      ]
+        .filter(Boolean)
+        .join(";");
       return `<div class="c-text" style="${style}">${escapeHtml(text)}</div>`;
     }
     case "divider": {
       const style = [
-        `left:${num(el.x)}px`, `top:${num(el.y)}px`, `width:${num(el.w)}px`,
+        `left:${num(el.x)}px`,
+        `top:${num(el.y)}px`,
+        `width:${num(el.w)}px`,
         `height:${num(el.thickness, 1)}px`,
         `background:${composeColorVar(el.color, "border")}`,
       ].join(";");
@@ -147,17 +153,25 @@ export function renderComposeElement(
         ? ""
         : "background:var(--deck-muted);border:1px dashed var(--deck-border);border-radius:8px;";
       const style = [
-        `left:${num(el.x)}px`, `top:${num(el.y)}px`, `width:${num(el.w)}px`, `height:${num(el.h)}px`,
+        `left:${num(el.x)}px`,
+        `top:${num(el.y)}px`,
+        `width:${num(el.w)}px`,
+        `height:${num(el.h)}px`,
         `background-size:${enumOf(el.fit, FIT_VALUES, "cover")}`,
         placeholder,
-      ].filter(Boolean).join(";");
+      ]
+        .filter(Boolean)
+        .join(";");
       return `<div class="deckimg c-image ${cls}" style="${style}" role="img" aria-label="${escapeHtml(typeof el.caption === "string" ? el.caption : "配图")}"></div>`;
     }
     case "chip": {
       const h = num(el.h, 56);
       const text = typeof el.text === "string" ? el.text : "";
       const style = [
-        `left:${num(el.x)}px`, `top:${num(el.y)}px`, `width:${num(el.w)}px`, `height:${h}px`,
+        `left:${num(el.x)}px`,
+        `top:${num(el.y)}px`,
+        `width:${num(el.w)}px`,
+        `height:${h}px`,
         `border-color:${composeColorVar(el.color, "brand")}`,
         `color:${composeColorVar(el.color, "fg")}`,
       ].join(";");
@@ -172,12 +186,17 @@ export function renderComposeElement(
         ? `border:1px solid ${composeColorVar(el.borderColor, "border")};box-sizing:border-box;`
         : "";
       const style = [
-        `left:${num(el.x)}px`, `top:${num(el.y)}px`, `width:${num(el.w)}px`, `height:${num(el.h)}px`,
+        `left:${num(el.x)}px`,
+        `top:${num(el.y)}px`,
+        `width:${num(el.w)}px`,
+        `height:${num(el.h)}px`,
         `border-radius:${Math.min(Math.max(radius, 0), 200)}px`,
         `background:${composeColorVar(el.fill, "card")}`,
         `opacity:${opacity}`,
         border,
-      ].filter(Boolean).join(";");
+      ]
+        .filter(Boolean)
+        .join(";");
       return `<div class="c-card" style="${style}" aria-hidden="true"></div>`;
     }
     default:
@@ -189,7 +208,7 @@ export function renderComposeElement(
 export function renderComposeHtml(
   elements: ComposeElement[] | undefined,
   ts: TypeScale,
-  resolveImage?: ComposeImageResolver
+  resolveImage?: ComposeImageResolver,
 ): string {
   return (elements ?? []).map((el) => renderComposeElement(el, ts, resolveImage)).join("");
 }

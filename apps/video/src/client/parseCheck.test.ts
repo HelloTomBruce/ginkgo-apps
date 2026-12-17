@@ -14,7 +14,7 @@ describe("parseCheck", () => {
 
   it("横幅行容错：截取首个 { 到末个 } 的 JSON 主体", () => {
     const r = parseCheck(
-      'hyperframes check v0.10.23\n{"errors":[{"ruleId":"no-composition","message":"缺合成","fix":"添加 index.html"}],"warnings":[]}\ndone.'
+      'hyperframes check v0.10.23\n{"errors":[{"ruleId":"no-composition","message":"缺合成","fix":"添加 index.html"}],"warnings":[]}\ndone.',
     );
     expect(r!.findings).toHaveLength(1);
     // errors 数组键名 → error hint；ruleId 命中；fix 字段透传
@@ -34,7 +34,7 @@ describe("parseCheck", () => {
           { rule: "odd-crop", message: "裁切异常", severity: "warning" }, // warn 标注
         ],
         errors: [{ code: "missing-font", message: "缺字体" }],
-      })
+      }),
     );
     expect(r!.findings[0]).toMatchObject({ rule: "soft-fps", severity: "warning" });
     expect(r!.findings[1]).toMatchObject({ rule: "odd-crop", severity: "warning" });
@@ -43,9 +43,7 @@ describe("parseCheck", () => {
   });
 
   it("修复指引字段容错：fix/hint/remediation/suggestion 任一命中", () => {
-    const r = parseCheck(
-      JSON.stringify({ violations: [{ rule: "a", message: "m", suggestion: "改一下" }] })
-    );
+    const r = parseCheck(JSON.stringify({ violations: [{ rule: "a", message: "m", suggestion: "改一下" }] }));
     expect(r!.findings[0].fix).toBe("改一下");
     expect(r!.findings[0].severity).toBe("error"); // violations 键名 → error
   });

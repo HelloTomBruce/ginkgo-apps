@@ -59,14 +59,7 @@ export const videoClientData: AppClientContract = {
   // 解析为看板 REST 宿主却 404（dev-link 实测）。实现后再恢复声明。
   messageExtensions: {
     planConfirm: {
-      patterns: [
-        "请确认",
-        "确认方案",
-        "方案已就绪",
-        "故事线已就绪",
-        "风格确认",
-        "确认这个故事线和风格",
-      ],
+      patterns: ["请确认", "确认方案", "方案已就绪", "故事线已就绪", "风格确认", "确认这个故事线和风格"],
       label: "确认方案并开始制作",
       actionPrompt:
         "方案已确认：请按选定故事线与风格板搭建 HyperFrames 工程——先出风格帧（L1b）定 look，经确认后展开全部场景，check 全绿后出关键帧故事板，最后渲染正片。",

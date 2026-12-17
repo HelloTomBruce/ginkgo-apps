@@ -115,9 +115,7 @@ interface ValidFields {
   dataUpdatedAt?: number;
 }
 
-export type DashboardVerdict<T> =
-  | { ok: true; value: T }
-  | { ok: false; status: 400 | 413; errors: string[] };
+export type DashboardVerdict<T> = { ok: true; value: T } | { ok: false; status: 400 | 413; errors: string[] };
 
 function isRecord(v: unknown): v is Record<string, unknown> {
   return typeof v === "object" && v !== null && !Array.isArray(v);
@@ -127,9 +125,7 @@ function isRecord(v: unknown): v is Record<string, unknown> {
  * 字段级校验（全部字段可选，必填语义由调用方叠加）：
  * 返回 400（形态非法）/ 413（超限）/ ok（规范化后的字段，字符串已 trim）。
  */
-export function validateDashboardFields(
-  body: unknown
-): DashboardVerdict<ValidFields> {
+export function validateDashboardFields(body: unknown): DashboardVerdict<ValidFields> {
   const errors: string[] = [];
   if (!isRecord(body)) {
     return { ok: false, status: 400, errors: ["请求体必须是 JSON 对象"] };
@@ -178,7 +174,11 @@ export function validateDashboardFields(
           } else {
             const slots: TemplateSlot[] = [];
             for (const rawSlot of rawMeta.slots) {
-              if (!isRecord(rawSlot) || typeof rawSlot.bindingKey !== "string" || rawSlot.bindingKey.trim().length === 0) {
+              if (
+                !isRecord(rawSlot) ||
+                typeof rawSlot.bindingKey !== "string" ||
+                rawSlot.bindingKey.trim().length === 0
+              ) {
                 errors.push("templateMeta.slots[] 每项须含非空 bindingKey");
                 break;
               }
@@ -251,12 +251,7 @@ export function validateDashboardFields(
       // 空数组视为未提供（清空语义不进存储层，列表展示自然缺省）
     } else if (raw.length > 20) {
       errors.push("sourceNames 最多 20 项");
-    } else if (
-      !raw.every(
-        (n) =>
-          typeof n === "string" && n.trim().length > 0 && n.trim().length <= 100
-      )
-    ) {
+    } else if (!raw.every((n) => typeof n === "string" && n.trim().length > 0 && n.trim().length <= 100)) {
       errors.push("sourceNames 每项必须是不超过 100 字符的非空字符串");
     } else {
       sourceNames = raw.map((n) => (n as string).trim());
@@ -269,15 +264,11 @@ export function validateDashboardFields(
       errors.push("origin 必须是对象");
     } else {
       const sessionId =
-        body.origin.sessionId !== undefined &&
-        body.origin.sessionId !== null &&
-        body.origin.sessionId !== ""
+        body.origin.sessionId !== undefined && body.origin.sessionId !== null && body.origin.sessionId !== ""
           ? String(body.origin.sessionId)
           : undefined;
       const messageId =
-        body.origin.messageId !== undefined &&
-        body.origin.messageId !== null &&
-        body.origin.messageId !== ""
+        body.origin.messageId !== undefined && body.origin.messageId !== null && body.origin.messageId !== ""
           ? String(body.origin.messageId)
           : undefined;
       if (
@@ -313,8 +304,7 @@ export function validateDashboardFields(
         }
         const id = typeof item.id === "string" ? item.id : "";
         const sourceId = typeof item.sourceId === "string" ? item.sourceId : "";
-        const payload =
-          typeof item.payload === "string" ? item.payload.trim() : "";
+        const payload = typeof item.payload === "string" ? item.payload.trim() : "";
         if (!QUERY_ID_RE.test(id)) {
           errors.push(`queries[].id 非法（需 q_ 前缀）: "${id}"`);
         } else if (seen.has(id)) {
@@ -329,9 +319,7 @@ export function validateDashboardFields(
         if (payload.length === 0) {
           errors.push("queries[].payload 必须是非空字符串");
         } else if (payload.length > DASHBOARD_QUERY_PAYLOAD_MAX) {
-          errors.push(
-            `queries[].payload 超过 ${DASHBOARD_QUERY_PAYLOAD_MAX} 字符上限`
-          );
+          errors.push(`queries[].payload 超过 ${DASHBOARD_QUERY_PAYLOAD_MAX} 字符上限`);
         }
         if (errors.length > 0) break;
         seen.add(id);
@@ -398,10 +386,7 @@ export function validateDashboardFields(
   }
 
   let dataUpdatedAt: number | undefined;
-  if (
-    body.dataUpdatedAt !== undefined &&
-    body.dataUpdatedAt !== null
-  ) {
+  if (body.dataUpdatedAt !== undefined && body.dataUpdatedAt !== null) {
     if (
       typeof body.dataUpdatedAt !== "number" ||
       !Number.isInteger(body.dataUpdatedAt) ||
@@ -493,7 +478,7 @@ export function deriveDashboardTitle(prompt?: string): string | null {
 function mergeLiveFields(
   existing: DashboardRecord | null,
   fields: ValidFields,
-  fallbackDataUpdatedAt: number
+  fallbackDataUpdatedAt: number,
 ):
   | {
       ok: true;
@@ -503,8 +488,7 @@ function mergeLiveFields(
       dataUpdatedAt?: number;
     }
   | { ok: false; errors: string[] } {
-  const queries =
-    fields.queries !== undefined ? fields.queries : existing?.queries;
+  const queries = fields.queries !== undefined ? fields.queries : existing?.queries;
   const bindings =
     fields.bindings !== undefined
       ? fields.bindings
@@ -557,8 +541,7 @@ function mergeLiveFields(
     ...(queries && queries.length > 0
       ? {
           dataUpdatedAt:
-            fields.dataUpdatedAt ??
-            Math.max(fallbackDataUpdatedAt, existing?.dataUpdatedAt ?? 0),
+            fields.dataUpdatedAt ?? Math.max(fallbackDataUpdatedAt, existing?.dataUpdatedAt ?? 0),
         }
       : {}),
   };
@@ -571,18 +554,14 @@ export interface DashboardStore {
   get(id: string): Promise<DashboardRecord | null>;
   /** 收藏/覆盖收藏：dsl 必填；同 origin.messageId 命中已有记录则覆盖更新（活看板字段整体替换） */
   upsert(
-    body: DashboardWriteInput
-  ): Promise<
-    | { ok: true; record: DashboardRecord }
-    | { ok: false; status: 400 | 413; errors: string[] }
-  >;
+    body: DashboardWriteInput,
+  ): Promise<{ ok: true; record: DashboardRecord } | { ok: false; status: 400 | 413; errors: string[] }>;
   /** 局部更新：title / dsl / prompt / sourceNames / origin / queries / bindings / dataUpdatedAt 至少一项 */
   update(
     id: string,
-    body: DashboardWriteInput
+    body: DashboardWriteInput,
   ): Promise<
-    | { ok: true; record: DashboardRecord }
-    | { ok: false; status: 400 | 404 | 413; errors: string[] }
+    { ok: true; record: DashboardRecord } | { ok: false; status: 400 | 404 | 413; errors: string[] }
   >;
   /** 删除；不存在返回 false */
   remove(id: string): Promise<boolean>;
@@ -637,21 +616,13 @@ export function createDashboardStore(opts: {
     } catch {
       return [];
     }
-    const records = await Promise.all(
-      names
-        .filter((n) => n.endsWith(".json"))
-        .map((n) => readRecord(n))
-    );
+    const records = await Promise.all(names.filter((n) => n.endsWith(".json")).map((n) => readRecord(n)));
     return records.filter((r): r is DashboardRecord => r !== null);
   }
 
   async function writeRecord(record: DashboardRecord): Promise<void> {
     await fs.mkdir(dir(), { recursive: true });
-    await fs.writeFile(
-      fileFor(record.id),
-      JSON.stringify(record, null, 2),
-      "utf-8"
-    );
+    await fs.writeFile(fileFor(record.id), JSON.stringify(record, null, 2), "utf-8");
   }
 
   /**
@@ -672,7 +643,7 @@ export function createDashboardStore(opts: {
   const reindexOrigin = (
     prev: DashboardOrigin | undefined,
     next: DashboardOrigin | undefined,
-    id: string
+    id: string,
   ): void => {
     if (messageIdIndex === null) return; // 索引未构建无需维护（下次构建即准确）
     if (prev?.messageId && prev.messageId !== next?.messageId) {
@@ -684,12 +655,8 @@ export function createDashboardStore(opts: {
   return {
     async list(filter) {
       const records = await readAll();
-      records.sort(
-        (a, b) => b.updatedAt - a.updatedAt || b.createdAt - a.createdAt
-      );
-      const filtered = filter?.appId
-        ? records.filter((r) => r.appId === filter.appId)
-        : records;
+      records.sort((a, b) => b.updatedAt - a.updatedAt || b.createdAt - a.createdAt);
+      const filtered = filter?.appId ? records.filter((r) => r.appId === filter.appId) : records;
       return filtered.map(toSummary);
     },
 
@@ -727,18 +694,12 @@ export function createDashboardStore(opts: {
           dsl: fields.dsl,
           ...(fields.title !== undefined ? { title: fields.title } : {}),
           ...(fields.prompt !== undefined ? { prompt: fields.prompt } : {}),
-          ...(fields.sourceNames !== undefined
-            ? { sourceNames: fields.sourceNames }
-            : {}),
+          ...(fields.sourceNames !== undefined ? { sourceNames: fields.sourceNames } : {}),
           ...(fields.origin !== undefined ? { origin: fields.origin } : {}),
           ...(live.queries !== undefined ? { queries: live.queries } : {}),
           ...(live.bindings !== undefined ? { bindings: live.bindings } : {}),
-          ...(live.transforms !== undefined
-            ? { transforms: live.transforms }
-            : {}),
-          ...(live.dataUpdatedAt !== undefined
-            ? { dataUpdatedAt: live.dataUpdatedAt }
-            : {}),
+          ...(live.transforms !== undefined ? { transforms: live.transforms } : {}),
+          ...(live.dataUpdatedAt !== undefined ? { dataUpdatedAt: live.dataUpdatedAt } : {}),
           updatedAt: now,
         };
         // 清空语义：合并结果无对应字段时显式剔除（避免残留旧值）
@@ -756,28 +717,17 @@ export function createDashboardStore(opts: {
       const record: DashboardRecord = {
         id: `dash_${crypto.randomBytes(4).toString("hex")}`,
         appId: fields.appId ?? DEFAULT_DASHBOARD_APP_ID,
-        title:
-          fields.title ??
-          deriveDashboardTitle(fields.prompt) ??
-          "未命名看板",
+        title: fields.title ?? deriveDashboardTitle(fields.prompt) ?? "未命名看板",
         dsl: fields.dsl,
         ...(fields.kind !== undefined ? { kind: fields.kind } : {}),
-        ...(fields.templateMeta !== undefined
-          ? { templateMeta: fields.templateMeta }
-          : {}),
+        ...(fields.templateMeta !== undefined ? { templateMeta: fields.templateMeta } : {}),
         ...(fields.prompt !== undefined ? { prompt: fields.prompt } : {}),
-        ...(fields.sourceNames !== undefined
-          ? { sourceNames: fields.sourceNames }
-          : {}),
+        ...(fields.sourceNames !== undefined ? { sourceNames: fields.sourceNames } : {}),
         ...(fields.origin !== undefined ? { origin: fields.origin } : {}),
         ...(live.queries !== undefined ? { queries: live.queries } : {}),
         ...(live.bindings !== undefined ? { bindings: live.bindings } : {}),
-        ...(live.transforms !== undefined
-          ? { transforms: live.transforms }
-          : {}),
-        ...(live.dataUpdatedAt !== undefined
-          ? { dataUpdatedAt: live.dataUpdatedAt }
-          : {}),
+        ...(live.transforms !== undefined ? { transforms: live.transforms } : {}),
+        ...(live.dataUpdatedAt !== undefined ? { dataUpdatedAt: live.dataUpdatedAt } : {}),
         createdAt: now,
         updatedAt: now,
       };
@@ -821,24 +771,16 @@ export function createDashboardStore(opts: {
         ...(fields.kind !== undefined ? { kind: fields.kind } : {}),
         // kind 归位 favorite 即模板退役：显式清空 templateMeta（无残留）
         ...(fields.kind === "favorite" ? { templateMeta: undefined } : {}),
-        ...(fields.templateMeta !== undefined
-          ? { templateMeta: fields.templateMeta }
-          : {}),
+        ...(fields.templateMeta !== undefined ? { templateMeta: fields.templateMeta } : {}),
         ...(fields.dsl !== undefined ? { dsl: fields.dsl } : {}),
         ...(fields.title !== undefined ? { title: fields.title } : {}),
         ...(fields.prompt !== undefined ? { prompt: fields.prompt } : {}),
-        ...(fields.sourceNames !== undefined
-          ? { sourceNames: fields.sourceNames }
-          : {}),
+        ...(fields.sourceNames !== undefined ? { sourceNames: fields.sourceNames } : {}),
         ...(fields.origin !== undefined ? { origin: fields.origin } : {}),
         ...(live.queries !== undefined ? { queries: live.queries } : {}),
         ...(live.bindings !== undefined ? { bindings: live.bindings } : {}),
-        ...(live.transforms !== undefined
-          ? { transforms: live.transforms }
-          : {}),
-        ...(live.dataUpdatedAt !== undefined
-          ? { dataUpdatedAt: live.dataUpdatedAt }
-          : {}),
+        ...(live.transforms !== undefined ? { transforms: live.transforms } : {}),
+        ...(live.dataUpdatedAt !== undefined ? { dataUpdatedAt: live.dataUpdatedAt } : {}),
         updatedAt: Date.now(),
       };
       if (live.queries === undefined) delete record.queries;

@@ -3,12 +3,7 @@ import fs from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
 import JSZip from "jszip";
-import {
-  compileDeckInSandbox,
-  renderDeckHtml,
-  resolveDiagramAssets,
-  specToPptxBuffer,
-} from "./compileDeck";
+import { compileDeckInSandbox, renderDeckHtml, resolveDiagramAssets, specToPptxBuffer } from "./compileDeck";
 import { validateSlideSpec, type SlideSpec } from "../pptSpec";
 import { renderComboChartSvg } from "./deckHtml";
 import { STYLE_PROFILES } from "./deckStyles";
@@ -48,11 +43,7 @@ describe("compileDeck 确定性编译器", () => {
   beforeAll(async () => {
     sandboxDir = await fs.mkdtemp(path.join(os.tmpdir(), "ginkgo-ppt-compile-"));
     await fs.mkdir(path.join(sandboxDir, "decks"), { recursive: true });
-    await fs.writeFile(
-      path.join(sandboxDir, "decks", "deck.spec.json"),
-      JSON.stringify(fullSpec),
-      "utf-8"
-    );
+    await fs.writeFile(path.join(sandboxDir, "decks", "deck.spec.json"), JSON.stringify(fullSpec), "utf-8");
   });
 
   afterAll(async () => {
@@ -163,7 +154,7 @@ describe("compileDeck 确定性编译器", () => {
     // 1x1 红色 PNG（最小合法位图）
     const tinyPng = Buffer.from(
       "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==",
-      "base64"
+      "base64",
     );
     const sandbox2 = await fs.mkdtemp(path.join(os.tmpdir(), "ginkgo-ppt-img-"));
     try {
@@ -183,11 +174,7 @@ describe("compileDeck 确定性编译器", () => {
           { layout: "title", title: "完", notes: "收" },
         ],
       };
-      await fs.writeFile(
-        path.join(sandbox2, "decks", "deck.spec.json"),
-        JSON.stringify(imgSpec),
-        "utf-8"
-      );
+      await fs.writeFile(path.join(sandbox2, "decks", "deck.spec.json"), JSON.stringify(imgSpec), "utf-8");
       const result = await compileDeckInSandbox(sandbox2, "decks/deck.spec.json");
       expect(result.success).toBe(true);
 
@@ -207,7 +194,7 @@ describe("compileDeck 确定性编译器", () => {
   it("同一图片跨页复用 → HTML 只内联一次（配图去重）", async () => {
     const tinyPng = Buffer.from(
       "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==",
-      "base64"
+      "base64",
     );
     const sandbox4 = await fs.mkdtemp(path.join(os.tmpdir(), "ginkgo-ppt-dedup-"));
     try {
@@ -224,7 +211,7 @@ describe("compileDeck 确定性编译器", () => {
       await fs.writeFile(
         path.join(sandbox4, "decks", "deck.spec.json"),
         JSON.stringify({ ...fullSpec, deckId: "dedup", pages }),
-        "utf-8"
+        "utf-8",
       );
       const result = await compileDeckInSandbox(sandbox4, "decks/deck.spec.json");
       const html = await fs.readFile(path.join(sandbox4, result.htmlPath), "utf-8");
@@ -256,15 +243,13 @@ describe("compileDeck 确定性编译器", () => {
             },
           ],
         }),
-        "utf-8"
+        "utf-8",
       );
-      await expect(
-        compileDeckInSandbox(sandbox3, "decks/deck.spec.json")
-      ).rejects.toThrow(/配图不存在.*run_command/);
+      await expect(compileDeckInSandbox(sandbox3, "decks/deck.spec.json")).rejects.toThrow(
+        /配图不存在.*run_command/,
+      );
 
-      await expect(
-        compileDeckInSandbox(sandbox3, "../escape.json")
-      ).rejects.toThrow();
+      await expect(compileDeckInSandbox(sandbox3, "../escape.json")).rejects.toThrow();
     } finally {
       await fs.rm(sandbox3, { recursive: true, force: true });
     }
@@ -355,14 +340,10 @@ describe("compileDeck 确定性编译器", () => {
     const sandboxDir2 = await fs.mkdtemp(path.join(os.tmpdir(), "ginkgo-ppt-badanim-"));
     try {
       await fs.mkdir(path.join(sandboxDir2, "decks"), { recursive: true });
-      await fs.writeFile(
-        path.join(sandboxDir2, "decks", "bad.json"),
-        JSON.stringify(badPresence),
-        "utf-8"
+      await fs.writeFile(path.join(sandboxDir2, "decks", "bad.json"), JSON.stringify(badPresence), "utf-8");
+      await expect(compileDeckInSandbox(sandboxDir2, "decks/bad.json")).rejects.toThrow(
+        /动画目标 .*subtitle.*不存在/,
       );
-      await expect(
-        compileDeckInSandbox(sandboxDir2, "decks/bad.json")
-      ).rejects.toThrow(/动画目标 .*subtitle.*不存在/);
     } finally {
       await fs.rm(sandboxDir2, { recursive: true, force: true });
     }
@@ -375,7 +356,12 @@ describe("compileDeck 确定性编译器", () => {
       pages: [
         { layout: "bullets", title: "缺 bullets", notes: "x" },
         { layout: "title", title: "缺备注" },
-        { layout: "chart", title: "图表不等长", chart: { type: "bar", labels: ["a"], values: [1, 2] }, notes: "x" },
+        {
+          layout: "chart",
+          title: "图表不等长",
+          chart: { type: "bar", labels: ["a"], values: [1, 2] },
+          notes: "x",
+        },
         { layout: "mind-map", title: "未知布局", notes: "x" },
       ],
     };
@@ -392,20 +378,14 @@ describe("compileDeck 确定性编译器", () => {
     return expect(
       (async () => {
         await fs.mkdir(path.join(sandboxDir, "decks"), { recursive: true });
-        await fs.writeFile(
-          path.join(sandboxDir, "decks", "bad.spec.json"),
-          JSON.stringify(broken),
-          "utf-8"
-        );
+        await fs.writeFile(path.join(sandboxDir, "decks", "bad.spec.json"), JSON.stringify(broken), "utf-8");
         await compileDeckInSandbox(sandboxDir, "decks/bad.spec.json");
-      })()
+      })(),
     ).rejects.toThrow(/校验失败/);
   });
 
   it("路径穿越被拒绝（specPath 越出沙箱即抛错）", async () => {
-    await expect(
-      compileDeckInSandbox(sandboxDir, "../outside.spec.json")
-    ).rejects.toThrow();
+    await expect(compileDeckInSandbox(sandboxDir, "../outside.spec.json")).rejects.toThrow();
   });
 
   it("安全：演讲者备注含 HTML 标签时播放脚本不使用 innerHTML（防 XSS）", async () => {
@@ -433,17 +413,110 @@ describe("compileDeck 确定性编译器", () => {
       deckId: "chart-types",
       meta: { title: "十一型图表" },
       pages: [
-        { layout: "chart", title: "多序列柱", chart: { type: "bar", labels: ["A", "B"], series: [{ values: [1, 2] }, { values: [3, 4] }] }, notes: "n" },
-        { layout: "chart", title: "堆叠柱", chart: { type: "stacked-bar", labels: ["A", "B"], series: [{ name: "线上", values: [1, 2] }, { name: "线下", values: [2, 1] }] }, notes: "n" },
-        { layout: "chart", title: "多序列线", chart: { type: "line", labels: ["A", "B"], series: [{ name: "甲", values: [5, 3] }, { name: "乙", values: [2, 4] }] }, notes: "n" },
-        { layout: "chart", title: "面积", chart: { type: "area", labels: ["A", "B", "C"], values: [1, 3, 2] }, notes: "n" },
-        { layout: "chart", title: "柱线组合", chart: { type: "combo", labels: ["A", "B", "C"], series: [{ name: "销量", values: [3, 5, 2] }, { name: "增速", values: [8, 6, 9] }] }, notes: "n" },
-        { layout: "chart", title: "饼图", chart: { type: "pie", labels: ["甲", "乙"], values: [60, 40] }, notes: "n" },
-        { layout: "chart", title: "环形", chart: { type: "donut", labels: ["甲", "乙"], values: [60, 40] }, notes: "n" },
-        { layout: "chart", title: "散点", chart: { type: "scatter", points: [{ x: 1, y: 2 }, { x: 3, y: 5 }, { x: 4, y: 1 }] }, notes: "n" },
+        {
+          layout: "chart",
+          title: "多序列柱",
+          chart: { type: "bar", labels: ["A", "B"], series: [{ values: [1, 2] }, { values: [3, 4] }] },
+          notes: "n",
+        },
+        {
+          layout: "chart",
+          title: "堆叠柱",
+          chart: {
+            type: "stacked-bar",
+            labels: ["A", "B"],
+            series: [
+              { name: "线上", values: [1, 2] },
+              { name: "线下", values: [2, 1] },
+            ],
+          },
+          notes: "n",
+        },
+        {
+          layout: "chart",
+          title: "多序列线",
+          chart: {
+            type: "line",
+            labels: ["A", "B"],
+            series: [
+              { name: "甲", values: [5, 3] },
+              { name: "乙", values: [2, 4] },
+            ],
+          },
+          notes: "n",
+        },
+        {
+          layout: "chart",
+          title: "面积",
+          chart: { type: "area", labels: ["A", "B", "C"], values: [1, 3, 2] },
+          notes: "n",
+        },
+        {
+          layout: "chart",
+          title: "柱线组合",
+          chart: {
+            type: "combo",
+            labels: ["A", "B", "C"],
+            series: [
+              { name: "销量", values: [3, 5, 2] },
+              { name: "增速", values: [8, 6, 9] },
+            ],
+          },
+          notes: "n",
+        },
+        {
+          layout: "chart",
+          title: "饼图",
+          chart: { type: "pie", labels: ["甲", "乙"], values: [60, 40] },
+          notes: "n",
+        },
+        {
+          layout: "chart",
+          title: "环形",
+          chart: { type: "donut", labels: ["甲", "乙"], values: [60, 40] },
+          notes: "n",
+        },
+        {
+          layout: "chart",
+          title: "散点",
+          chart: {
+            type: "scatter",
+            points: [
+              { x: 1, y: 2 },
+              { x: 3, y: 5 },
+              { x: 4, y: 1 },
+            ],
+          },
+          notes: "n",
+        },
         { layout: "chart", title: "仪表", chart: { type: "gauge", value: 72, min: 0, max: 100 }, notes: "n" },
-        { layout: "chart", title: "热力", chart: { type: "heatmap", rows: ["华东", "华南"], columns: ["Q1", "Q2"], matrix: [[1, 5], [3, 7]] }, notes: "n" },
-        { layout: "chart", title: "明细", chart: { type: "table", tableColumns: ["项目", "状态"], tableRows: [["交付", "完成"], ["验收", "进行中"]] }, notes: "n" },
+        {
+          layout: "chart",
+          title: "热力",
+          chart: {
+            type: "heatmap",
+            rows: ["华东", "华南"],
+            columns: ["Q1", "Q2"],
+            matrix: [
+              [1, 5],
+              [3, 7],
+            ],
+          },
+          notes: "n",
+        },
+        {
+          layout: "chart",
+          title: "明细",
+          chart: {
+            type: "table",
+            tableColumns: ["项目", "状态"],
+            tableRows: [
+              ["交付", "完成"],
+              ["验收", "进行中"],
+            ],
+          },
+          notes: "n",
+        },
       ],
     };
 
@@ -452,7 +525,7 @@ describe("compileDeck 确定性编译器", () => {
     expect(html.match(/layout-chart/g)).toHaveLength(11);
     expect(html).toContain("chart-heatmap");
     expect(html).toContain("chart-table");
-    expect(html).toContain("pathLength=\"100\""); // gauge 进度环
+    expect(html).toContain('pathLength="100"'); // gauge 进度环
     expect(html).toContain('fill-opacity="0.18"'); // area 半透明填充
     expect(html).toContain("进行中"); // table 行数据
     expect(html).toContain("华东"); // heatmap 行名
@@ -462,9 +535,7 @@ describe("compileDeck 确定性编译器", () => {
     // —— PPTX 侧：8 页原生图表 + combo 光栅化嵌图 + 2 页着色/明细表格 ——
     const buffer = await specToPptxBuffer(chartTypesSpec);
     const zip = await JSZip.loadAsync(buffer);
-    const chartFiles = Object.keys(zip.files).filter((f) =>
-      /^ppt\/charts\/chart\d+\.xml$/.test(f)
-    );
+    const chartFiles = Object.keys(zip.files).filter((f) => /^ppt\/charts\/chart\d+\.xml$/.test(f));
     const contents: string[] = [];
     for (const f of chartFiles) {
       contents.push(await zip.file(f)!.async("string"));
@@ -473,7 +544,7 @@ describe("compileDeck 确定性编译器", () => {
     // sharp 光栅化嵌图）三页无原生图表部件 → 11 - 3 = 8
     expect(contents).toHaveLength(8);
     const all = contents.join("\n");
-    expect(all).toContain("<c:grouping val=\"stacked\"/>");
+    expect(all).toContain('<c:grouping val="stacked"/>');
     expect(all).toContain("<c:doughnutChart>");
     expect(all).toContain("<c:scatterChart>");
     expect(all).toContain("<c:areaChart>");
@@ -484,9 +555,7 @@ describe("compileDeck 确定性编译器", () => {
     expect(all).toContain("系列 1");
 
     // heatmap/table 落在 slide XML 的原生表格（<a:tbl>）
-    const slideFiles = Object.keys(zip.files).filter((f) =>
-      /^ppt\/slides\/slide\d+\.xml$/.test(f)
-    );
+    const slideFiles = Object.keys(zip.files).filter((f) => /^ppt\/slides\/slide\d+\.xml$/.test(f));
     const slideAll: string[] = [];
     for (const f of slideFiles) {
       slideAll.push(await zip.file(f)!.async("string"));
@@ -531,7 +600,7 @@ describe("compileDeck 确定性编译器", () => {
       await fs.writeFile(
         path.join(sandboxD, "decks", "deck.spec.json"),
         JSON.stringify(diagramSpec),
-        "utf-8"
+        "utf-8",
       );
       const result = await compileDeckInSandbox(sandboxD, "decks/deck.spec.json");
       expect(result.success).toBe(true);
@@ -541,16 +610,14 @@ describe("compileDeck 确定性编译器", () => {
       const html = await fs.readFile(path.join(sandboxD, result.htmlPath), "utf-8");
       expect(html).toMatch(/layout-diagram/);
       expect(html).toContain("<svg");
-      expect(html).toContain('fill:#e6f2f0'); // 展平后内联 style（auto 主题取亮色基准）
+      expect(html).toContain("fill:#e6f2f0"); // 展平后内联 style（auto 主题取亮色基准）
       expect(html).toContain("系统架构");
       expect(html).toContain("三服务拓扑");
 
       // PPTX 端：光栅化 PNG 落 media 部件 + 页面标题文本
       const pptx = await fs.readFile(path.join(sandboxD, result.pptxPath));
       const zip = await JSZip.loadAsync(pptx);
-      const pngMedia = Object.keys(zip.files).filter(
-        (n) => n.startsWith("ppt/media/") && n.endsWith(".png")
-      );
+      const pngMedia = Object.keys(zip.files).filter((n) => n.startsWith("ppt/media/") && n.endsWith(".png"));
       expect(pngMedia.length).toBeGreaterThan(0);
       const slideXml = await zip.file("ppt/slides/slide1.xml")!.async("string");
       expect(slideXml).toContain("系统架构");
@@ -560,7 +627,7 @@ describe("compileDeck 确定性编译器", () => {
       await fs.writeFile(
         path.join(sandboxD, "decks", "dark.spec.json"),
         JSON.stringify({ ...diagramSpec, deckId: "diagram-dark", theme: "dark" }),
-        "utf-8"
+        "utf-8",
       );
       const darkVerdict = await compileDeckInSandbox(sandboxD, "decks/dark.spec.json");
       const darkHtml = await fs.readFile(path.join(sandboxD, darkVerdict.htmlPath), "utf-8");
@@ -579,9 +646,7 @@ describe("compileDeck 确定性编译器", () => {
       await fs.writeFile(path.join(sandboxR, "diagrams", "seq.html"), diagramHtml, "utf-8");
       const spec: SlideSpec = {
         ...fullSpec,
-        pages: [
-          { layout: "diagram", title: "时序", diagram: { src: "diagrams/seq.html" }, notes: "n" },
-        ],
+        pages: [{ layout: "diagram", title: "时序", diagram: { src: "diagrams/seq.html" }, notes: "n" }],
       };
       const diagrams = await resolveDiagramAssets(spec, sandboxR);
       expect(diagrams["diagrams/seq.html"].svg).toContain("<svg");
@@ -589,12 +654,10 @@ describe("compileDeck 确定性编译器", () => {
 
       const missingSpec: SlideSpec = {
         ...fullSpec,
-        pages: [
-          { layout: "diagram", title: "缺图", diagram: { src: "diagrams/ghost.html" }, notes: "n" },
-        ],
+        pages: [{ layout: "diagram", title: "缺图", diagram: { src: "diagrams/ghost.html" }, notes: "n" }],
       };
       await expect(resolveDiagramAssets(missingSpec, sandboxR)).rejects.toThrow(
-        /示意图源文件不存在.*diagram_check/
+        /示意图源文件不存在.*diagram_check/,
       );
     } finally {
       await fs.rm(sandboxR, { recursive: true, force: true });
@@ -607,7 +670,12 @@ describe("compileDeck 确定性编译器", () => {
       pages: [
         { layout: "diagram", title: "缺 src", notes: "n" },
         { layout: "diagram", title: "非 html", diagram: { src: "diagrams/arch.png" }, notes: "n" },
-        { layout: "diagram", title: "preferDark 类型", diagram: { src: "diagrams/a.html", preferDark: "yes" }, notes: "n" },
+        {
+          layout: "diagram",
+          title: "preferDark 类型",
+          diagram: { src: "diagrams/a.html", preferDark: "yes" },
+          notes: "n",
+        },
       ],
     };
     const verdict = validateSlideSpec(bad);
@@ -622,9 +690,7 @@ describe("compileDeck 确定性编译器", () => {
     // 编译前的容忍语义（与 image 版式一致）：渲染层占位框兜底，不抛错
     const placeholderHtml = renderDeckHtml({
       ...fullSpec,
-      pages: [
-        { layout: "diagram", title: "占位", diagram: { src: "diagrams/none.html" }, notes: "n" },
-      ],
+      pages: [{ layout: "diagram", title: "占位", diagram: { src: "diagrams/none.html" }, notes: "n" }],
     });
     expect(placeholderHtml).toContain("diagram-placeholder");
     expect(placeholderHtml).toContain("示意图未就绪");
@@ -641,7 +707,7 @@ describe("compileDeck 确定性编译器", () => {
           { name: "增速%", values: [8, 6, 9] },
         ],
       },
-      T
+      T,
     );
     // SVG 中带 cy 的只有线系列圆点（柱是 rect、折线是 polyline）
     const cys = [...svg.matchAll(/cy="([\d.]+)"/g)].map((m) => parseFloat(m[1]));

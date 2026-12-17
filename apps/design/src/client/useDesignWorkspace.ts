@@ -85,11 +85,13 @@ export function useDesignWorkspace({ sessionId, appId, activeTab }: UseDesignWor
       });
       if (!res.ok) {
         const detail = await res.text().catch(() => "");
-        throw new Error(`网关动作 [${action}] 失败 (HTTP ${res.status})${detail ? `: ${detail.slice(0, 200)}` : ""}`);
+        throw new Error(
+          `网关动作 [${action}] 失败 (HTTP ${res.status})${detail ? `: ${detail.slice(0, 200)}` : ""}`,
+        );
       }
       return (await res.json()) as Record<string, unknown>;
     },
-    [sessionId, appId]
+    [sessionId, appId],
   );
 
   // 1. 加载设计状态
@@ -132,7 +134,7 @@ export function useDesignWorkspace({ sessionId, appId, activeTab }: UseDesignWor
       if (Array.isArray(data.files)) {
         // 过滤目录项，且严格只保留设计工坊专属产物（project/ 下画板、数据看板、Tokens规范等）
         const designFiles = (data.files as DesignFileItem[]).filter(
-          (f) => f.type !== "directory" && isDesignArtifact(f.path)
+          (f) => f.type !== "directory" && isDesignArtifact(f.path),
         );
         setFiles(designFiles);
         if (designFiles.length > 0) {
@@ -165,7 +167,7 @@ export function useDesignWorkspace({ sessionId, appId, activeTab }: UseDesignWor
       }
       return "";
     },
-    [appId, sessionId]
+    [appId, sessionId],
   );
 
   // 刷新全部（状态 + 产物清单）
@@ -337,9 +339,7 @@ export function useDesignWorkspace({ sessionId, appId, activeTab }: UseDesignWor
     try {
       setIsLoading(true);
       const data = await sendAppAction("audit");
-      setAuditReport(
-        typeof data.report === "string" ? data.report : "审查完成，未发现硬编码违规。"
-      );
+      setAuditReport(typeof data.report === "string" ? data.report : "审查完成，未发现硬编码违规。");
       setAuditPassed(Boolean(data.passed));
     } catch (err) {
       setAuditReport(`审查失败: ${String(err)}`);

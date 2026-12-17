@@ -27,10 +27,7 @@ export interface TemplateRouteDeps extends DashboardRouteDeps {
  * - 422 源类型不支持（非 db 源，M3 提供 TransformSpec 退化路径）
  * - 502 连接失败或物化执行失败
  */
-export async function handlePreviewQuery(
-  request: Request,
-  deps: DashboardRouteDeps
-): Promise<Response> {
+export async function handlePreviewQuery(request: Request, deps: DashboardRouteDeps): Promise<Response> {
   try {
     const body: unknown = await request.json();
     const { sourceId, table, spec } = (body ?? {}) as {
@@ -41,10 +38,7 @@ export async function handlePreviewQuery(
 
     const parsedSpec = parseChartSpec(spec);
     if (!parsedSpec) {
-      return Response.json(
-        { error: "spec 不是合法的 ChartSpec 声明" },
-        { status: 400 }
-      );
+      return Response.json({ error: "spec 不是合法的 ChartSpec 声明" }, { status: 400 });
     }
     if (typeof table !== "string" || !TABLE_RE.test(table)) {
       return Response.json({ error: `表名不合法: ${String(table)}` }, { status: 400 });
@@ -66,10 +60,7 @@ export async function handlePreviewQuery(
       conn = await deps.datasources.connect(source);
     } catch (err: unknown) {
       const detail = err instanceof Error ? err.message : String(err);
-      return Response.json(
-        { error: `数据源连接失败: ${detail}` },
-        { status: 502 }
-      );
+      return Response.json({ error: `数据源连接失败: ${detail}` }, { status: 502 });
     }
     const verdict = await materializeSpecRows(conn, source, sourceId, parsedSpec, table);
     if (!verdict.ok) {
@@ -77,17 +68,11 @@ export async function handlePreviewQuery(
         case "mcp-unsupported":
           return Response.json({ error: verdict.detail }, { status: 422 });
         case "field-missing":
-          return Response.json(
-            { error: "字段不存在于数据源", missing: verdict.missing },
-            { status: 400 }
-          );
+          return Response.json({ error: "字段不存在于数据源", missing: verdict.missing }, { status: 400 });
         case "invalid-source-id":
           return Response.json({ error: "sourceId 形态不合法" }, { status: 400 });
         default:
-          return Response.json(
-            { error: `物化失败: ${verdict.detail ?? ""}` },
-            { status: 502 }
-          );
+          return Response.json({ error: `物化失败: ${verdict.detail ?? ""}` }, { status: 502 });
       }
     }
     return Response.json({ rows: verdict.rows });
@@ -104,10 +89,7 @@ export async function handlePreviewQuery(
  * - 404 模板不存在 或 目标源不可用
  * - 201 `{ dashboard: 新记录摘要 }`
  */
-export async function handleCreateFromTemplate(
-  request: Request,
-  deps: TemplateRouteDeps
-): Promise<Response> {
+export async function handleCreateFromTemplate(request: Request, deps: TemplateRouteDeps): Promise<Response> {
   try {
     const body = (await request.json().catch(() => null)) as {
       templateId?: string;
@@ -130,7 +112,7 @@ export async function handleCreateFromTemplate(
     if (!targetSource || targetSource.enabled === false) {
       return Response.json(
         { error: `目标数据源不可用: ${body.targetSourceId}（不存在或已停用）` },
-        { status: 404 }
+        { status: 404 },
       );
     }
 
@@ -139,9 +121,7 @@ export async function handleCreateFromTemplate(
     });
     if (!verdict.ok) {
       const status =
-        verdict.reason === "static-template" || verdict.reason === "invalid-source-id"
-          ? 400
-          : 404;
+        verdict.reason === "static-template" || verdict.reason === "invalid-source-id" ? 400 : 404;
       return Response.json({ error: verdict.detail ?? verdict.reason }, { status });
     }
 

@@ -1,14 +1,7 @@
 "use client";
 
 import React, { useState } from "react";
-import {
-  Pin,
-  X,
-  Maximize2,
-  Minimize2,
-  Printer,
-  Layers,
-} from "lucide-react";
+import { Pin, X, Maximize2, Minimize2, Printer, Layers } from "lucide-react";
 import { UiSpecRenderer, DashboardScopeProvider } from "@ginkgolab/components";
 import type { AppWorkspaceProps } from "@ginkgolab/app-sdk";
 import { Hint } from "@ginkgolab/components/ui/hint";
@@ -38,8 +31,7 @@ export function AnalysisCanvas({
   const data = rawData as CanvasDashboardData | null;
   const [internalExpanded, setInternalExpanded] = useState(false);
 
-  const isExpanded =
-    controlledExpanded !== undefined ? controlledExpanded : internalExpanded;
+  const isExpanded = controlledExpanded !== undefined ? controlledExpanded : internalExpanded;
 
   const handleToggleExpand = () => {
     if (onToggleExpand) {
@@ -95,11 +87,7 @@ export function AnalysisCanvas({
               aria-label={isExpanded ? "还原" : "全屏"}
               className="p-1.5 text-foreground-subtle hover:text-foreground rounded-lg hover:bg-muted transition-colors"
             >
-              {isExpanded ? (
-                <Minimize2 className="w-3.5 h-3.5" />
-              ) : (
-                <Maximize2 className="w-3.5 h-3.5" />
-              )}
+              {isExpanded ? <Minimize2 className="w-3.5 h-3.5" /> : <Maximize2 className="w-3.5 h-3.5" />}
             </button>
           </Hint>
 
@@ -131,11 +119,7 @@ export function AnalysisCanvas({
         ) : (
           <DashboardScopeProvider scopeId={data.id}>
             <div className="max-w-5xl mx-auto space-y-4">
-              <UiSpecRenderer
-                content={data.dsl}
-                isStreaming={false}
-                onAction={onAction}
-              />
+              <UiSpecRenderer content={data.dsl} isStreaming={false} onAction={onAction} />
             </div>
           </DashboardScopeProvider>
         )}

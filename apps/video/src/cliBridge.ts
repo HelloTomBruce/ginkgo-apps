@@ -30,8 +30,7 @@ let hyperframesRootCache: string | undefined;
  * 定位器自带 runtime → 锚定包 → workspace → plugins 的兜底顺序。
  */
 function resolveHyperframesPackageJson(): string | undefined {
-  return resolvePackageRoot("hyperframes", { from: "@ginkgolab/app-video" })
-    ?.packageJson;
+  return resolvePackageRoot("hyperframes", { from: "@ginkgolab/app-video" })?.packageJson;
 }
 
 /**
@@ -223,14 +222,14 @@ export function resolveCliBin(): string | undefined {
  */
 export async function runHyperframes(
   args: readonly string[],
-  opts: { cwd: string; timeoutMs?: number; sessionId?: string }
+  opts: { cwd: string; timeoutMs?: number; sessionId?: string },
 ): Promise<HyperframesRunResult> {
   const bin = resolveCliBin();
   if (!bin) {
     throw new Error(
       "hyperframes CLI 未就位：依赖树中未找到 hyperframes（≥" +
         HYPERFRAMES_FLOOR +
-        "）。请重新安装本应用（安装过程会一并安装 hyperframes 依赖），或运行健康检查查看修复指引。"
+        "）。请重新安装本应用（安装过程会一并安装 hyperframes 依赖），或运行健康检查查看修复指引。",
     );
   }
   // sessionId 透传：XDG 状态目录按会话隔离（预览 --stop 必须命中发起会话的状态目录）
@@ -254,8 +253,7 @@ export function isVersionAtLeast(version: string, floor: string): boolean {
   const parse = (v: string): { core: number[]; pre?: string } => {
     const noBuild = v.split("+")[0];
     const dashIdx = noBuild.indexOf("-");
-    const coreOf = (s: string) =>
-      s.split(".").map((p) => Number.parseInt(p, 10) || 0);
+    const coreOf = (s: string) => s.split(".").map((p) => Number.parseInt(p, 10) || 0);
     if (dashIdx === -1) return { core: coreOf(noBuild) };
     return { core: coreOf(noBuild.slice(0, dashIdx)), pre: noBuild.slice(dashIdx + 1) };
   };
@@ -270,27 +268,22 @@ export function isVersionAtLeast(version: string, floor: string): boolean {
 }
 
 /** 当前 Node 是否满足 HyperFrames 渲染栈硬门槛 */
-export function isNodeSupported(
-  nodeVersion = process.version
-): { ok: boolean; detail: string } {
+export function isNodeSupported(nodeVersion = process.version): { ok: boolean; detail: string } {
   const m = /^v(\d+)\.(\d+)\.(\d+)/.exec(nodeVersion);
   if (!m) return { ok: false, detail: `无法解析 Node 版本：${nodeVersion}` };
   const major = Number(m[1]);
   const minor = Number(m[2]);
-  const ok =
-    major > REQUIRED_NODE.major ||
-    (major === REQUIRED_NODE.major && minor >= REQUIRED_NODE.minor);
+  const ok = major > REQUIRED_NODE.major || (major === REQUIRED_NODE.major && minor >= REQUIRED_NODE.minor);
   return {
     ok,
     detail: `${nodeVersion}（要求 ≥ ${REQUIRED_NODE.major}.${REQUIRED_NODE.minor}.0）`,
   };
 }
 
-
 export async function spawnCliProcess(
   args: readonly string[],
   cwd: string,
-  sessionId?: string
+  sessionId?: string,
 ): Promise<ChildProcess> {
   const bin = resolveCliBin();
   const env = hyperframesChildEnv(sessionId);
@@ -306,9 +299,7 @@ export async function spawnCliProcess(
   // runHyperframes 的「不做静默降级」相反——本入口服务渲染/预览**长驻进程**，
   // 可用性优先；版本漂移由 range 下限与 healthCheck 版本门槛兜住。
   const command = process.platform === "win32" ? "npx.cmd" : "npx";
-  console.warn(
-    `[app-video] spawnCliProcess: 依赖图解析 CLI 失败，回落 npx（${HYPERFRAMES_SPEC}）`
-  );
+  console.warn(`[app-video] spawnCliProcess: 依赖图解析 CLI 失败，回落 npx（${HYPERFRAMES_SPEC}）`);
   return spawn(command, ["--yes", HYPERFRAMES_SPEC, ...args], { cwd, env });
 }
 
@@ -329,8 +320,7 @@ export function parseCheckErrorCount(stdout: string): number | null {
 
 /** 依赖树读取结果：not-installed = 依赖不存在；unreadable = 目录在但 package.json 损坏/缺版本 */
 export type HyperframesVersionResult =
-  | { ok: true; version: string }
-  | { ok: false; reason: "not-installed" | "unreadable" };
+  { ok: true; version: string } | { ok: false; reason: "not-installed" | "unreadable" };
 
 /** 依赖解析出的 hyperframes 版本（区分「未安装」与「依赖损坏」，健康检查按因给指引） */
 export function readHyperframesVersion(): HyperframesVersionResult {

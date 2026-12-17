@@ -1,14 +1,9 @@
 import { describe, it, expect } from "vitest";
-import {
-  buildMethodologyOverview,
-  createAppMethodology,
-} from "./methodologyLoader";
+import { buildMethodologyOverview, createAppMethodology } from "./methodologyLoader";
 import { createMethodLibrary, builtinMethodCards } from "../methodology";
 
 /** 真实注册表装配：内置卡 + 一张覆盖卡 + 一张新卡（经注入位供给，不读用户卡目录） */
-function assembleFixture(
-  overrides?: Partial<ReturnType<typeof createAppMethodology>>
-) {
+function assembleFixture(overrides?: Partial<ReturnType<typeof createAppMethodology>>) {
   const userCards = builtinMethodCards.slice(0, 1).map((c) => ({
     ...c,
     name: "趋势分析（定制版）",
@@ -50,16 +45,14 @@ describe("buildMethodologyOverview（GET /api/methodology 查看契约）", () =
       user: 1,
       overridden: 1,
     });
-    expect(body.skipped).toEqual([
-      { cardId: "broken.json", reason: "JSON 解析失败" },
-    ]);
+    expect(body.skipped).toEqual([{ cardId: "broken.json", reason: "JSON 解析失败" }]);
   });
 
   it("装配异常向上抛出（宿主薄壳负责 500 映射）", () => {
     expect(() =>
       buildMethodologyOverview(() => {
         throw new Error("disk boom");
-      })
+      }),
     ).toThrow("disk boom");
   });
 });

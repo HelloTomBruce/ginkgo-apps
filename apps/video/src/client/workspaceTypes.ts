@@ -78,11 +78,7 @@ export function formatBytes(n?: number): string {
 }
 
 /** 沙箱文件只读投影 URL（raw 直出位图/视频，宿主 MIME 白名单内格式） */
-export function workspaceFileUrl(
-  appId: string,
-  sessionId: string,
-  filePath?: string
-): string | undefined {
+export function workspaceFileUrl(appId: string, sessionId: string, filePath?: string): string | undefined {
   if (!filePath) return undefined;
   return `/api/workspace?${new URLSearchParams({
     appId,

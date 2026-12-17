@@ -5,16 +5,8 @@ import { Select } from "@ginkgolab/components/ui/select";
 import type { VariableForm } from "../useVariableForm";
 
 export function VariablesPanel({ form }: { form: VariableForm }) {
-  const {
-    varGroups,
-    varWarnings,
-    varDraft,
-    setVarDraft,
-    varLoading,
-    varSaving,
-    varSavedMsg,
-    saveVariables,
-  } = form;
+  const { varGroups, varWarnings, varDraft, setVarDraft, varLoading, varSaving, varSavedMsg, saveVariables } =
+    form;
   return (
     <div className="space-y-3">
       <div className="flex items-center gap-2">
@@ -33,18 +25,17 @@ export function VariablesPanel({ form }: { form: VariableForm }) {
         </button>
       </div>
       {varSavedMsg && (
-        <div className="text-11 text-success-fg" data-testid="video-vars-msg">{varSavedMsg}</div>
+        <div className="text-11 text-success-fg" data-testid="video-vars-msg">
+          {varSavedMsg}
+        </div>
       )}
-      {varWarnings.length > 0 && (
-        <div className="text-11 text-warning-fg">{varWarnings.join("；")}</div>
-      )}
+      {varWarnings.length > 0 && <div className="text-11 text-warning-fg">{varWarnings.join("；")}</div>}
       {varLoading ? (
         <div>读取工程变量声明…</div>
       ) : varGroups.length === 0 ? (
         <div>
-          工程还没有声明变量：工程侧在 index.html / 场景文件的
-          data-composition-variables 里声明（string / number / color / boolean / enum）后，
-          这里会出现可直改的表单。
+          工程还没有声明变量：工程侧在 index.html / 场景文件的 data-composition-variables 里声明（string /
+          number / color / boolean / enum）后， 这里会出现可直改的表单。
         </div>
       ) : (
         varGroups.map((g) => (
@@ -60,7 +51,11 @@ export function VariablesPanel({ form }: { form: VariableForm }) {
               const value = varDraft[key] ?? "";
               const set = (next: string) => setVarDraft((p) => ({ ...p, [key]: next }));
               return (
-                <label key={key} className="flex items-center gap-2 min-w-0" data-testid={`video-var-${v.id}`}>
+                <label
+                  key={key}
+                  className="flex items-center gap-2 min-w-0"
+                  data-testid={`video-var-${v.id}`}
+                >
                   <span className="w-28 shrink-0 truncate text-foreground" title={v.label ?? v.id}>
                     {v.label ?? v.id}
                   </span>

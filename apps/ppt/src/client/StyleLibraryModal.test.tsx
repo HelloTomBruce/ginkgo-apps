@@ -13,13 +13,11 @@ describe("StyleLibraryModal 左侧栏风格模板预览与带入", () => {
     const onClose = vi.fn();
 
     const { rerender } = render(
-      <StyleLibraryModal open={false} onClose={onClose} onSelectPrompt={onSelectPrompt} />
+      <StyleLibraryModal open={false} onClose={onClose} onSelectPrompt={onSelectPrompt} />,
     );
     expect(screen.queryByRole("dialog")).toBeNull();
 
-    rerender(
-      <StyleLibraryModal open={true} onClose={onClose} onSelectPrompt={onSelectPrompt} />
-    );
+    rerender(<StyleLibraryModal open={true} onClose={onClose} onSelectPrompt={onSelectPrompt} />);
     expect(screen.getByRole("dialog", { name: "幻灯片风格模板库" })).toBeTruthy();
     expect(screen.getByText(/12 套/)).toBeTruthy();
 
@@ -53,9 +51,7 @@ describe("StyleLibraryModal 左侧栏风格模板预览与带入", () => {
     const onClose = vi.fn();
     const onSelectPrompt = vi.fn();
 
-    render(
-      <StyleLibraryModal open={true} onClose={onClose} onSelectPrompt={onSelectPrompt} />
-    );
+    render(<StyleLibraryModal open={true} onClose={onClose} onSelectPrompt={onSelectPrompt} />);
 
     // 复制第一张卡片的提示词
     const copyBtns = screen.getAllByRole("button", { name: "复制" });

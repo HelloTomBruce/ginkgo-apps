@@ -13,9 +13,4 @@ export {
   type MethodLibrary,
   type CardValidationIssue,
 } from "./registry";
-export {
-  renderMethodIndex,
-  renderCardDetail,
-  INDEX_BUDGET_BYTES,
-  DETAIL_BUDGET_BYTES,
-} from "./render";
+export { renderMethodIndex, renderCardDetail, INDEX_BUDGET_BYTES, DETAIL_BUDGET_BYTES } from "./render";

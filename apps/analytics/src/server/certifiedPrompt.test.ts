@@ -1,8 +1,5 @@
 import { describe, it, expect } from "vitest";
-import {
-  certifiedQueriesSection,
-  getUiSpecSystemPrompt,
-} from "./prompt";
+import { certifiedQueriesSection, getUiSpecSystemPrompt } from "./prompt";
 import type { CertifiedQueryMatch } from "@ginkgolab/datasources";
 
 describe("Certified Queries 提示词生成与注入", () => {

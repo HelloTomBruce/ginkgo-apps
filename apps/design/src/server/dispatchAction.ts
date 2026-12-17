@@ -12,7 +12,7 @@ import { DesignService } from "./designService";
 export async function dispatchDesignAction(
   action: string,
   payload: Record<string, unknown>,
-  ctx: AppActionContext
+  ctx: AppActionContext,
 ): Promise<unknown> {
   const workspaceDir = ctx.workspaceDir;
 

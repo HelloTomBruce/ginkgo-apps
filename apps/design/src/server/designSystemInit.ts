@@ -104,7 +104,7 @@ async function pathExists(file: string): Promise<boolean> {
 
 export async function initializeDesignSystem(
   workspaceDir: string,
-  options: DesignSystemInitOptions
+  options: DesignSystemInitOptions,
 ): Promise<DesignSystemInitResult> {
   const title = options.title.trim();
   if (!title) {
@@ -145,7 +145,7 @@ export async function initializeDesignSystem(
       return {
         success: false,
         error:
-          "project/design-system.json 已存在但不是合法的 Design System v3 files 索引（需含 v:3、layout:\"files\"、createdOnFiles 标记）。" +
+          'project/design-system.json 已存在但不是合法的 Design System v3 files 索引（需含 v:3、layout:"files"、createdOnFiles 标记）。' +
           "请先把旧文件里的 Tokens 按列表格式迁移到 project/tokens.json，再重试；本工具不会覆盖旧文件。",
       };
     }
@@ -161,23 +161,15 @@ export async function initializeDesignSystem(
   }
 
   const now = new Date().toISOString();
-  await fs.writeFile(
-    indexPath,
-    JSON.stringify(buildIndex(title, namespace, now), null, 2) + "\n",
-    "utf-8"
-  );
+  await fs.writeFile(indexPath, JSON.stringify(buildIndex(title, namespace, now), null, 2) + "\n", "utf-8");
   if (!(await pathExists(tokensPath))) {
-    await fs.writeFile(
-      tokensPath,
-      JSON.stringify(buildTokens(title), null, 2) + "\n",
-      "utf-8"
-    );
+    await fs.writeFile(tokensPath, JSON.stringify(buildTokens(title), null, 2) + "\n", "utf-8");
   }
   if (!(await pathExists(readmePath))) {
     await fs.writeFile(
       readmePath,
       `# ${title}\n\n> 品牌手册待补全：品牌定位、色彩、字体、间距、圆角与使用规范。\n`,
-      "utf-8"
+      "utf-8",
     );
   }
 

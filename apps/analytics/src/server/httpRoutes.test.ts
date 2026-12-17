@@ -27,9 +27,7 @@ vi.mock("./methodologyLoader", async (importOriginal) => {
   return {
     ...actual,
     buildMethodologyOverview: vi.fn(() => ({
-      cards: [
-        { id: "m_funnel", name: "获客漏斗复盘", presetQuery: "按渠道复盘获客成本与转化漏斗" },
-      ],
+      cards: [{ id: "m_funnel", name: "获客漏斗复盘", presetQuery: "按渠道复盘获客成本与转化漏斗" }],
     })),
   };
 });
@@ -51,9 +49,10 @@ const storeMock = <K extends keyof typeof dashboardStore>(key: K) =>
 /** 构造 handlers：refreshArtifact 由测试注入（复刻工厂注入位） */
 function makeHandlers(options: {
   datasources?: Partial<DatasourceManager>;
-  refreshArtifact?: (input: { artifactId: string }) => Promise<
-    | { ok: true; payload: string; stale?: string[] }
-    | { ok: false; reason: string; error?: string }
+  refreshArtifact?: (input: {
+    artifactId: string;
+  }) => Promise<
+    { ok: true; payload: string; stale?: string[] } | { ok: false; reason: string; error?: string }
   >;
 }): AppHttpHandler[] {
   return buildAnalyticsHttpHandlers({
@@ -73,7 +72,7 @@ function call(
   method: string,
   pattern: string,
   body?: unknown,
-  query = ""
+  query = "",
 ): Promise<Response> {
   const handler = handlers.find((h) => h.method === method && h.pattern === pattern);
   if (!handler) throw new Error(`handler 未声明: ${method} ${pattern}`);
@@ -87,7 +86,11 @@ function call(
       : {}),
   });
   const params = Object.fromEntries(
-    handler.pattern.split("/").filter(Boolean).map((seg) => (seg.startsWith(":") ? [seg.slice(1), "dash_ab12cd34"] : [])).filter(Boolean)
+    handler.pattern
+      .split("/")
+      .filter(Boolean)
+      .map((seg) => (seg.startsWith(":") ? [seg.slice(1), "dash_ab12cd34"] : []))
+      .filter(Boolean),
   );
   return Promise.resolve(handler.handler({ raw, params }));
 }
@@ -142,7 +145,11 @@ describe("POST dashboards（REST 面）", () => {
 
   it("dsl 超限 → 413", async () => {
     const handlers = makeHandlers({});
-    storeMock("upsert").mockResolvedValueOnce({ ok: false, status: 413, errors: ["dsl 超过 2097152 字符上限（2MB）"] });
+    storeMock("upsert").mockResolvedValueOnce({
+      ok: false,
+      status: 413,
+      errors: ["dsl 超过 2097152 字符上限（2MB）"],
+    });
     const res = await call(handlers, "POST", "dashboards", { dsl: "x" });
     expect(res.status).toBe(413);
   });
@@ -228,26 +235,76 @@ describe("POST dashboards/:id/refresh（REST 面）", () => {
     const res = await call(handlers, "POST", "dashboards/:id/refresh");
     expect(res.status).toBe(200);
     expect((await res.json()).stale).toEqual(["chart"]);
-    expect((storeMock("update").mock.calls[0][1] as { dataUpdatedAt?: number }).dataUpdatedAt).toBeUndefined();
+    expect(
+      (storeMock("update").mock.calls[0][1] as { dataUpdatedAt?: number }).dataUpdatedAt,
+    ).toBeUndefined();
   });
 
   it("404 / readonly 400 / source-unavailable 502 / dsl-invalid 500 语义映射", async () => {
     expect(
-      (await call(makeHandlers({ refreshArtifact: async () => ({ ok: false, reason: "not-found", error: "产物不存在: x" }) }), "POST", "dashboards/:id/refresh")).status
+      (
+        await call(
+          makeHandlers({
+            refreshArtifact: async () => ({ ok: false, reason: "not-found", error: "产物不存在: x" }),
+          }),
+          "POST",
+          "dashboards/:id/refresh",
+        )
+      ).status,
     ).toBe(404);
     expect(
-      (await call(makeHandlers({ refreshArtifact: async () => ({ ok: false, reason: "readonly", error: "静态快照" }) }), "POST", "dashboards/:id/refresh")).status
+      (
+        await call(
+          makeHandlers({
+            refreshArtifact: async () => ({ ok: false, reason: "readonly", error: "静态快照" }),
+          }),
+          "POST",
+          "dashboards/:id/refresh",
+        )
+      ).status,
     ).toBe(400);
     expect(
-      (await call(makeHandlers({ refreshArtifact: async () => ({ ok: false, reason: "source-unavailable", error: "数据源不可用: pg1；建议基于原提问重新分析" }) }), "POST", "dashboards/:id/refresh")).status
+      (
+        await call(
+          makeHandlers({
+            refreshArtifact: async () => ({
+              ok: false,
+              reason: "source-unavailable",
+              error: "数据源不可用: pg1；建议基于原提问重新分析",
+            }),
+          }),
+          "POST",
+          "dashboards/:id/refresh",
+        )
+      ).status,
     ).toBe(502);
     expect(
-      (await call(makeHandlers({ refreshArtifact: async () => ({ ok: false, reason: "dsl-invalid", error: "DSL 解析失败" }) }), "POST", "dashboards/:id/refresh")).status
+      (
+        await call(
+          makeHandlers({
+            refreshArtifact: async () => ({ ok: false, reason: "dsl-invalid", error: "DSL 解析失败" }),
+          }),
+          "POST",
+          "dashboards/:id/refresh",
+        )
+      ).status,
     ).toBe(500);
     // replay-failed 与 source-unavailable 同一映射（502）——历史测试只覆盖后者，
     // 删掉 `|| reason === "replay-failed"` 也不会红
     expect(
-      (await call(makeHandlers({ refreshArtifact: async () => ({ ok: false, reason: "replay-failed", error: "全部查询重放失败；建议重新分析" }) }), "POST", "dashboards/:id/refresh")).status
+      (
+        await call(
+          makeHandlers({
+            refreshArtifact: async () => ({
+              ok: false,
+              reason: "replay-failed",
+              error: "全部查询重放失败；建议重新分析",
+            }),
+          }),
+          "POST",
+          "dashboards/:id/refresh",
+        )
+      ).status,
     ).toBe(502);
   });
 
@@ -353,15 +410,41 @@ describe("POST dashboards/preview-query（REST 面，真实物化链路 + 内存
   it("spec 非法 / 表名不合法 / 缺 sourceId → 400", async () => {
     const { manager } = makeRealDatasources();
     const handlers = makeHandlers({ datasources: manager });
-    expect((await call(handlers, "POST", "dashboards/preview-query", { sourceId: "pg1", table: "t", spec: { dims: [] } })).status).toBe(400);
-    expect((await call(handlers, "POST", "dashboards/preview-query", { sourceId: "pg1", table: "t; DROP", spec: validSpec })).status).toBe(400);
-    expect((await call(handlers, "POST", "dashboards/preview-query", { table: "t", spec: validSpec })).status).toBe(400);
+    expect(
+      (
+        await call(handlers, "POST", "dashboards/preview-query", {
+          sourceId: "pg1",
+          table: "t",
+          spec: { dims: [] },
+        })
+      ).status,
+    ).toBe(400);
+    expect(
+      (
+        await call(handlers, "POST", "dashboards/preview-query", {
+          sourceId: "pg1",
+          table: "t; DROP",
+          spec: validSpec,
+        })
+      ).status,
+    ).toBe(400);
+    expect(
+      (await call(handlers, "POST", "dashboards/preview-query", { table: "t", spec: validSpec })).status,
+    ).toBe(400);
   });
 
   it("源不存在 → 404", async () => {
     const { manager } = makeRealDatasources();
     const handlers = makeHandlers({ datasources: manager });
-    expect((await call(handlers, "POST", "dashboards/preview-query", { sourceId: "nope", table: "t", spec: validSpec })).status).toBe(404);
+    expect(
+      (
+        await call(handlers, "POST", "dashboards/preview-query", {
+          sourceId: "nope",
+          table: "t",
+          spec: validSpec,
+        })
+      ).status,
+    ).toBe(404);
   });
 
   it("声明字段在结果集缺失 → 400 且回传 missing 清单", async () => {
@@ -371,9 +454,7 @@ describe("POST dashboards/preview-query（REST 面，真实物化链路 + 内存
     callTool.mockImplementation(async (name: string) => {
       if (name === "describe_table") {
         return {
-          content: [
-            { type: "text", text: JSON.stringify([{ column: "other", type: "text" }]) },
-          ],
+          content: [{ type: "text", text: JSON.stringify([{ column: "other", type: "text" }]) }],
         };
       }
       return mcpRows([{ other: 1 }]);
@@ -426,7 +507,12 @@ describe("POST dashboards/from-template（REST 面）", () => {
       templateMeta: { abstractPrompt: "各省容量分布报表" },
       dsl: 'root = Root([chart])\nchart = SpecChart("各省容量", {"dims":[{"field":"province"}],"meas":[{"field":"capacity","agg":"sum"}],"chartType":"bar","sourceId":"pg1"}, "power_stats", [{"province":"广东","capacity":1}])',
       queries: [
-        { id: "q_00af5f39", sourceId: "pg1", kind: "sql" as const, payload: "SELECT province, capacity FROM power_stats" },
+        {
+          id: "q_00af5f39",
+          sourceId: "pg1",
+          kind: "sql" as const,
+          payload: "SELECT province, capacity FROM power_stats",
+        },
       ],
       bindings: { chart: "q_00af5f39" },
       createdAt: 1,
@@ -479,10 +565,12 @@ describe("POST dashboards/from-template（REST 面）", () => {
     const handlers = makeHandlers({ datasources: manager });
     storeMock("get").mockResolvedValueOnce(null);
     expect(
-      (await call(handlers, "POST", "dashboards/from-template", {
-        templateId: "dash_missing",
-        targetSourceId: "duck1",
-      })).status
+      (
+        await call(handlers, "POST", "dashboards/from-template", {
+          templateId: "dash_missing",
+          targetSourceId: "duck1",
+        })
+      ).status,
     ).toBe(404);
 
     storeMock("get").mockResolvedValueOnce({
@@ -501,10 +589,12 @@ describe("POST dashboards/from-template（REST 面）", () => {
       connect: vi.fn(),
     } as unknown as DatasourceManager;
     expect(
-      (await call(makeHandlers({ datasources: disabledManager }), "POST", "dashboards/from-template", {
-        templateId: "dash_tmpl0001",
-        targetSourceId: "duck1",
-      })).status
+      (
+        await call(makeHandlers({ datasources: disabledManager }), "POST", "dashboards/from-template", {
+          templateId: "dash_tmpl0001",
+          targetSourceId: "duck1",
+        })
+      ).status,
     ).toBe(404);
   });
 

@@ -42,19 +42,13 @@ describe("dispatchDesignAction", () => {
   });
 
   it("audit 忽略 payload 中客户端透传的 targetDir，恒用可信沙箱路径（防路径注入）", async () => {
-    await dispatchDesignAction(
-      "audit",
-      { targetDir: "/Users/zhangbei/evil" },
-      ctx
-    );
+    await dispatchDesignAction("audit", { targetDir: "/Users/zhangbei/evil" }, ctx);
     expect(DesignService.audit).toHaveBeenCalledTimes(1);
     expect(DesignService.audit).toHaveBeenCalledWith("/tmp/sandbox");
     expect(DesignService.audit).not.toHaveBeenCalledWith("/Users/zhangbei/evil");
   });
 
   it("未知动作抛错（网关映射为 500）", async () => {
-    await expect(dispatchDesignAction("hack", {}, ctx)).rejects.toThrow(
-      "Unknown design action: hack"
-    );
+    await expect(dispatchDesignAction("hack", {}, ctx)).rejects.toThrow("Unknown design action: hack");
   });
 });

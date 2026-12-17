@@ -54,10 +54,7 @@ export function resolveBinExecutable(binName: string, cwd?: string): string {
     if (hit) return hit;
   }
   // 2. 检查应用进程根目录下的 node_modules/.bin
-  const projectHit = findInBinDir(
-    path.join(process.cwd(), "node_modules", ".bin"),
-    binName
-  );
+  const projectHit = findInBinDir(path.join(process.cwd(), "node_modules", ".bin"), binName);
   if (projectHit) return projectHit;
 
   // 3. 检查 GINKGO_HOME/plugins/node_modules/.bin
@@ -68,10 +65,7 @@ export function resolveBinExecutable(binName: string, cwd?: string): string {
       ? path.join(process.env.HOME || process.env.USERPROFILE || "", ".ginkgo")
       : "");
   if (home) {
-    const pluginHit = findInBinDir(
-      path.join(home, "plugins", "node_modules", ".bin"),
-      binName
-    );
+    const pluginHit = findInBinDir(path.join(home, "plugins", "node_modules", ".bin"), binName);
     if (pluginHit) return pluginHit;
   }
 
@@ -206,7 +200,7 @@ export class CliBridge {
   static async runCommand(
     binName: string,
     args: string[],
-    cwd?: string
+    cwd?: string,
   ): Promise<{ stdout: string; stderr: string; code: number }> {
     const resolvedBin = resolveBinExecutable(binName, cwd);
     const env = getEnhancedEnv(cwd);
@@ -272,7 +266,8 @@ export class CliBridge {
    * 默认使用官方受控标准端口（4720 左右，可由 CLAUDE_DESIGN_PORT 指定）。
    */
   static async serveCanvas(workspaceDir: string, port?: number): Promise<ServeResult> {
-    const targetPort = port || (process.env.CLAUDE_DESIGN_PORT ? Number(process.env.CLAUDE_DESIGN_PORT) : undefined);
+    const targetPort =
+      port || (process.env.CLAUDE_DESIGN_PORT ? Number(process.env.CLAUDE_DESIGN_PORT) : undefined);
     const args = ["open", workspaceDir];
     if (targetPort && Number.isFinite(targetPort) && targetPort > 0) {
       args.push("--port", String(targetPort));
@@ -416,7 +411,7 @@ export class CliBridge {
       hasCanvas = true;
       if (canvasJson && typeof canvasJson.boards === "object" && canvasJson.boards !== null) {
         for (const [key, rawMeta] of Object.entries(
-          canvasJson.boards as Record<string, Record<string, unknown>>
+          canvasJson.boards as Record<string, Record<string, unknown>>,
         )) {
           boards.push(key);
           boardsDetail.push({
@@ -434,10 +429,7 @@ export class CliBridge {
     }
 
     // 2. 扫描数据看板（强约定：必须存放在 project/ 产物目录下）
-    const scanDirs = [
-      path.join(workspaceDir, "project"),
-      path.join(workspaceDir, "project", "dashboards"),
-    ];
+    const scanDirs = [path.join(workspaceDir, "project"), path.join(workspaceDir, "project", "dashboards")];
     const seenDashboards = new Set<string>();
 
     for (const dir of scanDirs) {

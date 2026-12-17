@@ -40,7 +40,7 @@ const LAYOUTS_PREVIEW_SUFFIX = "-layouts-preview.html";
 function deckArtifactOf(
   relDir: string,
   file: string,
-  mtimeMs: number
+  mtimeMs: number,
 ): { kind: "spec" | "html" | "pptx" | "preview"; deckId: string; artifact: DeckArtifactFile } | null {
   if (file.endsWith(LAYOUTS_PREVIEW_SUFFIX)) {
     const deckId = file.slice(0, -LAYOUTS_PREVIEW_SUFFIX.length);
@@ -83,10 +83,7 @@ async function readDeckStatus(workspaceDir: string, relDir = DECKS_DIR): Promise
     return { decksDir: normalizedDir, decks: [], total: 0 };
   }
 
-  const byDeck = new Map<
-    string,
-    Record<"spec" | "html" | "pptx" | "preview", DeckArtifactFile | null>
-  >();
+  const byDeck = new Map<string, Record<"spec" | "html" | "pptx" | "preview", DeckArtifactFile | null>>();
   for (const entry of entries) {
     if (!entry.isFile()) continue;
     const stat = await fs.stat(path.join(decksDirAbs, entry.name));
@@ -112,10 +109,10 @@ async function readDeckStatus(workspaceDir: string, relDir = DECKS_DIR): Promise
       // 与 deckStage.ts fresh 判定对齐：spec 存在且（缺失 html/pptx 或任一产物早于 spec）
       needsCompile: Boolean(
         parts.spec &&
-          (!parts.html ||
-            !parts.pptx ||
-            parts.spec.updatedAt > parts.html.updatedAt ||
-            parts.spec.updatedAt > parts.pptx.updatedAt)
+        (!parts.html ||
+          !parts.pptx ||
+          parts.spec.updatedAt > parts.html.updatedAt ||
+          parts.spec.updatedAt > parts.pptx.updatedAt),
       ),
     }))
     .sort((a, b) => {
@@ -134,7 +131,7 @@ async function readDeckStatus(workspaceDir: string, relDir = DECKS_DIR): Promise
 export async function dispatchPptAction(
   action: string,
   payload: Record<string, unknown>,
-  ctx: AppActionContext
+  ctx: AppActionContext,
 ): Promise<unknown> {
   if (action === "deck_status") {
     try {

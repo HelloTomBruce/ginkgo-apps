@@ -1,16 +1,7 @@
 "use client";
 
 import React, { useCallback, useEffect, useId, useRef, useState } from "react";
-import {
-  AlertTriangle,
-  ArrowRight,
-  Link2,
-  Loader2,
-  Pencil,
-  Plus,
-  RefreshCw,
-  Trash2,
-} from "lucide-react";
+import { AlertTriangle, ArrowRight, Link2, Loader2, Pencil, Plus, RefreshCw, Trash2 } from "lucide-react";
 import type { AppSettingsSectionProps } from "@ginkgolab/app-sdk";
 import { Hint } from "@ginkgolab/components/ui/hint";
 
@@ -39,18 +30,12 @@ interface CrossSourcePayload {
 /** 取数结果：字符串 = 错误消息 */
 type LoadResult = CrossSourcePayload | string;
 
-type SaveResult =
-  | { ok: true; data: CrossSourcePayload }
-  | { ok: false; errors: string[] };
+type SaveResult = { ok: true; data: CrossSourcePayload } | { ok: false; errors: string[] };
 
 function isPayload(value: unknown): value is CrossSourcePayload {
   if (!value || typeof value !== "object") return false;
   const o = value as Partial<CrossSourcePayload>;
-  return (
-    Array.isArray(o.mappings) &&
-    Array.isArray(o.sources) &&
-    typeof o.active === "boolean"
-  );
+  return Array.isArray(o.mappings) && Array.isArray(o.sources) && typeof o.active === "boolean";
 }
 
 function extractErrors(status: number, body: unknown): string[] {
@@ -73,9 +58,7 @@ async function readJson(res: Response): Promise<unknown> {
 }
 
 /** 模块级函数：setState 只发生在调用方的 then 回调 */
-async function fetchCrossSource(
-  request: AppSettingsSectionProps["request"]
-): Promise<LoadResult> {
+async function fetchCrossSource(request: AppSettingsSectionProps["request"]): Promise<LoadResult> {
   try {
     const res = await request("/api/cross-source");
     if (!res.ok) return `HTTP ${res.status}`;
@@ -89,7 +72,7 @@ async function fetchCrossSource(
 /** 整份替换映射清单；校验失败时带回服务端的逐条 errors */
 async function putCrossSource(
   request: AppSettingsSectionProps["request"],
-  mappings: MappingView[]
+  mappings: MappingView[],
 ): Promise<SaveResult> {
   try {
     const res = await request("/api/cross-source", {
@@ -288,9 +271,7 @@ export function CrossSourceSettings({ request }: AppSettingsSectionProps) {
           <span
             role="status"
             className={`shrink-0 text-2xs px-2 py-0.5 rounded font-medium ${
-              data.active
-                ? "bg-success-soft text-success-fg"
-                : "bg-warning-soft text-warning-fg-strong"
+              data.active ? "bg-success-soft text-success-fg" : "bg-warning-soft text-warning-fg-strong"
             }`}
           >
             {data.active ? "已开启" : "未开启"}
@@ -298,11 +279,7 @@ export function CrossSourceSettings({ request }: AppSettingsSectionProps) {
         )}
       </div>
 
-      {loading && (
-        <div className="py-8 text-center text-11 text-foreground-faint">
-          正在加载跨源映射...
-        </div>
-      )}
+      {loading && <div className="py-8 text-center text-11 text-foreground-faint">正在加载跨源映射...</div>}
 
       {!loading && loadError && (
         <div className="py-8 text-center space-y-3">
@@ -358,9 +335,7 @@ export function CrossSourceSettings({ request }: AppSettingsSectionProps) {
 
                   {confirming ? (
                     <div className="flex items-center gap-1 shrink-0">
-                      <span className="text-11 text-danger-fg font-medium">
-                        确认删除？
-                      </span>
+                      <span className="text-11 text-danger-fg font-medium">确认删除？</span>
                       <button
                         type="button"
                         onClick={() => void remove(index)}
@@ -436,9 +411,7 @@ export function CrossSourceSettings({ request }: AppSettingsSectionProps) {
                     list={projectListId}
                     type="text"
                     value={form.projectSource}
-                    onChange={(e) =>
-                      setForm({ ...form, projectSource: e.target.value })
-                    }
+                    onChange={(e) => setForm({ ...form, projectSource: e.target.value })}
                     placeholder="数据源 id"
                     className={inputClass}
                   />
@@ -465,9 +438,7 @@ export function CrossSourceSettings({ request }: AppSettingsSectionProps) {
                     list={repoListId}
                     type="text"
                     value={form.repoSource}
-                    onChange={(e) =>
-                      setForm({ ...form, repoSource: e.target.value })
-                    }
+                    onChange={(e) => setForm({ ...form, repoSource: e.target.value })}
                     placeholder="数据源 id"
                     className={inputClass}
                   />
@@ -493,9 +464,7 @@ export function CrossSourceSettings({ request }: AppSettingsSectionProps) {
                     id={`${baseId}-project-name`}
                     type="text"
                     value={form.projectName}
-                    onChange={(e) =>
-                      setForm({ ...form, projectName: e.target.value })
-                    }
+                    onChange={(e) => setForm({ ...form, projectName: e.target.value })}
                     placeholder="展示名"
                     className={baseInputClass}
                   />
@@ -566,14 +535,10 @@ function MappingSide({
         <span className="px-1.5 py-0.5 rounded bg-muted font-mono text-foreground-subtle truncate">
           {sourceId}
         </span>
-        {source && !source.enabled && (
-          <span className="shrink-0 text-warning-fg-strong">已停用</span>
-        )}
+        {source && !source.enabled && <span className="shrink-0 text-warning-fg-strong">已停用</span>}
       </div>
       <div className="font-mono text-foreground truncate">{primary}</div>
-      {secondary && (
-        <div className="text-11 text-muted-foreground truncate">{secondary}</div>
-      )}
+      {secondary && <div className="text-11 text-muted-foreground truncate">{secondary}</div>}
     </div>
   );
 }

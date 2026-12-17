@@ -18,7 +18,7 @@ export const builtinMethodCards: MethodCard[] = [
     ],
     chartPairing: ["AnalyticsChart", "SpecChart", "MetricCard"],
     executeGuidance:
-      "Prefer SpecChart(chartType: \"line\") for the time series (declarative spec, refreshable without LLM); fall back to AnalyticsChart(type=line) for computed/derived series. Annotate period-over-period deltas at inflection points; lead with MetricCard(value, change, trend) for the headline metric. Time granularity must match the question's horizon (daily for ops, monthly for reviews). When the metric has an explicit target, declare SpecChart style.referenceLines (dashed goal line) and thresholds (color the breach). Always compute both MoM and YoY when history allows.",
+      'Prefer SpecChart(chartType: "line") for the time series (declarative spec, refreshable without LLM); fall back to AnalyticsChart(type=line) for computed/derived series. Annotate period-over-period deltas at inflection points; lead with MetricCard(value, change, trend) for the headline metric. Time granularity must match the question\'s horizon (daily for ops, monthly for reviews). When the metric has an explicit target, declare SpecChart style.referenceLines (dashed goal line) and thresholds (color the breach). Always compute both MoM and YoY when history allows.',
   },
   {
     id: "pareto",
@@ -32,7 +32,7 @@ export const builtinMethodCards: MethodCard[] = [
     ],
     chartPairing: ["SpecChart", "AnalyticsChart", "MetricGrid"],
     executeGuidance:
-      "Rank dimension values descending, compute cumulative share, and highlight the cutoff where ~80% accumulates. Prefer SpecChart(chartType: \"combo\"): bars per factor plus the cumulative share as the LAST measure (rendered as the line on the right axis). Fall back to AnalyticsChart bars ordered descending with the vital-few marked in the narrative. Name the top factors explicitly with their shares.",
+      'Rank dimension values descending, compute cumulative share, and highlight the cutoff where ~80% accumulates. Prefer SpecChart(chartType: "combo"): bars per factor plus the cumulative share as the LAST measure (rendered as the line on the right axis). Fall back to AnalyticsChart bars ordered descending with the vital-few marked in the narrative. Name the top factors explicitly with their shares.',
   },
   {
     id: "funnel",
@@ -67,11 +67,7 @@ export const builtinMethodCards: MethodCard[] = [
     name: "同期群留存",
     presetQuery: "按首次行为月份划分同期群，各批次的留存曲线有什么差异？",
     when: "不同批次（注册月/首个购买月）的留存曲线有何差异？",
-    steps: [
-      "按起始事件周期划分同期群",
-      "计算各群在后续周期的留存率矩阵",
-      "热力图呈现留存衰减，对比群间差异",
-    ],
+    steps: ["按起始事件周期划分同期群", "计算各群在后续周期的留存率矩阵", "热力图呈现留存衰减，对比群间差异"],
     chartPairing: ["ContributionHeatmap", "AnalyticsChart"],
     executeGuidance:
       "Bucket entities by their first-event period (cohort), compute retention share for each subsequent period, and render the triangle matrix with ContributionHeatmap. Compare early vs recent cohorts on slope; surface any cohort that decays materially faster and hypothesize why.",
@@ -88,7 +84,7 @@ export const builtinMethodCards: MethodCard[] = [
     ],
     chartPairing: ["AnalyticsChart", "SpecChart", "InsightBox"],
     executeGuidance:
-      "Establish a baseline (rolling mean / seasonal profile), score deviations via IQR fences or z-score (|z|>3 default), and mark anomalous points on the line chart (SpecChart(chartType: \"line\") when the series comes straight from a source table). Quantify each anomaly's magnitude and timing in an InsightBox(type=warning); list plausible causes as hypotheses to verify, never as facts.",
+      'Establish a baseline (rolling mean / seasonal profile), score deviations via IQR fences or z-score (|z|>3 default), and mark anomalous points on the line chart (SpecChart(chartType: "line") when the series comes straight from a source table). Quantify each anomaly\'s magnitude and timing in an InsightBox(type=warning); list plausible causes as hypotheses to verify, never as facts.',
   },
   {
     id: "attribution",

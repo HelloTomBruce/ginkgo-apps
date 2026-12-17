@@ -5,11 +5,7 @@ import {
   SLIDE_THUMBNAILS_DESCRIPTION,
   slideThumbnailsProps,
 } from "@ginkgolab/components/primitives/slideThumbnailsProps";
-import {
-  paletteToCssVars,
-  renderComposeHtml,
-  STYLE_PREVIEW_FONTS,
-} from "../compose/renderHtml";
+import { paletteToCssVars, renderComposeHtml, STYLE_PREVIEW_FONTS } from "../compose/renderHtml";
 import { ensureComposeStyle } from "./composeStyleDom";
 import type { ComposeElement } from "../pptSpec";
 import type { ComposeScale } from "../pptSpec";
@@ -82,7 +78,7 @@ function normalizeSlides(raw: unknown): ComposeElement[][] {
   }
   return Array.isArray(v)
     ? (v.filter(Array.isArray) as unknown as ComposeElement[][]).map((els) =>
-        els.filter((e) => e != null && typeof e === "object")
+        els.filter((e) => e != null && typeof e === "object"),
       )
     : [];
 }
@@ -103,26 +99,23 @@ export const SlideThumbnails: React.FC<SlideThumbnailsProps> = ({
   const safeSlides = normalizeSlides(slides);
   const ts = typeScale as Record<ComposeScale, number>;
   // 数值收敛：DSL 宽进（canvas/scale 可能是字符串/缺失），兜底画布 1280×720、缩放 0.4
-  const rawW = Number(canvas?.width), rawH = Number(canvas?.height), rawScale = Number(scale);
+  const rawW = Number(canvas?.width),
+    rawH = Number(canvas?.height),
+    rawScale = Number(scale);
   const cw = Number.isFinite(rawW) && rawW > 0 ? rawW : 1280;
   const ch = Number.isFinite(rawH) && rawH > 0 ? rawH : 720;
   const k = Number.isFinite(rawScale) && rawScale > 0 ? rawScale : 0.4;
   const W = cw * k;
   const H = ch * k;
 
-  const styleKey =
-    typeof style === "string" && style in STYLE_PREVIEW_FONTS ? style : "classic";
+  const styleKey = typeof style === "string" && style in STYLE_PREVIEW_FONTS ? style : "classic";
   const fontFamily = STYLE_PREVIEW_FONTS[styleKey];
 
   return (
     <div className="flex flex-wrap gap-3 not-prose">
       {safeSlides.map((els, i) => (
         <div key={`slide-${i}`} className="shrink-0">
-          {titles?.[i] && (
-            <div className="text-2xs text-muted-foreground mb-1">
-              {titles[i]}
-            </div>
-          )}
+          {titles?.[i] && <div className="text-2xs text-muted-foreground mb-1">{titles[i]}</div>}
           {/* 外层壳：缩放后的可视尺寸；内层 1280×720 画布经 transform 缩放——
               元素坐标/字号与产物 1:1（不走 L2 的逐元素乘 k，避免两套几何） */}
           <div

@@ -1,9 +1,4 @@
-import {
-  promptExample,
-  reportLayoutExample,
-  focusLayoutExample,
-  comparisonLayoutExample,
-} from "./prompt";
+import { promptExample, reportLayoutExample, focusLayoutExample, comparisonLayoutExample } from "./prompt";
 
 /**
  * 布局范例动态选择器（Prompt Engineering：Dynamic Few-Shot）。
@@ -99,10 +94,7 @@ export function selectLayoutExamples(userQueryHint?: string): string[] {
   let best: { example: string; score: number } | undefined;
   if (query.trim()) {
     for (const entry of LAYOUT_KEYWORDS) {
-      const score = entry.keywords.reduce(
-        (hits, kw) => (query.includes(kw) ? hits + 1 : hits),
-        0
-      );
+      const score = entry.keywords.reduce((hits, kw) => (query.includes(kw) ? hits + 1 : hits), 0);
       if (score > 0 && (!best || score > best.score)) {
         best = { example: entry.example, score };
       }

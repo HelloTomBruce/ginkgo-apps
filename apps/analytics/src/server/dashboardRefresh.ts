@@ -8,17 +8,10 @@
  * 网关注入（RefreshGateway）使重放逻辑可单测；应用侧路由传 datasources 单例。
  * 设计见 DocMind「看板留存与分享」M3b 段。
  */
-import type {
-  DynamicSourceConfig,
-  McpConnection,
-} from "@ginkgolab/datasources";
+import type { DynamicSourceConfig, McpConnection } from "@ginkgolab/datasources";
 import { assertReadOnlySql } from "@ginkgolab/datasources/sqlGuard";
 import { parseMcpToolResult } from "@ginkgolab/datasources/parseToolResult";
-import {
-  createParser,
-  jsonToUiSpec,
-  serverLibrary,
-} from "@ginkgolab/components/server";
+import { createParser, jsonToUiSpec, serverLibrary } from "@ginkgolab/components/server";
 import { extractQueryRows, rowPropFor } from "@ginkgolab/app-analytics/isomorphic";
 import { materializeSpecRows } from "./specMaterialize";
 import { parseChartSpec, type ChartSpec } from "@ginkgolab/chart-spec";
@@ -90,7 +83,7 @@ function isReplayableTool(tool: string, args: Record<string, unknown>): boolean 
  */
 async function replayQuery(
   query: DashboardQuery,
-  conn: McpConnection
+  conn: McpConnection,
 ): Promise<Record<string, unknown>[] | null> {
   try {
     if (query.kind === "sql") {
@@ -100,11 +93,7 @@ async function replayQuery(
       return extractQueryRows(parseMcpToolResult(res, `刷新重放 ${query.id}`));
     }
     const parsed: unknown = JSON.parse(query.payload);
-    if (
-      !isPlainObject(parsed) ||
-      typeof parsed.tool !== "string" ||
-      !parsed.tool
-    ) {
+    if (!isPlainObject(parsed) || typeof parsed.tool !== "string" || !parsed.tool) {
       console.warn(`[dashboardRefresh] 查询 ${query.id} payload 非法，跳过重放`);
       return null;
     }
@@ -112,9 +101,7 @@ async function replayQuery(
     const args = evaluateTimeMacros(rawArgs) as Record<string, unknown>;
     // 只读白名单复核：未命中 → 拒绝重放（不触达源），组件按 stale 降级
     if (!isReplayableTool(parsed.tool, args)) {
-      console.warn(
-        `[dashboardRefresh] 查询 ${query.id} 工具 "${parsed.tool}" 不在只读白名单，拒绝重放`
-      );
+      console.warn(`[dashboardRefresh] 查询 ${query.id} 工具 "${parsed.tool}" 不在只读白名单，拒绝重放`);
       return null;
     }
     const res = await conn.callTool(parsed.tool, args);
@@ -122,7 +109,7 @@ async function replayQuery(
   } catch (err: unknown) {
     console.warn(
       `[dashboardRefresh] 查询 ${query.id} 重放失败:`,
-      err instanceof Error ? err.message : String(err)
+      err instanceof Error ? err.message : String(err),
     );
     return null;
   }
@@ -140,7 +127,7 @@ function backfillElements(
   root: unknown,
   bindings: Record<string, string>,
   transforms: Record<string, TransformSpec> | undefined,
-  rowsByQueryId: Map<string, Record<string, unknown>[] | null>
+  rowsByQueryId: Map<string, Record<string, unknown>[] | null>,
 ): string[] {
   const stale: string[] = [];
   const seen = new Set<unknown>();
@@ -149,24 +136,16 @@ function backfillElements(
     seen.add(value);
     const node = value as ElementLike;
     if (node.type === "element") {
-      const statementId =
-        typeof node.statementId === "string" ? node.statementId : undefined;
+      const statementId = typeof node.statementId === "string" ? node.statementId : undefined;
       if (statementId && Object.prototype.hasOwnProperty.call(bindings, statementId)) {
         const queryId = bindings[statementId];
         const rows = rowsByQueryId.get(queryId);
-        const prop =
-          typeof node.typeName === "string" ? rowPropFor(node.typeName) : undefined;
+        const prop = typeof node.typeName === "string" ? rowPropFor(node.typeName) : undefined;
         // transform 绑定：重放结果按 spec 重算（spec 落盘自客户端，
         // 刷新前复核形态——与只读白名单同一不信任哲学）
         const spec = transforms?.[statementId];
         const specValid = spec === undefined || isValidTransformSpec(spec);
-        if (
-          rows &&
-          prop &&
-          isPlainObject(node.props) &&
-          Array.isArray(node.props[prop]) &&
-          specValid
-        ) {
+        if (rows && prop && isPlainObject(node.props) && Array.isArray(node.props[prop]) && specValid) {
           node.props[prop] = spec ? applyTransform(rows, spec) : rows;
         } else {
           // 查询重放失败 / 组件类型不持行数组 / prop 形态或 spec 异常 → 保留旧数据
@@ -198,7 +177,7 @@ interface SpecNode {
 /** 收集 DSL 中的 SpecChart 声明节点（spec 形态非法的节点不入列，按 stale 降级） */
 function collectSpecNodes(
   root: unknown,
-  defaultSourceId: string | undefined
+  defaultSourceId: string | undefined,
 ): { nodes: SpecNode[]; invalidIds: string[] } {
   const nodes: SpecNode[] = [];
   const invalidIds: string[] = [];
@@ -213,11 +192,9 @@ function collectSpecNodes(
       props?: unknown;
     };
     if (node.type === "element" && node.typeName === "SpecChart" && isPlainObject(node.props)) {
-      const statementId =
-        typeof node.statementId === "string" ? node.statementId : undefined;
+      const statementId = typeof node.statementId === "string" ? node.statementId : undefined;
       const spec = parseChartSpec(node.props.spec);
-      const table =
-        typeof node.props.table === "string" && node.props.table ? node.props.table : undefined;
+      const table = typeof node.props.table === "string" && node.props.table ? node.props.table : undefined;
       if (statementId && spec) {
         nodes.push({
           statementId,
@@ -251,7 +228,7 @@ function collectSpecNodes(
 export async function refreshDashboard(
   record: DashboardRecord,
   gateway: RefreshGateway,
-  defaultSourceId?: string
+  defaultSourceId?: string,
 ): Promise<RefreshVerdict> {
   const queries = record.queries ?? [];
 
@@ -369,7 +346,7 @@ export async function refreshDashboard(
     } else {
       console.warn(
         `[dashboardRefresh] SpecChart ${node.statementId} 物化失败 (${verdict.reason}):`,
-        verdict.detail ?? verdict.missing?.join(",") ?? ""
+        verdict.detail ?? verdict.missing?.join(",") ?? "",
       );
       specStale.push(node.statementId);
     }
@@ -377,10 +354,8 @@ export async function refreshDashboard(
 
   // 全部数据通道失败：无任何新数据可回填，落盘只会带来无意义的 DSL 重写
   // （解析/序列化归一可能静默改动字节）→ 整体失败，保留原记录不动
-  const queryAllFailed =
-    queries.length === 0 || queries.every((q) => rowsByQueryId.get(q.id) === null);
-  const specAllFailed =
-    specNodes.length === 0 || specOkCount === 0;
+  const queryAllFailed = queries.length === 0 || queries.every((q) => rowsByQueryId.get(q.id) === null);
+  const specAllFailed = specNodes.length === 0 || specOkCount === 0;
   if (queryAllFailed && specAllFailed) {
     return {
       ok: false,
@@ -391,12 +366,7 @@ export async function refreshDashboard(
 
   // 回填：按 bindings 替换行数组（DSL 已在入口解析）
   const stale = [
-    ...backfillElements(
-      parsed.root,
-      record.bindings ?? {},
-      record.transforms,
-      rowsByQueryId
-    ),
+    ...backfillElements(parsed.root, record.bindings ?? {}, record.transforms, rowsByQueryId),
     ...specStale,
     ...invalidIds,
   ];

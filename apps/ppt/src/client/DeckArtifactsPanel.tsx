@@ -34,8 +34,7 @@ export const DeckArtifactsPanel: React.FC<DeckArtifactsPanelProps> = ({
   downloadingPptx = false,
   downloadError = null,
 }) => {
-  const selectedHtmlPath =
-    selectedDeck?.html?.path ?? selectedDeck?.preview?.path ?? null;
+  const selectedHtmlPath = selectedDeck?.html?.path ?? selectedDeck?.preview?.path ?? null;
 
   return (
     <>
@@ -46,9 +45,7 @@ export const DeckArtifactsPanel: React.FC<DeckArtifactsPanelProps> = ({
         </div>
         <div className="flex-1 overflow-y-auto p-1.5 space-y-1">
           {decks.length === 0 ? (
-            <div className="text-center py-8 text-xs text-foreground-subtle px-2">
-              暂无幻灯片产物
-            </div>
+            <div className="text-center py-8 text-xs text-foreground-subtle px-2">暂无幻灯片产物</div>
           ) : (
             decks.map((deck) => {
               const isSelected = deck.deckId === selectedDeckId;
@@ -106,9 +103,7 @@ export const DeckArtifactsPanel: React.FC<DeckArtifactsPanelProps> = ({
           <div className="flex-1 flex flex-col min-h-0">
             <div className="px-4 py-2 border-b border-border bg-muted/10 flex items-center justify-between gap-2 text-xs text-foreground-subtle">
               <div className="flex items-center gap-2 min-w-0">
-                <span className="font-mono text-foreground font-medium truncate">
-                  {selectedHtmlPath}
-                </span>
+                <span className="font-mono text-foreground font-medium truncate">{selectedHtmlPath}</span>
                 {isLayoutsPreview && (
                   <span className="shrink-0 text-2xs px-1.5 py-0.5 rounded bg-brand-soft text-brand-fg font-medium">
                     版式预览
@@ -117,9 +112,7 @@ export const DeckArtifactsPanel: React.FC<DeckArtifactsPanelProps> = ({
               </div>
               {selectedDeck.pptx && (
                 <div className="flex items-center gap-2 shrink-0">
-                  {downloadError && (
-                    <span className="text-11 text-danger-fg">{downloadError}</span>
-                  )}
+                  {downloadError && <span className="text-11 text-danger-fg">{downloadError}</span>}
                   <button
                     type="button"
                     onClick={() => onDownloadPptx?.()}
@@ -174,8 +167,8 @@ export const DeckArtifactsPanel: React.FC<DeckArtifactsPanelProps> = ({
               <>
                 <p className="text-sm font-medium text-foreground mb-1">幻灯片工作台就绪</p>
                 <p className="text-xs max-w-sm text-foreground-subtle">
-                  在左侧对话描述你的演示场景，agent 会先规划叙事大纲，确认后逐页设计并编译出
-                  .pptx 与可放映网页版；产物会实时投影在这里。
+                  在左侧对话描述你的演示场景，agent 会先规划叙事大纲，确认后逐页设计并编译出 .pptx
+                  与可放映网页版；产物会实时投影在这里。
                 </p>
               </>
             )}

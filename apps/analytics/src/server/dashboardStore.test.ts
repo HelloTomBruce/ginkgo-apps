@@ -37,9 +37,7 @@ afterEach(() => {
 });
 
 describe("transforms 派生变换绑定", () => {
-  const QUERIES = [
-    { id: "q_abc12345", sourceId: "pg1", kind: "sql" as const, payload: "SELECT 1" },
-  ];
+  const QUERIES = [{ id: "q_abc12345", sourceId: "pg1", kind: "sql" as const, payload: "SELECT 1" }];
   const SPEC = {
     op: "aggregate" as const,
     groupBy: ["channel"],
@@ -166,9 +164,7 @@ describe("upsert 收藏/覆盖收藏", () => {
     expect(second.record.id).toBe(first.record.id);
     expect(second.record.createdAt).toBe(first.record.createdAt);
     expect(second.record.title).toBe("我的月报");
-    expect(second.record.updatedAt).toBeGreaterThanOrEqual(
-      first.record.updatedAt
-    );
+    expect(second.record.updatedAt).toBeGreaterThanOrEqual(first.record.updatedAt);
 
     // 目录内仍只有一条
     const list = await store.list();
@@ -202,9 +198,7 @@ describe("upsert 收藏/覆盖收藏", () => {
     expect(badShape).toMatchObject({ ok: false, status: 400 });
     if (!badShape.ok) expect(badShape.errors.length).toBeGreaterThanOrEqual(3);
 
-    const notObject = await store.upsert(
-      "nope" as unknown as Parameters<typeof store.upsert>[0]
-    );
+    const notObject = await store.upsert("nope" as unknown as Parameters<typeof store.upsert>[0]);
     expect(notObject).toMatchObject({ ok: false, status: 400 });
   });
 });
@@ -214,18 +208,18 @@ describe("list / get 容错", () => {
     fs.writeFileSync(
       path.join(dir, "newer.json"),
       JSON.stringify(seedRecord({ id: "dash_00000002", updatedAt: 2000 })),
-      "utf-8"
+      "utf-8",
     );
     fs.writeFileSync(
       path.join(dir, "older.json"),
       JSON.stringify(seedRecord({ id: "dash_00000003", updatedAt: 1000 })),
-      "utf-8"
+      "utf-8",
     );
     fs.writeFileSync(path.join(dir, "broken.json"), "{not json", "utf-8");
     fs.writeFileSync(
       path.join(dir, "shapeless.json"),
       JSON.stringify({ id: "dash_00000004", nope: true }),
-      "utf-8"
+      "utf-8",
     );
 
     const list = await store.list();
@@ -281,9 +275,7 @@ describe("deriveDashboardTitle 与 generateSessionTitle 规则对齐", () => {
   it("markdown 记号与【】前缀剔除、20 字截断", () => {
     expect(deriveDashboardTitle("**加粗**普通")).toBe("加粗普通");
     expect(deriveDashboardTitle("【标签】正文标题")).toBe("正文标题");
-    expect(deriveDashboardTitle(LONG_PROMPT)).toBe(
-      `${LONG_PROMPT.slice(0, 20)}...`
-    );
+    expect(deriveDashboardTitle(LONG_PROMPT)).toBe(`${LONG_PROMPT.slice(0, 20)}...`);
     expect(deriveDashboardTitle("")).toBeNull();
     expect(deriveDashboardTitle(undefined)).toBeNull();
   });
@@ -360,9 +352,7 @@ describe("活看板字段（P2-A：queries/bindings/dataUpdatedAt）", () => {
     expect(first.record.dataUpdatedAt).toBeDefined();
 
     // 新捕获（不同查询）
-    const nextQueries = [
-      { id: "q_11111111", sourceId: "pg1", kind: "sql" as const, payload: "SELECT 2" },
-    ];
+    const nextQueries = [{ id: "q_11111111", sourceId: "pg1", kind: "sql" as const, payload: "SELECT 2" }];
     const second = await store.upsert({
       dsl: "root = Root([chart])",
       origin: { messageId: "m1" },
@@ -432,9 +422,9 @@ describe("活看板字段（P2-A：queries/bindings/dataUpdatedAt）", () => {
         seedRecord({
           id: "dash_00000009",
           origin: { messageId: "old-1" },
-        })
+        }),
       ),
-      "utf-8"
+      "utf-8",
     );
     const got = await store.get("dash_00000009");
     expect(got).not.toBeNull();
@@ -457,7 +447,7 @@ describe("活看板字段（P2-A：queries/bindings/dataUpdatedAt）", () => {
 
   it("跨层集成（完成定义全链路）：execute 记录 → 捕获 → 入库 → 回读，derived 不进 bindings", async () => {
     const dsl = [
-      'root = Root([chart, table, derived])',
+      "root = Root([chart, table, derived])",
       'chart = AnalyticsChart("bar", "t", "s", "channel", [{"channel":"TikTok Ads","deals":186},{"channel":"Google Ads","deals":152}], [])',
       'table = DataTable("明细", [], [{"channel":"TikTok Ads","deals":186},{"channel":"Google Ads","deals":152}])',
       'derived = AnalyticsChart("bar", "CAC", "s", "channel", [{"channel":"TikTok Ads","cac":16.2},{"channel":"Google Ads","cac":19.5}], [])',
@@ -485,11 +475,7 @@ describe("活看板字段（P2-A：queries/bindings/dataUpdatedAt）", () => {
     ];
 
     // 客户端捕获（MessageList 同款调用）→ 入库载荷
-    const capture = captureDashboardQueries(
-      dsl,
-      toolCalls,
-      [{ id: "pg1" }, { id: "gl1" }]
-    );
+    const capture = captureDashboardQueries(dsl, toolCalls, [{ id: "pg1" }, { id: "gl1" }]);
     expect(Object.keys(capture.bindings)).toEqual(["chart", "table"]);
 
     const verdict = await store.upsert({

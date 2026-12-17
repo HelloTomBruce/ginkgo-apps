@@ -10,10 +10,7 @@ export const INDEX_BUDGET_BYTES = 1024;
 export const DETAIL_BUDGET_BYTES = 600;
 
 /** 索引：每卡一行 `- id：名称——适用信号`，超预算按序截断并标注 */
-export function renderMethodIndex(
-  cards: MethodCard[],
-  budgetBytes = INDEX_BUDGET_BYTES
-): string {
+export function renderMethodIndex(cards: MethodCard[], budgetBytes = INDEX_BUDGET_BYTES): string {
   const header = "## Analysis Method Index (pick by the question's intent):";
   const lines = cards.map((c) => `- ${c.id}: ${c.name} — ${c.when}`);
   if (Buffer.byteLength(header + "\n" + lines.join("\n"), "utf-8") <= budgetBytes) {
@@ -30,14 +27,17 @@ export function renderMethodIndex(
 }
 
 /** 详情：承接已确认方案时注入单卡完整指导（超预算截尾 steps） */
-export function renderCardDetail(
-  card: MethodCard,
-  budgetBytes = DETAIL_BUDGET_BYTES
-): string {
+export function renderCardDetail(card: MethodCard, budgetBytes = DETAIL_BUDGET_BYTES): string {
   const head = `### Method ${card.id} · ${card.name}`;
   const when = `When: ${card.when}`;
   const pairing = `Charts: ${card.chartPairing.join(" + ")}`;
-  const full = [head, when, pairing, ...card.steps.map((s, i) => `${i + 1}. ${s}`), `Guidance: ${card.executeGuidance}`];
+  const full = [
+    head,
+    when,
+    pairing,
+    ...card.steps.map((s, i) => `${i + 1}. ${s}`),
+    `Guidance: ${card.executeGuidance}`,
+  ];
 
   // 先尝试全文（多数卡可直接放下）
   if (Buffer.byteLength(full.join("\n"), "utf-8") <= budgetBytes) {

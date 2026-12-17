@@ -6,11 +6,7 @@ import type {
   SlideStyle,
   SlideTransitionKind,
 } from "../pptSpec";
-import {
-  DARK_TECH_MONO_FONT,
-  EDITORIAL_SERIF_FONT,
-  STYLE_PREVIEW_FONTS,
-} from "../compose/renderHtml";
+import { DARK_TECH_MONO_FONT, EDITORIAL_SERIF_FONT, STYLE_PREVIEW_FONTS } from "../compose/renderHtml";
 import { BASE_PALETTES, type StyleColorSet } from "../compose/stylePresets";
 
 /**
@@ -94,14 +90,20 @@ export const STYLE_PROFILES: Record<SlideStyle, StyleProfile> = {
     gridMargin: 64,
     light: classicLight,
     dark: classicDark,
-      motion: {
-        transition: "fade",
-        pacing: "克制淡入为主，节奏平缓（动效基线档：其余风格的未覆盖布局回落本档编排）",
-      },
-      imagery: {
-        guidance: "清爽扁平图形：青玉结构色为主、秋金点缀，浅底白卡，圆角卡片感，少量柔和阴影",
-        colors: [{ key: "brand", hex: "#0d9488" }, { key: "gold", hex: "#a16207" }, { key: "fg", hex: "#17231f" }, { key: "bg", hex: "#f6f8f7" }, { key: "card", hex: "#ffffff" }],
-      },
+    motion: {
+      transition: "fade",
+      pacing: "克制淡入为主，节奏平缓（动效基线档：其余风格的未覆盖布局回落本档编排）",
+    },
+    imagery: {
+      guidance: "清爽扁平图形：青玉结构色为主、秋金点缀，浅底白卡，圆角卡片感，少量柔和阴影",
+      colors: [
+        { key: "brand", hex: "#0d9488" },
+        { key: "gold", hex: "#a16207" },
+        { key: "fg", hex: "#17231f" },
+        { key: "bg", hex: "#f6f8f7" },
+        { key: "card", hex: "#ffffff" },
+      ],
+    },
 
     pptx: { padX: 0.6, titleY: 0.45, titleSize: 26, decor: "tick", bodyTop: 1.7 },
   },
@@ -112,25 +114,31 @@ export const STYLE_PROFILES: Record<SlideStyle, StyleProfile> = {
     gridMargin: 64,
     light: swissLight,
     dark: swissDark,
-      motion: {
-        transition: "push",
+    motion: {
+      transition: "push",
       layoutDefaults: {
-          bullets: [
-            { target: "title", effect: "appear", trigger: "afterPrevious" },
-            { target: "content", effect: "wipeLeft", trigger: "afterPrevious", delayMs: 120 },
-          ],
-          "two-col": [
-            { target: "title", effect: "appear", trigger: "afterPrevious" },
-            { target: "columnLeft", effect: "wipeRight", trigger: "afterPrevious" },
-            { target: "columnRight", effect: "wipeRight", trigger: "withPrevious", delayMs: 140 },
-          ],
-        },
-        pacing: "精确干脆：轻推与擦除，短时长，无缓动冗余",
+        bullets: [
+          { target: "title", effect: "appear", trigger: "afterPrevious" },
+          { target: "content", effect: "wipeLeft", trigger: "afterPrevious", delayMs: 120 },
+        ],
+        "two-col": [
+          { target: "title", effect: "appear", trigger: "afterPrevious" },
+          { target: "columnLeft", effect: "wipeRight", trigger: "afterPrevious" },
+          { target: "columnRight", effect: "wipeRight", trigger: "withPrevious", delayMs: 140 },
+        ],
       },
-      imagery: {
-        guidance: "几何精确：红黑大色块，无渐变无阴影无圆角，强栅格构图，留白大胆",
-        colors: [{ key: "brand", hex: "#d93a2b" }, { key: "gold", hex: "#111111" }, { key: "fg", hex: "#111111" }, { key: "bg", hex: "#f4f4f2" }, { key: "card", hex: "#ffffff" }],
-      },
+      pacing: "精确干脆：轻推与擦除，短时长，无缓动冗余",
+    },
+    imagery: {
+      guidance: "几何精确：红黑大色块，无渐变无阴影无圆角，强栅格构图，留白大胆",
+      colors: [
+        { key: "brand", hex: "#d93a2b" },
+        { key: "gold", hex: "#111111" },
+        { key: "fg", hex: "#111111" },
+        { key: "bg", hex: "#f4f4f2" },
+        { key: "card", hex: "#ffffff" },
+      ],
+    },
 
     fonts: STYLE_PREVIEW_FONTS.swiss,
     cssOverrides: `
@@ -148,20 +156,26 @@ export const STYLE_PROFILES: Record<SlideStyle, StyleProfile> = {
     gridMargin: 96,
     light: editorialLight,
     dark: editorialDark,
-      motion: {
-        transition: "fade",
+    motion: {
+      transition: "fade",
       layoutDefaults: {
-          quote: [
-            { target: "quote", effect: "fade", trigger: "afterPrevious", durationMs: 900 },
-            { target: "attribution", effect: "fade", trigger: "afterPrevious", delayMs: 320 },
-          ],
-        },
-        pacing: "舒缓优雅：较长淡入，克制位移，呼应衬线的阅读节奏",
+        quote: [
+          { target: "quote", effect: "fade", trigger: "afterPrevious", durationMs: 900 },
+          { target: "attribution", effect: "fade", trigger: "afterPrevious", delayMs: 320 },
+        ],
       },
-      imagery: {
-        guidance: "暖纸手绘感：勃艮第与赭金配色，米色纸底，衬线气质，细腻纹理与柔和线条",
-        colors: [{ key: "brand", hex: "#8a3324" }, { key: "gold", hex: "#b45309" }, { key: "fg", hex: "#2a2118" }, { key: "bg", hex: "#faf6ee" }, { key: "card", hex: "#fffdf7" }],
-      },
+      pacing: "舒缓优雅：较长淡入，克制位移，呼应衬线的阅读节奏",
+    },
+    imagery: {
+      guidance: "暖纸手绘感：勃艮第与赭金配色，米色纸底，衬线气质，细腻纹理与柔和线条",
+      colors: [
+        { key: "brand", hex: "#8a3324" },
+        { key: "gold", hex: "#b45309" },
+        { key: "fg", hex: "#2a2118" },
+        { key: "bg", hex: "#faf6ee" },
+        { key: "card", hex: "#fffdf7" },
+      ],
+    },
 
     cssOverrides: `
 [data-style="editorial"] h1, [data-style="editorial"] h2,
@@ -178,24 +192,30 @@ export const STYLE_PROFILES: Record<SlideStyle, StyleProfile> = {
     gridMargin: 64,
     light: darkTechPalette,
     dark: darkTechPalette,
-      motion: {
-        transition: "wipe",
+    motion: {
+      transition: "wipe",
       layoutDefaults: {
-          "big-number": [
-            { target: "number", effect: "fade", trigger: "afterPrevious", durationMs: 500 },
-            { target: "caption", effect: "fade", trigger: "afterPrevious", delayMs: 200 },
-          ],
-          bullets: [
-            { target: "title", effect: "fade", trigger: "afterPrevious" },
-            { target: "content", effect: "flyUp", trigger: "afterPrevious", delayMs: 120 },
-          ],
-        },
-        pacing: "渐显发光：柔和淡入为主，数据页强调金色，切页柔和过渡",
+        "big-number": [
+          { target: "number", effect: "fade", trigger: "afterPrevious", durationMs: 500 },
+          { target: "caption", effect: "fade", trigger: "afterPrevious", delayMs: 200 },
+        ],
+        bullets: [
+          { target: "title", effect: "fade", trigger: "afterPrevious" },
+          { target: "content", effect: "flyUp", trigger: "afterPrevious", delayMs: 120 },
+        ],
       },
-      imagery: {
-        guidance: "深空霓虹：青色发光线条 + 紫色点缀，深海军蓝底，细线框与网格光点",
-        colors: [{ key: "brand", hex: "#22d3ee" }, { key: "gold", hex: "#a78bfa" }, { key: "fg", hex: "#dbe7ff" }, { key: "bg", hex: "#0a0f1e" }, { key: "card", hex: "#101a30" }],
-      },
+      pacing: "渐显发光：柔和淡入为主，数据页强调金色，切页柔和过渡",
+    },
+    imagery: {
+      guidance: "深空霓虹：青色发光线条 + 紫色点缀，深海军蓝底，细线框与网格光点",
+      colors: [
+        { key: "brand", hex: "#22d3ee" },
+        { key: "gold", hex: "#a78bfa" },
+        { key: "fg", hex: "#dbe7ff" },
+        { key: "bg", hex: "#0a0f1e" },
+        { key: "card", hex: "#101a30" },
+      ],
+    },
 
     forceDark: true,
     cssOverrides: `
@@ -210,7 +230,7 @@ export const STYLE_PROFILES: Record<SlideStyle, StyleProfile> = {
 /** 解析生效风格档：deck 级声明 + 页级覆盖 */
 export function resolveStyleProfile(
   deckStyle: SlideStyle | undefined,
-  pageStyle: SlideStyle | undefined
+  pageStyle: SlideStyle | undefined,
 ): StyleProfile {
   return STYLE_PROFILES[pageStyle ?? deckStyle ?? "classic"];
 }
@@ -223,7 +243,7 @@ export function resolveStyleProfile(
  */
 export function applyDeckOverrides(
   profile: StyleProfile,
-  spec: Pick<SlideSpec, "palette" | "typeScale">
+  spec: Pick<SlideSpec, "palette" | "typeScale">,
 ): StyleProfile {
   if (!spec.palette && !spec.typeScale) return profile;
   const pal = spec.palette as Partial<DeckPalette> | undefined;
@@ -231,8 +251,6 @@ export function applyDeckOverrides(
     ...profile,
     light: pal ? { ...profile.light, ...pal } : profile.light,
     dark: pal ? { ...profile.dark, ...pal } : profile.dark,
-    typeScale: spec.typeScale
-      ? { ...profile.typeScale, ...spec.typeScale }
-      : profile.typeScale,
+    typeScale: spec.typeScale ? { ...profile.typeScale, ...spec.typeScale } : profile.typeScale,
   };
 }

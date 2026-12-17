@@ -32,7 +32,7 @@ describe("sampleKeyframeTimes（中点 + 黄金点，去重截断）", () => {
         { start: 0, end: 6 },
         { start: 6, end: 14 },
       ],
-      20
+      20,
     );
     // clip1: 3 与 3.71；clip2: 10 与 10.94
     expect(times).toContain(3);
@@ -57,7 +57,7 @@ describe("sampleKeyframeTimes（中点 + 黄金点，去重截断）", () => {
         { start: 0.3, end: 0.6 },
         { start: 0.6, end: 0.9 },
       ],
-      20
+      20,
     );
     for (let i = 1; i < times.length; i += 1) {
       expect(times[i] - times[i - 1]).toBeGreaterThanOrEqual(0.4);
@@ -76,9 +76,7 @@ import { extractTimelineDuration, sampleEvenTimes } from "./tools";
 
 describe("root timeline 兜底采样", () => {
   it("从 timeline.duration 读取总时长（tracks 为空也可用）", () => {
-    expect(
-      extractTimelineDuration(JSON.stringify({ timeline: { duration: 30, tracks: [] } }))
-    ).toBe(30);
+    expect(extractTimelineDuration(JSON.stringify({ timeline: { duration: 30, tracks: [] } }))).toBe(30);
     expect(extractTimelineDuration("not json")).toBeUndefined();
     expect(extractTimelineDuration(JSON.stringify({ timeline: { duration: 0 } }))).toBeUndefined();
   });

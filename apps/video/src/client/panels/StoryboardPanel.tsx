@@ -19,7 +19,8 @@ export function StoryboardPanel({
       <div className="font-medium text-foreground mb-2">关键帧 / 快照（{snapshots.length}）</div>
       {snapshots.length === 0 ? (
         <div>
-          暂无关键帧：调用 video_snapshot_strip 生成故事板关键帧（project/storyboard/），或用 video_snapshot 生成单帧快照（project/snapshots/），生成后会自动显示在这里。
+          暂无关键帧：调用 video_snapshot_strip 生成故事板关键帧（project/storyboard/），或用 video_snapshot
+          生成单帧快照（project/snapshots/），生成后会自动显示在这里。
         </div>
       ) : (
         <div className="grid grid-cols-3 gap-2">
@@ -28,7 +29,6 @@ export function StoryboardPanel({
               {s.path && (
                 // 沙箱文件只读投影：/api/workspace raw 直出位图（宿主白名单内格式）。
                 // IIFE 插件无 next 运行时上下文，next/image 不可用，豁免 no-img-element。
-                // eslint-disable-next-line @next/next/no-img-element
                 <img
                   src={workspaceFileUrl(appId, sessionId, s.path)}
                   alt={s.name}

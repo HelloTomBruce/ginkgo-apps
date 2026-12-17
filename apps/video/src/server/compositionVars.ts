@@ -58,9 +58,7 @@ export const MAX_VARS_PER_ATTR = 64;
 
 /** 归一化类型：未知/缺省 type 按 string 宽进 */
 function normalizeType(raw: unknown): CompositionVariableType {
-  return raw === "number" || raw === "color" || raw === "boolean" || raw === "enum"
-    ? raw
-    : "string";
+  return raw === "number" || raw === "color" || raw === "boolean" || raw === "enum" ? raw : "string";
 }
 
 /** 宽进严出归一一条变量声明：id 非字符串的条目丢弃 */
@@ -87,7 +85,7 @@ function normalizeVariable(raw: unknown): CompositionVariable | null {
                 ? { label: (o as Record<string, unknown>).label as string }
                 : {}),
             }
-          : null
+          : null,
       )
       .filter((o): o is { value: string; label?: string } => o !== null);
     if (opts.length > 0) v.options = opts;
@@ -225,7 +223,7 @@ const HEX_RE = /^#[0-9a-fA-F]{3,8}$/;
 
 export function validateVariableValue(
   v: CompositionVariable,
-  value: unknown
+  value: unknown,
 ): { ok: true } | { ok: false; reason: string } {
   switch (v.type) {
     case "number": {
@@ -239,7 +237,10 @@ export function validateVariableValue(
     }
     case "color": {
       if (typeof value !== "string" || !HEX_RE.test(value)) {
-        return { ok: false, reason: `${v.id}: 需要十六进制颜色（如 #1A1A18），收到 ${JSON.stringify(value)}` };
+        return {
+          ok: false,
+          reason: `${v.id}: 需要十六进制颜色（如 #1A1A18），收到 ${JSON.stringify(value)}`,
+        };
       }
       return { ok: true };
     }
@@ -365,7 +366,7 @@ export interface SaveVariablesResult {
 export class VariableSaveError extends Error {
   constructor(
     message: string,
-    readonly status: number
+    readonly status: number,
   ) {
     super(message);
   }
@@ -420,7 +421,10 @@ export async function saveProjectVariables(opts: {
       html = readFileSync(full, "utf8");
     } catch (err) {
       if (err instanceof VariableSaveError) throw err;
-      throw new VariableSaveError(`${file}: 读取失败（${err instanceof Error ? err.message : String(err)}）`, 400);
+      throw new VariableSaveError(
+        `${file}: 读取失败（${err instanceof Error ? err.message : String(err)}）`,
+        400,
+      );
     }
     const r = applyVariableUpdates(html, fileUpdates);
     if (r.errors.length > 0) {
@@ -441,7 +445,7 @@ export async function saveProjectVariables(opts: {
       groups
         .filter((g) => updatedFiles.has(g.file))
         .map((g) => g.compositionId)
-        .filter((c): c is string => typeof c === "string" && c.length > 0)
+        .filter((c): c is string => typeof c === "string" && c.length > 0),
     ),
   ].slice(0, MAX_RESNAPSHOTS);
 
@@ -468,13 +472,10 @@ export async function saveProjectVariables(opts: {
     try {
       // CLI 契约：--composition 与 --at/--range 互斥（在其区间内均匀采 --frames 帧）；
       // 单帧 --no-end = 不附加可读末帧，改动影响的合成出一个即时帧进故事板
-      await runHyperframes(
-        ["snapshot", "--composition", composition, "--frames", "1", "--no-end"],
-        {
-          cwd: projectDir,
-          timeoutMs: 120_000,
-        }
-      );
+      await runHyperframes(["snapshot", "--composition", composition, "--frames", "1", "--no-end"], {
+        cwd: projectDir,
+        timeoutMs: 120_000,
+      });
       const files: string[] = [];
       try {
         mkdirSync(storyboard, { recursive: true });
@@ -493,7 +494,11 @@ export async function saveProjectVariables(opts: {
       // CLI 失败时 message 可能携带整段 USAGE 帮助文本——只留首行原因，避免
       // 警告噪声淹没有效信息（写回本体已成功，不阻断）
       const raw = err instanceof Error ? err.message : String(err);
-      const reason = raw.split("\n").map((l) => l.trim()).filter(Boolean)[0] ?? raw;
+      const reason =
+        raw
+          .split("\n")
+          .map((l) => l.trim())
+          .filter(Boolean)[0] ?? raw;
       warnings.push(`合成 ${composition} 重拍失败（不影响变量已保存）：${reason}`);
     }
   }

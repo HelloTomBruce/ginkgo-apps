@@ -26,9 +26,10 @@ export function getUserMethodCardsDir(): string {
 }
 
 /** 读取用户卡目录；目录不存在视为零卡（正常态，非错误） */
-export function loadUserMethodCards(
-  dir: string = getUserMethodCardsDir()
-): { cards: MethodCard[]; skipped: CardValidationIssue[] } {
+export function loadUserMethodCards(dir: string = getUserMethodCardsDir()): {
+  cards: MethodCard[];
+  skipped: CardValidationIssue[];
+} {
   let names: string[];
   try {
     names = fs.readdirSync(dir);
@@ -59,9 +60,7 @@ export function loadUserMethodCards(
 }
 
 /** 组装应用方法论库：内置 10 卡 + 用户卡（同 id 覆盖内置），供 handler 注入 */
-export function createAppMethodology(
-  dir: string = getUserMethodCardsDir()
-): {
+export function createAppMethodology(dir: string = getUserMethodCardsDir()): {
   library: MethodLibrary;
   skipped: CardValidationIssue[];
   /** 用户卡 id 集合（含覆盖内置的 id）——查看入口据此判定卡来源 */
@@ -83,9 +82,7 @@ type MethodologyAssembly = ReturnType<typeof createAppMethodology>;
  * prompt 的卡集同源；executeGuidance 是 LLM 内部件不进查看契约。
  * assemble 可注入（测试用 fixture 装配；缺省真实读取用户卡目录）。
  */
-export function buildMethodologyOverview(
-  assemble: () => MethodologyAssembly = createAppMethodology
-): {
+export function buildMethodologyOverview(assemble: () => MethodologyAssembly = createAppMethodology): {
   cards: Array<{
     id: string;
     name: string;
@@ -105,17 +102,15 @@ export function buildMethodologyOverview(
     if (builtinIds.has(id)) overridden++;
   }
   return {
-    cards: library.cards.map(
-      ({ id, name, when, steps, chartPairing, presetQuery }) => ({
-        id,
-        name,
-        when,
-        steps,
-        chartPairing,
-        ...(presetQuery !== undefined ? { presetQuery } : {}),
-        source: userIds.has(id) ? ("user" as const) : ("builtin" as const),
-      })
-    ),
+    cards: library.cards.map(({ id, name, when, steps, chartPairing, presetQuery }) => ({
+      id,
+      name,
+      when,
+      steps,
+      chartPairing,
+      ...(presetQuery !== undefined ? { presetQuery } : {}),
+      source: userIds.has(id) ? ("user" as const) : ("builtin" as const),
+    })),
     counts: {
       builtin: builtinMethodCards.length,
       user: userIds.size,

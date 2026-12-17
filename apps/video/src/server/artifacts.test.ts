@@ -2,12 +2,7 @@ import { describe, expect, it, beforeAll, afterAll } from "vitest";
 import fs from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
-import {
-  buildSemanticLabels,
-  listProjectDirs,
-  listVideoRenders,
-  listVideoSnapshots,
-} from "./artifacts";
+import { buildSemanticLabels, listProjectDirs, listVideoRenders, listVideoSnapshots } from "./artifacts";
 
 /**
  * 产物走查与语义标签（纯 fs 函数，临时目录夹具，不触网、不 spawn）。
@@ -22,8 +17,14 @@ describe("artifacts 产物走查", () => {
     await fs.mkdir(path.join(p1, "renders"), { recursive: true });
     await fs.mkdir(path.join(p1, "storyboard"), { recursive: true });
     await fs.mkdir(path.join(p1, "compositions"), { recursive: true });
-    await fs.writeFile(path.join(p1, "index.html"), '<html data-composition-id="main" data-composition-variables=\'[{"id":"headline","default":"你好 Ginkgo"}]\'></html>');
-    await fs.writeFile(path.join(p1, "compositions", "intro.html"), '<div data-composition-id="intro"></div>');
+    await fs.writeFile(
+      path.join(p1, "index.html"),
+      '<html data-composition-id="main" data-composition-variables=\'[{"id":"headline","default":"你好 Ginkgo"}]\'></html>',
+    );
+    await fs.writeFile(
+      path.join(p1, "compositions", "intro.html"),
+      '<div data-composition-id="intro"></div>',
+    );
     await fs.writeFile(path.join(p1, "renders", "final.mp4"), "mp4-bytes");
     await fs.writeFile(path.join(p1, "storyboard", "kf1-hook.png"), "png");
     await fs.writeFile(path.join(p1, "storyboard", "kf2.png"), "png");
@@ -73,7 +74,9 @@ describe("artifacts 产物走查", () => {
     expect(names).not.toContain("look-frame.png");
     expect(names).not.toContain("asset-logo.png");
     expect(items.every((i) => i.type === "image")).toBe(true);
-    expect(items.every((i) => (i.path ?? "").includes("storyboard/") || (i.path ?? "").includes("snapshots/"))).toBe(true);
+    expect(
+      items.every((i) => (i.path ?? "").includes("storyboard/") || (i.path ?? "").includes("snapshots/")),
+    ).toBe(true);
   });
 
   it("buildSemanticLabels：composition-id + 标题文案，多键别名", () => {

@@ -3,13 +3,7 @@ import { loadSharp } from "./sharpRuntime";
 import fs from "node:fs/promises";
 import { assertSafePath } from "@ginkgolab/sandbox";
 import { exportSvgDocument } from "@ginkgolab/diagram";
-import {
-  DECKS_DIR,
-  deckSlug,
-  validateSlideSpec,
-  expandTemplates,
-  type SlideSpec,
-} from "../pptSpec";
+import { DECKS_DIR, deckSlug, validateSlideSpec, expandTemplates, type SlideSpec } from "../pptSpec";
 import { renderDeckHtml, type DeckAssetMap, type DeckDiagramMap } from "./deckHtml";
 import { specToPptxBuffer } from "./deckPptx";
 import { buildLayoutsPreviewDsl } from "./previewDsl";
@@ -36,7 +30,7 @@ const IMAGE_MIME: Record<string, string> = {
 export async function resolveImageAssets(
   spec: SlideSpec,
   sandboxDir: string,
-  opts?: { tolerateMissing?: boolean }
+  opts?: { tolerateMissing?: boolean },
 ): Promise<DeckAssetMap> {
   // 角色收集：背景（16:9 cover 裁剪）与内容图（降采样压缩）分开处理；
   // 同 src 双角色时按背景处理（铺满整页的裁剪版对内容窗格同样可用）
@@ -67,13 +61,11 @@ export async function resolveImageAssets(
     } catch {
       // 版式预览等容忍场景：占位图未生成时跳过（渲染层以占位框兜底），不阻断编译
       if (opts?.tolerateMissing) continue;
-      throw new Error(
-        `配图不存在：${src}。请先用 generate_image 或 run_command 生成到沙箱该路径后重试`
-      );
+      throw new Error(`配图不存在：${src}。请先用 generate_image 或 run_command 生成到沙箱该路径后重试`);
     }
     if (stat.size > MAX_IMAGE_BYTES) {
       throw new Error(
-        `配图过大：${src}（${Math.round(stat.size / 1024 / 1024)}MB > 上限 8MB），请压缩后重试`
+        `配图过大：${src}（${Math.round(stat.size / 1024 / 1024)}MB > 上限 8MB），请压缩后重试`,
       );
     }
     const buf = await fs.readFile(safePath);
@@ -127,18 +119,12 @@ const DIAGRAM_RASTER_DENSITY = 96 * 3;
  * 不产出半成品交付物）；渲染层的占位分支仅作防御兜底（diagrams 表直构场景）。
  * CSS 展平降级警告不阻断编译，聚合后写服务端日志留痕（排查产物与预览不一致）。
  */
-export async function resolveDiagramAssets(
-  spec: SlideSpec,
-  sandboxDir: string
-): Promise<DeckDiagramMap> {
+export async function resolveDiagramAssets(spec: SlideSpec, sandboxDir: string): Promise<DeckDiagramMap> {
   // src → preferDark（同 src 多页引用时后声明覆盖前者，属极端形态）
   const preferDarkBySrc = new Map<string, boolean>();
   for (const page of spec.pages) {
     if (page.diagram?.src) {
-      preferDarkBySrc.set(
-        page.diagram.src,
-        page.diagram.preferDark ?? spec.theme === "dark"
-      );
+      preferDarkBySrc.set(page.diagram.src, page.diagram.preferDark ?? spec.theme === "dark");
     }
   }
 
@@ -151,7 +137,7 @@ export async function resolveDiagramAssets(
       html = await fs.readFile(safePath, "utf-8");
     } catch {
       throw new Error(
-        `示意图源文件不存在：${src}。请先用 diagram_get_spec 拉取图型规范、write_file 写到沙箱该路径，diagram_check 校验通过（ok:true）后再编译`
+        `示意图源文件不存在：${src}。请先用 diagram_get_spec 拉取图型规范、write_file 写到沙箱该路径，diagram_check 校验通过（ok:true）后再编译`,
       );
     }
     const warnings: string[] = [];
@@ -165,7 +151,7 @@ export async function resolveDiagramAssets(
     } catch (err) {
       throw new Error(
         `示意图解析失败：${src}（${err instanceof Error ? err.message : String(err)}）。` +
-          `请调用 diagram_check 检查该文件（要求 ok:true），确认内含 <svg> 后重试`
+          `请调用 diagram_check 检查该文件（要求 ok:true），确认内含 <svg> 后重试`,
       );
     }
     if (warnings.length > 0) {
@@ -219,7 +205,7 @@ export interface CompileDeckResult {
  */
 export async function compileDeckInSandbox(
   sandboxDir: string,
-  specRelPath: string
+  specRelPath: string,
 ): Promise<CompileDeckResult> {
   const safeSpecPath = assertSafePath(sandboxDir, specRelPath);
   const raw = await fs.readFile(safeSpecPath, "utf-8");
@@ -264,8 +250,11 @@ export async function compileDeckInSandbox(
     await fs.writeFile(
       assertSafePath(sandboxDir, previewRel),
       // 版式模板的 image 槽位在预览期常无实图——容忍缺失，渲染层以占位框呈现
-      renderDeckHtml(previewSpec, await resolveImageAssets(previewSpec, sandboxDir, { tolerateMissing: true })),
-      "utf-8"
+      renderDeckHtml(
+        previewSpec,
+        await resolveImageAssets(previewSpec, sandboxDir, { tolerateMissing: true }),
+      ),
+      "utf-8",
     );
     layoutsPreviewPath = previewRel;
   }
@@ -273,11 +262,7 @@ export async function compileDeckInSandbox(
   const assets = await resolveImageAssets(spec, sandboxDir);
   // diagram 页解析：自包含 .html → 展平 SVG（HTML 内联）+ 光栅化 PNG（PPTX 嵌图）
   const diagrams = await resolveDiagramAssets(spec, sandboxDir);
-  await fs.writeFile(
-    assertSafePath(sandboxDir, htmlRel),
-    renderDeckHtml(spec, assets, diagrams),
-    "utf-8"
-  );
+  await fs.writeFile(assertSafePath(sandboxDir, htmlRel), renderDeckHtml(spec, assets, diagrams), "utf-8");
   const pptxBuffer = await specToPptxBuffer(spec, { sandboxDir, assets, diagrams });
   await fs.writeFile(assertSafePath(sandboxDir, pptxRel), pptxBuffer);
 

@@ -29,19 +29,14 @@ export function parseCheck(output: string): { findings: CheckFinding[] } | null 
     if (depth > 8 || node == null || typeof node !== "object") return;
     if (Array.isArray(node)) {
       const arr = node as unknown[];
-      const objs = arr.filter(
-        (it): it is Record<string, unknown> => it != null && typeof it === "object"
-      );
-      if (
-        objs.length > 0 &&
-        objs.some((it) => "rule" in it || "ruleId" in it || "code" in it)
-      ) {
+      const objs = arr.filter((it): it is Record<string, unknown> => it != null && typeof it === "object");
+      if (objs.length > 0 && objs.some((it) => "rule" in it || "ruleId" in it || "code" in it)) {
         for (const o of objs) {
           const sevRaw = typeof o.severity === "string" ? o.severity : undefined;
           const severity: "error" | "warning" =
             sevRaw && /warn/i.test(sevRaw)
               ? "warning"
-              : hint ?? (sevRaw && /error/i.test(sevRaw) ? "error" : "error");
+              : (hint ?? (sevRaw && /error/i.test(sevRaw) ? "error" : "error"));
           findings.push({
             rule: String(o.rule ?? o.ruleId ?? o.code ?? o.name ?? "unknown"),
             message: String(o.message ?? o.msg ?? o.description ?? ""),

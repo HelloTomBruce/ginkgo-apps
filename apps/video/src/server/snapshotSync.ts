@@ -54,7 +54,7 @@ export function syncSnapshotFiles(
   projectDir: string,
   targetSubdir: "storyboard" | "snapshots",
   sources: readonly string[],
-  options?: { clear?: boolean }
+  options?: { clear?: boolean },
 ): string[] {
   if (sources.length === 0) return [];
   const targetDir = path.join(projectDir, targetSubdir);

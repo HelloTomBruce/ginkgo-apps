@@ -19,7 +19,13 @@ const DECLARED_VARS: CompositionVariable[] = [
   { id: "speed", type: "number", label: "速度", default: 1, min: 0.5, max: 3, step: 0.1, unit: "x" },
   { id: "accent", type: "color", label: "强调色", default: "#C9A227" },
   { id: "loop", type: "boolean", label: "循环", default: false },
-  { id: "preset", type: "enum", label: "画框", default: "biennale-yellow", options: [{ value: "biennale-yellow", label: "双年展黄" }, { value: "bold-poster" }] },
+  {
+    id: "preset",
+    type: "enum",
+    label: "画框",
+    default: "biennale-yellow",
+    options: [{ value: "biennale-yellow", label: "双年展黄" }, { value: "bold-poster" }],
+  },
 ];
 
 function indexHtml(quote: "'" | '"' = "'"): string {
@@ -34,13 +40,7 @@ describe("parseVariableAttrs 解析", () => {
     const attrs = parseVariableAttrs(indexHtml());
     expect(attrs).toHaveLength(1);
     expect(attrs[0].compositionId).toBe("main");
-    expect(attrs[0].vars.map((v) => v.id)).toEqual([
-      "headline",
-      "speed",
-      "accent",
-      "loop",
-      "preset",
-    ]);
+    expect(attrs[0].vars.map((v) => v.id)).toEqual(["headline", "speed", "accent", "loop", "preset"]);
     expect(attrs[0].vars[1].min).toBe(0.5);
     expect(attrs[0].vars[4].options).toHaveLength(2);
   });
@@ -69,12 +69,12 @@ describe("listProjectVariables 工程扫描", () => {
     writeFileSync(
       path.join(dir, "compositions", "intro.html"),
       `<html data-composition-variables='[{"id":"sceneTitle","type":"string","default":"开场"}]'></html>
-<div data-composition-id="intro"></div>`
+<div data-composition-id="intro"></div>`,
     );
     mkdirSync(path.join(dir, ".hyperframes", "artifacts"), { recursive: true });
     writeFileSync(
       path.join(dir, ".hyperframes", "artifacts", "cache.html"),
-      `<html data-composition-variables='[{"id":"noise","type":"string","default":"缓存不应被扫描"}]'></html>`
+      `<html data-composition-variables='[{"id":"noise","type":"string","default":"缓存不应被扫描"}]'></html>`,
     );
   });
   afterEach(() => rmSync(dir, { recursive: true, force: true }));
@@ -160,33 +160,25 @@ describe("applyVariableUpdates 写回", () => {
 
   it("非法值拒绝落盘：报错且不产出替换", () => {
     const html = indexHtml();
-    const r = applyVariableUpdates(html, [
-      { file: "index.html", id: "accent", value: "not-a-color" },
-    ]);
+    const r = applyVariableUpdates(html, [{ file: "index.html", id: "accent", value: "not-a-color" }]);
     expect(r.errors[0]).toContain("accent");
     expect(r.updatedIds).toHaveLength(0);
     expect(r.html).toBe(html); // 字节级不变
   });
 
   it("未声明 id 拒绝写回", () => {
-    const r = applyVariableUpdates(indexHtml(), [
-      { file: "index.html", id: "ghost", value: "x" },
-    ]);
+    const r = applyVariableUpdates(indexHtml(), [{ file: "index.html", id: "ghost", value: "x" }]);
     expect(r.errors[0]).toContain("ghost");
   });
 
   it("值含单引号时转义 &#39;（恒单引号包裹，JSON 必含双引号不换双包裹）", () => {
     const html = `<html data-composition-variables='[{"id":"t","type":"string","default":"a"}]'></html>`;
-    const r = applyVariableUpdates(html, [
-      { file: "f.html", id: "t", value: "it's fine" },
-    ]);
+    const r = applyVariableUpdates(html, [{ file: "f.html", id: "t", value: "it's fine" }]);
     expect(r.errors).toHaveLength(0);
     expect(r.html).toContain("it&#39;s fine");
     expect(r.html).toContain("data-composition-variables='");
     // 回读路径：无单引号的写回产物可被本模块原样回读（往返一致）
-    const r2 = applyVariableUpdates(html, [
-      { file: "f.html", id: "t", value: "plain" },
-    ]);
+    const r2 = applyVariableUpdates(html, [{ file: "f.html", id: "t", value: "plain" }]);
     const attrs = parseVariableAttrs(r2.html);
     expect(attrs).toHaveLength(1);
     expect(attrs[0].quote).toBe("'");
@@ -222,7 +214,7 @@ describe("saveProjectVariables 编排", () => {
           projectDir: dir,
           project: "proj",
           updates: [{ file, id: "headline", value: "x" }],
-        })
+        }),
       ).rejects.toThrow(VariableSaveError);
     }
   });
@@ -230,7 +222,7 @@ describe("saveProjectVariables 编排", () => {
   it("resolveSafeProjectFile：工程内合法路径放行", () => {
     expect(resolveSafeProjectFile(dir, "index.html")).toBe(path.resolve(dir, "index.html"));
     expect(resolveSafeProjectFile(dir, "compositions/intro.html")).toBe(
-      path.resolve(dir, "compositions/intro.html")
+      path.resolve(dir, "compositions/intro.html"),
     );
   });
 
@@ -244,14 +236,14 @@ describe("saveProjectVariables 编排", () => {
           { file: "index.html", id: "speed", value: 99 }, // 越界
           { file: "index.html", id: "loop", value: "yes" }, // 非 boolean
         ],
-      })
+      }),
     ).rejects.toThrow(/speed|loop/);
     expect(readFileSync(path.join(dir, "index.html"), "utf8")).toBe(before);
   });
 
   it("空 updates 拒绝", async () => {
-    await expect(
-      saveProjectVariables({ projectDir: dir, project: "proj", updates: [] })
-    ).rejects.toThrow(/updates/);
+    await expect(saveProjectVariables({ projectDir: dir, project: "proj", updates: [] })).rejects.toThrow(
+      /updates/,
+    );
   });
 });

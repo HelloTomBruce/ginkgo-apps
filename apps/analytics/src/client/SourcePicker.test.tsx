@@ -30,9 +30,7 @@ describe("SourcePicker", () => {
 
   it("disabled 锁定时面板只读：勾选框禁用、显示锁定提示、点击无副作用", () => {
     const onChange = vi.fn();
-    render(
-      <SourcePicker sources={SOURCES} selected={["postgres"]} onChange={onChange} disabled />
-    );
+    render(<SourcePicker sources={SOURCES} selected={["postgres"]} onChange={onChange} disabled />);
     fireEvent.click(screen.getByRole("button", { name: /数据源/ }));
 
     expect(screen.getByText(/已锁定/)).toBeInTheDocument();
@@ -65,9 +63,7 @@ describe("SourcePicker", () => {
 
   it("勾选/取消触发 onChange 且保持源顺序", () => {
     const onChange = vi.fn();
-    const { rerender } = render(
-      <SourcePicker sources={SOURCES} selected={undefined} onChange={onChange} />
-    );
+    const { rerender } = render(<SourcePicker sources={SOURCES} selected={undefined} onChange={onChange} />);
     fireEvent.click(screen.getByRole("button", { name: /数据源/ }));
 
     // 取消 Jira：undefined 全选基础上得到 [postgres, mysql-a]
@@ -75,18 +71,14 @@ describe("SourcePicker", () => {
     expect(onChange).toHaveBeenLastCalledWith(["postgres", "mysql-a"]);
 
     // 受控更新后重新勾选 Jira：恢复全量列表
-    rerender(
-      <SourcePicker sources={SOURCES} selected={["postgres", "mysql-a"]} onChange={onChange} />
-    );
+    rerender(<SourcePicker sources={SOURCES} selected={["postgres", "mysql-a"]} onChange={onChange} />);
     fireEvent.click(screen.getByLabelText("Jira MCP"));
     expect(onChange).toHaveBeenLastCalledWith(["postgres", "jira", "mysql-a"]);
   });
 
   it("部分勾选状态下取消一项得到剩余子集", () => {
     const onChange = vi.fn();
-    render(
-      <SourcePicker sources={SOURCES} selected={["postgres"]} onChange={onChange} />
-    );
+    render(<SourcePicker sources={SOURCES} selected={["postgres"]} onChange={onChange} />);
     fireEvent.click(screen.getByRole("button", { name: /数据源/ }));
 
     fireEvent.click(screen.getByLabelText("PostgreSQL 分析库"));
@@ -106,18 +98,14 @@ describe("SourcePicker", () => {
     // 回归守护：label 激活行为会向内部 labelable button 转发一次 click，
     // 若行上再挂 onClick 会与转发叠加成双切换（取消又勾回，表现为「没反应」）
     const onChange = vi.fn();
-    const { rerender } = render(
-      <SourcePicker sources={SOURCES} selected={undefined} onChange={onChange} />
-    );
+    const { rerender } = render(<SourcePicker sources={SOURCES} selected={undefined} onChange={onChange} />);
     fireEvent.click(screen.getByRole("button", { name: /数据源/ }));
 
     // 点击复选框本体：一次切换
     fireEvent.click(screen.getByLabelText("Jira MCP"));
     expect(onChange).toHaveBeenCalledTimes(1);
     expect(onChange).toHaveBeenLastCalledWith(["postgres", "mysql-a"]);
-    rerender(
-      <SourcePicker sources={SOURCES} selected={["postgres", "mysql-a"]} onChange={onChange} />
-    );
+    rerender(<SourcePicker sources={SOURCES} selected={["postgres", "mysql-a"]} onChange={onChange} />);
 
     // 点击行文本：label 激活行为转发恰好一次 click → 一次切换（重新勾选）
     fireEvent.click(screen.getByText("Jira MCP"));

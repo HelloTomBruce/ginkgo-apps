@@ -14,24 +14,14 @@ describe("AnalysisCanvas 分析画布组件", () => {
 
   it("有数据时渲染标题与 UiSpecRenderer 内容", () => {
     const dsl = 'root = Root([MetricCard("销售额", "120万")])';
-    render(
-      <AnalysisCanvas
-        data={{ id: "msg-1", title: "获客分析", dsl }}
-        onClose={vi.fn()}
-      />
-    );
+    render(<AnalysisCanvas data={{ id: "msg-1", title: "获客分析", dsl }} onClose={vi.fn()} />);
     expect(screen.getByText("获客分析")).toBeInTheDocument();
     expect(screen.getByText("销售额")).toBeInTheDocument();
   });
 
   it("点击收起按钮触发 onClose 回调", () => {
     const onClose = vi.fn();
-    render(
-      <AnalysisCanvas
-        data={{ id: "msg-1", title: "获客分析", dsl: "" }}
-        onClose={onClose}
-      />
-    );
+    render(<AnalysisCanvas data={{ id: "msg-1", title: "获客分析", dsl: "" }} onClose={onClose} />);
     const closeBtn = screen.getByRole("button", { name: "关闭画布" });
     fireEvent.click(closeBtn);
     expect(onClose).toHaveBeenCalled();
@@ -45,7 +35,7 @@ describe("AnalysisCanvas 分析画布组件", () => {
         onClose={vi.fn()}
         isExpanded={false}
         onToggleExpand={onToggleExpand}
-      />
+      />,
     );
 
     const expandBtn = screen.getByRole("button", { name: "全屏" });
@@ -59,7 +49,7 @@ describe("AnalysisCanvas 分析画布组件", () => {
         onClose={vi.fn()}
         isExpanded={true}
         onToggleExpand={onToggleExpand}
-      />
+      />,
     );
     expect(screen.getByRole("button", { name: "还原" })).toBeInTheDocument();
     const aside = screen.getByRole("complementary", { name: "分析画布" });

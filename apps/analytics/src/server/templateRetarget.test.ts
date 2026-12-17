@@ -6,10 +6,7 @@ import {
   TEMPLATE_SLOTS_MAX,
   type DashboardRecord,
 } from "./dashboardStore";
-import {
-  retargetTemplate,
-  type RetargetSourceInfo,
-} from "./templateRetarget";
+import { retargetTemplate, type RetargetSourceInfo } from "./templateRetarget";
 
 /**
  * 模板数据层测试（M3-3）：kind/templateMeta 校验、重绑定纯函数
@@ -32,7 +29,12 @@ function seedTemplate(overrides: Partial<DashboardRecord> = {}): DashboardRecord
     },
     dsl: SPEC_DSL,
     queries: [
-      { id: "q_00af5f39", sourceId: "pg1", kind: "sql", payload: "SELECT province, capacity FROM power_stats" },
+      {
+        id: "q_00af5f39",
+        sourceId: "pg1",
+        kind: "sql",
+        payload: "SELECT province, capacity FROM power_stats",
+      },
     ],
     bindings: { chart: "q_00af5f39" },
     createdAt: 1,
@@ -65,9 +67,7 @@ describe("validateDashboardFields kind/templateMeta", () => {
   });
 
   it("非法 kind / 缺 abstractPrompt / 非法 role → 400", () => {
-    expect(
-      validateDashboardFields({ kind: "widget" }).ok
-    ).toBe(false);
+    expect(validateDashboardFields({ kind: "widget" }).ok).toBe(false);
     const v2 = validateDashboardFields({
       kind: "template",
       templateMeta: { abstractPrompt: "" },
@@ -131,9 +131,7 @@ describe("retargetTemplate", () => {
 
   it("目标源不存在/停用 → source-unavailable", () => {
     expect(retargetTemplate(seedTemplate(), "nope", undefined).ok).toBe(false);
-    expect(
-      retargetTemplate(seedTemplate(), "off1", { id: "off1", enabled: false }).ok
-    ).toBe(false);
+    expect(retargetTemplate(seedTemplate(), "off1", { id: "off1", enabled: false }).ok).toBe(false);
   });
 
   it("目标源 id 形态非法 → invalid-source-id", () => {

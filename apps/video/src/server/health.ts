@@ -1,10 +1,6 @@
 import type { AppHealthCheckResult } from "@ginkgolab/app-sdk";
 import { probeBrowser, probeFfmpeg, probeNode } from "./probes";
-import {
-  HYPERFRAMES_FLOOR,
-  isVersionAtLeast,
-  readHyperframesVersion,
-} from "../cliBridge";
+import { HYPERFRAMES_FLOOR, isVersionAtLeast, readHyperframesVersion } from "../cliBridge";
 
 /**
  * 运行期健康自检（AppServerContract.healthCheck，深探测）：
@@ -21,9 +17,7 @@ export async function checkVideoHealth(): Promise<AppHealthCheckResult> {
   const node = probeNode();
   if (!node.ok) {
     missing.push(`cli:node>=22.19`);
-    remediation.push(
-      `升级 Node.js ≥ 22.19.0（HyperFrames 渲染栈要求；实测 ${node.detail}）`
-    );
+    remediation.push(`升级 Node.js ≥ 22.19.0（HyperFrames 渲染栈要求；实测 ${node.detail}）`);
   }
 
   // ② CLI 依赖就位 + 版本达标（纯依赖树读取，零 spawn；区分「未安装」与「依赖损坏」）
@@ -33,12 +27,12 @@ export async function checkVideoHealth(): Promise<AppHealthCheckResult> {
     remediation.push(
       cli.reason === "not-installed"
         ? `依赖树中未找到 hyperframes（≥${HYPERFRAMES_FLOOR}）：请重新安装本应用，或运行健康检查查看修复指引`
-        : "hyperframes 依赖损坏（package.json 不可读），请重装应用"
+        : "hyperframes 依赖损坏（package.json 不可读），请重装应用",
     );
   } else if (!isVersionAtLeast(cli.version, HYPERFRAMES_FLOOR)) {
     missing.push("cli:hyperframes");
     remediation.push(
-      `hyperframes ${cli.version} 低于安全下限 ${HYPERFRAMES_FLOOR}，请升级 @ginkgolab/app-video`
+      `hyperframes ${cli.version} 低于安全下限 ${HYPERFRAMES_FLOOR}，请升级 @ginkgolab/app-video`,
     );
   } else {
     notes.push(`HyperFrames CLI ${cli.version} 就绪（依赖直连）`);
@@ -50,7 +44,11 @@ export async function checkVideoHealth(): Promise<AppHealthCheckResult> {
 
   // ④ 浏览器（缺失降级——CLI 自动下载 Chrome for Testing）
   const browser = probeBrowser();
-  notes.push(browser.ok ? `浏览器：${browser.detail}` : "未发现本机浏览器：CLI 将自动下载 Chrome for Testing（需网络）");
+  notes.push(
+    browser.ok
+      ? `浏览器：${browser.detail}`
+      : "未发现本机浏览器：CLI 将自动下载 Chrome for Testing（需网络）",
+  );
 
   return {
     healthy: missing.length === 0,

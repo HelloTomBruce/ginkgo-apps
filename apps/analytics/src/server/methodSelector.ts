@@ -1,7 +1,4 @@
-import {
-  renderCardDetail,
-  type MethodLibrary,
-} from "../methodology";
+import { renderCardDetail, type MethodLibrary } from "../methodology";
 
 /**
  * 承接已确认方案时的方法提取（WS-4 结构化交接的降级兜底）：从消息历史**最近一条 assistant 消息**（即待执行的
@@ -11,7 +8,7 @@ import {
  */
 export function buildMethodDetailsFromMessages(
   library: MethodLibrary,
-  messages: unknown[]
+  messages: unknown[],
 ): string | undefined {
   let lastAssistant: string | undefined;
   for (let i = messages.length - 1; i >= 0; i--) {
@@ -34,10 +31,7 @@ export function buildMethodDetailsFromMessages(
 }
 
 /** 按 id 注入方法卡详情（WS-4 结构化主路径;≤2 张,与 plan 契约一致;未知 id 跳过） */
-export function renderMethodDetailsByIds(
-  library: MethodLibrary,
-  ids: string[]
-): string | undefined {
+export function renderMethodDetailsByIds(library: MethodLibrary, ids: string[]): string | undefined {
   const matched: string[] = [];
   for (const id of ids) {
     if (matched.length >= 2) break;

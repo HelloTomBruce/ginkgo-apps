@@ -1,14 +1,7 @@
 "use client";
 
 import React, { useCallback, useEffect, useState } from "react";
-import {
-  BookOpen,
-  RefreshCw,
-  AlertTriangle,
-  Lightbulb,
-  ListOrdered,
-  PieChart,
-} from "lucide-react";
+import { BookOpen, RefreshCw, AlertTriangle, Lightbulb, ListOrdered, PieChart } from "lucide-react";
 import { Dialog, DialogContent, DialogTitle } from "@ginkgolab/components/ui/dialog";
 
 /** 查看契约：GET /api/apps/analytics/methodology 的 cards 项（不含 executeGuidance——LLM prompt 内部件） */
@@ -41,11 +34,7 @@ async function fetchMethodology(): Promise<MethodologyPayload> {
     const res = await fetch("/api/apps/analytics/methodology");
     if (!res.ok) return `HTTP ${res.status}`;
     const body: unknown = await res.json();
-    if (
-      typeof body !== "object" ||
-      body === null ||
-      !Array.isArray((body as MethodologyResponse).cards)
-    ) {
+    if (typeof body !== "object" || body === null || !Array.isArray((body as MethodologyResponse).cards)) {
       return "响应格式不正确";
     }
     return body as MethodologyResponse;
@@ -107,14 +96,11 @@ export function MethodologyModal({ open, onClose }: MethodologyModalProps) {
           </div>
           <div className="min-w-0 flex-1">
             <h2 className="font-semibold text-sm">分析方法论</h2>
-            <p className="text-11 text-foreground-faint">
-              分析师工具箱：提问时自动匹配下列方法卡组织分析
-            </p>
+            <p className="text-11 text-foreground-faint">分析师工具箱：提问时自动匹配下列方法卡组织分析</p>
           </div>
           {data && (
             <div className="text-11 text-foreground-faint shrink-0 text-right leading-relaxed">
-              内置 {data.counts.builtin} 张
-              {data.counts.user > 0 && ` · 自定义 ${data.counts.user} 张`}
+              内置 {data.counts.builtin} 张{data.counts.user > 0 && ` · 自定义 ${data.counts.user} 张`}
               {data.counts.overridden > 0 && `（覆盖内置 ${data.counts.overridden}）`}
             </div>
           )}
@@ -123,9 +109,7 @@ export function MethodologyModal({ open, onClose }: MethodologyModalProps) {
         {/* 内容区 */}
         <div className="flex-1 overflow-y-auto px-5 py-4">
           {loading && (
-            <div className="py-12 text-center text-xs text-foreground-faint">
-              正在加载方法论库...
-            </div>
+            <div className="py-12 text-center text-xs text-foreground-faint">正在加载方法论库...</div>
           )}
 
           {!loading && error && (
@@ -151,8 +135,7 @@ export function MethodologyModal({ open, onClose }: MethodologyModalProps) {
                 <div className="flex items-start gap-2 p-3 rounded-lg bg-warning-soft text-11 text-warning-fg-strong leading-relaxed">
                   <AlertTriangle className="w-3.5 h-3.5 shrink-0 mt-0.5" />
                   <span>
-                    {data.skipped.length} 张自定义卡被跳过（坏 JSON / 形态不完整），
-                    详见服务端启动日志。
+                    {data.skipped.length} 张自定义卡被跳过（坏 JSON / 形态不完整）， 详见服务端启动日志。
                   </span>
                 </div>
               )}
@@ -180,17 +163,13 @@ function MethodCardItem({ card }: { card: MethodCardView }) {
   return (
     <div className="p-3.5 rounded-xl border border-border/80 bg-surface-sunken/50 space-y-2.5">
       <div className="flex items-center gap-2 flex-wrap">
-        <span className="font-semibold text-xs text-foreground-subtle">
-          {card.name}
-        </span>
+        <span className="font-semibold text-xs text-foreground-subtle">{card.name}</span>
         <span className="px-1.5 py-0.5 rounded bg-muted text-2xs font-mono text-foreground-faint">
           {card.id}
         </span>
         <span
           className={`px-1.5 py-0.5 rounded text-2xs font-medium ${
-            card.source === "user"
-              ? "bg-brand-soft text-brand-fg"
-              : "bg-muted text-foreground-faint"
+            card.source === "user" ? "bg-brand-soft text-brand-fg" : "bg-muted text-foreground-faint"
           }`}
         >
           {card.source === "user" ? "自定义覆盖" : "内置"}
@@ -207,9 +186,7 @@ function MethodCardItem({ card }: { card: MethodCardView }) {
         <ol className="space-y-0.5 leading-relaxed">
           {card.steps.map((step, i) => (
             <li key={i} className="flex gap-1.5">
-              <span className="text-foreground-faint tabular-nums">
-                {i + 1}.
-              </span>
+              <span className="text-foreground-faint tabular-nums">{i + 1}.</span>
               <span>{step}</span>
             </li>
           ))}
@@ -219,10 +196,7 @@ function MethodCardItem({ card }: { card: MethodCardView }) {
       <div className="flex items-center gap-1.5 flex-wrap text-11 text-foreground-faint">
         <PieChart className="w-3.5 h-3.5 shrink-0" />
         {card.chartPairing.map((name) => (
-          <span
-            key={name}
-            className="px-1.5 py-0.5 rounded bg-muted text-muted-foreground"
-          >
+          <span key={name} className="px-1.5 py-0.5 rounded bg-muted text-muted-foreground">
             {name}
           </span>
         ))}

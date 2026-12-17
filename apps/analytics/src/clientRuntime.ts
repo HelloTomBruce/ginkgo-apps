@@ -30,9 +30,7 @@ export { analyticsLibrary as dashboardLibrary } from "@ginkgolab/components";
  * 不共享模块状态）：看板 REST 宿主 = 本应用自身，端点由自身 manifest.id 拼装
  * （应用认识自己的 id 是合法的；组件包不内置任何宿主路由）。
  */
-setPreviewQueryUrl(
-  `/api/apps/${analyticsManifest.id}/dashboards/preview-query`
-);
+setPreviewQueryUrl(`/api/apps/${analyticsManifest.id}/dashboards/preview-query`);
 export { resolveMethodologyPresets as resolvePresetQueries } from "./client/methodologyPresets";
 
 // 快捷动作弹层与设置分区（组件由本 IIFE 供给；key/label/icon 纯数据在

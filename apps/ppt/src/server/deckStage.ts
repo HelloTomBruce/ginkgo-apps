@@ -2,11 +2,7 @@ import fs from "node:fs/promises";
 import path from "node:path";
 import { assertSafePath } from "@ginkgolab/sandbox";
 import { deckSlug, validateSlideSpec, type SlideSpec } from "../pptSpec";
-import {
-  nextActionFor,
-  type DeckStageName,
-  type WorkflowPermission,
-} from "./deckWorkflow";
+import { nextActionFor, type DeckStageName, type WorkflowPermission } from "./deckWorkflow";
 import { buildLayoutsPreviewDsl } from "./previewDsl";
 
 /**
@@ -64,7 +60,7 @@ async function mtimeMs(p: string): Promise<number | null> {
 export async function inspectDeckStage(
   sandboxDir: string,
   specPath: string,
-  permission: WorkflowPermission
+  permission: WorkflowPermission,
 ): Promise<DeckStage> {
   const issues: string[] = [];
   const safeSpecPath = assertSafePath(sandboxDir, specPath);
@@ -123,7 +119,8 @@ export async function inspectDeckStage(
     mtimeMs(path.join(sandboxDir, pptxRel)),
     mtimeMs(safeSpecPath),
   ]);
-  const fresh = htmlExists && pptxExists && pptxMtime !== null && specMtime !== null && pptxMtime >= specMtime;
+  const fresh =
+    htmlExists && pptxExists && pptxMtime !== null && specMtime !== null && pptxMtime >= specMtime;
 
   const base = {
     specExists: true,
@@ -171,7 +168,7 @@ export async function inspectDeckStage(
  */
 export async function validateDeckInSandbox(
   sandboxDir: string,
-  specPath: string
+  specPath: string,
 ): Promise<
   | { ok: true; warnings: string[]; previewDsl?: string; note?: string; message: string }
   | { ok: false; errors: string[]; warnings: string[]; errorCount: number }

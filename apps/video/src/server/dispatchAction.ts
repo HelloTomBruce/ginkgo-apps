@@ -1,14 +1,7 @@
 import path from "node:path";
-import {
-  toolFailure,
-  type AppActionContext,
-} from "@ginkgolab/app-sdk";
+import { toolFailure, type AppActionContext } from "@ginkgolab/app-sdk";
 import { runHyperframes } from "../cliBridge";
-import {
-  ensurePreviewLink,
-  previewSessionOutputTail,
-  stopPreviewSession,
-} from "./previewSession";
+import { ensurePreviewLink, previewSessionOutputTail, stopPreviewSession } from "./previewSession";
 import { resolveProjectDir, resolveSandboxDir, safeProjectDir } from "./tools";
 import { getRenderStatus } from "./renderJobs";
 import {
@@ -30,15 +23,13 @@ import { readProjectRegistry } from "./projectRegistry";
 export async function dispatchVideoAction(
   action: string,
   payload: Record<string, unknown>,
-  ctx: AppActionContext
+  ctx: AppActionContext,
 ): Promise<unknown> {
   const sandboxDir = resolveSandboxDir(ctx);
   // 工程选择器透传（TASK-055）：工作台选中目标工程；缺省 undefined = 现有
   // 自动定位语义（最近修改优先），对话侧与旧客户端零感知
   const project =
-    typeof payload?.project === "string" && payload.project.trim()
-      ? payload.project.trim()
-      : undefined;
+    typeof payload?.project === "string" && payload.project.trim() ? payload.project.trim() : undefined;
 
   switch (action) {
     case "video_timeline": {
@@ -58,10 +49,7 @@ export async function dispatchVideoAction(
         return { ok: true, cwd, labels, output: r.stdout };
       } catch (err: unknown) {
         if (err instanceof Error && err.name === "AbortError") throw err;
-        return toolFailure(
-          "video_timeline",
-          err instanceof Error ? err.message : String(err)
-        );
+        return toolFailure("video_timeline", err instanceof Error ? err.message : String(err));
       }
     }
 
@@ -94,9 +82,7 @@ export async function dispatchVideoAction(
       const snapshots = listVideoSnapshots(sandboxDir);
       return {
         ok: true,
-        snapshots: project
-          ? snapshots.filter((s) => s.path?.startsWith(`${project}/`))
-          : snapshots,
+        snapshots: project ? snapshots.filter((s) => s.path?.startsWith(`${project}/`)) : snapshots,
       };
     }
 
@@ -148,10 +134,7 @@ export async function dispatchVideoAction(
         const { groups, warnings } = listProjectVariables(cwd);
         return { ok: true, project: path.basename(cwd), groups, warnings };
       } catch (err: unknown) {
-        return toolFailure(
-          "video_list_variables",
-          err instanceof Error ? err.message : String(err)
-        );
+        return toolFailure("video_list_variables", err instanceof Error ? err.message : String(err));
       }
     }
 

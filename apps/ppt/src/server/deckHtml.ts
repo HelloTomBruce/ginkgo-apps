@@ -1,8 +1,5 @@
 import { chartSeriesOf, type SlideChartSpec } from "../chartSpec";
-import type {
-  SlidePage,
-  SlideSpec,
-} from "../pptSpec";
+import type { SlidePage, SlideSpec } from "../pptSpec";
 
 /** 配图资产表：spec 声明的 src → base64 dataURI（编译器解析沙箱图片后注入） */
 export type DeckAssetMap = Record<string, string>;
@@ -51,9 +48,7 @@ import {
 // ---------------------------------------------------------------------------
 
 /** 图例项：饼/环逐扇区取色；多序列逐系列取色；单序列类目族沿用类目清单 */
-function chartLegendItems(
-  chart: SlideChartSpec
-): Array<{ label: string; colorVar: string }> {
+function chartLegendItems(chart: SlideChartSpec): Array<{ label: string; colorVar: string }> {
   if (chart.type === "pie" || chart.type === "donut") {
     return (chart.labels ?? []).map((l, i) => ({
       label: l,
@@ -120,10 +115,7 @@ function renderChartSvg(chart: SlideChartSpec, T: DeckPalette): string {
   if (chart.type === "gauge") {
     const min = typeof chart.min === "number" ? chart.min : 0;
     const max = typeof chart.max === "number" ? chart.max : 100;
-    const pct = Math.max(
-      0,
-      Math.min(100, (((chart.value ?? min) - min) / (max - min || 1)) * 100)
-    );
+    const pct = Math.max(0, Math.min(100, (((chart.value ?? min) - min) / (max - min || 1)) * 100));
     const cx = W / 2;
     const cy = H / 2;
     const r = Math.min(W, H) / 2 - pad;
@@ -149,7 +141,7 @@ function renderChartSvg(chart: SlideChartSpec, T: DeckPalette): string {
     const dots = points
       .map(
         (p, i) =>
-          `<circle cx="${px(p.x).toFixed(1)}" cy="${py(p.y).toFixed(1)}" r="6" fill="${palette[i % palette.length]}"><title>${escapeHtml(p.name ?? `点 ${i + 1}`)}: (${p.x}, ${p.y})</title></circle>`
+          `<circle cx="${px(p.x).toFixed(1)}" cy="${py(p.y).toFixed(1)}" r="6" fill="${palette[i % palette.length]}"><title>${escapeHtml(p.name ?? `点 ${i + 1}`)}: (${p.x}, ${p.y})</title></circle>`,
       )
       .join("");
     return `<svg viewBox="0 0 ${W} ${H}" role="img">
@@ -167,9 +159,7 @@ ${dots}</svg>`;
     const vMin = Math.min(...flat, 0);
     const vMax = Math.max(...flat, 1);
     const fills = [T.muted, T.brandSoft, T.brand, T.gold];
-    const headCells = columns
-      .map((c) => `<th scope="col">${escapeHtml(c)}</th>`)
-      .join("");
+    const headCells = columns.map((c) => `<th scope="col">${escapeHtml(c)}</th>`).join("");
     const bodyRows = rows
       .map((rowName, ri) => {
         const cells = (matrix[ri] ?? [])
@@ -195,7 +185,7 @@ ${dots}</svg>`;
         (row, ri) =>
           `<tr${ri % 2 === 1 ? ' class="zebra"' : ""}>${row
             .map((cell) => `<td>${escapeHtml(cell)}</td>`)
-            .join("")}</tr>`
+            .join("")}</tr>`,
       )
       .join("");
     return `<table class="chart-table"><thead><tr>${headCells}</tr></thead><tbody>${bodyRows}</tbody></table>`;
@@ -274,7 +264,7 @@ ${dots}</svg>`;
     const dots = values
       .map(
         (v, i) =>
-          `<circle cx="${px(i).toFixed(1)}" cy="${py(v).toFixed(1)}" r="5" fill="${T.brand}"><title>${escapeHtml(chart.labels?.[i] ?? "")}: ${v}</title></circle>`
+          `<circle cx="${px(i).toFixed(1)}" cy="${py(v).toFixed(1)}" r="5" fill="${T.brand}"><title>${escapeHtml(chart.labels?.[i] ?? "")}: ${v}</title></circle>`,
       )
       .join("");
     return `<svg viewBox="0 0 ${W} ${H}" role="img"><polyline points="${pts.join(" ")}" fill="none" stroke="${T.brand}" stroke-width="3" stroke-linejoin="round"/>${dots}</svg>`;
@@ -369,13 +359,11 @@ export function renderComboChartSvg(chart: SlideChartSpec, T: DeckPalette): stri
       })
       .join("");
 
-  const linePts = lineValues
-    .map((v, i) => `${px(i).toFixed(1)},${pyLine(v).toFixed(1)}`)
-    .join(" ");
+  const linePts = lineValues.map((v, i) => `${px(i).toFixed(1)},${pyLine(v).toFixed(1)}`).join(" ");
   const lineDots = lineValues
     .map(
       (v, i) =>
-        `<circle cx="${px(i).toFixed(1)}" cy="${pyLine(v).toFixed(1)}" r="4.5" fill="${T.gold}" stroke="${T.bg}" stroke-width="1.5"><title>${escapeHtml(series[1]?.name ?? "")} · ${escapeHtml(labels[i] ?? "")}: ${v}</title></circle>`
+        `<circle cx="${px(i).toFixed(1)}" cy="${pyLine(v).toFixed(1)}" r="4.5" fill="${T.gold}" stroke="${T.bg}" stroke-width="1.5"><title>${escapeHtml(series[1]?.name ?? "")} · ${escapeHtml(labels[i] ?? "")}: ${v}</title></circle>`,
     )
     .join("");
   return `<svg viewBox="0 0 ${W} ${H}" role="img">${bars}${axisRight}<polyline points="${linePts}" fill="none" stroke="${T.gold}" stroke-width="3" stroke-linejoin="round"/>${lineDots}</svg>`;
@@ -385,7 +373,7 @@ export function renderComboChartSvg(chart: SlideChartSpec, T: DeckPalette): stri
 function slideAttrs(
   page: SlidePage,
   mergedProfile?: import("./deckStyles").StyleProfile,
-  deckThemeDark?: boolean
+  deckThemeDark?: boolean,
 ): string {
   let out = "";
   const styleVars: string[] = [];
@@ -395,9 +383,7 @@ function slideAttrs(
     // 主题判定与 deck 根变量同规则：页级恒暗档或 deck 声明 dark → 页内变量取暗底稿
     const v = (p.forceDark ?? false) || deckThemeDark ? p.dark : p.light;
     // 经共享映射产出 kebab 变量名（--deck-brand-soft），与内核引用侧同源
-    styleVars.push(
-      ...Object.entries(paletteToCssVars(v)).map(([name, c]) => `${name}:${c}`)
-    );
+    styleVars.push(...Object.entries(paletteToCssVars(v)).map(([name, c]) => `${name}:${c}`));
   }
   // 纯色背景并入 --deck-bg（与风格覆盖共存时后者被背景色覆盖——背景优先级更高）
   if (page.background?.color && !page.background.src) {
@@ -416,11 +402,7 @@ function slideAttrs(
  * 背景层注入：src → slide-bg（z-0 cover）+ slide-scrim（遮罩）；scrim ≥ 0.3 时
  * 追加 on-image class（该页文字自动切白）。内容层 z-1，布局零干扰。
  */
-function withBackgroundLayers(
-  page: SlidePage,
-  imgClassBySrc: Record<string, string>,
-  html: string
-): string {
+function withBackgroundLayers(page: SlidePage, imgClassBySrc: Record<string, string>, html: string): string {
   const bg = page.background;
   if (!bg) return html;
   let layers = "";
@@ -451,15 +433,12 @@ function renderPage(
   diagrams: DeckDiagramMap,
   ts: TypeScale,
   mergedProfile?: import("./deckStyles").StyleProfile,
-  deckThemeDark?: boolean
+  deckThemeDark?: boolean,
 ): string {
   const notes = escapeHtml(page.notes ?? "");
   const notesAttr = `data-notes="${notes}"`;
   // 声明了元素动效（或缺省自动编排）的页面：子元素在激活时交错入场
-  const animAttr =
-    page.animations === undefined || page.animations.length > 0
-      ? ' data-anim="1"'
-      : "";
+  const animAttr = page.animations === undefined || page.animations.length > 0 ? ' data-anim="1"' : "";
   const pageAttrs = slideAttrs(page, mergedProfile, deckThemeDark);
   const header = page.title
     ? `<header class="decor-${page.decor ?? "tick"}"><i class="tick"></i><h2>${escapeHtml(page.title)}</h2>${page.subtitle ? `<p class="subtitle">${escapeHtml(page.subtitle)}</p>` : ""}</header>`
@@ -499,17 +478,14 @@ function renderPage(
     case "stat-grid": {
       const stats = (page.stats ?? []).map(
         (s) =>
-          `<div class="stat"><p class="v">${escapeHtml(s.value)}</p><p class="l">${escapeHtml(s.label)}</p></div>`
+          `<div class="stat"><p class="v">${escapeHtml(s.value)}</p><p class="l">${escapeHtml(s.label)}</p></div>`,
       );
       return `<section class="slide layout-stat-grid" ${notesAttr}${animAttr}${pageAttrs}>${page.title ? header : ""}<div class="stats-grid">${stats.join("")}</div></section>`;
     }
     case "chart": {
       const chart = page.chart!;
       const legend = chartLegendItems(chart)
-        .map(
-          (item) =>
-            `<span><i style="background:${item.colorVar}"></i>${escapeHtml(item.label)}</span>`
-        )
+        .map((item) => `<span><i style="background:${item.colorVar}"></i>${escapeHtml(item.label)}</span>`)
         .join("");
       const legendHtml = legend ? `<div class="legend">${legend}</div>` : "";
       return `<section class="slide layout-chart" ${notesAttr}${animAttr}${pageAttrs}>${header}<div class="chart-wrap">${renderChartSvg(chart, T)}${legendHtml}${chart.caption ? `<p class="caption">${escapeHtml(chart.caption)}</p>` : ""}</div></section>`;
@@ -523,9 +499,7 @@ function renderPage(
       const body = asset
         ? `<div class="diagram-wrap">${asset.svg}</div>`
         : `<div class="diagram-wrap diagram-placeholder"><p>示意图未就绪：${escapeHtml(page.diagram?.src ?? "")}</p><p class="ph-hint">在沙箱创建该文件并通过 diagram_check 后重新编译</p></div>`;
-      const cap = page.diagram?.caption
-        ? `<p class="caption">${escapeHtml(page.diagram.caption)}</p>`
-        : "";
+      const cap = page.diagram?.caption ? `<p class="caption">${escapeHtml(page.diagram.caption)}</p>` : "";
       return `<section class="slide layout-diagram" ${notesAttr}${animAttr}${pageAttrs}>${header}${body}${cap}</section>`;
     }
     case "closing":
@@ -544,12 +518,12 @@ function renderSlide(
   diagrams: DeckDiagramMap,
   ts: TypeScale,
   mergedProfile?: import("./deckStyles").StyleProfile,
-  deckThemeDark?: boolean
+  deckThemeDark?: boolean,
 ): string {
   return withBackgroundLayers(
     page,
     imgClassBySrc,
-    renderPage(page, T, assets, imgClassBySrc, diagrams, ts, mergedProfile, deckThemeDark)
+    renderPage(page, T, assets, imgClassBySrc, diagrams, ts, mergedProfile, deckThemeDark),
   );
 }
 
@@ -557,7 +531,7 @@ function renderSlide(
 export function renderDeckHtml(
   spec: SlideSpec,
   assets: DeckAssetMap = {},
-  diagrams: DeckDiagramMap = {}
+  diagrams: DeckDiagramMap = {},
 ): string {
   const deckStyleKey = spec.style ?? "classic";
   // deck 级 palette/typeScale 覆盖合并进风格档（预览确认的设计 token 固化处）
@@ -581,7 +555,16 @@ export function renderDeckHtml(
     .map((p) => {
       // 页级风格覆盖：该页调色板（含恒暗档切 dark）；deck 级 token 覆盖在页级档之上仍生效
       const pp = applyDeckOverrides(resolveStyleProfile(deckStyleKey, p.style), spec);
-      return renderSlide(p, pp.forceDark ? pp.dark : pp.light, assets, imgClassBySrc, diagrams, pp.typeScale, pp, dark);
+      return renderSlide(
+        p,
+        pp.forceDark ? pp.dark : pp.light,
+        assets,
+        imgClassBySrc,
+        diagrams,
+        pp.typeScale,
+        pp,
+        dark,
+      );
     })
     .join("\n");
   const pieVars = [T.brand, T.gold, T.subtle, T.brandSoft, T.border, T.muted]
@@ -592,8 +575,7 @@ export function renderDeckHtml(
     .join(" ");
   const title = escapeHtml(spec.meta.title);
   const author = spec.meta.author ? ` · ${escapeHtml(spec.meta.author)}` : "";
-  const fonts =
-    profile.fonts ?? STYLE_PREVIEW_FONTS[deckStyleKey] ?? STYLE_PREVIEW_FONTS.classic;
+  const fonts = profile.fonts ?? STYLE_PREVIEW_FONTS[deckStyleKey] ?? STYLE_PREVIEW_FONTS.classic;
   // 恒暗风格：根变量直接取暗底稿（无亮色定义与媒体查询）；否则亮底稿 + 暗色媒体查询
   const rootMain = dark
     ? `:root {

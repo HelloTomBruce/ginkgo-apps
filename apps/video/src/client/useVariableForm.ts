@@ -11,7 +11,7 @@ import type { ActionResponse, VariableGroup } from "./workspaceTypes";
 export function useVariableForm(
   callAction: (action: string, payload?: Record<string, unknown>) => Promise<ActionResponse | null>,
   setError: (msg: string | null) => void,
-  reloadSnapshots: () => Promise<void>
+  reloadSnapshots: () => Promise<void>,
 ) {
   const [varGroups, setVarGroups] = useState<VariableGroup[]>([]);
   const [varWarnings, setVarWarnings] = useState<string[]>([]);
@@ -55,13 +55,13 @@ export function useVariableForm(
         const key = `${g.file}#${v.id}`;
         const raw = varDraft[key];
         if (raw === undefined) continue;
-        const current = v.type === "boolean" ? String(v.default === true) : v.default == null ? "" : String(v.default);
+        const current =
+          v.type === "boolean" ? String(v.default === true) : v.default == null ? "" : String(v.default);
         if (raw === current) continue; // 未改动不发送（减小重拍面）
         updates.push({
           file: g.file,
           id: v.id,
-          value:
-            v.type === "boolean" ? raw === "true" : v.type === "number" ? Number(raw) : raw,
+          value: v.type === "boolean" ? raw === "true" : v.type === "number" ? Number(raw) : raw,
         });
       }
     }
@@ -77,7 +77,7 @@ export function useVariableForm(
       setVarSavedMsg(
         `已保存 ${r.updated?.reduce((n, u) => n + u.ids.length, 0) ?? 0} 个变量` +
           (count > 0 ? `，故事板已重拍 ${count} 帧` : "") +
-          (r.warnings?.length ? `；${r.warnings.join("；")}` : "")
+          (r.warnings?.length ? `；${r.warnings.join("；")}` : ""),
       );
       // 故事板缓存刷新 + 草稿对齐新 default（服务端已是真相）
       await reloadSnapshots();

@@ -1,4 +1,12 @@
-import { copyFileSync, existsSync, mkdirSync, readFileSync, renameSync, statSync, writeFileSync } from "node:fs";
+import {
+  copyFileSync,
+  existsSync,
+  mkdirSync,
+  readFileSync,
+  renameSync,
+  statSync,
+  writeFileSync,
+} from "node:fs";
 import path from "node:path";
 import { listProjectDirs } from "./artifacts";
 import { resolveGsapAsset } from "../cliBridge";
@@ -45,11 +53,7 @@ export interface RegistryReadResult {
 /** 相对路径规范化（正斜杠、去 ./ 前缀与尾斜杠）；越界/根/无效返回 null */
 function normalizeDir(sandboxDir: string, raw: unknown): string | null {
   if (typeof raw !== "string" || !raw.trim()) return null;
-  const rel = raw
-    .trim()
-    .replace(/\\/g, "/")
-    .replace(/^\.\//, "")
-    .replace(/\/+$/, "");
+  const rel = raw.trim().replace(/\\/g, "/").replace(/^\.\//, "").replace(/\/+$/, "");
   if (!rel || rel === "." || rel.startsWith("/")) return null; // 根不可登记；绝对路径拒绝
   const resolved = path.resolve(sandboxDir, rel);
   const root = path.resolve(sandboxDir) + path.sep;
@@ -136,7 +140,7 @@ export function readProjectRegistry(sandboxDir: string): RegistryReadResult {
 export class RegistryError extends Error {
   constructor(
     message: string,
-    readonly status: number
+    readonly status: number,
   ) {
     super(message);
   }
@@ -167,14 +171,11 @@ function provisionRuntimeAssets(sandboxDir: string, rel: string): boolean {
  */
 export function registerProject(
   sandboxDir: string,
-  input: { project: string; title?: string; note?: string }
+  input: { project: string; title?: string; note?: string },
 ): { projects: ProjectEntry[]; provisioned?: string[]; hint?: string } {
   const dir = normalizeDir(sandboxDir, input.project);
   if (!dir || !isProjectDir(sandboxDir, dir)) {
-    throw new RegistryError(
-      `工程无效：${input.project}（必须是沙箱内含 index.html 的子目录）`,
-      400
-    );
+    throw new RegistryError(`工程无效：${input.project}（必须是沙箱内含 index.html 的子目录）`, 400);
   }
   // 以现有文件为底（不走 seed 落盘路径——登记动作不触发迁移写）
   let existing: ProjectEntry[] = [];
@@ -219,10 +220,7 @@ export function registerProject(
   try {
     const mainHtml = path.join(sandboxDir, dir, "index.html");
     const declared = existsSync(mainHtml)
-      ? parseVariableAttrs(readFileSync(mainHtml, "utf-8")).reduce(
-          (n, a) => n + a.vars.length,
-          0
-        )
+      ? parseVariableAttrs(readFileSync(mainHtml, "utf-8")).reduce((n, a) => n + a.vars.length, 0)
       : 0;
     if (declared === 0) {
       variableHint =

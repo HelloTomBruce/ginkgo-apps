@@ -21,10 +21,10 @@ export const storylineCardProps = z.object({
   beats: z
     .array(
       z.object({
-        duration: z.string().describe("节拍时长，如 \"3s\""),
+        duration: z.string().describe('节拍时长，如 "3s"'),
         label: z.string().describe("节拍标题，如「钩子」"),
         mood: z.string().optional().describe("情绪标签，如「紧张」"),
-      })
+      }),
     )
     .min(1)
     .describe("镜头节拍序列（按时长比例渲染为比例条）"),
@@ -50,13 +50,13 @@ export const styleBoardCardProps = z.object({
         family: z.string().describe("字体族（HyperFrames 捆绑族名，如 EB Garamond / Inter）"),
         weight: z.string().optional().describe("字重，如 700"),
         role: z.string().optional().describe("用途，如「标题」/「正文」"),
-      })
+      }),
     )
     .describe("字体样张表"),
   motion: z
     .array(z.string())
     .optional()
-    .describe("动效关键词，如 [\"power4.out\", \"快切 0.3s\", \"转场:遮罩擦除\"]"),
+    .describe('动效关键词，如 ["power4.out", "快切 0.3s", "转场:遮罩擦除"]'),
   frame: z.string().optional().describe("画框/风格预设名，如 biennale-yellow"),
   notes: z.string().optional().describe("补充说明（参考来源/选择理由）"),
 });

@@ -16,7 +16,7 @@ import type {
  */
 /** spec.transition → OOXML `<p:transition>` 子元素（WPS / PowerPoint 标准切页动效） */
 const PPTX_TRANSITION_XML: Record<Exclude<SlideTransitionKind, "none">, string> = {
-  fade: '<p:fade/>',
+  fade: "<p:fade/>",
   push: '<p:push dir="u"/>',
   wipe: '<p:wipe dir="l"/>',
 };
@@ -33,7 +33,7 @@ const PPTX_TRANSITION_XML: Record<Exclude<SlideTransitionKind, "none">, string> 
  */
 export async function applySlideTransitions(
   pptxBuffer: Buffer,
-  transitions: SlideTransitionKind | SlideTransitionKind[]
+  transitions: SlideTransitionKind | SlideTransitionKind[],
 ): Promise<Buffer> {
   // 归一化为按页数组（页级 transition 覆盖 deck 级）
   const list = Array.isArray(transitions) ? transitions : [transitions];
@@ -61,7 +61,6 @@ export async function applySlideTransitions(
     compression: "DEFLATE",
   })) as Buffer;
 }
-
 
 // ---------------------------------------------------------------------------
 // 元素级入场动画（<p:timing> 树；动效预设模式参照 PPT Master 的 OOXML 注册表）
@@ -120,16 +119,32 @@ const EFFECT_PRESETS: Record<SlideAnimationEffect, EffectPreset> = {
   wipeLeft: { presetId: 22, subtype: 8, filter: "wipe(left)", defaultDurationMs: 500 },
   wipeRight: { presetId: 22, subtype: 2, filter: "wipe(right)", defaultDurationMs: 500 },
   flyDown: {
-    presetId: 2, subtype: 4, filter: null, defaultDurationMs: 500, flyFromY: "1+#ppt_h/2",
+    presetId: 2,
+    subtype: 4,
+    filter: null,
+    defaultDurationMs: 500,
+    flyFromY: "1+#ppt_h/2",
   },
   flyUp: {
-    presetId: 2, subtype: 1, filter: null, defaultDurationMs: 500, flyFromY: "0-#ppt_h/2",
+    presetId: 2,
+    subtype: 1,
+    filter: null,
+    defaultDurationMs: 500,
+    flyFromY: "0-#ppt_h/2",
   },
   flyLeft: {
-    presetId: 2, subtype: 8, filter: null, defaultDurationMs: 500, flyFromX: "0-#ppt_w/2",
+    presetId: 2,
+    subtype: 8,
+    filter: null,
+    defaultDurationMs: 500,
+    flyFromX: "0-#ppt_w/2",
   },
   flyRight: {
-    presetId: 2, subtype: 2, filter: null, defaultDurationMs: 500, flyFromX: "1+#ppt_w/2",
+    presetId: 2,
+    subtype: 2,
+    filter: null,
+    defaultDurationMs: 500,
+    flyFromX: "1+#ppt_w/2",
   },
 };
 
@@ -144,10 +159,7 @@ function extractShapeSpids(slideXml: string): string[] {
  * 风格档对当前布局声明了覆盖编排（styleMotion.layoutDefaults）时优先；
  * 未覆盖的布局回落 classic 基线编排（动效基线档）。
  */
-function defaultAnimationsFor(
-  page: SlidePage,
-  styleMotion?: StyleMotion
-): SlideAnimation[] {
+function defaultAnimationsFor(page: SlidePage, styleMotion?: StyleMotion): SlideAnimation[] {
   const override = styleMotion?.layoutDefaults?.[page.layout];
   if (override && override.length > 0) return override;
   switch (page.layout) {
@@ -227,7 +239,7 @@ function buildEffectPar(
   effect: SlideAnimationEffect,
   nodeType: string,
   delayMs: number,
-  durationMs: number
+  durationMs: number,
 ): string {
   const preset = EFFECT_PRESETS[effect];
   const dur = effect === "appear" ? 1 : durationMs;
@@ -268,12 +280,14 @@ function buildTimingXml(page: SlidePage, shapeSpids: string[]): string {
   if (animations.length === 0) return "";
 
   const semanticOrder = semanticShapeNames(page);
-  const idc = { next: (() => {
-    // id=1 已被 tmRoot、id=2 已被 mainSeq 占用——OOXML 要求 cTn id 在树内唯一，
-    // 重复 id 会导致 WPS/PowerPoint 静默丢弃整棵动画树
-    let n = 2;
-    return () => ++n;
-  })() };
+  const idc = {
+    next: (() => {
+      // id=1 已被 tmRoot、id=2 已被 mainSeq 占用——OOXML 要求 cTn id 在树内唯一，
+      // 重复 id 会导致 WPS/PowerPoint 静默丢弃整棵动画树
+      let n = 2;
+      return () => ++n;
+    })(),
+  };
 
   const spidOf = (target: string): string | null => {
     const idx = semanticOrder.indexOf(target);
@@ -284,7 +298,13 @@ function buildTimingXml(page: SlidePage, shapeSpids: string[]): string {
   // 自动组（错峰），仅当当前组是点击组或无组时才开新自动组
   interface Group {
     autoStart: boolean;
-    effects: Array<{ spid: string; effect: SlideAnimationEffect; nodeType: string; delayMs: number; durationMs: number }>;
+    effects: Array<{
+      spid: string;
+      effect: SlideAnimationEffect;
+      nodeType: string;
+      delayMs: number;
+      durationMs: number;
+    }>;
   }
   const groups: Group[] = [];
   let runningDuration = 0; // 当前自动组已累积的时长（供 afterPrevious 错峰）
@@ -300,21 +320,49 @@ function buildTimingXml(page: SlidePage, shapeSpids: string[]): string {
       runningDuration = 0;
       groups.push({
         autoStart: false,
-        effects: [{ spid, effect: anim.effect, nodeType: "clickEffect", delayMs: anim.delayMs ?? 0, durationMs: duration }],
+        effects: [
+          {
+            spid,
+            effect: anim.effect,
+            nodeType: "clickEffect",
+            delayMs: anim.delayMs ?? 0,
+            durationMs: duration,
+          },
+        ],
       });
     } else if (trigger === "withPrevious" && current) {
-      current.effects.push({ spid, effect: anim.effect, nodeType: "withEffect", delayMs: anim.delayMs ?? 0, durationMs: duration });
+      current.effects.push({
+        spid,
+        effect: anim.effect,
+        nodeType: "withEffect",
+        delayMs: anim.delayMs ?? 0,
+        durationMs: duration,
+      });
       runningDuration += duration + (anim.delayMs ?? 0);
     } else if (current && current.autoStart && trigger === "afterPrevious") {
       // 同一自动组内错峰续播（zentao 范式）
-      current.effects.push({ spid, effect: anim.effect, nodeType: "withEffect", delayMs: runningDuration + (anim.delayMs ?? 0), durationMs: duration });
+      current.effects.push({
+        spid,
+        effect: anim.effect,
+        nodeType: "withEffect",
+        delayMs: runningDuration + (anim.delayMs ?? 0),
+        durationMs: duration,
+      });
       runningDuration += duration + (anim.delayMs ?? 0);
     } else {
       // 开新自动组（首条 afterPrevious，或点击组后的 afterPrevious）
       runningDuration = 0;
       groups.push({
         autoStart: true,
-        effects: [{ spid, effect: anim.effect, nodeType: "withEffect", delayMs: anim.delayMs ?? 0, durationMs: duration }],
+        effects: [
+          {
+            spid,
+            effect: anim.effect,
+            nodeType: "withEffect",
+            delayMs: anim.delayMs ?? 0,
+            durationMs: duration,
+          },
+        ],
       });
       runningDuration += duration + (anim.delayMs ?? 0);
     }
@@ -328,7 +376,7 @@ function buildTimingXml(page: SlidePage, shapeSpids: string[]): string {
       const groupNodeType = group.autoStart ? ' nodeType="afterEffect"' : "";
       const effectsXml = group.effects
         .map(({ spid, effect, nodeType, delayMs, durationMs }) =>
-          buildEffectPar(idc, spid, effect, nodeType, delayMs, durationMs)
+          buildEffectPar(idc, spid, effect, nodeType, delayMs, durationMs),
         )
         .join("");
       return `<p:par><p:cTn id="${idOuter}"${groupNodeType} fill="hold"><p:stCondLst><p:cond delay="${startDelay}"/></p:stCondLst><p:childTnLst><p:par><p:cTn id="${idInner}" fill="hold"><p:stCondLst><p:cond delay="0"/></p:stCondLst><p:childTnLst>${effectsXml}</p:childTnLst></p:cTn></p:par></p:childTnLst></p:cTn></p:par>`;
@@ -336,9 +384,7 @@ function buildTimingXml(page: SlidePage, shapeSpids: string[]): string {
     .join("");
 
   const bldSpids = [...new Set(groups.flatMap((g) => g.effects.map((e) => e.spid)))];
-  const bldXml = bldSpids
-    .map((spid) => `<p:bldP spid="${spid}" grpId="0"/>`)
-    .join("");
+  const bldXml = bldSpids.map((spid) => `<p:bldP spid="${spid}" grpId="0"/>`).join("");
 
   return `<p:timing><p:tnLst><p:par><p:cTn id="1" dur="indefinite" restart="never" nodeType="tmRoot"><p:childTnLst><p:seq concurrent="1" nextAc="seek"><p:cTn id="2" dur="indefinite" nodeType="mainSeq"><p:childTnLst>${groupXml}</p:childTnLst></p:cTn><p:prevCondLst><p:cond evt="onPrev" delay="0"><p:tgtEl><p:sldTgt/></p:tgtEl></p:cond></p:prevCondLst><p:nextCondLst><p:cond evt="onNext" delay="0"><p:tgtEl><p:sldTgt/></p:tgtEl></p:cond></p:nextCondLst></p:seq></p:childTnLst></p:cTn></p:par></p:tnLst><p:bldLst>${bldXml}</p:bldLst></p:timing>`;
 }
@@ -350,10 +396,7 @@ function buildTimingXml(page: SlidePage, shapeSpids: string[]): string {
  * 自动套用全要素淡入序列（标题先出、内容随后，自动续播）——不依赖模型自觉；
  * `animations: []` 为显式关闭；声明了条目则完全按自定义编排。
  */
-export async function applySlideAnimations(
-  pptxBuffer: Buffer,
-  spec: SlideSpec
-): Promise<Buffer> {
+export async function applySlideAnimations(pptxBuffer: Buffer, spec: SlideSpec): Promise<Buffer> {
   const animatedPages = spec.pages
     .map((page, index) => ({ page, index }))
     .filter(({ page }) => page.animations === undefined || page.animations.length > 0);
@@ -374,16 +417,14 @@ export async function applySlideAnimations(
     const semanticOrder = semanticShapeNames(page);
     const list: SlideAnimation[] =
       page.animations === undefined
-        ? defaultAnimationsFor(page, profile.motion).filter((a) =>
-            semanticOrder.includes(a.target)
-          )
+        ? defaultAnimationsFor(page, profile.motion).filter((a) => semanticOrder.includes(a.target))
         : page.animations;
 
     // 目标存在性校验：语义位必须在当前页的形状顺序里（如 subtitle 未提供则不可动画）
     for (const anim of list) {
       if (!semanticOrder.includes(anim.target)) {
         throw new Error(
-          `动画目标 "${anim.target}" 在 ${name}（${page.layout} 布局）中不存在；可用目标：${semanticOrder.join(" / ")}`
+          `动画目标 "${anim.target}" 在 ${name}（${page.layout} 布局）中不存在；可用目标：${semanticOrder.join(" / ")}`,
         );
       }
     }
@@ -396,4 +437,3 @@ export async function applySlideAnimations(
     compression: "DEFLATE",
   })) as Buffer;
 }
-

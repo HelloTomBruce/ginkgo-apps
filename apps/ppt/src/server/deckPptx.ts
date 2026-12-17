@@ -3,12 +3,7 @@ import { loadSharp } from "./sharpRuntime";
 import type { DeckPalette, TypeScale } from "./deckStyles";
 import { applyDeckOverrides, STYLE_PROFILES } from "./deckStyles";
 import { applySlideTransitions, applySlideAnimations } from "./slideMotion";
-import type {
-  ComposeColor,
-  ComposeElement,
-  SlidePage,
-  SlideSpec,
-} from "../pptSpec";
+import type { ComposeColor, ComposeElement, SlidePage, SlideSpec } from "../pptSpec";
 import { chartSeriesOf, type SlideChartSpec } from "../chartSpec";
 import type { DeckAssetMap, DeckDiagramMap } from "./deckHtml";
 import { renderComboChartSvg } from "./deckHtml";
@@ -53,7 +48,7 @@ interface ChartTheme {
 /** 表格单元格工厂（返回类型注解收窄 align/valign 字面量，规避 TableCell 宽 string 报错） */
 const tableCell = (
   text: string,
-  opts: { fill: string; color: string; bold?: boolean; fontSize?: number }
+  opts: { fill: string; color: string; bold?: boolean; fontSize?: number },
 ): PptxGenJS.TableCell => ({
   text,
   options: {
@@ -77,7 +72,7 @@ async function renderChartPptx(
   pptx: PptxGenJS,
   slide: PptxGenJS.Slide,
   chart: SlideChartSpec,
-  theme: ChartTheme
+  theme: ChartTheme,
 ): Promise<void> {
   const { ST, SUB, geom, title } = theme;
   const box = { x: geom.padX + 0.3, y: geom.bodyTop, w: 13.33 - (geom.padX + 0.3) * 2, h: 4.6 };
@@ -109,7 +104,7 @@ async function renderChartPptx(
           ...baseOpts,
           showLegend: true,
           ...(chart.type === "donut" ? { holeSize: 60 } : {}),
-        }
+        },
       );
       break;
     case "area":
@@ -177,17 +172,14 @@ async function renderChartPptx(
           lineSize: 0,
           catAxisLabelColor: ST.subtle,
           valAxisLabelColor: ST.subtle,
-        }
+        },
       );
       break;
     }
     case "gauge": {
       const min = typeof chart.min === "number" ? chart.min : 0;
       const max = typeof chart.max === "number" ? chart.max : 100;
-      const pct = Math.max(
-        0,
-        Math.min(100, (((chart.value ?? min) - min) / (max - min || 1)) * 100)
-      );
+      const pct = Math.max(0, Math.min(100, (((chart.value ?? min) - min) / (max - min || 1)) * 100));
       slide.addChart(
         pptx.ChartType.doughnut,
         [{ name: "gauge", labels: ["达成", "剩余"], values: [pct, 100 - pct] }],
@@ -199,7 +191,7 @@ async function renderChartPptx(
           showValue: false,
           showLabel: false,
           dataBorder: { pt: 1, color: ST.bg },
-        }
+        },
       );
       // doughnut 无原生中心文本：数值/区间叠层居中放置
       slide.addText(
@@ -217,7 +209,7 @@ async function renderChartPptx(
           h: 1.8,
           align: "center",
           valign: "middle",
-        }
+        },
       );
       break;
     }
@@ -260,16 +252,14 @@ async function renderChartPptx(
       const columns = chart.tableColumns ?? [];
       const rows = chart.tableRows ?? [];
       const tableRows: PptxGenJS.TableRow[] = [
-        columns.map((c) =>
-          tableCell(c, { fill: ST.brand, color: "FFFFFF", bold: true, fontSize: 13 })
-        ),
+        columns.map((c) => tableCell(c, { fill: ST.brand, color: "FFFFFF", bold: true, fontSize: 13 })),
         ...rows.map((row, ri) =>
           row.map((cell) =>
             tableCell(cell, {
               fill: ri % 2 === 1 ? ST.bg : ST.card,
               color: ST.fg,
-            })
-          )
+            }),
+          ),
         ),
       ];
       const colW = box.w / Math.max(columns.length, 1);
@@ -304,7 +294,7 @@ async function addPptxSlide(
   assets: DeckAssetMap,
   diagrams: DeckDiagramMap,
   deckStyleKey: keyof typeof STYLE_PROFILES,
-  deckSpec?: SlideSpec
+  deckSpec?: SlideSpec,
 ): Promise<void> {
   const slide = pptx.addSlide();
   // 页级风格覆盖（deck 级 token 覆盖在页级档之上仍生效）
@@ -315,9 +305,7 @@ async function addPptxSlide(
   // compose 字阶与 HTML 端对齐：吃页级 style 覆盖合并后的字阶表（非仅 deck 级）
   const ts: TypeScale = styleProfile.typeScale;
   const geom = styleProfile.pptx;
-  const slideTheme = styleProfile.forceDark
-    ? paletteToTheme(styleProfile.dark)
-    : T;
+  const slideTheme = styleProfile.forceDark ? paletteToTheme(styleProfile.dark) : T;
   const ST = slideTheme;
   slide.background = { color: ST.bg };
 
@@ -332,7 +320,10 @@ async function addPptxSlide(
       const scrim = typeof bg.scrim === "number" ? bg.scrim : 0.45;
       if (scrim > 0) {
         slide.addShape(pptx.ShapeType.rect, {
-          x: 0, y: 0, w: 13.33, h: 7.5,
+          x: 0,
+          y: 0,
+          w: 13.33,
+          h: 7.5,
           fill: { color: "000000", transparency: Math.round((1 - scrim) * 100) },
         });
       }
@@ -353,47 +344,89 @@ async function addPptxSlide(
     const decor = page.decor ?? geom.decor;
     if (decor === "tick") {
       slide.addShape(pptx.ShapeType.rect, {
-        x: geom.padX, y: geom.titleY - 0.08, w: 0.5, h: 0.07,
+        x: geom.padX,
+        y: geom.titleY - 0.08,
+        w: 0.5,
+        h: 0.07,
         fill: { color: accentColor },
       });
     } else if (decor === "bar") {
       slide.addShape(pptx.ShapeType.rect, {
-        x: 0, y: 0, w: 13.33, h: 0.05,
+        x: 0,
+        y: 0,
+        w: 13.33,
+        h: 0.05,
         fill: { color: ST.fg },
       });
     }
     slide.addText(page.title, {
-      x: geom.padX, y: geom.titleY, w: 13.33 - geom.padX * 2, h: 0.9,
-      fontSize: geom.titleSize, bold: true, color: FG, align,
+      x: geom.padX,
+      y: geom.titleY,
+      w: 13.33 - geom.padX * 2,
+      h: 0.9,
+      fontSize: geom.titleSize,
+      bold: true,
+      color: FG,
+      align,
     });
   };
 
   switch (page.layout) {
     case "title":
       slide.addText(page.title ?? "", {
-        x: 1.2, y: 2.5, w: 10.9, h: 1.6, fontSize: 44, bold: true,
-        color: FG, align: "center",
+        x: 1.2,
+        y: 2.5,
+        w: 10.9,
+        h: 1.6,
+        fontSize: 44,
+        bold: true,
+        color: FG,
+        align: "center",
       });
       if (page.subtitle) {
         slide.addText(page.subtitle, {
-          x: 1.2, y: 4.2, w: 10.9, h: 0.8, fontSize: 20, color: SUB, align: "center",
+          x: 1.2,
+          y: 4.2,
+          w: 10.9,
+          h: 0.8,
+          fontSize: 20,
+          color: SUB,
+          align: "center",
         });
       }
       break;
     case "section": {
       if (page.kicker) {
         slide.addText(page.kicker, {
-          x: 1.2, y: 2.0, w: 10.9, h: 0.5, fontSize: 14,
-          color: ST.subtle, align: "center", charSpacing: 12,
+          x: 1.2,
+          y: 2.0,
+          w: 10.9,
+          h: 0.5,
+          fontSize: 14,
+          color: ST.subtle,
+          align: "center",
+          charSpacing: 12,
         });
       }
       slide.addText(page.title ?? "", {
-        x: 1.2, y: 2.6, w: 10.9, h: 1.5, fontSize: 40, bold: true,
-        color: FG, align: "center",
+        x: 1.2,
+        y: 2.6,
+        w: 10.9,
+        h: 1.5,
+        fontSize: 40,
+        bold: true,
+        color: FG,
+        align: "center",
       });
       if (page.subtitle) {
         slide.addText(page.subtitle, {
-          x: 1.2, y: 4.2, w: 10.9, h: 0.8, fontSize: 18, color: SUB, align: "center",
+          x: 1.2,
+          y: 4.2,
+          w: 10.9,
+          h: 0.8,
+          fontSize: 18,
+          color: SUB,
+          align: "center",
         });
       }
       break;
@@ -406,9 +439,15 @@ async function addPptxSlide(
           options: { bullet: { characterCode: "25AA", indent: 14 }, breakLine: true },
         })),
         {
-          x: geom.padX + 0.3, y: geom.bodyTop, w: 13.33 - (geom.padX + 0.3) * 2, h: 5.0,
-          fontSize: 18, color: FG, lineSpacingMultiple: 1.4, align,
-        }
+          x: geom.padX + 0.3,
+          y: geom.bodyTop,
+          w: 13.33 - (geom.padX + 0.3) * 2,
+          h: 5.0,
+          fontSize: 18,
+          color: FG,
+          lineSpacingMultiple: 1.4,
+          align,
+        },
       );
       break;
     case "two-col": {
@@ -417,35 +456,75 @@ async function addPptxSlide(
       const colW = (13.33 - geom.padX * 2 - 0.4) / 2;
       const renderCol = (c: { heading?: string; bullets?: string[] }) =>
         [
-          c.heading ? { text: c.heading, options: { fontSize: 20, bold: true, color: ST.brand, breakLine: true } } : null,
-          ...(c.bullets ?? []).map((b) => ({ text: b, options: { bullet: { characterCode: "25A0" }, breakLine: true } })),
+          c.heading
+            ? { text: c.heading, options: { fontSize: 20, bold: true, color: ST.brand, breakLine: true } }
+            : null,
+          ...(c.bullets ?? []).map((b) => ({
+            text: b,
+            options: { bullet: { characterCode: "25A0" }, breakLine: true },
+          })),
         ].filter(Boolean);
       slide.addText(renderCol(left) as never, {
-        x: geom.padX, y: geom.bodyTop, w: colW, h: 5.0, fontSize: 16, color: FG,
+        x: geom.padX,
+        y: geom.bodyTop,
+        w: colW,
+        h: 5.0,
+        fontSize: 16,
+        color: FG,
       });
       slide.addText(renderCol(right) as never, {
-        x: geom.padX + colW + 0.4, y: geom.bodyTop, w: colW, h: 5.0, fontSize: 16, color: FG,
+        x: geom.padX + colW + 0.4,
+        y: geom.bodyTop,
+        w: colW,
+        h: 5.0,
+        fontSize: 16,
+        color: FG,
       });
       break;
     }
     case "quote":
       slide.addText(page.quote ?? "", {
-        x: 1.0, y: 2.2, w: 11.3, h: 2.6, fontSize: 30, italic: true, color: FG, align,
+        x: 1.0,
+        y: 2.2,
+        w: 11.3,
+        h: 2.6,
+        fontSize: 30,
+        italic: true,
+        color: FG,
+        align,
       });
       if (page.attribution) {
         slide.addText(`—— ${page.attribution}`, {
-          x: 6.0, y: 5.3, w: 6.3, h: 0.6, fontSize: 16, color: SUB, align: "right",
+          x: 6.0,
+          y: 5.3,
+          w: 6.3,
+          h: 0.6,
+          fontSize: 16,
+          color: SUB,
+          align: "right",
         });
       }
       break;
     case "big-number":
       slide.addText(page.number ?? "", {
-        x: 1.2, y: 2.0, w: 10.9, h: 2.4, fontSize: 96, bold: true,
-        color: accentColor, align: "center",
+        x: 1.2,
+        y: 2.0,
+        w: 10.9,
+        h: 2.4,
+        fontSize: 96,
+        bold: true,
+        color: accentColor,
+        align: "center",
       });
       if (page.caption) {
         slide.addText(page.caption, {
-          x: 1.2, y: 4.6, w: 10.9, h: 0.8, fontSize: 20, color: SUB, align: "center",
+          x: 1.2,
+          y: 4.6,
+          w: 10.9,
+          h: 0.8,
+          fontSize: 20,
+          color: SUB,
+          align: "center",
         });
       }
       break;
@@ -464,7 +543,7 @@ async function addPptxSlide(
             { text: s.value, options: { fontSize: 44, bold: true, color: ST.brand, breakLine: true } },
             { text: s.label, options: { fontSize: 15, color: SUB } },
           ],
-          { x: cx, y: cy, w: cellW, h: cellH, align: "center", valign: "middle" }
+          { x: cx, y: cy, w: cellW, h: cellH, align: "center", valign: "middle" },
         );
       });
       break;
@@ -485,8 +564,13 @@ async function addPptxSlide(
       });
       if (page.image?.caption) {
         slide.addText(page.image.caption, {
-          x: imgOpts.x, y: full ? 6.7 : 6.35, w: imgOpts.w, h: 0.4,
-          fontSize: 13, color: SUB, align: "center",
+          x: imgOpts.x,
+          y: full ? 6.7 : 6.35,
+          w: imgOpts.w,
+          h: 0.4,
+          fontSize: 13,
+          color: SUB,
+          align: "center",
         });
       }
       break;
@@ -523,7 +607,7 @@ async function addPptxSlide(
             valign: "middle",
             fill: { color: ST.card },
             line: { color: ST.border, width: 1, dashType: "dash" },
-          }
+          },
         );
       }
       if (page.diagram?.caption) {
@@ -540,21 +624,39 @@ async function addPptxSlide(
     }
     case "closing":
       slide.addText(page.title ?? "", {
-        x: 1.2, y: 2.3, w: 10.9, h: 1.4, fontSize: 44, bold: true,
-        color: FG, align: "center",
+        x: 1.2,
+        y: 2.3,
+        w: 10.9,
+        h: 1.4,
+        fontSize: 44,
+        bold: true,
+        color: FG,
+        align: "center",
       });
       if (page.subtitle) {
         slide.addText(page.subtitle, {
-          x: 1.2, y: 3.9, w: 10.9, h: 0.8, fontSize: 20, color: SUB, align: "center",
+          x: 1.2,
+          y: 3.9,
+          w: 10.9,
+          h: 0.8,
+          fontSize: 20,
+          color: SUB,
+          align: "center",
         });
       }
       if (page.cta?.length) {
         slide.addText(
           page.cta.map((c) => ({ text: c, options: { breakLine: true } })),
           {
-            x: 3.0, y: 4.9, w: 7.33, h: 1.6, fontSize: 16, color: FG,
-            align: "center", lineSpacingMultiple: 1.5,
-          }
+            x: 3.0,
+            y: 4.9,
+            w: 7.33,
+            h: 1.6,
+            fontSize: 16,
+            color: FG,
+            align: "center",
+            lineSpacingMultiple: 1.5,
+          },
         );
       }
       break;
@@ -566,7 +668,6 @@ async function addPptxSlide(
 
   if (page.notes?.trim()) slide.addNotes(page.notes);
 }
-
 
 /** compose 坐标/尺寸：px → inch（÷96，LAYOUT_WIDE @96dpi 与 HTML 画布 1:1） */
 const px2in = (px: number): number => Math.round((px / 96) * 10000) / 10000;
@@ -580,7 +681,7 @@ function renderComposePptx(
   ts: TypeScale,
   ST: PptxTheme,
   onImage: boolean,
-  assets: DeckAssetMap
+  assets: DeckAssetMap,
 ): void {
   // on-image 时正文/次要色切换白系（与 HTML on-image token 同规则）
   const C = (color: ComposeColor | undefined, fallback: keyof PptxTheme): string => {
@@ -594,9 +695,13 @@ function renderComposePptx(
       case "text": {
         const fs = ts[el.scale];
         const lh = el.lineHeight ?? 1.4;
-        const h = el.h ?? (fs * lh * Math.max(Math.ceil(el.text.length / Math.max(Math.floor(el.w / fs), 1)), 1));
+        const h =
+          el.h ?? fs * lh * Math.max(Math.ceil(el.text.length / Math.max(Math.floor(el.w / fs), 1)), 1);
         slide.addText(el.text, {
-          x: px2in(el.x), y: px2in(el.y), w: px2in(el.w), h: px2in(h),
+          x: px2in(el.x),
+          y: px2in(el.y),
+          w: px2in(el.w),
+          h: px2in(h),
           fontSize: px2pt(fs),
           bold: el.weight === "bold",
           color: C(el.color, "fg"),
@@ -609,7 +714,9 @@ function renderComposePptx(
       }
       case "divider": {
         slide.addShape(pptx.ShapeType.rect, {
-          x: px2in(el.x), y: px2in(el.y), w: px2in(el.w),
+          x: px2in(el.x),
+          y: px2in(el.y),
+          w: px2in(el.w),
           h: px2in(el.thickness ?? 1),
           fill: { color: C(el.color, "border") },
         });
@@ -620,7 +727,10 @@ function renderComposePptx(
         if (!dataUri) break;
         slide.addImage({
           data: dataUri,
-          x: px2in(el.x), y: px2in(el.y), w: px2in(el.w), h: px2in(el.h),
+          x: px2in(el.x),
+          y: px2in(el.y),
+          w: px2in(el.w),
+          h: px2in(el.h),
           sizing: { type: el.fit ?? "cover", w: px2in(el.w), h: px2in(el.h) },
         });
         break;
@@ -629,7 +739,10 @@ function renderComposePptx(
         const h = el.h ?? 56;
         slide.addText(el.text, {
           shape: pptx.ShapeType.roundRect,
-          x: px2in(el.x), y: px2in(el.y), w: px2in(el.w), h: px2in(h),
+          x: px2in(el.x),
+          y: px2in(el.y),
+          w: px2in(el.w),
+          h: px2in(h),
           fill: { color: ST.card },
           line: { color: C(el.color, "brand"), width: 1 },
           fontSize: px2pt(20),
@@ -650,7 +763,10 @@ function renderComposePptx(
         const radius = Math.min(Math.max(Number.isFinite(rRaw) ? rRaw : 16, 0), 200);
         const maxRadiusIn = px2in(Math.min(el.w, el.h)) / 2;
         slide.addShape(pptx.ShapeType.roundRect, {
-          x: px2in(el.x), y: px2in(el.y), w: px2in(el.w), h: px2in(el.h),
+          x: px2in(el.x),
+          y: px2in(el.y),
+          w: px2in(el.w),
+          h: px2in(el.h),
           fill: { color: C(el.fill, "card"), transparency: Math.round((1 - opacity) * 100) },
           ...(el.border ? { line: { color: C(el.borderColor, "border"), width: 1 } } : {}),
           rectRadius: Math.min(px2in(radius), maxRadiusIn),
@@ -664,7 +780,7 @@ function renderComposePptx(
 /** spec → PPTX Buffer（风格档几何 + 同源调色板；auto 主题取 light 底稿保证确定性） */
 export async function specToPptxBuffer(
   spec: SlideSpec,
-  opts?: { sandboxDir?: string; assets?: DeckAssetMap; diagrams?: DeckDiagramMap }
+  opts?: { sandboxDir?: string; assets?: DeckAssetMap; diagrams?: DeckDiagramMap },
 ): Promise<Buffer> {
   const assets = opts?.assets ?? {};
   const diagrams = opts?.diagrams ?? {};
@@ -685,9 +801,7 @@ export async function specToPptxBuffer(
   let buffer: Buffer = Buffer.from(out);
   // 切页动效（pptxgenjs 不支持，后处理注入；页级 transition 覆盖 deck 级）
   // 页级 transition > deck 级 > 风格档动效性格（切页缺省随风格）
-  const pageTransitions = spec.pages.map(
-    (p) => p.transition ?? spec.transition ?? profile.motion.transition
-  );
+  const pageTransitions = spec.pages.map((p) => p.transition ?? spec.transition ?? profile.motion.transition);
   buffer = (await applySlideTransitions(buffer, pageTransitions)) as Buffer;
   // 元素级入场动画（<p:timing> 树，按 spec.animations 声明）
   buffer = (await applySlideAnimations(buffer, spec)) as Buffer;

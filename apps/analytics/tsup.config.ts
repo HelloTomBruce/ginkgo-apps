@@ -72,15 +72,13 @@ async function fixNodeSqliteSpecifiers(): Promise<void> {
   if (!server.includes('"@ginkgolab/datasources"')) {
     throw new Error(
       "[tsup] server.js 未引用 @ginkgolab/datasources——datasources 外部化后应出现裸 require；" +
-        "若 esbuild 行为变化，请核对本函数是否仍需要"
+        "若 esbuild 行为变化，请核对本函数是否仍需要",
     );
   }
   // 产物内的裸 "sqlite" specifier 修正仍然保留（防御性：datasources 外部后本产物
   // 一般不再含内联 sqlite 方言，修正退化为无操作）。
   if (server.includes('from "sqlite"')) {
-    throw new Error(
-      "[tsup] server.js 仍含裸 sqlite specifier——消费方运行时会找不到该包"
-    );
+    throw new Error("[tsup] server.js 仍含裸 sqlite specifier——消费方运行时会找不到该包");
   }
   // 零修正且 server 已正确 = esbuild 已原生产出 node:sqlite：属于**成功**，
   // 不再视为配置失效（旧实现在此抛错，方向反了：上游修好时构建反而失败）。
@@ -105,7 +103,12 @@ const serverEntry = {
   platform: "node" as const,
   target: "node22" as const,
   external,
-  noExternal: ["@ginkgolab/app-sdk", "@ginkgolab/chart-spec", "@ginkgolab/models", "@ginkgolab/components"] as (string | RegExp)[],
+  noExternal: [
+    "@ginkgolab/app-sdk",
+    "@ginkgolab/chart-spec",
+    "@ginkgolab/models",
+    "@ginkgolab/components",
+  ] as (string | RegExp)[],
   banner: {
     js: "import { createRequire as __ginkgoCreateRequire } from 'node:module';\nconst require = __ginkgoCreateRequire(import.meta.url);",
   },

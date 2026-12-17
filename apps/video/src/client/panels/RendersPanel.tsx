@@ -32,11 +32,7 @@ export function RendersPanel({
               </div>
               {url && (
                 // 沙箱产物经宿主只读投影直出（raw MIME 白名单含 video/mp4，Range 206 已支持）
-                <video
-                  controls
-                  src={url}
-                  className="w-full max-h-72 rounded-lg bg-black"
-                />
+                <video controls src={url} className="w-full max-h-72 rounded-lg bg-black" />
               )}
             </div>
           );

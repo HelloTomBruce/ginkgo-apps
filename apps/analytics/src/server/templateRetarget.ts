@@ -14,11 +14,7 @@
  * - 模板缺取数声明（无 queries 且无 SpecChart 声明 = 静态快照不可重绑定）
  * - DSL 解析失败且无 queries 通道兜底（queries 存在时不阻断，仅 DSL 换源降级）
  */
-import {
-  createParser,
-  jsonToUiSpec,
-  serverLibrary,
-} from "@ginkgolab/components/server";
+import { createParser, jsonToUiSpec, serverLibrary } from "@ginkgolab/components/server";
 import { SOURCE_ID_RE } from "@ginkgolab/chart-spec";
 import type { DashboardRecord, DashboardQuery } from "./dashboardStore";
 
@@ -48,7 +44,7 @@ interface SpecNodeLike {
 /** 递归替换 DSL 中 SpecChart 的 spec.sourceId（jsonToUiSpec 由调用方序列化回写） */
 function rewriteSpecSourceIds(
   root: unknown,
-  targetSourceId: string
+  targetSourceId: string,
 ): { changed: boolean; sawSpecChart: boolean } {
   let changed = false;
   let sawSpecChart = false;
@@ -88,7 +84,7 @@ export function retargetTemplate(
   template: DashboardRecord,
   targetSourceId: string,
   targetSource: RetargetSourceInfo | undefined,
-  opts?: { prompt?: string }
+  opts?: { prompt?: string },
 ): RetargetVerdict {
   if (!SOURCE_ID_RE.test(targetSourceId)) {
     return { ok: false, reason: "invalid-source-id", detail: targetSourceId };

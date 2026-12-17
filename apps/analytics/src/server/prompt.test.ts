@@ -3,11 +3,7 @@ import { describe, it, expect, beforeEach, afterEach } from "vitest";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
-import {
-  getUiSpecSystemPrompt,
-  getUiSpecPlanPrompt,
-  getConfirmedExecutionPrompt,
-} from "./prompt";
+import { getUiSpecSystemPrompt, getUiSpecPlanPrompt, getConfirmedExecutionPrompt } from "./prompt";
 import { reloadCrossSourceMap } from "./crossSource";
 import type { ActiveSourceSummary } from "@ginkgolab/datasources";
 
@@ -62,10 +58,7 @@ describe("getUiSpecSystemPrompt 全动态数据源段", () => {
 
 describe("跨源联合分析条件注入（pair 配置 + 双侧源激活才出现）", () => {
   // pair 配置由用户维护（config/cross-source-map.json），测试用临时文件注入
-  const pairFile = path.join(
-    fs.mkdtempSync(path.join(os.tmpdir(), "prompt-pair-")),
-    "map.json"
-  );
+  const pairFile = path.join(fs.mkdtempSync(path.join(os.tmpdir(), "prompt-pair-")), "map.json");
   fs.writeFileSync(
     pairFile,
     JSON.stringify({
@@ -77,7 +70,7 @@ describe("跨源联合分析条件注入（pair 配置 + 双侧源激活才出�
           repo: "backend/trading-platform",
         },
       ],
-    })
+    }),
   );
 
   beforeEach(() => {
@@ -163,14 +156,13 @@ describe("Data Binding Discipline（可刷新看板约束）", () => {
 
   it("execute 继承同一套约束（base 包含）；plan 不含（规划轮不出看板）", () => {
     expect(getConfirmedExecutionPrompt(ACTIVE)).toContain("Data Binding Discipline");
-    expect(getUiSpecPlanPrompt(ACTIVE)).not.toContain(
-      "Data Binding Discipline"
-    );
+    expect(getUiSpecPlanPrompt(ACTIVE)).not.toContain("Data Binding Discipline");
   });
 });
 
 describe("Schema Card 摘要注入（三模式）", () => {
-  const DIGEST = "### 数据源 mysql-orders 结构卡（生成于 2026-11-02 10:30）\n- orders（约 1,234 行）：status text(3 值: paid/shipped/refunded)";
+  const DIGEST =
+    "### 数据源 mysql-orders 结构卡（生成于 2026-11-02 10:30）\n- orders（约 1,234 行）：status text(3 值: paid/shipped/refunded)";
 
   it("direct / plan / execute 三种模式都携带同一结构卡段", () => {
     expect(getUiSpecSystemPrompt(ACTIVE, DIGEST)).toContain(DIGEST);
@@ -191,11 +183,8 @@ describe("Schema Card 摘要注入（三模式）", () => {
 
 describe("结构卡预算常量守护（防回归快照）", () => {
   it("datasources 包预算常量与 handler 总量预算符合契约", async () => {
-    const {
-      CARD_RENDER_BUDGET_BYTES,
-      CARD_STORE_MAX_BYTES,
-      LOW_CARDINALITY_THRESHOLD,
-    } = await import("@ginkgolab/datasources");
+    const { CARD_RENDER_BUDGET_BYTES, CARD_STORE_MAX_BYTES, LOW_CARDINALITY_THRESHOLD } =
+      await import("@ginkgolab/datasources");
     const { SCHEMA_DIGEST_TOTAL_BUDGET_BYTES } = await import("./schemaDigest");
 
     // 契约快照：单卡渲染 ≤2KB；落盘 ≤64KB；总量 ≤8KB；低基数阈值 50
@@ -216,7 +205,8 @@ describe("结构卡预算常量守护（防回归快照）", () => {
 });
 
 describe("方法论注入（三模式）", () => {
-  const INDEX = "## Analysis Method Index (pick by the question's intent):\n- trend: 趋势与同比环比 — 指标随时间如何变化";
+  const INDEX =
+    "## Analysis Method Index (pick by the question's intent):\n- trend: 趋势与同比环比 — 指标随时间如何变化";
   const DETAILS = "### Method pareto · 构成与帕累托\nCharts: AnalyticsChart + MetricGrid";
 
   it("direct / plan 携带方法索引与选法引导；execute 携带详情与遵循指令", () => {
@@ -243,12 +233,8 @@ describe("方法论注入（三模式）", () => {
   });
 
   it("索引预算常量契约快照（methodology 包）", async () => {
-    const {
-      INDEX_BUDGET_BYTES,
-      DETAIL_BUDGET_BYTES,
-      renderMethodIndex,
-      builtinMethodCards,
-    } = await import("../methodology");
+    const { INDEX_BUDGET_BYTES, DETAIL_BUDGET_BYTES, renderMethodIndex, builtinMethodCards } =
+      await import("../methodology");
     expect({
       index: INDEX_BUDGET_BYTES,
       detail: DETAIL_BUDGET_BYTES,
@@ -265,7 +251,8 @@ describe("方法论注入（三模式）", () => {
 });
 
 describe("模式语义隔离（回归：direct 引导语泄漏进 plan 造成矛盾指令）", () => {
-  const INDEX = "## Analysis Method Index (pick by the question's intent):\n- trend: 趋势与同比环比 — 指标随时间如何变化";
+  const INDEX =
+    "## Analysis Method Index (pick by the question's intent):\n- trend: 趋势与同比环比 — 指标随时间如何变化";
 
   it("plan prompt 不含「写进看板标题」等 direct 专属措辞", () => {
     const plan = getUiSpecPlanPrompt(ACTIVE, undefined, INDEX);

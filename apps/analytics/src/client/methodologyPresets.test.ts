@@ -18,9 +18,7 @@ describe("resolveMethodologyPresets（AppClientContract.resolvePresetQueries 插
     const presets = await resolveMethodologyPresets();
 
     expect(globalThis.fetch).toHaveBeenCalledWith("/api/apps/analytics/methodology");
-    expect(presets.length).toBe(
-      builtinMethodCards.filter((c) => c.presetQuery).length
-    );
+    expect(presets.length).toBe(builtinMethodCards.filter((c) => c.presetQuery).length);
     expect(presets[0]).toMatchObject({ id: "trend", category: expect.any(String) });
   });
 
@@ -34,8 +32,8 @@ describe("resolveMethodologyPresets（AppClientContract.resolvePresetQueries 插
             { id: "no-preset", name: "无预设卡" }, // 无 presetQuery 不进推荐
           ],
         }),
-        { status: 200 }
-      )
+        { status: 200 },
+      ),
     );
     const presets = await resolveMethodologyPresets();
 
@@ -47,11 +45,9 @@ describe("resolveMethodologyPresets（AppClientContract.resolvePresetQueries 插
 
   it("接口返回空卡集时回退内置卡（不渲染空推荐）", async () => {
     vi.mocked(globalThis.fetch).mockResolvedValue(
-      new Response(JSON.stringify({ cards: [] }), { status: 200 })
+      new Response(JSON.stringify({ cards: [] }), { status: 200 }),
     );
     const presets = await resolveMethodologyPresets();
-    expect(presets.length).toBe(
-      builtinMethodCards.filter((c) => c.presetQuery).length
-    );
+    expect(presets.length).toBe(builtinMethodCards.filter((c) => c.presetQuery).length);
   });
 });

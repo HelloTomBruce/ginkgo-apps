@@ -27,7 +27,7 @@ describe("generate_image SVG 栅格化配图工具", () => {
     const tool = await toolWith(sandbox);
     const result = (await tool.execute!(
       { name: "arch-diagram", svg: SAMPLE_SVG },
-      { messages: [], toolCallId: "t1" }
+      { messages: [], toolCallId: "t1" },
     )) as { success: boolean; path: string; bytes: number };
 
     expect(result.success).toBe(true);
@@ -41,7 +41,7 @@ describe("generate_image SVG 栅格化配图工具", () => {
     const tool = await toolWith(sandbox);
     const result = (await tool.execute!(
       { name: "bad", svg: "不是 svg 内容" },
-      { messages: [], toolCallId: "t2" }
+      { messages: [], toolCallId: "t2" },
     )) as { error?: string };
     expect(JSON.stringify(result)).toContain("generate_image");
   });
@@ -50,7 +50,7 @@ describe("generate_image SVG 栅格化配图工具", () => {
     const tool = await toolWith(sandbox);
     const result = (await tool.execute!(
       { name: "../../evil", svg: SAMPLE_SVG },
-      { messages: [], toolCallId: "t3" }
+      { messages: [], toolCallId: "t3" },
     )) as { success: boolean; path: string };
     expect(result.success).toBe(true);
     expect(result.path).not.toContain("..");

@@ -79,12 +79,10 @@ describe("snapshot 缓存同步", () => {
               { image: path.join(run2, "frame-00-at-5s.png"), time: 5, createdAt: 3 },
               { image: outside, time: 9, createdAt: 4 },
             ],
-            "rev-old": [
-              { image: path.join(older, "old.png"), time: 1, createdAt: 0 },
-            ],
+            "rev-old": [{ image: path.join(older, "old.png"), time: 1, createdAt: 0 }],
           },
         },
-      })
+      }),
     );
 
     const images = currentRevisionSnapshotImages(project);
@@ -97,8 +95,6 @@ describe("snapshot 缓存同步", () => {
     expect(copied.every((rel) => rel.startsWith("snapshots/"))).toBe(true);
 
     const listed = listVideoSnapshots(root);
-    expect(listed.map((item) => item.path).sort()).toEqual(
-      copied.map((rel) => `demo/${rel}`).sort()
-    );
+    expect(listed.map((item) => item.path).sort()).toEqual(copied.map((rel) => `demo/${rel}`).sort());
   });
 });

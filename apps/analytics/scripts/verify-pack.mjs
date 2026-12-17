@@ -22,7 +22,7 @@ const pkg = JSON.parse(readFileSync(path.join(pkgDir, "package.json"), "utf8"));
 const rootExport = pkg.publishConfig?.exports?.["."];
 if (!rootExport?.default) {
   throw new Error(
-    "publishConfig 根出口缺少 default 条件：安装器用 CJS require.resolve 解析，\"import\" 条件不命中会报 No \"exports\" main defined"
+    'publishConfig 根出口缺少 default 条件：安装器用 CJS require.resolve 解析，"import" 条件不命中会报 No "exports" main defined',
   );
 }
 if (!rootExport.default.endsWith("dist/install.js")) {
@@ -41,19 +41,31 @@ assert(typeof app.server?.getTools === "function", "getTools 未随定义自带"
 assert(typeof app.server?.dispatchAction === "function", "dispatchAction 未随定义自带");
 // analytics 契约面：无 healthCheck/checkEnvironment（数据源健康经 needsDataTools
 // 模型 + 环境校验由 datasources 装配承担）；多出产物协议面 listArtifacts/refreshArtifact
-assert(typeof app.server?.httpHandlers === "function" || typeof app.server?.httpHandlers === "object", "httpHandlers 未随定义自带（产物 REST 面）");
+assert(
+  typeof app.server?.httpHandlers === "function" || typeof app.server?.httpHandlers === "object",
+  "httpHandlers 未随定义自带（产物 REST 面）",
+);
 assert(typeof app.server?.listArtifacts === "function", "listArtifacts 未随定义自带（产物协议）");
-assert(typeof app.server?.refreshArtifact === "function", "refreshArtifact 未随定义自带（活看板零 LLM 刷新）");
-assert(typeof app.server?.noApiKeyMessage === "string", "noApiKeyMessage 未随 server 契约声明（编排选项契约化字段）");
-assert(typeof app.server?.summaryPromptBuilder === "function", "summaryPromptBuilder 未随 server 契约声明（会话摘要领域构造器）");
+assert(
+  typeof app.server?.refreshArtifact === "function",
+  "refreshArtifact 未随定义自带（活看板零 LLM 刷新）",
+);
+assert(
+  typeof app.server?.noApiKeyMessage === "string",
+  "noApiKeyMessage 未随 server 契约声明（编排选项契约化字段）",
+);
+assert(
+  typeof app.server?.summaryPromptBuilder === "function",
+  "summaryPromptBuilder 未随 server 契约声明（会话摘要领域构造器）",
+);
 assert(
   Array.isArray(app.server?.deliverable?.evidenceMarkers) &&
     app.server.deliverable.evidenceMarkers.length > 0,
-  "deliverable.evidenceMarkers 缺失"
+  "deliverable.evidenceMarkers 缺失",
 );
 assert(typeof app.client?.welcomeMessage === "string", "client.welcomeMessage 缺失");
 assert(!("WorkspaceComponent" in app.client), "安装形态客户端契约必须为纯数据（无 WorkspaceComponent）");
 
 console.log(
-  `[app-analytics] verify-pack OK：根出口可加载，契约面完整（getTools/dispatchAction/httpHandlers/产物协议/编排契约字段）`
+  `[app-analytics] verify-pack OK：根出口可加载，契约面完整（getTools/dispatchAction/httpHandlers/产物协议/编排契约字段）`,
 );

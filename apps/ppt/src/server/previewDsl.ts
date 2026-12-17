@@ -23,18 +23,16 @@ function isDarkDeck(spec: SlideSpec): boolean {
  */
 export function buildLayoutsPreviewDsl(spec: SlideSpec): string {
   const styleKey = spec.style ?? "classic";
-  const profile = applyDeckOverrides(
-    STYLE_PROFILES[styleKey],
-    spec
-  );
+  const profile = applyDeckOverrides(STYLE_PROFILES[styleKey], spec);
   const palette = isDarkDeck(spec) ? profile.dark : profile.light;
   const slides = (spec.layouts ?? []).map((t) => t.compose);
   const titles = (spec.layouts ?? []).map((t) => t.name);
 
-  const dsl = `root = Root([SlideThumbnails(${JSON.stringify(
-    { width: 1280, height: 720 }
-  )}, ${JSON.stringify(profile.typeScale)}, ${JSON.stringify(
-    palette
+  const dsl = `root = Root([SlideThumbnails(${JSON.stringify({
+    width: 1280,
+    height: 720,
+  })}, ${JSON.stringify(profile.typeScale)}, ${JSON.stringify(
+    palette,
   )}, ${JSON.stringify(slides)}, ${JSON.stringify(titles)}, 0.4, ${JSON.stringify(styleKey)})])`;
 
   return `\`\`\`ginkgo\n${dsl}\n\`\`\``;

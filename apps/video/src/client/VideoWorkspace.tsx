@@ -56,12 +56,7 @@ const TABS: WorkspaceTabItem<Tab>[] = [
   { value: "成片", label: "成片", icon: <Film className="w-3.5 h-3.5" /> },
 ];
 
-export function VideoWorkspace({
-  appId,
-  sessionId,
-  request,
-  onClose,
-}: AppWorkspaceProps) {
+export function VideoWorkspace({ appId, sessionId, request, onClose }: AppWorkspaceProps) {
   const actions = useWorkspaceActions(appId, sessionId, request);
   const vars = useVariableForm(actions.callAction, actions.setError, actions.reloadSnapshots);
   const [tab, setTab] = useState<Tab>("概览");
@@ -104,11 +99,14 @@ export function VideoWorkspace({
         }
       }
     },
-    [actions, vars]
+    [actions, vars],
   );
 
   return (
-    <div className="flex flex-col h-full bg-card border-l border-border select-none min-w-0" data-testid="video-workspace">
+    <div
+      className="flex flex-col h-full bg-card border-l border-border select-none min-w-0"
+      data-testid="video-workspace"
+    >
       {/* 顶部工具栏（PptWorkspace 同款紧凑形态） */}
       <div className="flex items-center justify-between px-4 py-2 border-b border-border bg-muted/40 gap-3">
         <div className="flex items-center gap-2 min-w-0">
@@ -208,9 +206,7 @@ export function VideoWorkspace({
           />
         )}
 
-        {tab === "检查" && (
-          <CheckPanel check={actions.check} loading={actions.tabLoading === "检查"} />
-        )}
+        {tab === "检查" && <CheckPanel check={actions.check} loading={actions.tabLoading === "检查"} />}
 
         {tab === "成片" && (
           <RendersPanel renders={actions.renders} appId={appIdStr} sessionId={actions.sid} />

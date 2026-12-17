@@ -38,27 +38,18 @@ describe("checkDesignHealth 设计 CLI 依赖探测", () => {
     const result = await checkDesignHealth();
 
     expect(result.status).toBe("missing_deps");
-    expect(result.missingCapabilities).toEqual([
-      "cli:claude-design",
-      "cli:claude-design-system",
-    ]);
+    expect(result.missingCapabilities).toEqual(["cli:claude-design", "cli:claude-design-system"]);
     expect(result.remediationGuide).toContain("npm install -g @hl/claude-design");
-    expect(result.remediationGuide).toContain(
-      "npm install -g @hl/claude-design-system"
-    );
+    expect(result.remediationGuide).toContain("npm install -g @hl/claude-design-system");
     expect(result.message).toContain("体验设计工坊");
   });
 
   it("只缺其一 → 只报缺失项", async () => {
-    probeCliAvailable.mockImplementation(async (bin) =>
-      bin === "claude-design"
-    );
+    probeCliAvailable.mockImplementation(async (bin) => bin === "claude-design");
 
     const result = await checkDesignHealth();
 
     expect(result.missingCapabilities).toEqual(["cli:claude-design-system"]);
-    expect(result.remediationGuide).toBe(
-      "npm install -g @hl/claude-design-system"
-    );
+    expect(result.remediationGuide).toBe("npm install -g @hl/claude-design-system");
   });
 });

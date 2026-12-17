@@ -8,11 +8,7 @@ import {
   type AppWorkspaceContext,
 } from "@ginkgolab/app-sdk";
 import { createSandboxTools, permissionForMode } from "@ginkgolab/sandbox";
-import {
-  checkDiagramHealth,
-  createDiagramTools,
-  type DiagramToolsPackage,
-} from "@ginkgolab/diagram";
+import { checkDiagramHealth, createDiagramTools, type DiagramToolsPackage } from "@ginkgolab/diagram";
 import { compileDeckInSandbox } from "./compileDeck";
 import { buildGenerateImageTool } from "./imageGen";
 import { dispatchPptAction } from "./dispatchAction";
@@ -46,8 +42,7 @@ export { pptDeliverable };
  * 应用包禁止 import 宿主模块，经环境变量契约对齐存储根（同 app-general 约定）。
  */
 function resolveWorkspaceRoot(appDir: string): string {
-  const explicit =
-    process.env.GINKGO_HOME?.trim() || process.env.GINKGO_DATA_DIR?.trim();
+  const explicit = process.env.GINKGO_HOME?.trim() || process.env.GINKGO_DATA_DIR?.trim();
   if (explicit) return path.join(path.resolve(explicit), "data", "workspaces", appDir);
   const resolved = process.env.GINKGO_RESOLVED_HOME?.trim();
   if (resolved) return path.join(path.resolve(resolved), "data", "workspaces", appDir);
@@ -67,10 +62,7 @@ function buildDeckStatusTool(sandboxDir: string, permission: "readonly" | "full"
       "查看演示工作流当前阶段与下一步建议。状态从沙箱事实推导（spec 内容 + 产物 freshness），" +
       "不依赖对话记忆——不确定下一步、续接旧任务、或需要确认进度时调用。返回 stage/进度/产物状态/issues 清单/nextAction。",
     inputSchema: z.object({
-      specPath: z
-        .string()
-        .optional()
-        .describe(`spec 文件在沙箱内的相对路径，缺省 ${DEFAULT_SPEC_PATH}`),
+      specPath: z.string().optional().describe(`spec 文件在沙箱内的相对路径，缺省 ${DEFAULT_SPEC_PATH}`),
     }),
     execute: async ({ specPath }) => {
       try {
@@ -91,10 +83,7 @@ function buildValidateDeckTool(sandboxDir: string) {
       "layouts 存在时返回刷新的 previewDsl（版式微调无需编译即可获得权威预览）。配图文件缺失不阻断（编译时才要求存在）。" +
       "**填充阶段的每次编辑后调用本工具自修——编译（compile_deck）只在交付时执行一次**。",
     inputSchema: z.object({
-      specPath: z
-        .string()
-        .optional()
-        .describe(`spec 文件在沙箱内的相对路径，缺省 ${DEFAULT_SPEC_PATH}`),
+      specPath: z.string().optional().describe(`spec 文件在沙箱内的相对路径，缺省 ${DEFAULT_SPEC_PATH}`),
     }),
     execute: async ({ specPath }) => {
       try {
@@ -105,7 +94,7 @@ function buildValidateDeckTool(sandboxDir: string) {
           "validate_deck",
           err instanceof Error && err.message.includes("越出沙箱")
             ? err.message
-            : `spec 读取失败：${err instanceof Error ? err.message : String(err)}`
+            : `spec 读取失败：${err instanceof Error ? err.message : String(err)}`,
         );
       }
     },
@@ -121,10 +110,7 @@ function buildCompileDeckTool(sandboxDir: string) {
       "spec 含 layouts 版式库时，返回的 previewDsl 字段是版式预览的对话渲染代码——" +
       "原样粘贴到回复即可请用户确认版式（禁止手写或改动参数，否则预览与产物不一致）。",
     inputSchema: z.object({
-      specPath: z
-        .string()
-        .optional()
-        .describe(`spec 文件在沙箱内的相对路径，缺省 ${DEFAULT_SPEC_PATH}`),
+      specPath: z.string().optional().describe(`spec 文件在沙箱内的相对路径，缺省 ${DEFAULT_SPEC_PATH}`),
     }),
     execute: async ({ specPath }) => {
       try {
@@ -132,10 +118,7 @@ function buildCompileDeckTool(sandboxDir: string) {
       } catch (err) {
         // AbortError 必须透传（取消语义优先于错误收敛）
         if (err instanceof Error && err.name === "AbortError") throw err;
-        return toolFailure(
-          "compile_deck",
-          err instanceof Error ? err.message : String(err)
-        );
+        return toolFailure("compile_deck", err instanceof Error ? err.message : String(err));
       }
     },
   });
@@ -166,7 +149,7 @@ export async function getPptTools(ctx: AppServerContext) {
     // 静默吞掉会让工具无声消失而 health 仍报 ready（与 app-general 同一评审教训）。
     console.warn(
       "[app-ppt] diagram 工具装配失败，本会话无 diagram_* 能力：",
-      err instanceof Error ? err.message : err
+      err instanceof Error ? err.message : err,
     );
     diagramPkg = null;
   }
@@ -201,8 +184,7 @@ export async function checkPptHealth(): Promise<AppHealthCheckResult> {
       healthy: false,
       status: "missing_deps",
       missingCapabilities: ["diagram"],
-      remediationGuide:
-        health.detail ?? "示意图能力包资产缺失，请重新安装 @ginkgolab/diagram",
+      remediationGuide: health.detail ?? "示意图能力包资产缺失，请重新安装 @ginkgolab/diagram",
     };
   }
   if (!health.pngRasterizer) {
@@ -213,14 +195,13 @@ export async function checkPptHealth(): Promise<AppHealthCheckResult> {
       healthy: false,
       status: "missing_deps",
       missingCapabilities: ["sharp"],
-      remediationGuide:
-        "sharp 不可用（compile_deck 的配图预裁剪与 diagram 页光栅化均依赖），请重装依赖",
+      remediationGuide: "sharp 不可用（compile_deck 的配图预裁剪与 diagram 页光栅化均依赖），请重装依赖",
     };
   }
   const notes: string[] = [];
   if (!health.pythonImport) {
     notes.push(
-      "未检测到 python3：图源导入（Mermaid/draw.io/Excalidraw/PlantUML → IR）已停用，核心画图与校验不受影响"
+      "未检测到 python3：图源导入（Mermaid/draw.io/Excalidraw/PlantUML → IR）已停用，核心画图与校验不受影响",
     );
   }
   return {

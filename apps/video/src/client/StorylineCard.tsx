@@ -2,11 +2,7 @@
 
 import React from "react";
 import { defineComponent, useTriggerAction } from "@openuidev/react-lang";
-import {
-  STORYLINE_CARD_DESCRIPTION,
-  STORYLINE_CARD_NAME,
-  storylineCardProps,
-} from "../library/propsSchema";
+import { STORYLINE_CARD_DESCRIPTION, STORYLINE_CARD_NAME, storylineCardProps } from "../library/propsSchema";
 
 /**
  * 故事线方案卡（app-video 自持 UiSpec 组件）。
@@ -44,10 +40,7 @@ export const SELECT_STORYLINE_ACTION_TYPE = "ginkgo.select-storyline";
 export function buildStorylineSelectionPrompt(props: StorylineCardProps): string {
   const beats = props.beats.length
     ? props.beats
-        .map(
-          (b, i) =>
-            `${i + 1}. ${b.label}（${b.duration}${b.mood ? `·${b.mood}` : ""}）`
-        )
+        .map((b, i) => `${i + 1}. ${b.label}（${b.duration}${b.mood ? `·${b.mood}` : ""}）`)
         .join("；")
     : "（无节拍明细）";
   const metas = [
@@ -77,14 +70,7 @@ const PALETTE = {
   border: "var(--border)",
 } as const;
 
-export function StorylineCard({
-  title,
-  logline,
-  beats,
-  tone,
-  pace,
-  recommended,
-}: StorylineCardProps) {
+export function StorylineCard({ title, logline, beats, tone, pace, recommended }: StorylineCardProps) {
   const weights = beats.map((b) => beatWeight(b.duration));
   const total = weights.reduce((a, b) => a + b, 0) || 1;
   const triggerAction = useTriggerAction();
@@ -99,8 +85,8 @@ export function StorylineCard({
         triggerAction(
           buildStorylineSelectionPrompt({ title, logline, beats, tone, pace, recommended }),
           undefined,
-          { type: SELECT_STORYLINE_ACTION_TYPE }
-        )
+          { type: SELECT_STORYLINE_ACTION_TYPE },
+        ),
       ).catch((e) => console.error("[StorylineCard select error]:", e));
     } catch (e) {
       console.error("[StorylineCard select error]:", e);
@@ -167,9 +153,7 @@ export function StorylineCard({
               <span style={{ fontWeight: 600, whiteSpace: "nowrap" }}>{b.label}</span>
               <span style={{ color: PALETTE.subtle, fontSize: 11 }}>{b.duration}</span>
             </div>
-            {b.mood && (
-              <span style={{ color: PALETTE.brand, fontSize: 11 }}>{b.mood}</span>
-            )}
+            {b.mood && <span style={{ color: PALETTE.brand, fontSize: 11 }}>{b.mood}</span>}
           </div>
         ))}
       </div>

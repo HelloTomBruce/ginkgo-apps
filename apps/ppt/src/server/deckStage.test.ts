@@ -25,8 +25,18 @@ function specJson(over: Record<string, unknown>): string {
 }
 
 const layouts = [
-  { id: "cover", name: "封面", compose: [{ type: "text", x: 64, y: 150, w: 1152, h: 100, text: "封面", scale: "display", color: "fg" }] },
-  { id: "section", name: "章节幕", compose: [{ type: "text", x: 64, y: 160, w: 1152, h: 76, text: "章节", scale: "display", color: "brand" }] },
+  {
+    id: "cover",
+    name: "封面",
+    compose: [{ type: "text", x: 64, y: 150, w: 1152, h: 100, text: "封面", scale: "display", color: "fg" }],
+  },
+  {
+    id: "section",
+    name: "章节幕",
+    compose: [
+      { type: "text", x: 64, y: 160, w: 1152, h: 76, text: "章节", scale: "display", color: "brand" },
+    ],
+  },
 ];
 
 describe("inspectDeckStage 状态投影", () => {
@@ -58,7 +68,7 @@ describe("inspectDeckStage 状态投影", () => {
     await fs.writeFile(
       path.join(sandbox, "decks", "nonotes.spec.json"),
       specJson({ pages: [{ layout: "title", title: "t" }] }),
-      "utf-8"
+      "utf-8",
     );
     const s = await inspectDeckStage(sandbox, "decks/nonotes.spec.json", "full");
     expect(s.stage).toBe("invalid");
@@ -99,7 +109,7 @@ describe("inspectDeckStage 状态投影", () => {
           { layout: "bullets", title: "内容页", bullets: ["一"], notes: "n" },
         ],
       }),
-      "utf-8"
+      "utf-8",
     );
     const s = await inspectDeckStage(sandbox, "decks/deck.spec.json", "full");
     expect(s.stage).toBe("filling"); // 1 模板 + 1 bullets，pages(2) <= layouts(2) 但非全模板
@@ -115,7 +125,7 @@ describe("inspectDeckStage 状态投影", () => {
           { layout: "template", template: "section", params: {}, notes: "n" },
         ],
       }),
-      "utf-8"
+      "utf-8",
     );
     const s = await inspectDeckStage(sandbox, "decks/deck.spec.json", "full");
     expect(s.stage).toBe("preview_ready");
@@ -169,9 +179,7 @@ describe("inspectDeckStage 状态投影", () => {
   });
 
   it("路径穿越被拒绝", async () => {
-    await expect(
-      inspectDeckStage(sandbox, "../outside.spec.json", "full")
-    ).rejects.toThrow();
+    await expect(inspectDeckStage(sandbox, "../outside.spec.json", "full")).rejects.toThrow();
   });
 });
 
@@ -194,7 +202,7 @@ describe("validateDeckInSandbox 编辑期校验（编译策略分层）", () => 
         layouts,
         pages: [{ layout: "template", template: "cover", params: {}, notes: "n" }],
       }),
-      "utf-8"
+      "utf-8",
     );
     const r = await validateDeckInSandbox(sandbox, "decks/vd.spec.json");
     expect(r.ok).toBe(true);
@@ -211,7 +219,7 @@ describe("validateDeckInSandbox 编辑期校验（编译策略分层）", () => 
     await fs.writeFile(
       path.join(sandbox, "decks", "vd3.spec.json"),
       specJson({ pages: [{ layout: "title", title: "t" }] }),
-      "utf-8"
+      "utf-8",
     );
     const bad = await validateDeckInSandbox(sandbox, "decks/vd3.spec.json");
     expect(bad.ok).toBe(false);

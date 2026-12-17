@@ -54,8 +54,7 @@ export interface SlideChartSpec {
   caption?: string;
 }
 
-const isFiniteNumber = (v: unknown): v is number =>
-  typeof v === "number" && Number.isFinite(v);
+const isFiniteNumber = (v: unknown): v is number => typeof v === "number" && Number.isFinite(v);
 
 const isNumberArray = (v: unknown): v is number[] =>
   Array.isArray(v) && v.length > 0 && v.every((n) => isFiniteNumber(n));
@@ -71,9 +70,7 @@ export const HEATMAP_COL_LIMIT = 12;
 const defaultSeriesName = (i: number): string => `系列 ${i + 1}`;
 
 /** 图表序列归一：values 单序列或 series 多序列 → 统一序列表（双端渲染共用） */
-export function chartSeriesOf(
-  chart: SlideChartSpec
-): Array<{ name: string; values: number[] }> {
+export function chartSeriesOf(chart: SlideChartSpec): Array<{ name: string; values: number[] }> {
   if (Array.isArray(chart.series) && chart.series.length > 0) {
     return chart.series.map((s, i) => ({
       name: s.name ?? defaultSeriesName(i),
@@ -94,11 +91,7 @@ export function chartSeriesOf(
  * chart 布局的逐类型校验（错误文案精确到字段，供模型自修）。
  * 旧三型（bar/line/pie）的既有错误文案逐字保留——向后兼容锁（compileDeck 用例）。
  */
-export function validateSlideChart(
-  chart: SlideChartSpec,
-  at: string,
-  errors: string[]
-): void {
+export function validateSlideChart(chart: SlideChartSpec, at: string, errors: string[]): void {
   if (!CHART_LAYOUT_TYPES.includes(chart.type)) {
     errors.push(`${at}（chart）type 仅支持 ${CHART_LAYOUT_TYPES.join(" / ")}`);
     return;
@@ -112,9 +105,7 @@ export function validateSlideChart(
   if (type === "bar" || type === "line" || type === "area" || type === "pie" || type === "donut") {
     if (series.length > 0) {
       if (singleValuesOk) {
-        errors.push(
-          `${at}（chart ${type}）values 与 series 同时存在时以 series 为准，请移除冗余 values`
-        );
+        errors.push(`${at}（chart ${type}）values 与 series 同时存在时以 series 为准，请移除冗余 values`);
         return;
       }
       if (!labelsOk) {
@@ -122,7 +113,7 @@ export function validateSlideChart(
         return;
       }
       const mismatched = series.some(
-        (s) => !s || !isNumberArray(s.values) || s.values.length !== chart.labels!.length
+        (s) => !s || !isNumberArray(s.values) || s.values.length !== chart.labels!.length,
       );
       if (mismatched) {
         errors.push(`${at}（chart ${type}）series 各序列必须与 labels 等长且全为数值`);
@@ -150,13 +141,11 @@ export function validateSlideChart(
         break;
       }
       if (series.length < 2) {
-        errors.push(
-          `${at}（chart stacked-bar）需至少两个 series（堆叠各组，每项 { name?, values }）`
-        );
+        errors.push(`${at}（chart stacked-bar）需至少两个 series（堆叠各组，每项 { name?, values }）`);
         break;
       }
       const mismatched = series.some(
-        (s) => !s || !isNumberArray(s.values) || s.values.length !== chart.labels!.length
+        (s) => !s || !isNumberArray(s.values) || s.values.length !== chart.labels!.length,
       );
       if (mismatched) {
         errors.push(`${at}（chart stacked-bar）series 各序列必须与 labels 等长且全为数值`);
@@ -166,7 +155,7 @@ export function validateSlideChart(
       const hasNegative = series.some((s) => s.values.some((v) => v < 0));
       if (hasNegative) {
         errors.push(
-          `${at}（chart stacked-bar）序列值需为非负数（暂不支持负值堆叠），负值数据请改用 bar 多序列或 combo`
+          `${at}（chart stacked-bar）序列值需为非负数（暂不支持负值堆叠），负值数据请改用 bar 多序列或 combo`,
         );
       }
       break;
@@ -178,12 +167,12 @@ export function validateSlideChart(
       }
       if (series.length !== 2) {
         errors.push(
-          `${at}（chart combo）需恰好两个 series：series[0] 为柱、series[1] 为线（各含 { name?, values }）`
+          `${at}（chart combo）需恰好两个 series：series[0] 为柱、series[1] 为线（各含 { name?, values }）`,
         );
         break;
       }
       const mismatched = series.some(
-        (s) => !s || !isNumberArray(s.values) || s.values.length !== chart.labels!.length
+        (s) => !s || !isNumberArray(s.values) || s.values.length !== chart.labels!.length,
       );
       if (mismatched) {
         errors.push(`${at}（chart combo）series 各序列必须与 labels 等长且全为数值`);
@@ -196,9 +185,7 @@ export function validateSlideChart(
         chart.points.length < 2 ||
         chart.points.some((pt) => !pt || !isFiniteNumber(pt.x) || !isFiniteNumber(pt.y))
       ) {
-        errors.push(
-          `${at}（chart scatter）需 points 数组（≥2 项，每项 { x, y, name? }，x/y 为有限数值）`
-        );
+        errors.push(`${at}（chart scatter）需 points 数组（≥2 项，每项 { x, y, name? }，x/y 为有限数值）`);
       }
       break;
     }
@@ -219,12 +206,9 @@ export function validateSlideChart(
         errors.push(`${at}（chart heatmap）需非空 rows 与 columns 字符串数组`);
         break;
       }
-      if (
-        chart.rows.length > CHART_TABLE_ROW_LIMIT ||
-        chart.columns.length > HEATMAP_COL_LIMIT
-      ) {
+      if (chart.rows.length > CHART_TABLE_ROW_LIMIT || chart.columns.length > HEATMAP_COL_LIMIT) {
         errors.push(
-          `${at}（chart heatmap）行列数超出预算（行 ≤${CHART_TABLE_ROW_LIMIT}，列 ≤${HEATMAP_COL_LIMIT}），请精简`
+          `${at}（chart heatmap）行列数超出预算（行 ≤${CHART_TABLE_ROW_LIMIT}，列 ≤${HEATMAP_COL_LIMIT}），请精简`,
         );
         break;
       }
@@ -234,9 +218,7 @@ export function validateSlideChart(
         matrix.length === chart.rows.length &&
         matrix.every((row) => Array.isArray(row) && row.length === chart.columns!.length);
       if (!shapeOk) {
-        errors.push(
-          `${at}（chart heatmap）matrix 必须为 rows×columns 形状的二维数值数组`
-        );
+        errors.push(`${at}（chart heatmap）matrix 必须为 rows×columns 形状的二维数值数组`);
         break;
       }
       const allFinite = matrix!.every((row) => row.every((v) => isFiniteNumber(v)));
@@ -263,11 +245,11 @@ export function validateSlideChart(
           (row) =>
             !Array.isArray(row) ||
             row.length !== chart.tableColumns!.length ||
-            row.some((cell) => typeof cell !== "string")
+            row.some((cell) => typeof cell !== "string"),
         )
       ) {
         errors.push(
-          `${at}（chart table）tableRows 每行须为与 tableColumns 等长的字符串数组（1-${CHART_TABLE_ROW_LIMIT} 行）`
+          `${at}（chart table）tableRows 每行须为与 tableColumns 等长的字符串数组（1-${CHART_TABLE_ROW_LIMIT} 行）`,
         );
       }
       break;

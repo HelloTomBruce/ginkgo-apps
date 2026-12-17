@@ -17,7 +17,14 @@ const variedSpec: SlideSpec = {
   theme: "auto",
   transition: "push",
   pages: [
-    { layout: "section", kicker: "01 / 市场", title: "第一章 · 格局", notes: "章节幕", align: "center", decor: "bar" },
+    {
+      layout: "section",
+      kicker: "01 / 市场",
+      title: "第一章 · 格局",
+      notes: "章节幕",
+      align: "center",
+      decor: "bar",
+    },
     { layout: "bullets", title: "要点", bullets: ["一", "二"], notes: "n", transition: "wipe" },
     {
       layout: "stat-grid",
@@ -31,7 +38,14 @@ const variedSpec: SlideSpec = {
       notes: "呼吸页",
       accent: "gold",
     },
-    { layout: "closing", title: "谢谢", subtitle: "期待同行", cta: ["ginkgo.ai", "hello@ginkgo.ai"], notes: "收尾", style: "editorial" },
+    {
+      layout: "closing",
+      title: "谢谢",
+      subtitle: "期待同行",
+      cta: ["ginkgo.ai", "hello@ginkgo.ai"],
+      notes: "收尾",
+      style: "editorial",
+    },
   ],
 };
 
@@ -39,9 +53,7 @@ describe("风格档与新布局（多样性优化）", () => {
   it("4 个风格档注册且调色板互不相同", () => {
     const keys = Object.keys(STYLE_PROFILES);
     expect(keys).toEqual(["classic", "swiss", "editorial", "dark-tech"]);
-    const bgs = new Set(
-      Object.values(STYLE_PROFILES).map((p) => p.light.bg + "|" + p.dark.bg)
-    );
+    const bgs = new Set(Object.values(STYLE_PROFILES).map((p) => p.light.bg + "|" + p.dark.bg));
     expect(bgs.size).toBe(4);
   });
 
@@ -95,11 +107,7 @@ describe("风格档与新布局（多样性优化）", () => {
     const sandbox = await fs.mkdtemp(path.join(os.tmpdir(), "ginkgo-ppt-variety-"));
     try {
       await fs.mkdir(path.join(sandbox, "decks"), { recursive: true });
-      await fs.writeFile(
-        path.join(sandbox, "decks", "deck.spec.json"),
-        JSON.stringify(variedSpec),
-        "utf-8"
-      );
+      await fs.writeFile(path.join(sandbox, "decks", "deck.spec.json"), JSON.stringify(variedSpec), "utf-8");
       // 直接走编译器（不落盘断言已由 compileDeck.test 覆盖），此处验证 buffer
       const { specToPptxBuffer } = await import("./deckPptx");
       const buffer: Buffer = await specToPptxBuffer(variedSpec);
@@ -131,13 +139,14 @@ describe("风格档与新布局（多样性优化）", () => {
   });
 });
 
-
 describe("风格动效性格与配图气质（motion + imagery）", () => {
   it("风格档内建 motion/imagery 且性格互异", () => {
     const keys = Object.keys(STYLE_PROFILES);
     const transitions = keys.map((k) => STYLE_PROFILES[k as keyof typeof STYLE_PROFILES].motion.transition);
     expect(transitions).toEqual(["fade", "push", "fade", "wipe"]);
-    const pacings = new Set(keys.map((k) => (STYLE_PROFILES[k as keyof typeof STYLE_PROFILES].motion as StyleMotion).pacing));
+    const pacings = new Set(
+      keys.map((k) => (STYLE_PROFILES[k as keyof typeof STYLE_PROFILES].motion as StyleMotion).pacing),
+    );
     expect(pacings.size).toBe(4);
     for (const k of keys) {
       const st = STYLE_PROFILES[k as keyof typeof STYLE_PROFILES];
@@ -150,9 +159,9 @@ describe("风格动效性格与配图气质（motion + imagery）", () => {
     const swissMotion = STYLE_PROFILES.swiss.motion;
     expect(swissMotion.layoutDefaults?.bullets).toBeDefined();
     // swiss bullets 用 wipeLeft，classic 基线用 wipeUp——性格不同
-    expect(
-      swissMotion.layoutDefaults!.bullets!.some((a: SlideAnimation) => a.effect === "wipeLeft")
-    ).toBe(true);
+    expect(swissMotion.layoutDefaults!.bullets!.some((a: SlideAnimation) => a.effect === "wipeLeft")).toBe(
+      true,
+    );
   });
 
   it("swiss spec 未声明 transition → PPTX 缺省切页为 push（跟随风格性格）", async () => {
@@ -217,7 +226,7 @@ describe("页面背景一等公民（TASK-020）", () => {
       await fs.mkdir(path.join(sandbox, "assets"), { recursive: true });
       const tinyPng = Buffer.from(
         "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==",
-        "base64"
+        "base64",
       );
       await fs.writeFile(path.join(sandbox, "assets", "cover.png"), tinyPng);
       const { resolveImageAssets } = await import("./compileDeck");
@@ -252,7 +261,13 @@ describe("页面背景一等公民（TASK-020）", () => {
       const spec: SlideSpec = {
         ...bgSpec,
         pages: [
-          { layout: "bullets", title: "t", bullets: ["x"], notes: "n", background: { src: "assets/big.png" } },
+          {
+            layout: "bullets",
+            title: "t",
+            bullets: ["x"],
+            notes: "n",
+            background: { src: "assets/big.png" },
+          },
         ],
       };
       const { resolveImageAssets } = await import("./compileDeck");
@@ -288,15 +303,17 @@ describe("页面背景一等公民（TASK-020）", () => {
       const spec: SlideSpec = {
         ...bgSpec,
         pages: [
-          { layout: "bullets", title: "标题在背景上", bullets: ["x"], notes: "n", background: { src: "assets/big.png" } },
+          {
+            layout: "bullets",
+            title: "标题在背景上",
+            bullets: ["x"],
+            notes: "n",
+            background: { src: "assets/big.png" },
+          },
         ],
       };
       await fs.mkdir(path.join(sandbox, "decks"), { recursive: true });
-      await fs.writeFile(
-        path.join(sandbox, "decks", "deck.spec.json"),
-        JSON.stringify(spec),
-        "utf-8"
-      );
+      await fs.writeFile(path.join(sandbox, "decks", "deck.spec.json"), JSON.stringify(spec), "utf-8");
       const result = await compileDeckInSandbox(sandbox, "decks/deck.spec.json");
       const pptx = await fs.readFile(path.join(sandbox, result.pptxPath));
       const zip = await JSZipMod.loadAsync(pptx);
@@ -319,7 +336,7 @@ describe("页面背景一等公民（TASK-020）", () => {
         (() => {
           void 0;
           return "decks/deck.spec.json";
-        })()
+        })(),
       );
       void result2;
       void spec2;
@@ -338,8 +355,29 @@ describe("compose 构图层（重设计一期）", () => {
         layout: "compose",
         notes: "自由构图页",
         compose: [
-          { type: "text", x: 64, y: 40, w: 600, h: 30, text: "01 · WHY", scale: "tiny", color: "subtle", letterSpacing: 2 },
-          { type: "text", x: 64, y: 150, w: 1152, h: 76, text: "主张句", scale: "display", color: "fg", weight: "bold", lineHeight: 1.2 },
+          {
+            type: "text",
+            x: 64,
+            y: 40,
+            w: 600,
+            h: 30,
+            text: "01 · WHY",
+            scale: "tiny",
+            color: "subtle",
+            letterSpacing: 2,
+          },
+          {
+            type: "text",
+            x: 64,
+            y: 150,
+            w: 1152,
+            h: 76,
+            text: "主张句",
+            scale: "display",
+            color: "fg",
+            weight: "bold",
+            lineHeight: 1.2,
+          },
           { type: "divider", x: 64, y: 452, w: 1152, color: "border" },
           { type: "chip", x: 64, y: 486, w: 216, text: "拖拽搭建", color: "brand" },
         ],
@@ -351,13 +389,31 @@ describe("compose 构图层（重设计一期）", () => {
     const mk = (pages: unknown) => validateSlideSpec({ ...composeSpec, pages } as SlideSpec);
     expect(mk([{ layout: "compose", notes: "n" }]).ok).toBe(false); // 空数组
     expect(
-      mk([{ layout: "compose", notes: "n", compose: [{ type: "text", x: 1200, y: 700, w: 200, text: "x", scale: "body", color: "fg" }] }]).ok
+      mk([
+        {
+          layout: "compose",
+          notes: "n",
+          compose: [{ type: "text", x: 1200, y: 700, w: 200, text: "x", scale: "body", color: "fg" }],
+        },
+      ]).ok,
     ).toBe(false); // 越界 1400 > 1280
     expect(
-      mk([{ layout: "compose", notes: "n", compose: [{ type: "text", x: 64, y: 40, w: 600, text: "x", scale: "giant", color: "fg" }] }]).ok
+      mk([
+        {
+          layout: "compose",
+          notes: "n",
+          compose: [{ type: "text", x: 64, y: 40, w: 600, text: "x", scale: "giant", color: "fg" }],
+        },
+      ]).ok,
     ).toBe(false); // 非法字阶
     expect(
-      mk([{ layout: "compose", notes: "n", compose: [{ type: "text", x: 64, y: 40, w: 600, text: "x", scale: "body", color: "#ff0000" }] }]).ok
+      mk([
+        {
+          layout: "compose",
+          notes: "n",
+          compose: [{ type: "text", x: 64, y: 40, w: 600, text: "x", scale: "body", color: "#ff0000" }],
+        },
+      ]).ok,
     ).toBe(false); // 非法色
     expect(validateSlideSpec(composeSpec).ok).toBe(true);
   });
@@ -393,11 +449,7 @@ describe("compose 构图层（重设计一期）", () => {
     const sandbox = await fs.mkdtemp(path.join(os.tmpdir(), "ginkgo-ppt-cmpppt-"));
     try {
       await fs.mkdir(path.join(sandbox, "decks"), { recursive: true });
-      await fs.writeFile(
-        path.join(sandbox, "decks", "deck.spec.json"),
-        JSON.stringify(composeSpec),
-        "utf-8"
-      );
+      await fs.writeFile(path.join(sandbox, "decks", "deck.spec.json"), JSON.stringify(composeSpec), "utf-8");
       const result = await compileDeckInSandbox(sandbox, "decks/deck.spec.json");
       const zip = await JSZipMod.loadAsync(await fs.readFile(path.join(sandbox, result.pptxPath)));
       const s1 = await zip.file("ppt/slides/slide1.xml")!.async("string");
@@ -418,9 +470,28 @@ describe("版式库与两阶段工作流（TASK-022）", () => {
       id: "cover",
       name: "封面",
       compose: [
-        { type: "text" as const, x: 64, y: 150, w: 1152, h: 100, slot: "hero", text: "默认标题", scale: "hero" as const, color: "fg" as const, weight: "bold" as const },
+        {
+          type: "text" as const,
+          x: 64,
+          y: 150,
+          w: 1152,
+          h: 100,
+          slot: "hero",
+          text: "默认标题",
+          scale: "hero" as const,
+          color: "fg" as const,
+          weight: "bold" as const,
+        },
         { type: "divider" as const, x: 64, y: 420, w: 1152, color: "border" as const },
-        { type: "chip" as const, x: 64, y: 452, w: 216, slot: "tag", text: "默认标签", color: "brand" as const },
+        {
+          type: "chip" as const,
+          x: 64,
+          y: 452,
+          w: 216,
+          slot: "tag",
+          text: "默认标签",
+          color: "brand" as const,
+        },
       ],
     },
   ];
@@ -436,7 +507,10 @@ describe("版式库与两阶段工作流（TASK-022）", () => {
   it("expandTemplates：槽位结构化替换（text/chip 注入，装饰件保留）", async () => {
     const { expandTemplates } = await import("../pptSpec");
     const expanded = expandTemplates(tplSpec);
-    const page = expanded.pages[0] as { layout: string; compose: Array<{ type: string; slot?: string; text?: string; src?: string }> };
+    const page = expanded.pages[0] as {
+      layout: string;
+      compose: Array<{ type: string; slot?: string; text?: string; src?: string }>;
+    };
     expect(page.layout).toBe("compose");
     expect(page.compose[0].text).toBe("演示工坊"); // slot hero 注入
     expect(page.compose[2].text).toBe("spec 驱动"); // slot tag 注入
@@ -463,11 +537,7 @@ describe("版式库与两阶段工作流（TASK-022）", () => {
     const sandbox = await fs.mkdtemp(path.join(os.tmpdir(), "ginkgo-ppt-tpl-"));
     try {
       await fs.mkdir(path.join(sandbox, "decks"), { recursive: true });
-      await fs.writeFile(
-        path.join(sandbox, "decks", "deck.spec.json"),
-        JSON.stringify(tplSpec),
-        "utf-8"
-      );
+      await fs.writeFile(path.join(sandbox, "decks", "deck.spec.json"), JSON.stringify(tplSpec), "utf-8");
       const result = await compileDeckInSandbox(sandbox, "decks/deck.spec.json");
       const html = await fs.readFile(path.join(sandbox, result.htmlPath), "utf-8");
       expect(html).toContain("演示工坊");
@@ -491,7 +561,16 @@ describe("deck 级设计 token 覆盖（palette / typeScale——预览 = 产物
         layout: "compose",
         notes: "n",
         compose: [
-          { type: "text" as const, x: 64, y: 150, w: 1152, h: 100, text: "自定义色标题", scale: "hero" as const, color: "brand" as const },
+          {
+            type: "text" as const,
+            x: 64,
+            y: 150,
+            w: 1152,
+            h: 100,
+            text: "自定义色标题",
+            scale: "hero" as const,
+            color: "brand" as const,
+          },
         ],
       },
     ],
@@ -572,7 +651,18 @@ describe("card 玻璃卡片与可行动校验警告（TASK-029）", () => {
         layout: "compose",
         notes: "n",
         compose: [
-          { type: "card", x: 40, y: 40, w: 584, h: 300, radius: 24, fill: "card", opacity: 0.6, border: true, borderColor: "border" },
+          {
+            type: "card",
+            x: 40,
+            y: 40,
+            w: 584,
+            h: 300,
+            radius: 24,
+            fill: "card",
+            opacity: 0.6,
+            border: true,
+            borderColor: "border",
+          },
           { type: "text", x: 64, y: 64, w: 500, h: 60, text: "卡内标题", scale: "heading", color: "fg" },
         ],
       },
@@ -589,14 +679,26 @@ describe("card 玻璃卡片与可行动校验警告（TASK-029）", () => {
 
     const v2 = validateSlideSpec({
       ...cardSpec,
-      pages: [{ layout: "compose", notes: "n", compose: [{ type: "card", x: 0, y: 0, w: 100, h: 80, opacity: 1.5 }] }],
+      pages: [
+        {
+          layout: "compose",
+          notes: "n",
+          compose: [{ type: "card", x: 0, y: 0, w: 100, h: 80, opacity: 1.5 }],
+        },
+      ],
     } as unknown as SlideSpec);
     expect(v2.ok).toBe(false);
     if (!v2.ok) expect(v2.errors.join("; ")).toContain("opacity");
 
     const v3 = validateSlideSpec({
       ...cardSpec,
-      pages: [{ layout: "compose", notes: "n", compose: [{ type: "card", x: 0, y: 0, w: 100, h: 80, fill: "neon" }] }],
+      pages: [
+        {
+          layout: "compose",
+          notes: "n",
+          compose: [{ type: "card", x: 0, y: 0, w: 100, h: 80, fill: "neon" }],
+        },
+      ],
     } as unknown as SlideSpec);
     expect(v3.ok).toBe(false);
     if (!v3.ok) expect(v3.errors.join("; ")).toContain("fill");
@@ -605,16 +707,19 @@ describe("card 玻璃卡片与可行动校验警告（TASK-029）", () => {
   it("重叠警告可行动：携带双方盒矩形与文本摘要（不再是裸索引）", () => {
     const v = validateSlideSpec({
       ...cardSpec,
-      pages: [{
-        layout: "compose", notes: "n",
-        compose: [
-          { type: "text", x: 64, y: 100, w: 500, h: 60, text: "第一块文字", scale: "body", color: "fg" },
-          { type: "text", x: 200, y: 130, w: 500, h: 60, text: "第二块文字", scale: "body", color: "fg" },
-        ],
-      }],
+      pages: [
+        {
+          layout: "compose",
+          notes: "n",
+          compose: [
+            { type: "text", x: 64, y: 100, w: 500, h: 60, text: "第一块文字", scale: "body", color: "fg" },
+            { type: "text", x: 200, y: 130, w: 500, h: 60, text: "第二块文字", scale: "body", color: "fg" },
+          ],
+        },
+      ],
     });
     expect(v.ok).toBe(true);
-    const overlap = (v.ok ? v.warnings ?? [] : []).find((w) => w.includes("重叠"));
+    const overlap = (v.ok ? (v.warnings ?? []) : []).find((w) => w.includes("重叠"));
     expect(overlap).toBeTruthy();
     expect(overlap).toContain('"第一块文字"');
     expect(overlap).toContain("x200,y130");
@@ -625,12 +730,17 @@ describe("card 玻璃卡片与可行动校验警告（TASK-029）", () => {
   it("容量公式修正：显式 h 小于单行高 → 专项裁剪警告（不再估成 0 字）", () => {
     const v = validateSlideSpec({
       ...cardSpec,
-      pages: [{
-        layout: "compose", notes: "n",
-        compose: [{ type: "text", x: 64, y: 100, w: 704, h: 24, text: "大标题", scale: "hero", color: "fg" }],
-      }],
+      pages: [
+        {
+          layout: "compose",
+          notes: "n",
+          compose: [
+            { type: "text", x: 64, y: 100, w: 704, h: 24, text: "大标题", scale: "hero", color: "fg" },
+          ],
+        },
+      ],
     });
-    const warns = v.ok ? v.warnings ?? [] : [];
+    const warns = v.ok ? (v.warnings ?? []) : [];
     expect(warns.some((w) => w.includes("盒高 24px < 单行高"))).toBe(true);
     expect(warns.some((w) => w.includes("估算容量 0 字"))).toBe(false);
   });
@@ -650,13 +760,16 @@ describe("card 玻璃卡片与可行动校验警告（TASK-029）", () => {
     // 省略 radius：HTML 端 16px，PPTX 端 roundRect rectRadius 也应为 16px（不再退化为直角）
     const specNoRadius: SlideSpec = {
       ...cardSpec,
-      pages: [{
-        layout: "compose", notes: "n",
-        compose: [
-          { type: "card", x: 40, y: 40, w: 584, h: 300, fill: "card", opacity: 0.6 },
-          { type: "text", x: 64, y: 64, w: 500, h: 60, text: "标题", scale: "heading", color: "fg" },
-        ],
-      }],
+      pages: [
+        {
+          layout: "compose",
+          notes: "n",
+          compose: [
+            { type: "card", x: 40, y: 40, w: 584, h: 300, fill: "card", opacity: 0.6 },
+            { type: "text", x: 64, y: 64, w: 500, h: 60, text: "标题", scale: "heading", color: "fg" },
+          ],
+        },
+      ],
     };
     const buf = await specToPptxBuffer(specNoRadius, {});
     const zip = await JSZip.loadAsync(buf);
@@ -689,7 +802,17 @@ describe("版式预览机械兜底（compile_deck 自动生成）", () => {
               id: "cover",
               name: "封面",
               compose: [
-                { type: "text", x: 64, y: 150, w: 1152, h: 100, text: "演示标题", scale: "display", color: "fg", weight: "bold" },
+                {
+                  type: "text",
+                  x: 64,
+                  y: 150,
+                  w: 1152,
+                  h: 100,
+                  text: "演示标题",
+                  scale: "display",
+                  color: "fg",
+                  weight: "bold",
+                },
                 { type: "divider", x: 64, y: 420, w: 1152, color: "border" },
               ],
             },
@@ -697,12 +820,22 @@ describe("版式预览机械兜底（compile_deck 自动生成）", () => {
               id: "section",
               name: "章节幕",
               compose: [
-                { type: "text", x: 64, y: 160, w: 1152, h: 76, text: "章节主张", scale: "display", color: "brand", weight: "bold" },
+                {
+                  type: "text",
+                  x: 64,
+                  y: 160,
+                  w: 1152,
+                  h: 76,
+                  text: "章节主张",
+                  scale: "display",
+                  color: "brand",
+                  weight: "bold",
+                },
               ],
             },
           ],
         }),
-        "utf-8"
+        "utf-8",
       );
       const result = await compileDeckInSandbox(sandbox, "decks/deck.spec.json");
       expect(result.layoutsPreviewPath).toBe("decks/variety-deck-layouts-preview.html");
@@ -732,12 +865,22 @@ describe("版式预览机械兜底（compile_deck 自动生成）", () => {
               id: "cover",
               name: "封面",
               compose: [
-                { type: "text", x: 64, y: 150, w: 1152, h: 100, text: "演示标题", scale: "display", color: "fg", weight: "bold" },
+                {
+                  type: "text",
+                  x: 64,
+                  y: 150,
+                  w: 1152,
+                  h: 100,
+                  text: "演示标题",
+                  scale: "display",
+                  color: "fg",
+                  weight: "bold",
+                },
               ],
             },
           ],
         }),
-        "utf-8"
+        "utf-8",
       );
       const result = await compileDeckInSandbox(sandbox, "decks/deck.spec.json");
       // previewDsl 存在、含围栏、token 为覆盖后的生效值
@@ -754,7 +897,7 @@ describe("版式预览机械兜底（compile_deck 自动生成）", () => {
           library: pptLibrary,
           response: result.previewDsl!.replace(/^```ginkgo\n|\n```$/g, ""),
           isStreaming: false,
-        })
+        }),
       );
       expect(container.textContent).toContain("演示标题");
     } finally {

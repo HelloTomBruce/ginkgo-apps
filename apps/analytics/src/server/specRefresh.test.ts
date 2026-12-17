@@ -57,8 +57,7 @@ type CallToolFn = (name: string, args: Record<string, unknown>) => Promise<unkno
 function makeGateway(callTool: CallToolFn): RefreshGateway {
   return {
     get: (id) => (id === "pg1" ? PG_SOURCE : undefined),
-    connect: async () =>
-      ({ callTool }) as unknown as McpConnection,
+    connect: async () => ({ callTool }) as unknown as McpConnection,
   };
 }
 
@@ -102,8 +101,7 @@ describe("SpecChart 刷新集成", () => {
 
   it("幻觉字段：spec-only 唯一声明物化失败 → 整体 replay-failed（无新数据不落盘）", async () => {
     const gateway = makeGateway(async (name) => {
-      if (name === "describe_table")
-        return mcpOk([{ column: "province", type: "text" }]); // 缺 capacity 列
+      if (name === "describe_table") return mcpOk([{ column: "province", type: "text" }]); // 缺 capacity 列
       return SPEC_ROWS;
     });
     const verdict = await refreshDashboard(seedRecord(SPEC_DSL), gateway);
@@ -113,17 +111,20 @@ describe("SpecChart 刷新集成", () => {
   it("幻觉字段 + 混合查询：仅 spec 节点 stale，查询照常回填", async () => {
     // 混合看板：一个 AnalyticsChart（走 queries 重放）+ 一个幻觉字段 SpecChart
     const record: DashboardRecord = {
-      ...seedRecord([
-        "root = Root([chart, spec])",
-        'chart = AnalyticsChart("bar", "渠道", "", "channel", [{"channel":"A","deals":1}], [{"key":"deals"}])',
-        'spec = SpecChart("各省容量", {"dims":[{"field":"province"}],"meas":[{"field":"ghost","agg":"sum"}],"chartType":"bar","sourceId":"pg1"}, "power_stats", [{"province":"广东","ghost":1}])',
-      ].join("\n")),
-      queries: [{ id: "q_00af5f39", sourceId: "pg1", kind: "sql", payload: "SELECT channel, deals FROM deals" }],
+      ...seedRecord(
+        [
+          "root = Root([chart, spec])",
+          'chart = AnalyticsChart("bar", "渠道", "", "channel", [{"channel":"A","deals":1}], [{"key":"deals"}])',
+          'spec = SpecChart("各省容量", {"dims":[{"field":"province"}],"meas":[{"field":"ghost","agg":"sum"}],"chartType":"bar","sourceId":"pg1"}, "power_stats", [{"province":"广东","ghost":1}])',
+        ].join("\n"),
+      ),
+      queries: [
+        { id: "q_00af5f39", sourceId: "pg1", kind: "sql", payload: "SELECT channel, deals FROM deals" },
+      ],
       bindings: { chart: "q_00af5f39" },
     };
     const gateway = makeGateway(async (name, args) => {
-      if (name === "describe_table")
-        return mcpOk([{ column: "province", type: "text" }]);
+      if (name === "describe_table") return mcpOk([{ column: "province", type: "text" }]);
       if (name === "execute_sql") {
         // 渠道查询重放（bindings 通道）返回对应行
         if (String(args.sql).startsWith("SELECT channel")) {
@@ -148,7 +149,10 @@ describe("SpecChart 刷新集成", () => {
   });
 
   it("缺表名（table prop 缺省）→ spec-only 唯一声明失败 → 整体 replay-failed", async () => {
-    const dsl = SPEC_DSL.replace(', "power_stats", [{"province":"广东","capacity":1}]', ", [{\"province\":\"广东\",\"capacity\":1}]");
+    const dsl = SPEC_DSL.replace(
+      ', "power_stats", [{"province":"广东","capacity":1}]',
+      ', [{"province":"广东","capacity":1}]',
+    );
     const gateway = makeGateway(async () => SPEC_ROWS);
     const verdict = await refreshDashboard(seedRecord(dsl), gateway);
     expect(verdict).toMatchObject({ ok: false, reason: "replay-failed" });
@@ -156,9 +160,7 @@ describe("SpecChart 刷新集成", () => {
 
   it("spec.sourceId 缺省 + defaultSourceId → 正常物化", async () => {
     const dsl = SPEC_DSL.replace('"sourceId":"pg1", ', "");
-    const gateway = makeGateway(async (name) =>
-      name === "describe_table" ? SPEC_COLUMNS : SPEC_ROWS
-    );
+    const gateway = makeGateway(async (name) => (name === "describe_table" ? SPEC_COLUMNS : SPEC_ROWS));
     const verdict = await refreshDashboard(seedRecord(dsl), gateway, "pg1");
     expect(verdict.ok).toBe(true);
     if (verdict.ok) expect(verdict.stale).toEqual([]);
@@ -166,9 +168,7 @@ describe("SpecChart 刷新集成", () => {
 
   it("改 chartType（donut→bar）不换绑定：刷新仍按同一 spec 物化", async () => {
     const dsl = SPEC_DSL.replace('"chartType":"donut"', '"chartType":"bar"');
-    const gateway = makeGateway(async (name) =>
-      name === "describe_table" ? SPEC_COLUMNS : SPEC_ROWS
-    );
+    const gateway = makeGateway(async (name) => (name === "describe_table" ? SPEC_COLUMNS : SPEC_ROWS));
     const verdict = await refreshDashboard(seedRecord(dsl), gateway);
     expect(verdict.ok).toBe(true);
     if (verdict.ok) {

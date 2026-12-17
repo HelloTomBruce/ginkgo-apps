@@ -18,13 +18,10 @@ interface ComponentCatalogModalProps {
 }
 
 /** 目录全量条目（拍平，供选中查找） */
-const FLAT_ENTRIES: readonly ComponentCatalogEntry[] = componentCatalog.flatMap(
-  (g) => g.components
-);
+const FLAT_ENTRIES: readonly ComponentCatalogEntry[] = componentCatalog.flatMap((g) => g.components);
 
 /** 默认选中第一个带演示的组件（开窗即有实况预览） */
-const DEFAULT_SELECTED =
-  FLAT_ENTRIES.find((e) => componentDemos[e.name])?.name ?? FLAT_ENTRIES[0].name;
+const DEFAULT_SELECTED = FLAT_ENTRIES.find((e) => componentDemos[e.name])?.name ?? FLAT_ENTRIES[0].name;
 
 /**
  * 可视化组件查看入口（主从布局）：左侧分类组件列表，右侧详情区
@@ -134,9 +131,7 @@ export function ComponentCatalogModal({ open, onClose }: ComponentCatalogModalPr
                 </span>
               </div>
               {selected.description && (
-                <p className="text-11 text-muted-foreground leading-relaxed">
-                  {selected.description}
-                </p>
+                <p className="text-11 text-muted-foreground leading-relaxed">{selected.description}</p>
               )}
               {selected.variants && selected.variants.length > 0 && (
                 <div className="flex items-center gap-1 flex-wrap">
@@ -144,10 +139,7 @@ export function ComponentCatalogModal({ open, onClose }: ComponentCatalogModalPr
                     {selected.variants.length} 种图表类型
                   </span>
                   {selected.variants.map((v) => (
-                    <span
-                      key={v}
-                      className="px-1.5 py-0.5 rounded bg-muted text-2xs text-foreground-faint"
-                    >
+                    <span key={v} className="px-1.5 py-0.5 rounded bg-muted text-2xs text-foreground-faint">
                       {v}
                     </span>
                   ))}
@@ -177,11 +169,8 @@ export function ComponentCatalogModal({ open, onClose }: ComponentCatalogModalPr
         {/* 底部：扩展提示 */}
         <div className="px-5 py-3 border-t border-border-subtle bg-surface-sunken/50 shrink-0">
           <p className="text-11 text-foreground-faint leading-relaxed">
-            预览为组件实况渲染（真实主题配色，亮暗自适应）。目录与渲染库同源维护：
-            新增组件注册进{" "}
-            <code className="px-1 py-0.5 rounded bg-muted text-muted-foreground">
-              @ginkgolab/components
-            </code>{" "}
+            预览为组件实况渲染（真实主题配色，亮暗自适应）。目录与渲染库同源维护： 新增组件注册进{" "}
+            <code className="px-1 py-0.5 rounded bg-muted text-muted-foreground">@ginkgolab/components</code>{" "}
             后自动出现在此处。
           </p>
         </div>

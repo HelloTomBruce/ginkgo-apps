@@ -2,10 +2,7 @@ import type { AppHttpHandler } from "@ginkgolab/app-sdk";
 import type { DatasourceManager } from "@ginkgolab/datasources";
 import { toSummary } from "./dashboardStore";
 import { dashboardStore } from "./dashboardStore";
-import {
-  handleCreateFromTemplate,
-  handlePreviewQuery,
-} from "./dashboardRoutes";
+import { handleCreateFromTemplate, handlePreviewQuery } from "./dashboardRoutes";
 import { buildMethodologyOverview } from "./methodologyLoader";
 
 /**
@@ -22,9 +19,10 @@ import { buildMethodologyOverview } from "./methodologyLoader";
 export interface AnalyticsHttpRouteDeps {
   datasources: DatasourceManager;
   /** 活产物刷新（工厂 refreshArtifactImpl，本面与 server.refreshArtifact 同源） */
-  refreshArtifact: (input: { artifactId: string }) => Promise<
-    | { ok: true; payload: string; stale?: string[] }
-    | { ok: false; reason: string; error?: string }
+  refreshArtifact: (input: {
+    artifactId: string;
+  }) => Promise<
+    { ok: true; payload: string; stale?: string[] } | { ok: false; reason: string; error?: string }
   >;
 }
 
@@ -38,9 +36,7 @@ async function guard(fn: () => Promise<Response> | Response): Promise<Response> 
   }
 }
 
-export function buildAnalyticsHttpHandlers(
-  deps: AnalyticsHttpRouteDeps
-): AppHttpHandler[] {
+export function buildAnalyticsHttpHandlers(deps: AnalyticsHttpRouteDeps): AppHttpHandler[] {
   const { datasources, refreshArtifact } = deps;
 
   /** POST dashboards/:id/refresh — 活产物数据刷新（原宿主路由逐字迁移） */
@@ -178,16 +174,12 @@ export function buildAnalyticsHttpHandlers(
     {
       method: "POST",
       pattern: "dashboards/from-template",
-      handler: (req) =>
-        guard(() =>
-          handleCreateFromTemplate(req.raw, { datasources, dashboardStore })
-        ),
+      handler: (req) => guard(() => handleCreateFromTemplate(req.raw, { datasources, dashboardStore })),
     },
     {
       method: "GET",
       pattern: "methodology",
-      handler: () =>
-        guard(async () => Response.json(buildMethodologyOverview())),
+      handler: () => guard(async () => Response.json(buildMethodologyOverview())),
     },
   ];
 }

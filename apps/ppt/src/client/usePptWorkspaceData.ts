@@ -9,10 +9,7 @@
  */
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 
-export type WorkspaceRequestFn = (
-  path: string,
-  init?: RequestInit
-) => Promise<Response>;
+export type WorkspaceRequestFn = (path: string, init?: RequestInit) => Promise<Response>;
 
 export interface DeckArtifactFile {
   path: string;
@@ -33,7 +30,7 @@ async function callAppAction(
   fetcher: WorkspaceRequestFn,
   appId: string,
   action: string,
-  sessionId: string
+  sessionId: string,
 ): Promise<Record<string, unknown> | null> {
   const res = await fetcher(`/api/apps/${encodeURIComponent(appId)}/action`, {
     method: "POST",
@@ -66,11 +63,11 @@ export function usePptWorkspaceData(
   sessionId: string,
   isStreaming: boolean | undefined,
   /** 宿主注入的带鉴权请求函数（缺省回落 globalThis.fetch） */
-  request?: WorkspaceRequestFn
+  request?: WorkspaceRequestFn,
 ): PptWorkspaceData {
   const fetcher: WorkspaceRequestFn = useMemo(
     () => request ?? ((input, init) => fetch(input, init)),
-    [request]
+    [request],
   );
 
   const [decks, setDecks] = useState<DeckStatusItem[]>([]);
@@ -106,7 +103,7 @@ export function usePptWorkspaceData(
       const next = data.decks as DeckStatusItem[];
       setDecks(next);
       setSelectedDeckId((prev) =>
-        prev && next.some((d) => d.deckId === prev) ? prev : (next[0]?.deckId ?? null)
+        prev && next.some((d) => d.deckId === prev) ? prev : (next[0]?.deckId ?? null),
       );
     } catch (err) {
       if (sessionKeyRef.current !== keyAtStart) return;
@@ -154,13 +151,10 @@ export function usePptWorkspaceData(
 
   const selectedDeck = useMemo(
     () => decks.find((d) => d.deckId === selectedDeckId) ?? null,
-    [decks, selectedDeckId]
+    [decks, selectedDeckId],
   );
-  const selectedHtmlPath =
-    selectedDeck?.html?.path ?? selectedDeck?.preview?.path ?? null;
-  const isLayoutsPreview = Boolean(
-    selectedDeck && !selectedDeck.html && selectedDeck.preview
-  );
+  const selectedHtmlPath = selectedDeck?.html?.path ?? selectedDeck?.preview?.path ?? null;
+  const isLayoutsPreview = Boolean(selectedDeck && !selectedDeck.html && selectedDeck.preview);
 
   // 读取选中 deck 的已编译 HTML 或版式预览 HTML（路径安全由宿主只读端点收敛）
   useEffect(() => {
@@ -176,15 +170,10 @@ export function usePptWorkspaceData(
       try {
         setHtmlLoading(true);
         const res = await fetcher(
-          `/api/workspace?appId=${encodeURIComponent(appId)}&sessionId=${encodeURIComponent(sessionId)}&filePath=${encodeURIComponent(selectedHtmlPath)}`
+          `/api/workspace?appId=${encodeURIComponent(appId)}&sessionId=${encodeURIComponent(sessionId)}&filePath=${encodeURIComponent(selectedHtmlPath)}`,
         );
         const data = res.ok ? await res.json() : null;
-        if (
-          !cancelled &&
-          sessionKeyRef.current === keyAtStart &&
-          data &&
-          typeof data.content === "string"
-        ) {
+        if (!cancelled && sessionKeyRef.current === keyAtStart && data && typeof data.content === "string") {
           setHtmlContent(data.content);
         } else if (!cancelled && sessionKeyRef.current === keyAtStart && !res.ok) {
           setHtmlContent("");
@@ -212,7 +201,7 @@ export function usePptWorkspaceData(
     setDownloadError(null);
     try {
       const res = await fetcher(
-        `/api/workspace?appId=${encodeURIComponent(appId)}&sessionId=${encodeURIComponent(sessionId)}&filePath=${encodeURIComponent(pptxPath)}&raw=true`
+        `/api/workspace?appId=${encodeURIComponent(appId)}&sessionId=${encodeURIComponent(sessionId)}&filePath=${encodeURIComponent(pptxPath)}&raw=true`,
       );
       if (!res.ok) {
         throw new Error(`下载失败（HTTP ${res.status}）`);

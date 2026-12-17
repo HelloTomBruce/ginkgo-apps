@@ -71,7 +71,7 @@ export function buildLayoutContractSection(): string {
     return `| \`${id}\` | ${doc.purpose} | ${doc.fields} |`;
   });
   return [
-    `### 2.1 布局（${SLIDE_LAYOUTS.length} 种，其中 \`template\` 由版式库驱动）`,
+    `### 布局（${SLIDE_LAYOUTS.length} 种，其中 \`template\` 由版式库驱动）`,
     "",
     "| 布局 | 用途 | 关键字段 |",
     "| --- | --- | --- |",

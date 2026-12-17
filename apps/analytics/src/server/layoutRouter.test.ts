@@ -1,12 +1,7 @@
 // @vitest-environment node
 import { describe, it, expect } from "vitest";
 import { selectLayoutExamples } from "./layoutRouter";
-import {
-  promptExample,
-  reportLayoutExample,
-  focusLayoutExample,
-  comparisonLayoutExample,
-} from "./prompt";
+import { promptExample, reportLayoutExample, focusLayoutExample, comparisonLayoutExample } from "./prompt";
 
 describe("selectLayoutExamples 布局范例动态选择", () => {
   it("复盘/报告类问法 → ReportLayout 范例", () => {
@@ -40,10 +35,7 @@ describe("selectLayoutExamples 布局范例动态选择", () => {
   });
 
   it("零命中回落 ReportLayout 兜底（覆盖「生成看板」类通用问法）", () => {
-    expect(selectLayoutExamples("生成一个销售数据看板")).toEqual([
-      promptExample,
-      reportLayoutExample,
-    ]);
+    expect(selectLayoutExamples("生成一个销售数据看板")).toEqual([promptExample, reportLayoutExample]);
   });
 
   it("空输入/undefined 等同零命中", () => {
@@ -59,12 +51,7 @@ describe("selectLayoutExamples 布局范例动态选择", () => {
   });
 
   it("返回值恒为导出常量子集（受 promptExamples.test.ts schema 校验守护的合法 DSL）", () => {
-    const valid = new Set([
-      promptExample,
-      reportLayoutExample,
-      focusLayoutExample,
-      comparisonLayoutExample,
-    ]);
+    const valid = new Set([promptExample, reportLayoutExample, focusLayoutExample, comparisonLayoutExample]);
     for (const q of ["复盘", "为什么", "对比", "", undefined, "随便看看"]) {
       for (const example of selectLayoutExamples(q)) {
         expect(valid.has(example)).toBe(true);

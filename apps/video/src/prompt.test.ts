@@ -37,7 +37,7 @@ describe("buildVideoSystemPrompt（七段构造，两态差异化）", () => {
     for (const p of [planPrompt, buildPrompt]) {
       expect(p).toContain("尚未挂载进 DOM");
       expect(p).toContain("cloneNode(true)");
-      expect(p).toContain("template\").remove()");
+      expect(p).toContain('template").remove()');
       expect(p).toContain("实例化完成之前禁止执行任何 gsap");
     }
   });

@@ -8,14 +8,7 @@
  * 已编译 HTML 经宿主通用 /api/workspace 只读端点读取后以 iframe srcdoc 放映。
  */
 import React from "react";
-import {
-  ExternalLink,
-  Maximize2,
-  Minimize2,
-  MonitorPlay,
-  RefreshCw,
-  X,
-} from "lucide-react";
+import { ExternalLink, Maximize2, Minimize2, MonitorPlay, RefreshCw, X } from "lucide-react";
 import type { AppWorkspaceProps } from "@ginkgolab/app-sdk";
 import { DeckArtifactsPanel } from "./DeckArtifactsPanel";
 import { usePptWorkspaceData } from "./usePptWorkspaceData";
@@ -81,11 +74,7 @@ export function PptWorkspace({
               className="p-1.5 text-foreground-subtle hover:text-foreground hover:bg-muted rounded-md transition-colors"
               title={isExpanded ? "还原工作台" : "全屏最大化"}
             >
-              {isExpanded ? (
-                <Minimize2 className="w-3.5 h-3.5" />
-              ) : (
-                <Maximize2 className="w-3.5 h-3.5" />
-              )}
+              {isExpanded ? <Minimize2 className="w-3.5 h-3.5" /> : <Maximize2 className="w-3.5 h-3.5" />}
             </button>
           )}
           <button

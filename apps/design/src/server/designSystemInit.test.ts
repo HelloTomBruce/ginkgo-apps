@@ -23,18 +23,14 @@ describe("initializeDesignSystem", () => {
     expect(result.success).toBe(true);
     expect(result.alreadyInitialized).toBeUndefined();
 
-    const index = JSON.parse(
-      await fs.readFile(path.join(tempDir, "project", "design-system.json"), "utf-8")
-    );
+    const index = JSON.parse(await fs.readFile(path.join(tempDir, "project", "design-system.json"), "utf-8"));
     expect(index.v).toBe(3);
     expect(index.layout).toBe("files");
     expect(index.createdOnFiles).toEqual({ v: 1, at: expect.any(String) });
     expect(index.title).toBe("Acme DS");
     expect(index.namespace).toBe("Acme");
 
-    const tokens = JSON.parse(
-      await fs.readFile(path.join(tempDir, "project", "tokens.json"), "utf-8")
-    );
+    const tokens = JSON.parse(await fs.readFile(path.join(tempDir, "project", "tokens.json"), "utf-8"));
     expect(Array.isArray(tokens.color.tokens)).toBe(true);
     expect(tokens.color.themes[0].id).toBe("light");
     expect(Array.isArray(tokens.spacing.tokens)).toBe(true);
@@ -42,10 +38,7 @@ describe("initializeDesignSystem", () => {
     // 不把 tokens 嵌进索引（页面读不到）
     expect(index.tokens).toBeUndefined();
 
-    const readme = await fs.readFile(
-      path.join(tempDir, "project", "README.md"),
-      "utf-8"
-    );
+    const readme = await fs.readFile(path.join(tempDir, "project", "README.md"), "utf-8");
     expect(readme).toContain("# Acme DS");
   });
 

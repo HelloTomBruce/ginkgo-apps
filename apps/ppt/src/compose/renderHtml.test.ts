@@ -19,9 +19,38 @@ import { STYLE_PROFILES } from "../server/deckStyles";
 const ts = STYLE_PROFILES.classic.typeScale;
 
 const ALL_ELEMENTS: ComposeElement[] = [
-  { type: "text", x: 64, y: 40, w: 600, h: 30, text: "01 · 定位 / WHY", scale: "tiny", color: "subtle", letterSpacing: 2 },
-  { type: "text", x: 832, y: 40, w: 384, h: 30, text: "3 / 17", scale: "tiny", color: "subtle", align: "right" },
-  { type: "text", x: 64, y: 150, w: 1152, text: "主张句写在这里", scale: "display", color: "fg", weight: "bold" },
+  {
+    type: "text",
+    x: 64,
+    y: 40,
+    w: 600,
+    h: 30,
+    text: "01 · 定位 / WHY",
+    scale: "tiny",
+    color: "subtle",
+    letterSpacing: 2,
+  },
+  {
+    type: "text",
+    x: 832,
+    y: 40,
+    w: 384,
+    h: 30,
+    text: "3 / 17",
+    scale: "tiny",
+    color: "subtle",
+    align: "right",
+  },
+  {
+    type: "text",
+    x: 64,
+    y: 150,
+    w: 1152,
+    text: "主张句写在这里",
+    scale: "display",
+    color: "fg",
+    weight: "bold",
+  },
   { type: "divider", x: 64, y: 452, w: 1152, color: "border", thickness: 2 },
   { type: "chip", x: 64, y: 486, w: 216, text: "拖拽搭建", color: "brand" },
   { type: "image", src: "assets/shot.png", x: 704, y: 300, w: 512, h: 340, fit: "cover" },
@@ -52,7 +81,7 @@ describe("compose 渲染内核（同构：server 产物与 client 预览共用�
   it("色键 → CSS 变量名映射：brandSoft → --deck-brand-soft（kebab，非悬空驼峰引用）", () => {
     const html = renderComposeElement(
       { type: "chip", x: 64, y: 486, w: 216, text: "软色", color: "brandSoft" },
-      ts
+      ts,
     );
     expect(html).toContain("var(--deck-brand-soft)");
     expect(html).not.toContain("var(--deck-brandSoft)");
@@ -62,22 +91,19 @@ describe("compose 渲染内核（同构：server 产物与 client 预览共用�
     // text 缺 text 字段（流式中间态/草稿手写可能出现）：渲染空文本框
     const noText = renderComposeElement(
       { type: "text", x: 64, y: 100, w: 600, h: 40, scale: "body", color: "fg" } as never,
-      ts
+      ts,
     );
     expect(noText).toContain('class="c-text"');
     expect(noText).not.toContain("undefined");
     // scale 非法：回落 body 字号
     const badScale = renderComposeElement(
       { type: "text", x: 64, y: 100, w: 600, h: 40, text: "x", scale: "giant" as never, color: "fg" },
-      ts
+      ts,
     );
     expect(badScale).toContain(`font-size:${ts.body}px`);
     // 无 h 且 text 缺失（原实现此处抛 reading 'length'）
     expect(() =>
-      renderComposeElement(
-        { type: "text", x: 64, y: 100, w: 600, scale: "body", color: "fg" } as never,
-        ts
-      )
+      renderComposeElement({ type: "text", x: 64, y: 100, w: 600, scale: "body", color: "fg" } as never, ts),
     ).not.toThrow();
     // chip / image 同容错（原实现 chip 缺 text 抛 reading 'replace'）
     expect(() =>
@@ -86,15 +112,26 @@ describe("compose 渲染内核（同构：server 产物与 client 预览共用�
           { type: "chip", x: 64, y: 486, w: 216 } as never,
           { type: "image", x: 64, y: 64, w: 200, h: 200 } as never,
         ],
-        ts
-      )
+        ts,
+      ),
     ).not.toThrow();
   });
 
   it("card 玻璃卡片：圆角/填充色键/透明度/描边；opacity 与 radius 数值收敛防注入", () => {
     const card = renderComposeElement(
-      { type: "card", x: 40, y: 40, w: 584, h: 300, radius: 24, fill: "card", opacity: 0.6, border: true, borderColor: "border" },
-      ts
+      {
+        type: "card",
+        x: 40,
+        y: 40,
+        w: 584,
+        h: 300,
+        radius: 24,
+        fill: "card",
+        opacity: 0.6,
+        border: true,
+        borderColor: "border",
+      },
+      ts,
     );
     expect(card).toContain('class="c-card"');
     expect(card).toContain("left:40px;top:40px;width:584px;height:300px");
@@ -109,8 +146,16 @@ describe("compose 渲染内核（同构：server 产物与 client 预览共用�
     expect(def).not.toContain("border:1px");
     // 注入载荷被数值收敛（opacity/radius 恶意字符串回落安全值）
     const hostile = renderComposeElement(
-      { type: "card", x: 0, y: 0, w: 100, h: 80, opacity: '1;}body{background:url(x)' as never, radius: '0;}</div><script>' as never } as never,
-      ts
+      {
+        type: "card",
+        x: 0,
+        y: 0,
+        w: 100,
+        h: 80,
+        opacity: "1;}body{background:url(x)" as never,
+        radius: "0;}</div><script>" as never,
+      } as never,
+      ts,
     );
     expect(hostile).not.toContain("url(x)");
     expect(hostile).not.toContain("<script>");
@@ -121,11 +166,17 @@ describe("compose 渲染内核（同构：server 产物与 client 预览共用�
     // 坐标携带引号载荷（slides Schema 面为 z.any() 宽进）→ Number() 收敛后无法闭合 style 属性
     const injected = renderComposeElement(
       {
-        type: "text", x: '64" onmouseover="alert(1)', y: 100, w: 600, h: 40,
-        text: "hi", scale: "body", color: "fg",
-        letterSpacing: '2px;background:url(javascript:alert(1))',
+        type: "text",
+        x: '64" onmouseover="alert(1)',
+        y: 100,
+        w: 600,
+        h: 40,
+        text: "hi",
+        scale: "body",
+        color: "fg",
+        letterSpacing: "2px;background:url(javascript:alert(1))",
       } as never,
-      ts
+      ts,
     );
     expect(injected).not.toContain("onmouseover");
     expect(injected).not.toContain("javascript:");
@@ -134,7 +185,7 @@ describe("compose 渲染内核（同构：server 产物与 client 预览共用�
     // 色键载荷：白名单外键回落 fallback，var() 引用不可注入
     const badColor = renderComposeElement(
       { type: "divider", x: 64, y: 100, w: 1152, color: "x);}body{background:url(evil" } as never,
-      ts
+      ts,
     );
     expect(badColor).toContain("var(--deck-border)"); // fallback 生效
     expect(badColor).not.toContain("body{");
@@ -142,7 +193,7 @@ describe("compose 渲染内核（同构：server 产物与 client 预览共用�
     const badFit = renderComposeElement(
       { type: "image", src: "a.png", x: 0, y: 0, w: 10, h: 10, fit: "contain;background:url(x)" } as never,
       ts,
-      () => "deckimg-0"
+      () => "deckimg-0",
     );
     expect(badFit).toContain("background-size:cover");
     expect(badFit).not.toContain("url(x)");
@@ -150,13 +201,24 @@ describe("compose 渲染内核（同构：server 产物与 client 预览共用�
     const goodFit = renderComposeElement(
       { type: "image", src: "a.png", x: 0, y: 0, w: 10, h: 10, fit: "contain" } as never,
       ts,
-      () => "deckimg-0"
+      () => "deckimg-0",
     );
     expect(goodFit).toContain("background-size:contain");
     // 合法输入行为不变：align left 仍显式输出、letterSpacing 数字仍输出
     const valid = renderComposeElement(
-      { type: "text", x: 64, y: 40, w: 600, h: 30, text: "t", scale: "tiny", color: "subtle", letterSpacing: 2, align: "left" },
-      ts
+      {
+        type: "text",
+        x: 64,
+        y: 40,
+        w: 600,
+        h: 30,
+        text: "t",
+        scale: "tiny",
+        color: "subtle",
+        letterSpacing: 2,
+        align: "left",
+      },
+      ts,
     );
     expect(valid).toContain("letter-spacing:2px");
     expect(valid).toContain("text-align:left");
@@ -165,17 +227,15 @@ describe("compose 渲染内核（同构：server 产物与 client 预览共用�
   it("文本高度估算：无 h 时按字数×字阶推算行数（预览与产物同一份估算）", () => {
     const noH = renderComposeElement(
       { type: "text", x: 64, y: 100, w: 1152, text: "无显式高度的文本", scale: "display", color: "fg" },
-      ts
+      ts,
     );
     // display=44px、w=1152 → 单行容 26 字，9 字一行 → h = 44*1.4
     expect(noH).toContain(`height:${44 * 1.4}px`);
   });
 
   it("image：resolveImage 命中 → 挂资产 class；缺失 → 虚线占位框（且带绝对定位）", () => {
-    const withAsset = renderComposeElement(
-      ALL_ELEMENTS[5],
-      ts,
-      (src) => (src === "assets/shot.png" ? "deckimg-0" : "")
+    const withAsset = renderComposeElement(ALL_ELEMENTS[5], ts, (src) =>
+      src === "assets/shot.png" ? "deckimg-0" : "",
     );
     expect(withAsset).toContain("deckimg-0");
     expect(withAsset).toContain("c-image"); // 绝对定位契约（旧实现缺失 position 掉回文档流）
@@ -203,10 +263,7 @@ describe("compose 渲染内核（同构：server 产物与 client 预览共用�
   it("同构护栏：内核零 Node / React 依赖（可被客户端 bundle 直接消费）", async () => {
     const fs = await import("node:fs/promises");
     const path = await import("node:path");
-    const src = await fs.readFile(
-      path.resolve(__dirname, "renderHtml.ts"),
-      "utf-8"
-    );
+    const src = await fs.readFile(path.resolve(__dirname, "renderHtml.ts"), "utf-8");
     expect(src).not.toMatch(/from\s+["']node:/);
     expect(src).not.toMatch(/from\s+["']react["']/);
     expect(src).not.toMatch(/require\(/);

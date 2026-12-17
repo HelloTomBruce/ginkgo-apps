@@ -41,7 +41,7 @@ export async function checkDesignHealth(): Promise<AppHealthCheckResult> {
       missingCapabilities,
       remediationGuide: remediationSteps.join("；"),
       message: `体验设计工坊缺少外部 CLI 依赖（${missingCapabilities.join(
-        ", "
+        ", ",
       )}），设计稿生成与设计系统相关功能将不可用`,
     };
   }

@@ -12,11 +12,7 @@
  * `serverRoot` 直接复用组件的导出，不在此重复定义（Root 的 props 属通用能力，
  * 各应用不应各抄一份）。
  */
-import {
-  createServerLibrary,
-  serverRoot,
-  serverSlideThumbnails,
-} from "@ginkgolab/components/server";
+import { createServerLibrary, serverRoot, serverSlideThumbnails } from "@ginkgolab/components/server";
 
 export const pptServerLibrary = createServerLibrary({
   components: [serverRoot, serverSlideThumbnails],

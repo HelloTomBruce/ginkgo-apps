@@ -25,7 +25,7 @@ describe("buildSpecQuery 基础生成", () => {
   it("postgres：最小 spec → SELECT/GROUP BY/LIMIT", () => {
     const q = buildSpecQuery(spec({}), { table: "power_stats", dbType: "postgres" });
     expect(q.sql).toBe(
-      "SELECT province AS province, SUM(capacity) AS capacity\nFROM power_stats\nGROUP BY province\nLIMIT 200"
+      "SELECT province AS province, SUM(capacity) AS capacity\nFROM power_stats\nGROUP BY province\nLIMIT 200",
     );
     expect(q.params).toEqual([]);
   });
@@ -39,7 +39,7 @@ describe("buildSpecQuery 基础生成", () => {
           { field: "capacity", agg: "max" },
         ],
       }),
-      { table: "t", dbType: "postgres" }
+      { table: "t", dbType: "postgres" },
     );
     expect(q.sql).toContain("region AS region");
     expect(q.sql).toContain("date_trunc('month', created_at) AS created_at_month");
@@ -67,7 +67,7 @@ describe("buildSpecQuery 过滤参数化", () => {
           { field: "title", op: "contains", value: "告_警%" },
         ],
       }),
-      { table: "t", dbType: "postgres" }
+      { table: "t", dbType: "postgres" },
     );
     expect(q.sql).toContain("status = ?");
     expect(q.sql).toContain("level <> ?");
@@ -76,24 +76,14 @@ describe("buildSpecQuery 过滤参数化", () => {
     expect(q.sql).toContain("channel IN (?, ?)");
     expect(q.sql).toContain("amount BETWEEN ? AND ?");
     expect(q.sql).toContain("title LIKE ? ESCAPE '\\'");
-    expect(q.params).toEqual([
-      "open",
-      3,
-      10,
-      99.5,
-      "a",
-      "b",
-      1,
-      100,
-      "%告\\_警\\%%",
-    ]);
+    expect(q.params).toEqual(["open", 3, 10, 99.5, "a", "b", 1, 100, "%告\\_警\\%%"]);
   });
 
   it("clickhouse：命名占位 {pN} 且无 ESCAPE 子句", () => {
-    const q = buildSpecQuery(
-      spec({ filters: [{ field: "a", op: "eq", value: "x" }] }),
-      { table: "t", dbType: "clickhouse" }
-    );
+    const q = buildSpecQuery(spec({ filters: [{ field: "a", op: "eq", value: "x" }] }), {
+      table: "t",
+      dbType: "clickhouse",
+    });
     expect(q.sql).toContain("a = {p0}");
     expect(q.params).toEqual(["x"]);
     expect(q.sql).not.toContain("ESCAPE");
@@ -107,7 +97,7 @@ describe("buildSpecQuery 过滤参数化", () => {
           { field: "note", op: "contains", value: "' OR 1=1 --" },
         ],
       }),
-      { table: "t", dbType: "postgres" }
+      { table: "t", dbType: "postgres" },
     );
     expect(q.sql).not.toContain("DROP");
     expect(q.sql).not.toContain("OR 1=1");
@@ -118,17 +108,17 @@ describe("buildSpecQuery 过滤参数化", () => {
 
 describe("buildSpecQuery 排序与上限", () => {
   it("合法排序键（输出别名）生成 ORDER BY DESC", () => {
-    const q = buildSpecQuery(
-      spec({ sort: { key: "capacity", desc: true } }),
-      { table: "t", dbType: "postgres" }
-    );
+    const q = buildSpecQuery(spec({ sort: { key: "capacity", desc: true } }), {
+      table: "t",
+      dbType: "postgres",
+    });
     expect(q.sql).toContain("ORDER BY capacity DESC");
   });
 
   it("排序键非输出别名（源字段不存在于输出）报错", () => {
-    expect(() =>
-      buildSpecQuery(spec({ sort: { key: "id" } }), { table: "t", dbType: "postgres" })
-    ).toThrow(/排序键/);
+    expect(() => buildSpecQuery(spec({ sort: { key: "id" } }), { table: "t", dbType: "postgres" })).toThrow(
+      /排序键/,
+    );
   });
 
   it("limit 与 SPEC_ROW_CAP 取 min", () => {
@@ -152,10 +142,10 @@ describe("buildSpecQuery 排序与上限", () => {
   it("时间粒度按方言编译（sqlite strftime / mysql DATE_FORMAT）", () => {
     const s = spec({ dims: [{ field: "day", granularity: "month" }] });
     expect(buildSpecQuery(s, { table: "t", dbType: "sqlite" }).sql).toContain(
-      "strftime('%Y-%m-01', day) AS day_month"
+      "strftime('%Y-%m-01', day) AS day_month",
     );
     expect(buildSpecQuery(s, { table: "t", dbType: "mysql" }).sql).toContain(
-      "DATE_FORMAT(day, '%Y-%m-01') AS day_month"
+      "DATE_FORMAT(day, '%Y-%m-01') AS day_month",
     );
     expect(granularityExpr("day", "quarter", "sqlite")).not.toBeNull();
   });
@@ -163,7 +153,7 @@ describe("buildSpecQuery 排序与上限", () => {
   it("返回 outputAliases 供回填投影", () => {
     const q: BuiltQuery = buildSpecQuery(
       spec({ dims: [{ field: "province" }], meas: [{ field: "capacity", agg: "sum" }] }),
-      { table: "t", dbType: "postgres" }
+      { table: "t", dbType: "postgres" },
     );
     expect(q.outputAliases.get("province")).toBe("province");
     expect(q.outputAliases.get("capacity")).toBe("capacity");
@@ -178,10 +168,7 @@ describe("validateSpecFields", () => {
   ];
 
   it("全部字段存在 → ok", () => {
-    const check = validateSpecFields(
-      spec({ filters: [{ field: "status", op: "eq", value: "x" }] }),
-      columns
-    );
+    const check = validateSpecFields(spec({ filters: [{ field: "status", op: "eq", value: "x" }] }), columns);
     expect(check).toEqual({ ok: true });
   });
 
@@ -191,7 +178,7 @@ describe("validateSpecFields", () => {
         meas: [{ field: "capac1ty", agg: "sum" }],
         sort: { key: "ghost" },
       }),
-      columns
+      columns,
     );
     expect(check).toEqual({ ok: false, missing: ["capac1ty", "ghost"] });
   });
@@ -199,11 +186,7 @@ describe("validateSpecFields", () => {
 
 // ===== MCP 退化通道（M3-1）=====
 
-import {
-  rowMatchesSpecFilter,
-  rowPassesSpecFilters,
-  specToTransformSpec,
-} from "./specMaterialize";
+import { rowMatchesSpecFilter, rowPassesSpecFilters, specToTransformSpec } from "./specMaterialize";
 import { isValidTransformSpec, applyTransform } from "@ginkgolab/app-analytics/isomorphic";
 
 describe("rowMatchesSpecFilter 行级谓词", () => {
@@ -217,7 +200,9 @@ describe("rowMatchesSpecFilter 行级谓词", () => {
   });
 
   it("in 数组成员匹配", () => {
-    expect(rowMatchesSpecFilter(row, { field: "channel", op: "in", value: ["Google Ads", "TikTok Ads"] })).toBe(true);
+    expect(
+      rowMatchesSpecFilter(row, { field: "channel", op: "in", value: ["Google Ads", "TikTok Ads"] }),
+    ).toBe(true);
     expect(rowMatchesSpecFilter(row, { field: "channel", op: "in", value: ["Google Ads"] })).toBe(false);
   });
 
@@ -252,7 +237,7 @@ describe("specToTransformSpec 投影", () => {
       spec({
         sort: { key: "capacity", desc: true },
         limit: 50,
-      })
+      }),
     );
     expect(isValidTransformSpec(ts)).toBe(true);
     expect(ts.groupBy).toEqual(["province"]);
@@ -277,7 +262,9 @@ describe("specToTransformSpec 投影", () => {
       { province: "广东", capacity: 5 },
       { province: "江苏", capacity: 8 },
     ];
-    const filtered = raw.filter((r) => rowPassesSpecFilters(r, spec({ filters: [{ field: "province", op: "eq", value: "广东" }] }).filters));
+    const filtered = raw.filter((r) =>
+      rowPassesSpecFilters(r, spec({ filters: [{ field: "province", op: "eq", value: "广东" }] }).filters),
+    );
     const out = applyTransform(filtered, ts);
     // 注意：groupBy 含 capacity 聚合后省份行与聚合列并存（与 SQL 输出一致）
     expect(out.some((r) => r.province === "江苏")).toBe(false);

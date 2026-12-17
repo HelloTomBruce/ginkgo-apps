@@ -1,8 +1,5 @@
 import type { AppClientContract } from "@ginkgolab/app-sdk";
-import {
-  DiagramToolPreviewCard,
-  DiagramExportPreviewCard,
-} from "@ginkgolab/diagram/client";
+import { DiagramToolPreviewCard, DiagramExportPreviewCard } from "@ginkgolab/diagram/client";
 import { PptWorkspace } from "./client/PptWorkspace";
 import { pptManifest } from "./manifestMeta";
 import { pptClientData } from "./clientContract";

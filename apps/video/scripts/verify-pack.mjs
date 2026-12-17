@@ -22,7 +22,7 @@ const pkg = JSON.parse(readFileSync(path.join(pkgDir, "package.json"), "utf8"));
 const rootExport = pkg.publishConfig?.exports?.["."];
 if (!rootExport?.default) {
   throw new Error(
-    "publishConfig 根出口缺少 default 条件：安装器用 CJS require.resolve 解析，\"import\" 条件不命中会报 No \"exports\" main defined"
+    'publishConfig 根出口缺少 default 条件：安装器用 CJS require.resolve 解析，"import" 条件不命中会报 No "exports" main defined',
   );
 }
 if (!rootExport.default.endsWith("dist/install.js")) {
@@ -40,15 +40,18 @@ assert(app.manifest?.id === "video", `manifest.id 应为 video，实际 ${app.ma
 assert(typeof app.server?.getTools === "function", "getTools 未随定义自带");
 assert(typeof app.server?.dispatchAction === "function", "dispatchAction 未随定义自带");
 assert(typeof app.server?.healthCheck === "function", "healthCheck 未随定义自带");
-assert(typeof app.server?.checkEnvironment === "function", "checkEnvironment 未随定义自带（安装期环境校验契约）");
+assert(
+  typeof app.server?.checkEnvironment === "function",
+  "checkEnvironment 未随定义自带（安装期环境校验契约）",
+);
 assert(
   Array.isArray(app.server?.deliverable?.evidenceMarkers) &&
     app.server.deliverable.evidenceMarkers.length > 0,
-  "deliverable.evidenceMarkers 缺失"
+  "deliverable.evidenceMarkers 缺失",
 );
 assert(typeof app.client?.welcomeMessage === "string", "client.welcomeMessage 缺失");
 assert(!("WorkspaceComponent" in app.client), "安装形态客户端契约必须为纯数据（无 WorkspaceComponent）");
 
 console.log(
-  `[app-video] verify-pack OK：根出口可加载，工具装配随定义自带（getTools/dispatchAction/healthCheck/checkEnvironment/deliverable）`
+  `[app-video] verify-pack OK：根出口可加载，工具装配随定义自带（getTools/dispatchAction/healthCheck/checkEnvironment/deliverable）`,
 );

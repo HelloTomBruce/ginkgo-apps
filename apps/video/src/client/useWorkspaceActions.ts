@@ -30,7 +30,7 @@ const ACTION_TIMEOUT_MS: Record<string, number> = {
 export function useWorkspaceActions(
   appId: string | undefined,
   sessionId: AppWorkspaceProps["sessionId"],
-  request: ActionRequest
+  request: ActionRequest,
 ) {
   const sid = typeof sessionId === "string" ? sessionId : "default";
   const [projects, setProjects] = useState<ProjectEntryData[]>([]);
@@ -78,14 +78,14 @@ export function useWorkspaceActions(
             ? "请求超时（60s），请点刷新重试"
             : err instanceof Error
               ? err.message
-              : String(err)
+              : String(err),
         );
         return null;
       } finally {
         clearTimeout(timer);
       }
     },
-    [appId, request, sid, activeProject]
+    [appId, request, sid, activeProject],
   );
 
   const loadData = useCallback(async () => {
@@ -142,7 +142,7 @@ export function useWorkspaceActions(
       setSnapshots([]);
       setRenders([]);
     },
-    [activeProject]
+    [activeProject],
   );
 
   const loadPreview = useCallback(async () => {

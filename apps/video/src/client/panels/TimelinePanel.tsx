@@ -18,9 +18,7 @@ export function TimelinePanel({
   if (!parsed) {
     return (
       <pre className="whitespace-pre-wrap font-mono text-11 text-foreground m-0">
-        {loading
-          ? "正在读取时间线（hyperframes timeline，首次较慢）…"
-          : timeline || "（点开本 Tab 加载）"}
+        {loading ? "正在读取时间线（hyperframes timeline，首次较慢）…" : timeline || "（点开本 Tab 加载）"}
       </pre>
     );
   }
@@ -29,8 +27,8 @@ export function TimelinePanel({
   return (
     <div className="space-y-2">
       <div className="text-11">
-        总时长 <span className="text-foreground font-medium">{span}s</span> ·{" "}
-        {parsed.clips.length} 个 clip（悬停色块查看起止时间）
+        总时长 <span className="text-foreground font-medium">{span}s</span> · {parsed.clips.length} 个
+        clip（悬停色块查看起止时间）
       </div>
       {lanes.map((lane) => {
         const laneClips = parsed.clips.filter((c) => c.lane === lane);
@@ -63,10 +61,7 @@ export function TimelinePanel({
         );
       })}
       {/* clip 清单（色点对齐轨道配色） */}
-      <div
-        className="grid grid-cols-2 pt-1"
-        style={{ columnGap: "1rem", rowGap: "0.125rem" }}
-      >
+      <div className="grid grid-cols-2 pt-1" style={{ columnGap: "1rem", rowGap: "0.125rem" }}>
         {parsed.clips.map((c) => (
           <div key={c.idx} className="flex items-center gap-1.5 min-w-0">
             <span

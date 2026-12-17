@@ -14,15 +14,8 @@
  *   原始行 → filters 行级谓词 → dims/meas 聚合重算（applyTransform）；
  *   未声明 toolQuery 的 MCP 源明确报 mcp-unsupported
  */
-import {
-  specToGroupByAndMetrics,
-  type ChartSpec,
-  FIELD_RE,
-  SOURCE_ID_RE,
-} from "@ginkgolab/chart-spec";
-import {
-  type McpConnection,
-} from "@ginkgolab/datasources";
+import { specToGroupByAndMetrics, type ChartSpec, FIELD_RE, SOURCE_ID_RE } from "@ginkgolab/chart-spec";
+import { type McpConnection } from "@ginkgolab/datasources";
 import { parseMcpToolResult } from "@ginkgolab/datasources/parseToolResult";
 import { extractQueryRows } from "@ginkgolab/app-analytics/isomorphic";
 import {
@@ -66,7 +59,7 @@ function placeholder(dbType: DbType, index: number): string {
 export function granularityExpr(
   field: string,
   granularity: NonNullable<ChartSpec["dims"][number]["granularity"]>,
-  dbType: DbType
+  dbType: DbType,
 ): string | null {
   switch (dbType) {
     case "postgres":
@@ -124,10 +117,7 @@ export interface BuildQueryOptions {
  * SELECT 维度表达式+聚合指标 → WHERE 参数化过滤 → GROUP BY 表达式 →
  * ORDER BY 输出别名 → LIMIT 封顶。
  */
-export function buildSpecQuery(
-  spec: ChartSpec,
-  opts: BuildQueryOptions
-): BuiltQuery {
+export function buildSpecQuery(spec: ChartSpec, opts: BuildQueryOptions): BuiltQuery {
   if (!TABLE_RE.test(opts.table)) {
     throw new Error(`非法表名标识符: ${JSON.stringify(opts.table)}`);
   }
@@ -157,9 +147,7 @@ export function buildSpecQuery(
     if (dim.granularity) {
       const expr = granularityExpr(field, dim.granularity, opts.dbType);
       if (!expr) {
-        throw new Error(
-          `方言 ${opts.dbType} 不支持时间粒度 ${dim.granularity}`
-        );
+        throw new Error(`方言 ${opts.dbType} 不支持时间粒度 ${dim.granularity}`);
       }
       const alias = takeAlias(`${field}_${dim.granularity}`);
       selectParts.push(`${expr} AS ${alias}`);
@@ -219,9 +207,7 @@ export function buildSpecQuery(
         const raw = f.value as string;
         const escaped = raw.replace(/[\\%_]/g, "\\$&");
         const escapeClause = opts.dbType === "clickhouse" ? "" : " ESCAPE '\\'";
-        whereParts.push(
-          `${field} LIKE ${param(`%${escaped}%`)}${escapeClause}`
-        );
+        whereParts.push(`${field} LIKE ${param(`%${escaped}%`)}${escapeClause}`);
         break;
       }
     }
@@ -231,9 +217,7 @@ export function buildSpecQuery(
   let orderBy = "";
   if (spec.sort) {
     if (!outputAliases.has(spec.sort.key)) {
-      throw new Error(
-        `排序键必须是输出别名（维度/指标列），收到: ${JSON.stringify(spec.sort.key)}`
-      );
+      throw new Error(`排序键必须是输出别名（维度/指标列），收到: ${JSON.stringify(spec.sort.key)}`);
     }
     orderBy = `\nORDER BY ${spec.sort.key} ${spec.sort.desc ? "DESC" : "ASC"}`;
   }
@@ -271,7 +255,7 @@ function asNumberOr(v: unknown): number | null {
  */
 export function rowMatchesSpecFilter(
   row: Record<string, unknown>,
-  filter: { field: string; op: string; value: unknown }
+  filter: { field: string; op: string; value: unknown },
 ): boolean {
   const cell = row[filter.field];
   switch (filter.op) {
@@ -281,9 +265,7 @@ export function rowMatchesSpecFilter(
       return !(cell === filter.value || String(cell) === String(filter.value));
     case "in": {
       const list = filter.value as string[];
-      return list.some(
-        (v) => cell === v || String(cell) === String(v)
-      );
+      return list.some((v) => cell === v || String(cell) === String(v));
     }
     case "gt":
     case "gte":
@@ -312,7 +294,7 @@ export function rowMatchesSpecFilter(
 /** 全部 filters 通过才放行 */
 export function rowPassesSpecFilters(
   row: Record<string, unknown>,
-  filters: readonly { field: string; op: string; value: unknown }[] | undefined
+  filters: readonly { field: string; op: string; value: unknown }[] | undefined,
 ): boolean {
   for (const f of filters ?? []) {
     if (!rowMatchesSpecFilter(row, f)) return false;
@@ -330,9 +312,7 @@ export function specToTransformSpec(spec: ChartSpec): TransformSpec {
   let sort: TransformSpec["sort"];
   if (spec.sort) {
     if (!known.has(spec.sort.key)) {
-      throw new Error(
-        `排序键必须是维度/指标字段，收到: ${JSON.stringify(spec.sort.key)}`
-      );
+      throw new Error(`排序键必须是维度/指标字段，收到: ${JSON.stringify(spec.sort.key)}`);
     }
     sort = { key: spec.sort.key, desc: spec.sort.desc };
   }
@@ -358,7 +338,7 @@ export interface ColumnInfo {
  */
 export function validateSpecFields(
   spec: ChartSpec,
-  columns: ColumnInfo[]
+  columns: ColumnInfo[],
 ): { ok: true } | { ok: false; missing: string[] } {
   const known = new Set(columns.map((c) => c.column));
   const referenced = new Set<string>();
@@ -409,7 +389,7 @@ export async function materializeSpecRows(
   source: SpecSourceInfo,
   sourceId: string | undefined,
   spec: ChartSpec,
-  table: string
+  table: string,
 ): Promise<SpecMaterializeVerdict> {
   if (typeof sourceId === "string" && !SOURCE_ID_RE.test(sourceId)) {
     return { ok: false, reason: "invalid-source-id", detail: sourceId };

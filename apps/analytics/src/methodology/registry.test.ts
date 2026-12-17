@@ -1,10 +1,6 @@
 import { describe, it, expect } from "vitest";
 import { builtinMethodCards } from "./cards";
-import {
-  createMethodLibrary,
-  validateCards,
-  filterCardShape,
-} from "./registry";
+import { createMethodLibrary, validateCards, filterCardShape } from "./registry";
 import type { MethodCard } from "./types";
 
 const VALID_NAMES = new Set([
@@ -32,7 +28,7 @@ describe("validateCards（组件名参数化）", () => {
   it("配对组件全部合法 → 通过", () => {
     const { valid, skipped } = validateCards(
       [makeCard(), makeCard({ id: "b", chartPairing: ["FunnelChart", "InsightBox"] })],
-      VALID_NAMES
+      VALID_NAMES,
     );
     expect(valid).toHaveLength(2);
     expect(skipped).toEqual([]);
@@ -41,7 +37,7 @@ describe("validateCards（组件名参数化）", () => {
   it("引用未知组件 → 跳过并给出原因", () => {
     const { valid, skipped } = validateCards(
       [makeCard({ id: "bad", chartPairing: ["NotAComponent"] })],
-      VALID_NAMES
+      VALID_NAMES,
     );
     expect(valid).toHaveLength(0);
     expect(skipped[0]).toMatchObject({ cardId: "bad" });
@@ -93,11 +89,26 @@ describe("createMethodLibrary", () => {
   it("内置卡配对组件全部存在于真实组件库键集合（契约快照）", () => {
     // 与 @ginkgolab/components serverLibrary 对齐的组件名全集
     const realNames = [
-      "Root", "MetricGrid", "MetricCard", "GaugeProgress", "AnalyticsChart", "SpecChart",
-      "FunnelChart", "RadarChart", "ContributionHeatmap", "DataTable",
-      "InsightBox", "ActionPlanCard", "ActivityTimeline", "AnalyticsFilterBar",
-      "ActionButton", "ReactiveSimulator", "PlanReviewCard", "ReportLayout",
-      "FocusLayout", "ComparisonLayout",
+      "Root",
+      "MetricGrid",
+      "MetricCard",
+      "GaugeProgress",
+      "AnalyticsChart",
+      "SpecChart",
+      "FunnelChart",
+      "RadarChart",
+      "ContributionHeatmap",
+      "DataTable",
+      "InsightBox",
+      "ActionPlanCard",
+      "ActivityTimeline",
+      "AnalyticsFilterBar",
+      "ActionButton",
+      "ReactiveSimulator",
+      "PlanReviewCard",
+      "ReportLayout",
+      "FocusLayout",
+      "ComparisonLayout",
     ];
     const { valid, skipped } = validateCards(builtinMethodCards, realNames);
     expect(skipped).toEqual([]);
@@ -105,11 +116,7 @@ describe("createMethodLibrary", () => {
   });
 
   it("filterCardShape：运行时初筛（无组件集合）", () => {
-    const { ok, skipped } = filterCardShape([
-      makeCard(),
-      { id: "broken" },
-      "not-a-card",
-    ]);
+    const { ok, skipped } = filterCardShape([makeCard(), { id: "broken" }, "not-a-card"]);
     expect(ok).toHaveLength(1);
     expect(skipped).toHaveLength(2);
   });

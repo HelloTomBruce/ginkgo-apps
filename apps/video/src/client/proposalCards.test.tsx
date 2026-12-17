@@ -16,8 +16,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 const triggerActionMock = vi.fn();
 
 vi.mock("@openuidev/react-lang", async (importOriginal) => {
-  const actual =
-    await importOriginal<typeof import("@openuidev/react-lang")>();
+  const actual = await importOriginal<typeof import("@openuidev/react-lang")>();
   return {
     ...actual,
     useTriggerAction: vi.fn(() => triggerActionMock),
@@ -190,7 +189,7 @@ describe("StyleBoardCard 选择动作", () => {
     });
     // 可选字段缺省：prompt 恰为「选择标识 + 收尾语义」，不产生空段
     expect(minimal).toBe(
-      "选定风格板方案：《素板》。请以这套风格为准继续打磨方案（确认后色板/字体将落为工程变量默认值）。"
+      "选定风格板方案：《素板》。请以这套风格为准继续打磨方案（确认后色板/字体将落为工程变量默认值）。",
     );
   });
 });

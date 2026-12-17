@@ -27,7 +27,8 @@ export function PreviewPanel({
     <div className="flex flex-col gap-3 h-full">
       <div className="flex items-center gap-2">
         <span className="text-11 text-foreground-subtle">
-          L4 活预览：HyperFrames Studio 实时可交互预览（独立窗口形态——跨源嵌入受其安全策略限制）。工程改动后点「刷新链接」获取最新入口。
+          L4 活预览：HyperFrames Studio
+          实时可交互预览（独立窗口形态——跨源嵌入受其安全策略限制）。工程改动后点「刷新链接」获取最新入口。
         </span>
         <span className="ml-auto flex items-center gap-2">
           <button
@@ -72,7 +73,8 @@ export function PreviewPanel({
             </button>
           </div>
           <div className="text-11 text-foreground-subtle">
-            实时预览在独立窗口体验最佳（完整 Studio 编辑器：拖动时间线、逐帧检查、改文案即刻刷新）。工程改动后回到对话继续，或点「刷新链接」查看最新状态。
+            实时预览在独立窗口体验最佳（完整 Studio
+            编辑器：拖动时间线、逐帧检查、改文案即刻刷新）。工程改动后回到对话继续，或点「刷新链接」查看最新状态。
           </div>
         </div>
       ) : (

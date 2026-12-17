@@ -27,11 +27,7 @@ import {
   FolderOpen,
 } from "lucide-react";
 
-import {
-  getDesignFileIcon,
-  type FileTreeNode,
-  type DesignStudioTab,
-} from "./designArtifacts";
+import { getDesignFileIcon, type FileTreeNode, type DesignStudioTab } from "./designArtifacts";
 import { useDesignWorkspace } from "./useDesignWorkspace";
 
 export type { DesignStudioTab, FileTreeNode };
@@ -93,9 +89,7 @@ function FileTreeNodeItem({
           )}
           <span className="truncate font-medium">{node.name}</span>
           {node.children.length > 0 && (
-            <span className="text-2xs text-foreground-faint shrink-0 ml-auto">
-              {node.children.length}
-            </span>
+            <span className="text-2xs text-foreground-faint shrink-0 ml-auto">{node.children.length}</span>
           )}
         </button>
 
@@ -189,9 +183,7 @@ export function DesignStudioViewer({
   } = useDesignWorkspace({ sessionId, appId, activeTab });
 
   // 选中的画板详情
-  const currentBoard = selectedBoardKey
-    ? boardsDetail.find((b) => b.key === selectedBoardKey) || null
-    : null;
+  const currentBoard = selectedBoardKey ? boardsDetail.find((b) => b.key === selectedBoardKey) || null : null;
 
   // 依据当前选中的画板动态计算预览地址：未选时为全景大画布，选中时直达单画板页面
   const effectivePreviewUrl = useMemo(() => {
@@ -218,9 +210,7 @@ export function DesignStudioViewer({
           </div>
           <div className="flex flex-col min-w-0">
             <div className="flex items-center gap-1.5">
-              <span className="gk-ds-name font-semibold text-xs text-foreground truncate">
-                {canvasTitle}
-              </span>
+              <span className="gk-ds-name font-semibold text-xs text-foreground truncate">{canvasTitle}</span>
               {hasCanvas && (
                 <span className="hidden xl:inline-flex px-1.5 py-0.5 text-2xs font-medium rounded-full bg-success-soft text-success-fg shrink-0">
                   {boardCount} 个画板
@@ -232,7 +222,10 @@ export function DesignStudioViewer({
         </div>
 
         {/* 顶部 L1 产物大类 Tab 切换器：响应式紧凑模式（大屏展示 2 字标签，窄屏纯 Icon，消除挤压） */}
-        <nav aria-label="产物类别切换" className="flex items-center bg-muted/60 p-0.5 rounded-lg border border-border shrink-0">
+        <nav
+          aria-label="产物类别切换"
+          className="flex items-center bg-muted/60 p-0.5 rounded-lg border border-border shrink-0"
+        >
           <button
             onClick={() => setActiveTab("canvas")}
             title={`视觉画板${boardCount > 0 ? ` (${boardCount})` : ""}`}
@@ -496,7 +489,9 @@ export function DesignStudioViewer({
                     <div className="px-3 py-1 bg-surface-raised border-b border-border flex items-center justify-between text-11 shrink-0">
                       <div className="flex items-center gap-1.5 font-medium text-foreground">
                         <Eye className="w-3.5 h-3.5 text-brand-fg" />
-                        <span>聚焦画板：{currentBoard.title} ({currentBoard.key})</span>
+                        <span>
+                          聚焦画板：{currentBoard.title} ({currentBoard.key})
+                        </span>
                         <span className="text-2xs text-foreground-subtle">
                           设计规格: {currentBoard.width}×{currentBoard.height}px
                         </span>

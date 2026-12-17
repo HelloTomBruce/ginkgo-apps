@@ -7,9 +7,7 @@ import path from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 
 // app-analytics/scripts → 仓库根（向上 4 级）
-const repoRoot = path.resolve(
-  fileURLToPath(new URL("../../../../", import.meta.url))
-);
+const repoRoot = path.resolve(fileURLToPath(new URL("../../../../", import.meta.url)));
 
 const WORKSPACE_DIST = {
   "@ginkgolab/app-sdk": "packages/ginkgo-app-sdk",

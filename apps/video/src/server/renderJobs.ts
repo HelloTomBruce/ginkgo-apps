@@ -32,11 +32,7 @@ export function sweepRenderJobs(now = Date.now()): number {
   let removed = 0;
   for (const [sessionId, jobs] of renderJobs) {
     for (const [jobId, job] of jobs) {
-      if (
-        job.status !== "running" &&
-        job.endedAt != null &&
-        now - job.endedAt > RENDER_JOB_TTL_MS
-      ) {
+      if (job.status !== "running" && job.endedAt != null && now - job.endedAt > RENDER_JOB_TTL_MS) {
         jobs.delete(jobId);
         removed += 1;
       }
@@ -61,10 +57,7 @@ export function getRunningRenderJobId(sessionId: string): string | undefined {
  * 现有作业（reused=true），由调用方提示模型轮询现有作业而非重复渲染——
  * 同工程并发渲染会互相覆盖 renders/ 输出。
  */
-export function startRenderJob(
-  sessionId: string,
-  sandboxDir: string
-): { job: RenderJob; reused: boolean } {
+export function startRenderJob(sessionId: string, sandboxDir: string): { job: RenderJob; reused: boolean } {
   sweepRenderJobs();
   const runningId = getRunningRenderJobId(sessionId);
   if (runningId) {
@@ -117,10 +110,7 @@ function attachRenderChild(job: RenderJob, child: ChildProcess): void {
       job.status = code === 0 ? "done" : "failed";
       // 被信号击杀时 code 为 null：区分「退出码非零」与「信号终止」两种失败
       if (code !== 0) {
-        job.error =
-          code == null
-            ? `render 被信号 ${signal ?? "unknown"} 终止`
-            : `render 退出码 ${code}`;
+        job.error = code == null ? `render 被信号 ${signal ?? "unknown"} 终止` : `render 退出码 ${code}`;
       }
     }
   });

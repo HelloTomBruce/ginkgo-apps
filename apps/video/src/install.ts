@@ -5,15 +5,8 @@ import { videoDeliverable } from "./deliverable";
 import { listVideoArtifacts } from "./server/artifacts";
 import { buildVideoSystemPrompt } from "./prompt";
 import { videoToolPermissions } from "./toolPermissions";
-import {
-  checkVideoEnvironment,
-} from "./envCheck";
-import {
-  checkVideoHealth,
-  dispatchVideoAction,
-  getVideoTools,
-  releaseSessionResources,
-} from "./server";
+import { checkVideoEnvironment } from "./envCheck";
+import { checkVideoHealth, dispatchVideoAction, getVideoTools, releaseSessionResources } from "./server";
 
 /**
  * npm 安装入口（发布形态根出口 "." → dist/install.js）。

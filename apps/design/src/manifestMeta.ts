@@ -14,6 +14,8 @@ export const designManifest: AppManifest = {
   clientEntry: "dist/client-runtime.global.js",
   engines: { platform: ">=0.3.0 <0.5.0" },
   clientAbi: 1,
+  /** npm 包名（宿主据此在 plugins 目录定位包与客户端入口，ppt/video 同款内联） */
+  package: "@ginkgolab/app-design",
   category: "设计与创意",
   tags: ["UI/UX", "画板", "设计系统", "Tokens", "原型"],
   author: "Ginkgo Team",

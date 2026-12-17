@@ -2,12 +2,7 @@ import { defineApp, type AppPackageDefinition } from "@ginkgolab/app-sdk";
 import { designManifest } from "./manifestMeta";
 import { designClientData } from "./clientContract";
 import { buildDesignPrompt } from "./prompt";
-import {
-  getDesignTools,
-  dispatchDesignAction,
-  checkDesignHealth,
-  DesignService,
-} from "./server";
+import { getDesignTools, dispatchDesignAction, checkDesignHealth, DesignService } from "./server";
 
 /**
  * npm 安装入口（发布形态根出口 "." → dist/install.js）。
@@ -28,11 +23,8 @@ import {
  *   shim），纯数据契约与运行期导出由宿主 clientRuntimeMerge 合并。
  */
 export const designInstallPackage: AppPackageDefinition = defineApp({
-  manifest: {
-    ...designManifest,
-    /** npm 包名（宿主据此在 plugins 目录定位包与客户端入口） */
-    package: "@ginkgolab/app-design",
-  },
+  /** manifest 单一事实源在 manifestMeta（package/clientEntry 内联，ppt/video 同款） */
+  manifest: designManifest,
   client: designClientData,
   server: {
     buildSystemPrompt: buildDesignPrompt,
@@ -44,12 +36,7 @@ export const designInstallPackage: AppPackageDefinition = defineApp({
     listArtifacts: (ctx) => DesignService.listArtifacts(ctx.sandboxDir),
     needsWorkspace: true,
     requiresDataTools: false,
-    requiredCapabilities: [
-      "workspace_sandbox",
-      "filesystem",
-      "claude_design",
-      "claude_design_system",
-    ],
+    requiredCapabilities: ["workspace_sandbox", "filesystem", "claude_design", "claude_design_system"],
   },
 });
 

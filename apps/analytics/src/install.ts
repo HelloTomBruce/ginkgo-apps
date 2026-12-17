@@ -34,20 +34,13 @@ import { resolveAnalyticsStorageDirs } from "./server/storage";
  * （app-ppt 同款双通道）。
  */
 export const analyticsInstallPackage: AppPackageDefinition = defineApp({
-  manifest: {
-    ...analyticsManifest,
-    /** npm 包名（宿主据此在 plugins 目录定位包与客户端入口） */
-    package: "@ginkgolab/app-analytics",
-    /** 客户端组件入口（IIFE，全局名 __GINKGO_PLUGIN__） */
-    clientEntry: "dist/client-runtime.global.js",
-  },
+  /** manifest 单一事实源在 manifestMeta（package/clientEntry 内联，ppt/video 同款） */
+  manifest: analyticsManifest,
   client: analyticsClientData,
   server: {
     ...createAnalyticsServer({
       datasources: getInstalledDatasourceManager(),
-      methodology: createAppMethodology(
-        resolveAnalyticsStorageDirs().methodologyDir
-      ).library,
+      methodology: createAppMethodology(resolveAnalyticsStorageDirs().methodologyDir).library,
       artifacts: getInstalledArtifactServices(),
     }),
     // 交付物契约声明在应用 server 契约上（finish_task 终态语义）
@@ -93,7 +86,6 @@ export function getInstalledDatasourceManager(): DatasourceManager {
 function getInstalledArtifactServices(): AnalyticsArtifactServices {
   return {
     dashboards: dashboardStore as unknown as AnalyticsArtifactServices["dashboards"],
-    refreshDashboard:
-      refreshDashboard as unknown as AnalyticsArtifactServices["refreshDashboard"],
+    refreshDashboard: refreshDashboard as unknown as AnalyticsArtifactServices["refreshDashboard"],
   };
 }

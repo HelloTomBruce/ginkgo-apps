@@ -14,8 +14,11 @@ export const analyticsManifest: AppManifest = {
   icon: "TrendingUp",
   version: "1.0.0",
   /** 平台版本契约（W1）：针对平台 0.3.x + 客户端 ABI 1 构建与验证 */
+  clientEntry: "dist/client-runtime.global.js",
   engines: { platform: ">=0.3.0 <0.5.0" },
   clientAbi: 1,
+  /** npm 包名（宿主据此在 plugins 目录定位包与客户端入口，ppt/video 同款内联） */
+  package: "@ginkgolab/app-analytics",
   category: "数据智能",
   tags: ["BI", "数据看板", "SQL", "指标分析"],
   author: "Ginkgo Team",

@@ -57,8 +57,7 @@ export const pptClientData: Pick<
           "Create a 15-minute launch presentation for a new product — start with the narrative outline",
         "course-deck":
           "Turn this course handout into a 20-page teaching deck with speaker notes on every page",
-        "weekly-brief":
-          "Generate an 8-page briefing for management based on this week's project progress",
+        "weekly-brief": "Generate an 8-page briefing for management based on this week's project progress",
         "tech-share":
           "Turn this technical proposal document into an internal sharing deck, highlighting the architecture and trade-offs",
       },
@@ -79,8 +78,12 @@ export const pptClientData: Pick<
       description: "演示场景与方法卡",
     },
   ],
-  // UiSpec 区块标题（agent 输出的版式预览 DSL 在对话内渲染为组件；组件库见 manifest.dashboardLibrary）
-  dashboardToolbar: { title: "版式预览" },
+  // UiSpec 区块标题：曾经用 dashboardToolbar: { title: "版式预览" } 定制——
+  // 但「声明者即宿主」按**声明存在**解析看板 REST 宿主（不分特性位），
+  // 与 analytics 双声明导致宿主把收藏动作路由到 ppt（未实现 httpHandlers）
+  // 而报"未声明 HTTP 路由面"（2026-12-17 实测）。本应用不实现看板 REST，
+  // **恢复声明的前提 = 同步实现 httpHandlers**（install.test 有禁声明守卫）。
+  // dashboardToolbar: { title: "版式预览" },
   // 消息流扩展：Plan 轮产出叙事大纲后的快捷确认（patterns 与 prompt plan 段收尾话术同源）
   messageExtensions: {
     planConfirm: {

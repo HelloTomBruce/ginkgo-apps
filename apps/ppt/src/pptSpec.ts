@@ -44,11 +44,7 @@ export {
   chartSeriesOf,
   validateSlideChart,
 } from "./chartSpec.ts";
-export type {
-  SlideChartType,
-  SlideChartSeries,
-  SlideChartSpec,
-} from "./chartSpec.ts";
+export type { SlideChartType, SlideChartSeries, SlideChartSpec } from "./chartSpec.ts";
 
 export interface SlideColumn {
   heading?: string;
@@ -67,7 +63,7 @@ export interface SlidePage {
    * 配图（image 布局必填）：src 为沙箱内相对路径（如 "assets/cover.png"）。
    * 图片由 agent 自行创建（bash + Python PIL/matplotlib 等）后经 compile_deck
    * 内联进产物——创建自治，使用一等公民。
-   */  /** 页面背景（独立层，与内容解耦；背景诉求一律用此字段，禁止挪用 image 版式） */
+   */ /** 页面背景（独立层，与内容解耦；背景诉求一律用此字段，禁止挪用 image 版式） */
   background?: SlideBackground;
   /**
    * compose 构图层（layout: "compose" 时必填）：每页自由构图，
@@ -210,15 +206,7 @@ export interface SlideBackground {
 // ---------------------------------------------------------------------------
 
 /** 字阶键（唯一合法字号来源；数值在 deckStyles 各风格 TypeScale 中定义） */
-export const COMPOSE_SCALES = [
-  "hero",
-  "display",
-  "title",
-  "heading",
-  "body",
-  "small",
-  "tiny",
-] as const;
+export const COMPOSE_SCALES = ["hero", "display", "title", "heading", "body", "small", "tiny"] as const;
 export type ComposeScale = (typeof COMPOSE_SCALES)[number];
 
 /** 色彩 token 键（唯一合法颜色来源 = 调色板；强制风格一致性） */
@@ -311,12 +299,7 @@ export interface ComposeCard extends ComposeBase {
   borderColor?: ComposeColor;
 }
 
-export type ComposeElement =
-  | ComposeText
-  | ComposeDivider
-  | ComposeImage
-  | ComposeChip
-  | ComposeCard;
+export type ComposeElement = ComposeText | ComposeDivider | ComposeImage | ComposeChip | ComposeCard;
 
 /** compose 画布常量（双端统一坐标基准） */
 export const COMPOSE_CANVAS = { width: 1280, height: 720 } as const;
@@ -383,11 +366,7 @@ export const SLIDE_ANIMATION_EFFECTS = [
 ] as const;
 export type SlideAnimationEffect = (typeof SLIDE_ANIMATION_EFFECTS)[number];
 
-export const SLIDE_ANIMATION_TRIGGERS = [
-  "onClick",
-  "withPrevious",
-  "afterPrevious",
-] as const;
+export const SLIDE_ANIMATION_TRIGGERS = ["onClick", "withPrevious", "afterPrevious"] as const;
 export type SlideAnimationTrigger = (typeof SLIDE_ANIMATION_TRIGGERS)[number];
 
 export interface SlideAnimation {
@@ -424,8 +403,7 @@ export const LAYOUT_ANIMATION_TARGETS: Record<SlideLayout, readonly SlideAnimati
 export const MAX_PAGE_ANIMATIONS = 6;
 
 export type SlideSpecValidation =
-  | { ok: true; warnings?: string[]; spec: SlideSpec }
-  | { ok: false; errors: string[] };
+  { ok: true; warnings?: string[]; spec: SlideSpec } | { ok: false; errors: string[] };
 
 /**
  * compose 元素级护栏（边界/字阶/色彩/格式 + 溢出/边距/重叠警告）。
@@ -435,13 +413,15 @@ function validateComposeElementList(
   els: Array<Record<string, unknown>>,
   prefix: string,
   errors: string[],
-  warnings: string[]
+  warnings: string[],
 ): void {
   const seen: Array<{ x: number; y: number; w: number; h: number; label: string; ei: number }> = [];
   for (const [ei, el] of els.entries()) {
     const et = `${prefix}[${ei}]`;
     const type = el.type as string;
-    const x = Number(el.x), y = Number(el.y), w = Number(el.w);
+    const x = Number(el.x),
+      y = Number(el.y),
+      w = Number(el.w);
     if (!["text", "divider", "image", "chip", "card"].includes(type)) {
       errors.push(`${et}.type 仅支持 text / divider / image / chip / card`);
       continue;
@@ -476,7 +456,11 @@ function validateComposeElementList(
         errors.push(`${et}.text 不能为空`);
       }
     }
-    if ((type === "divider" || type === "chip") && el.color !== undefined && !COMPOSE_COLORS.includes(el.color as ComposeColor)) {
+    if (
+      (type === "divider" || type === "chip") &&
+      el.color !== undefined &&
+      !COMPOSE_COLORS.includes(el.color as ComposeColor)
+    ) {
       errors.push(`${et}.color 仅支持调色板键：${COMPOSE_COLORS.join(" / ")}`);
     }
     if (type === "image" && typeof el.src === "string" && !/\.(png|jpe?g|webp)$/i.test(el.src)) {
@@ -514,12 +498,12 @@ function validateComposeElementList(
         : Math.max(Math.floor(w / fs), 1);
       if (el.h !== undefined && Number(el.h) < fs * lh) {
         warnings.push(
-          `${et} 盒高 ${el.h}px < 单行高 ${Math.round(fs * lh)}px（字阶 ${el.scale}=${fs}px），文本将被裁剪——放大 h 或降低字阶`
+          `${et} 盒高 ${el.h}px < 单行高 ${Math.round(fs * lh)}px（字阶 ${el.scale}=${fs}px），文本将被裁剪——放大 h 或降低字阶`,
         );
       }
       if (el.text.length > est) {
         warnings.push(
-          `${et} 文本可能溢出（${el.text.length} 字 > 估算容量 ${est} 字，字阶 ${el.scale}=${fs}px 宽 ${w}px）——精简文案 / 缩小字号 / 增大盒子`
+          `${et} 文本可能溢出（${el.text.length} 字 > 估算容量 ${est} 字，字阶 ${el.scale}=${fs}px 宽 ${w}px）——精简文案 / 缩小字号 / 增大盒子`,
         );
       }
       seen.push({ x, y, w, h: Number(el.h ?? fs * 1.4), label: el.text.slice(0, 10), ei });
@@ -528,12 +512,13 @@ function validateComposeElementList(
   // text 重叠检测：警告携带 compose 原始下标 + 双方盒矩形与文本摘要（可行动——按坐标改即可）
   for (let i = 0; i < seen.length; i++) {
     for (let j = i + 1; j < seen.length; j++) {
-      const a = seen[i], b = seen[j];
+      const a = seen[i],
+        b = seen[j];
       const overlapW = Math.min(a.x + a.w, b.x + b.w) - Math.max(a.x, b.x);
       const overlapH = Math.min(a.y + a.h, b.y + b.h) - Math.max(a.y, b.y);
       if (overlapW > 0 && overlapH > 0) {
         warnings.push(
-          `${prefix}.compose 文本元素 #${a.ei}"${a.label}"(x${a.x},y${a.y},w${a.w},h${a.h}) 与 #${b.ei}"${b.label}"(x${b.x},y${b.y},w${b.w},h${b.h}) 重叠 ${Math.round(overlapW)}×${Math.round(overlapH)}px——挪开其一 / 缩小盒宽 / 降字阶`
+          `${prefix}.compose 文本元素 #${a.ei}"${a.label}"(x${a.x},y${a.y},w${a.w},h${a.h}) 与 #${b.ei}"${b.label}"(x${b.x},y${b.y},w${b.w},h${b.h}) 重叠 ${Math.round(overlapW)}×${Math.round(overlapH)}px——挪开其一 / 缩小盒宽 / 降字阶`,
         );
       }
     }
@@ -586,7 +571,11 @@ export function validateSlideSpec(value: unknown): SlideSpecValidation {
   }
   const typeScaleOverride = spec.typeScale as Record<string, unknown> | undefined;
   if (typeScaleOverride !== undefined) {
-    if (typeof typeScaleOverride !== "object" || typeScaleOverride === null || Array.isArray(typeScaleOverride)) {
+    if (
+      typeof typeScaleOverride !== "object" ||
+      typeScaleOverride === null ||
+      Array.isArray(typeScaleOverride)
+    ) {
       errors.push("typeScale 必须为对象（键=字阶键，值=正数 px）");
     } else {
       for (const [k, v] of Object.entries(typeScaleOverride)) {
@@ -637,13 +626,8 @@ export function validateSlideSpec(value: unknown): SlideSpecValidation {
   void pagesAnim;
 
   const transition = spec.transition;
-  if (
-    transition !== undefined &&
-    !SLIDE_TRANSITIONS.includes(transition as SlideTransitionKind)
-  ) {
-    errors.push(
-      `transition 仅支持：${SLIDE_TRANSITIONS.join(" / ")}`
-    );
+  if (transition !== undefined && !SLIDE_TRANSITIONS.includes(transition as SlideTransitionKind)) {
+    errors.push(`transition 仅支持：${SLIDE_TRANSITIONS.join(" / ")}`);
   }
 
   const pages = spec.pages;
@@ -665,9 +649,7 @@ export function validateSlideSpec(value: unknown): SlideSpecValidation {
         errors.push(`${at}.animations 必须为数组`);
       } else {
         if (animations.length > MAX_PAGE_ANIMATIONS) {
-          errors.push(
-            `${at}.animations 每页最多 ${MAX_PAGE_ANIMATIONS} 条（当前 ${animations.length}）`
-          );
+          errors.push(`${at}.animations 每页最多 ${MAX_PAGE_ANIMATIONS} 条（当前 ${animations.length}）`);
         }
         const layout = p.layout as SlideLayout | undefined;
         animations.forEach((a, ai) => {
@@ -677,28 +659,22 @@ export function validateSlideSpec(value: unknown): SlideSpecValidation {
             return;
           }
           const anim = a as Record<string, unknown>;
-          if (
-            !SLIDE_ANIMATION_TARGETS.includes(
-              anim.target as SlideAnimationTarget
-            )
-          ) {
+          if (!SLIDE_ANIMATION_TARGETS.includes(anim.target as SlideAnimationTarget)) {
             errors.push(
-              `${aAt}.target 非法（${String(anim.target)}），仅支持：${SLIDE_ANIMATION_TARGETS.join(" / ")}`
+              `${aAt}.target 非法（${String(anim.target)}），仅支持：${SLIDE_ANIMATION_TARGETS.join(" / ")}`,
             );
           } else if (
             layout &&
             SLIDE_LAYOUTS.includes(layout) &&
-            !LAYOUT_ANIMATION_TARGETS[layout].includes(
-              anim.target as SlideAnimationTarget
-            )
+            !LAYOUT_ANIMATION_TARGETS[layout].includes(anim.target as SlideAnimationTarget)
           ) {
             errors.push(
-              `${aAt}.target "${String(anim.target)}" 不适用于 ${layout} 布局（可用：${LAYOUT_ANIMATION_TARGETS[layout].join(" / ")}）`
+              `${aAt}.target "${String(anim.target)}" 不适用于 ${layout} 布局（可用：${LAYOUT_ANIMATION_TARGETS[layout].join(" / ")}）`,
             );
           }
           if (!SLIDE_ANIMATION_EFFECTS.includes(anim.effect as SlideAnimationEffect)) {
             errors.push(
-              `${aAt}.effect 非法（${String(anim.effect)}），仅支持：${SLIDE_ANIMATION_EFFECTS.join(" / ")}`
+              `${aAt}.effect 非法（${String(anim.effect)}），仅支持：${SLIDE_ANIMATION_EFFECTS.join(" / ")}`,
             );
           }
           if (
@@ -706,30 +682,22 @@ export function validateSlideSpec(value: unknown): SlideSpecValidation {
             !SLIDE_ANIMATION_TRIGGERS.includes(anim.trigger as SlideAnimationTrigger)
           ) {
             errors.push(
-              `${aAt}.trigger 非法（${String(anim.trigger)}），仅支持：${SLIDE_ANIMATION_TRIGGERS.join(" / ")}`
+              `${aAt}.trigger 非法（${String(anim.trigger)}），仅支持：${SLIDE_ANIMATION_TRIGGERS.join(" / ")}`,
             );
           }
           const delay = anim.delayMs;
-          if (
-            delay !== undefined &&
-            (typeof delay !== "number" || delay < 0 || delay > 2000)
-          ) {
+          if (delay !== undefined && (typeof delay !== "number" || delay < 0 || delay > 2000)) {
             errors.push(`${aAt}.delayMs 需在 0-2000 之间`);
           }
           const dur = anim.durationMs;
-          if (
-            dur !== undefined &&
-            (typeof dur !== "number" || dur < 100 || dur > 3000)
-          ) {
+          if (dur !== undefined && (typeof dur !== "number" || dur < 100 || dur > 3000)) {
             errors.push(`${aAt}.durationMs 需在 100-3000 之间`);
           }
         });
       }
     }
     if (!SLIDE_LAYOUTS.includes(p.layout as SlideLayout)) {
-      errors.push(
-        `${at}.layout 非法（${String(p.layout)}），仅支持：${SLIDE_LAYOUTS.join(" / ")}`
-      );
+      errors.push(`${at}.layout 非法（${String(p.layout)}），仅支持：${SLIDE_LAYOUTS.join(" / ")}`);
       return;
     }
     const layout = p.layout as SlideLayout;
@@ -747,7 +715,7 @@ export function validateSlideSpec(value: unknown): SlideSpecValidation {
             typeof (it as unknown as SlideStat).value === "string" &&
             !!(it as unknown as SlideStat).value.trim() &&
             typeof (it as unknown as SlideStat).label === "string" &&
-            !!(it as unknown as SlideStat).label.trim()
+            !!(it as unknown as SlideStat).label.trim(),
         );
       if (!okStats) errors.push(`${at}（stat-grid）需 2-4 项 { value, label } 指标`);
     }
@@ -774,8 +742,7 @@ export function validateSlideSpec(value: unknown): SlideSpecValidation {
         errors.push(`${at}（template）deck 未声明 layouts 版式库`);
       } else {
         const tpl = layouts.find((t) => (t as Record<string, unknown>).id === tplId) as
-          | Record<string, unknown>
-          | undefined;
+          Record<string, unknown> | undefined;
         if (!tpl) {
           const avail = layouts.map((t) => (t as Record<string, unknown>).id).join(" / ");
           errors.push(`${at}（template）引用的版式 "${tplId}" 不存在；可用：${avail}`);
@@ -822,18 +789,9 @@ export function validateSlideSpec(value: unknown): SlideSpecValidation {
     if (img !== undefined) {
       if (typeof img !== "object" || img === null) {
         errors.push(`${at}.image 必须为对象`);
-      } else if (
-        typeof img.src !== "string" ||
-        !/\.(png|jpe?g|webp)$/i.test(img.src)
-      ) {
-        errors.push(
-          `${at}.image.src 必须为沙箱内 png/jpg/webp 相对路径（如 assets/cover.png）`
-        );
-      } else if (
-        img.position !== undefined &&
-        img.position !== "right" &&
-        img.position !== "full"
-      ) {
+      } else if (typeof img.src !== "string" || !/\.(png|jpe?g|webp)$/i.test(img.src)) {
+        errors.push(`${at}.image.src 必须为沙箱内 png/jpg/webp 相对路径（如 assets/cover.png）`);
+      } else if (img.position !== undefined && img.position !== "right" && img.position !== "full") {
         errors.push(`${at}.image.position 仅支持 "right" | "full"`);
       } else if (layout === "image" && !img.src.trim()) {
         errors.push(`${at}（image 布局）缺 image.src`);
@@ -854,8 +812,7 @@ export function validateSlideSpec(value: unknown): SlideSpecValidation {
           (c) =>
             typeof c === "object" &&
             c !== null &&
-            (Array.isArray((c as SlideColumn).bullets) ||
-              typeof (c as SlideColumn).heading === "string")
+            (Array.isArray((c as SlideColumn).bullets) || typeof (c as SlideColumn).heading === "string"),
         );
       if (layout === "bullets" && !hasBullets) {
         errors.push(`${at}（bullets）缺非空 bullets 字符串数组`);
@@ -882,11 +839,11 @@ export function validateSlideSpec(value: unknown): SlideSpecValidation {
       const diagram = p.diagram as SlideDiagramRef | undefined;
       if (typeof diagram !== "object" || diagram === null || !diagram.src?.trim()) {
         errors.push(
-          `${at}（diagram）缺 diagram.src（先用 diagram_get_spec / write_file 创建示意图到沙箱，diagram_check 通过后再引用）`
+          `${at}（diagram）缺 diagram.src（先用 diagram_get_spec / write_file 创建示意图到沙箱，diagram_check 通过后再引用）`,
         );
       } else if (!/\.html?$/i.test(diagram.src)) {
         errors.push(
-          `${at}.diagram.src 必须为沙箱内 diagram 能力产出的 .html 相对路径（如 diagrams/arch.html）`
+          `${at}.diagram.src 必须为沙箱内 diagram 能力产出的 .html 相对路径（如 diagrams/arch.html）`,
         );
       }
       if (
@@ -942,6 +899,7 @@ export function expandTemplates(spec: SlideSpec): SlideSpec {
 export function deckSlug(input: string): string {
   const slug = input
     .trim()
+    // eslint-disable-next-line no-control-regex -- \u0000-\u001f 控制字符正是要清洗的目标（文件名 slug 消毒）
     .replace(/[\\/:*?"<>|\u0000-\u001f]/g, "")
     .replace(/\s+/g, "-")
     .slice(0, 48);

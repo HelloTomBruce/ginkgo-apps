@@ -13,33 +13,16 @@ import {
   renderMethodIndex,
   type MethodLibrary,
 } from "../methodology";
-import type {
-  AppDeliverableContract,
-  AppServerContext,
-  AppTaskFinishEvent,
-} from "@ginkgolab/app-sdk";
+import type { AppDeliverableContract, AppServerContext, AppTaskFinishEvent } from "@ginkgolab/app-sdk";
 import { outputLanguageInstruction } from "@ginkgolab/app-sdk";
-import {
-  getUiSpecPlanPrompt,
-  getUiSpecSystemPrompt,
-  getConfirmedExecutionPrompt,
-} from "./prompt";
+import { getUiSpecPlanPrompt, getUiSpecSystemPrompt, getConfirmedExecutionPrompt } from "./prompt";
 import { selectLayoutExamples } from "./layoutRouter";
 import { buildMethodDetailsFromMessages, renderMethodDetailsByIds } from "./methodSelector";
 import { resolveAnalyticsStorageDirs } from "./storage";
 import { extractPlanMethods } from "./planExtractor";
-import {
-  buildSchemaDigest,
-  extractLatestUserQuery,
-} from "./schemaDigest";
-import {
-  getDefaultCrossSourceRegistry,
-  CrossSourceRegistry,
-} from "./crossSource";
-import {
-  handlePreviewQuery,
-  handleCreateFromTemplate,
-} from "./dashboardRoutes";
+import { buildSchemaDigest, extractLatestUserQuery } from "./schemaDigest";
+import { getDefaultCrossSourceRegistry, CrossSourceRegistry } from "./crossSource";
+import { handlePreviewQuery, handleCreateFromTemplate } from "./dashboardRoutes";
 import { buildAnalyticsHttpHandlers } from "./httpRoutes";
 import { dashboardStore } from "./dashboardStore";
 
@@ -84,7 +67,7 @@ export function buildAnalyticsSummaryPrompt(opts: {
         .map((p) =>
           p && typeof p === "object" && typeof (p as { text?: unknown }).text === "string"
             ? (p as { text: string }).text
-            : ""
+            : "",
         )
         .join("");
     }
@@ -142,7 +125,7 @@ export interface AnalyticsArtifactServices {
   refreshDashboard?: (
     record: AnalyticsDashboardRecordLike,
     gateway: unknown,
-    defaultSourceId?: string
+    defaultSourceId?: string,
   ) => Promise<
     | { ok: true; dsl: string; stale: string[] }
     | {
@@ -174,9 +157,7 @@ export interface AnalyticsServerDeps {
 function readActionMethods(payload?: Record<string, unknown>): string[] {
   const raw = payload?.methods;
   if (!Array.isArray(raw)) return [];
-  return raw
-    .filter((m): m is string => typeof m === "string" && m.trim().length > 0)
-    .slice(0, 8);
+  return raw.filter((m): m is string => typeof m === "string" && m.trim().length > 0).slice(0, 8);
 }
 
 /**
@@ -209,7 +190,7 @@ function renderActionPayloadSection(payload?: Record<string, unknown>): string {
       `- ${JSON.stringify({
         question: clipPayloadField(question),
         selection: clipPayloadField(selection),
-      })}`
+      })}`,
     );
   }
   if (lines.length === 0) return "";
@@ -234,8 +215,7 @@ export function createAnalyticsServer(deps: AnalyticsServerDeps) {
     new CertifiedQueryStore({
       configPath: resolveAnalyticsStorageDirs().certifiedQueriesPath,
     });
-  const crossSourceRegistry =
-    deps.crossSourceRegistry ?? getDefaultCrossSourceRegistry();
+  const crossSourceRegistry = deps.crossSourceRegistry ?? getDefaultCrossSourceRegistry();
 
   /**
    * 装配当前激活的数据源工具（失败源降级跳过，与原编排层行为一致），
@@ -245,8 +225,7 @@ export function createAnalyticsServer(deps: AnalyticsServerDeps) {
     enabledSources?: string[];
     warn?: (code: string, detail: string) => void;
   }): Promise<{ tools: Record<string, Tool>; summaries: ActiveSourceSummary[] }> {
-    const enabled =
-      Array.isArray(ctx.enabledSources) ? ctx.enabledSources : undefined;
+    const enabled = Array.isArray(ctx.enabledSources) ? ctx.enabledSources : undefined;
     const activeSources = datasources.resolveActive(enabled);
     const toolEntries: { id: string; tools: Promise<Record<string, Tool>> }[] = [];
     for (const s of activeSources) {
@@ -265,7 +244,7 @@ export function createAnalyticsServer(deps: AnalyticsServerDeps) {
           "TOOL_LOAD_FAILED",
           `${toolEntries[i].id} 工具加载失败，降级为空工具集: ${
             r.reason instanceof Error ? r.reason.message : String(r.reason)
-          }`
+          }`,
         );
         return;
       }
@@ -274,9 +253,7 @@ export function createAnalyticsServer(deps: AnalyticsServerDeps) {
     const summaries: ActiveSourceSummary[] = activeSources.map((s) => {
       const idx = toolEntries.findIndex((e) => e.id === s.id);
       const result = idx >= 0 ? settled[idx] : undefined;
-      return result?.status === "fulfilled"
-        ? { ...s, tools: Object.keys(result.value) }
-        : s;
+      return result?.status === "fulfilled" ? { ...s, tools: Object.keys(result.value) } : s;
     });
     return { tools: loadedTools, summaries };
   }
@@ -285,8 +262,7 @@ export function createAnalyticsServer(deps: AnalyticsServerDeps) {
   const refreshArtifactImpl = async (input: {
     artifactId: string;
   }): Promise<
-    | { ok: true; payload: string; stale?: string[] }
-    | { ok: false; reason: string; error?: string }
+    { ok: true; payload: string; stale?: string[] } | { ok: false; reason: string; error?: string }
   > => {
     const { artifacts } = deps;
     if (!artifacts?.refreshDashboard) {
@@ -296,10 +272,7 @@ export function createAnalyticsServer(deps: AnalyticsServerDeps) {
     if (!record) {
       return { ok: false, reason: "not-found", error: `产物不存在: ${input.artifactId}` };
     }
-    const verdict = await artifacts.refreshDashboard(
-      record,
-      deps.datasources as unknown
-    );
+    const verdict = await artifacts.refreshDashboard(record, deps.datasources as unknown);
     if (!verdict.ok) {
       return { ok: false, reason: verdict.reason, error: verdict.error };
     }
@@ -308,6 +281,9 @@ export function createAnalyticsServer(deps: AnalyticsServerDeps) {
 
   return {
     requiresDataTools: true as const,
+    // 能力声明与 dev 静态契约（src/index.ts）保持同源——install 通道经本工厂
+    // 产出 server 契约，缺漏会造成两通道能力面漂移（installContract 守卫）。
+    requiredCapabilities: ["sql_query", "chart_spec", "methodology"],
 
     /** 无 API Key 降级流文案（宿主 analyze 入口经默认应用 server 契约读取） */
     noApiKeyMessage: analyticsNoApiKeyMessage,
@@ -326,16 +302,12 @@ export function createAnalyticsServer(deps: AnalyticsServerDeps) {
 
     /** 应用自治工具装配：数据源直连工具 + 跨源映射工具（配对成立时） */
     async getTools(
-      ctx: AppServerContext & { warn?: (code: string, detail: string) => void }
+      ctx: AppServerContext & { warn?: (code: string, detail: string) => void },
     ): Promise<Record<string, Tool>> {
       const { tools, summaries } = await loadDataTools(ctx);
-      const crossSourcePairs = crossSourceRegistry.resolveCrossSourcePairs(
-        summaries.map((s) => s.id)
-      );
+      const crossSourcePairs = crossSourceRegistry.resolveCrossSourcePairs(summaries.map((s) => s.id));
       if (crossSourcePairs.length === 0) return tools;
-      const pairDesc = crossSourcePairs
-        .map((p) => `${p.projectSource} ↔ ${p.repoSource}`)
-        .join(", ");
+      const pairDesc = crossSourcePairs.map((p) => `${p.projectSource} ↔ ${p.repoSource}`).join(", ");
       return {
         ...tools,
         cross_source_link: tool({
@@ -363,8 +335,7 @@ export function createAnalyticsServer(deps: AnalyticsServerDeps) {
       // 承接已确认方案：build 档 + 本轮由确认动作发起（不是"又一个模式"）
       const isConfirmedExecution = ctx.mode === "build" && ctx.confirm === true;
       const messages = Array.isArray(ctx.messages) ? ctx.messages : [];
-      const userQueryHint =
-        ctx.userQuery ?? extractLatestUserQuery(messages);
+      const userQueryHint = ctx.userQuery ?? extractLatestUserQuery(messages);
       // 数据源摘要（自有直连源 + 平台装载的 MCP 源），供 dataAccessSection 渲染。
       // 必须与 getTools 同参数（enabledSources）——prompt 宣称的源 = 实际装配工具的源，
       // 否则模型会对未装配工具的源发起幻觉调用
@@ -378,7 +349,11 @@ export function createAnalyticsServer(deps: AnalyticsServerDeps) {
       // 认证口径配置热加载：改 config/certified-queries.json 无需重启进程
       certifiedStore.reloadIfChanged();
       const certifiedMatches = userQueryHint
-        ? matchCertifiedQueries(userQueryHint, summaries.map((s) => s.id), certifiedStore)
+        ? matchCertifiedQueries(
+            userQueryHint,
+            summaries.map((s) => s.id),
+            certifiedStore,
+          )
         : [];
       const schemaDigest = await buildSchemaDigest(datasources, summaries, userQueryHint);
 
@@ -407,7 +382,7 @@ export function createAnalyticsServer(deps: AnalyticsServerDeps) {
           methodDetails = buildMethodDetailsFromMessages(methodLibrary, messages);
           if (methodDetails) {
             console.warn(
-              "[analytics] 无有效结构化方法交接，确认执行轮回退到散文匹配提取方法（PLAN_FALLBACK_LEGACY）"
+              "[analytics] 无有效结构化方法交接，确认执行轮回退到散文匹配提取方法（PLAN_FALLBACK_LEGACY）",
             );
           }
         }
@@ -432,7 +407,7 @@ export function createAnalyticsServer(deps: AnalyticsServerDeps) {
             schemaDigest.text,
             methodDetails,
             certifiedMatches,
-            layoutExamples
+            layoutExamples,
           ) +
           renderActionPayloadSection(ctx.actionPayload) +
           outputInstruction
@@ -444,7 +419,7 @@ export function createAnalyticsServer(deps: AnalyticsServerDeps) {
           schemaDigest.text,
           methodIndexText,
           certifiedMatches,
-          layoutExamples
+          layoutExamples,
         ) + outputInstruction
       );
     },
@@ -455,9 +430,7 @@ export function createAnalyticsServer(deps: AnalyticsServerDeps) {
       if (mode !== "plan" || !sessionId || !sessions) return;
       const planIds = extractPlanMethods(finalText ?? "");
       if (planIds.length > 0) {
-        await sessions
-          .updateContext(sessionId, { pendingPlan: { methodIds: planIds } })
-          .catch(() => {});
+        await sessions.updateContext(sessionId, { pendingPlan: { methodIds: planIds } }).catch(() => {});
       }
     },
 
@@ -493,10 +466,7 @@ export function createAnalyticsServer(deps: AnalyticsServerDeps) {
      * 动作网关契约要求可 JSON 序列化的 plain object 返回，故对 handler 的
      * Response 做解包适配（错误语义进 payload.error，不抛宿主 500）。
      */
-    async dispatchAction(
-      action: string,
-      payload: Record<string, unknown>
-    ): Promise<unknown> {
+    async dispatchAction(action: string, payload: Record<string, unknown>): Promise<unknown> {
       const request = new Request("http://analytics.local/action", {
         method: "POST",
         headers: { "content-type": "application/json" },
@@ -504,15 +474,13 @@ export function createAnalyticsServer(deps: AnalyticsServerDeps) {
       });
       switch (action) {
         case "preview_query":
-          return unwrapActionResponse(
-            await handlePreviewQuery(request, { datasources })
-          );
+          return unwrapActionResponse(await handlePreviewQuery(request, { datasources }));
         case "create_from_template":
           return unwrapActionResponse(
             await handleCreateFromTemplate(request, {
               datasources,
               dashboardStore,
-            })
+            }),
           );
         default:
           throw new Error(`Unknown analytics action: ${action}`);
@@ -544,19 +512,12 @@ export {
   DEFAULT_DASHBOARD_APP_ID,
   DASHBOARD_DSL_MAX,
 } from "./dashboardStore";
-export {
-  materializeSpecRows,
-  TABLE_RE,
-} from "./specMaterialize";
+export { materializeSpecRows, TABLE_RE } from "./specMaterialize";
 // 字段去重值已下沉 L2（§4.1）：宿主 /api/datasources/:id/distinct 经
 // @ginkgolab/datasources/http 工厂消费，本包不再保留该能力的 re-export
 export { refreshDashboard } from "./dashboardRefresh";
 export { retargetTemplate } from "./templateRetarget";
-export {
-  handlePreviewQuery,
-  handleCreateFromTemplate,
-  type DashboardRouteDeps,
-} from "./dashboardRoutes";
+export { handlePreviewQuery, handleCreateFromTemplate, type DashboardRouteDeps } from "./dashboardRoutes";
 export type {
   DashboardOrigin,
   DashboardQuery,

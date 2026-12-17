@@ -73,26 +73,29 @@ jobs:
             console.log('manifest 兼容声明:', JSON.stringify(manifest.engines), 'clientAbi', manifest.clientAbi);
           "
 
-      # npm publish 不支持 publishConfig.exports 改写（pnpm 专属能力）——
-      # 必须在发布前把 exports 显式改写为 dist 形态（与平台 publish-packages.mjs
-      # 同一规则），否则装上的包 exports 指向不随包分发的 src/*.ts，宿主解析
-      # 必失败（0.4.2 首发实测）。CI 工作区一次性改写，无需还原。
-      - name: Apply publish rewrites (exports src → dist)
+      # 发布形态 = 构建产物：build 收尾脚本把发布就绪 manifest 写进 dist/
+      # （exports → dist 同级路径），release 只校验 + 发布 dist 目录——
+      # 管道零改动，发布物可从源码完整复现。
+      - name: Verify publish form (dist/package.json)
         run: |
+          cd "apps/${APP}/dist"
           node -e "
-            const fs = require('fs');
-            const f = 'apps/${APP}/package.json';
-            const pkg = JSON.parse(fs.readFileSync(f, 'utf-8'));
-            const pc = pkg.publishConfig ?? {};
-            if (!pc.exports) { console.error('::error::publishConfig.exports 缺失'); process.exit(1); }
-            pkg.exports = pc.exports;
-            delete pkg.private;
-            fs.writeFileSync(f, JSON.stringify(pkg, null, 2) + '\n');
-            console.log('exports 已改写为 dist 发布形态');
+            const pkg = JSON.parse(require('fs').readFileSync('package.json', 'utf-8'));
+            if (pkg.version !== process.env.VERSION) {
+              console.error('::error::dist manifest 版本 ' + pkg.version + ' ≠ tag ' + process.env.VERSION);
+              process.exit(1);
+            }
+            if (pkg.exports?.['.']?.import !== './install.js') {
+              console.error('::error::exports 未指向 dist 同级产物——先跑应用 build（含 write-dist-manifest 收尾）');
+              process.exit(1);
+            }
+            console.log('发布形态就绪:', pkg.name + '@' + pkg.version);
           "
+        env:
+          VERSION: ${{ env.VERSION }}
 
       - name: Publish to npm
         run: npm publish
-        working-directory: apps/${{ env.APP }}
+        working-directory: apps/${{ env.APP }}/dist
         env:
           NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}

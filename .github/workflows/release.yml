@@ -76,17 +76,22 @@ jobs:
       # 发布形态 = 构建产物：build 收尾脚本把发布就绪 manifest 写进 dist/
       # （exports → dist 同级路径），release 只校验 + 发布 dist 目录——
       # 管道零改动，发布物可从源码完整复现。
-      - name: Verify publish form (dist/package.json)
+      - name: Verify publish form (publish/ 暂存)
         run: |
-          cd "apps/${APP}/dist"
+          cd "apps/${APP}/publish"
           node -e "
-            const pkg = JSON.parse(require('fs').readFileSync('package.json', 'utf-8'));
+            const fs = require('fs');
+            const pkg = JSON.parse(fs.readFileSync('package.json', 'utf-8'));
             if (pkg.version !== process.env.VERSION) {
-              console.error('::error::dist manifest 版本 ' + pkg.version + ' ≠ tag ' + process.env.VERSION);
+              console.error('::error::publish manifest 版本 ' + pkg.version + ' ≠ tag ' + process.env.VERSION);
               process.exit(1);
             }
-            if (pkg.exports?.['.']?.import !== './install.js') {
-              console.error('::error::exports 未指向 dist 同级产物——先跑应用 build（含 write-dist-manifest 收尾）');
+            if (!fs.existsSync('dist/install.js') || !fs.existsSync('dist/client-runtime.global.js')) {
+              console.error('::error::publish/dist 产物不完整——先跑应用 build（含 write-dist-manifest 收尾）');
+              process.exit(1);
+            }
+            if (pkg.exports?.['.']?.import !== './dist/install.js') {
+              console.error('::error::exports 未指向 ./dist/…（宿主安装布局契约：包根含 dist/ 子目录）');
               process.exit(1);
             }
             console.log('发布形态就绪:', pkg.name + '@' + pkg.version);
@@ -96,6 +101,6 @@ jobs:
 
       - name: Publish to npm
         run: npm publish
-        working-directory: apps/${{ env.APP }}/dist
+        working-directory: apps/${{ env.APP }}/publish
         env:
           NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}

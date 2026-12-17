@@ -1,0 +1,40 @@
+{
+  "name": "@ginkgolab/app-ppt",
+  "version": "0.4.5",
+  "description": "演示工坊：spec 驱动的演示文稿工程（可翻页 HTML 预览 + .pptx 交付）",
+  "license": "MIT",
+  "engines": {
+    "node": ">=22.12"
+  },
+  "type": "module",
+  "exports": {
+    ".": {
+      "types": "./dist/install.d.ts",
+      "import": "./dist/install.js",
+      "default": "./dist/install.js"
+    },
+    "./definition": {
+      "types": "./dist/definition.d.ts",
+      "import": "./dist/definition.js"
+    },
+    "./install": {
+      "types": "./dist/install.d.ts",
+      "import": "./dist/install.js",
+      "default": "./dist/install.js"
+    },
+    "./manifest": {
+      "types": "./dist/manifestMeta.d.ts",
+      "import": "./dist/manifestMeta.js"
+    },
+    "./server": {
+      "types": "./dist/server.d.ts",
+      "import": "./dist/server.js"
+    }
+  },
+  "dependencies": {
+    "sharp": "0.35.5"
+  },
+  "publishConfig": {
+    "access": "public"
+  }
+}

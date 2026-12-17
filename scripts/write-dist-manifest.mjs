@@ -1,14 +1,17 @@
 #!/usr/bin/env node
 /**
- * 构建步收尾：把发布就绪 manifest 写进 dist/（发布形态即构建产物）。
+ * 构建步收尾：产出发布就绪暂存目录 publish/（发布形态即构建产物）。
  *
- * 为什么：npm publish/pack 都不应用 publishConfig.exports（pnpm 专属能力），
- * 而 src 形态的 exports（指向不随包分发的 src/*.ts）装上即解析失败。
- * 与其发布时改代码（反模式：发布的 manifest 在构建/测试时从未存在、产物
- * 不可复现），不如让 build 直接产出 dist/package.json——发布 = 校验 + 发布
- * dist 目录，release 管道零改动。
+ * 结构契约（宿主安装器期望）：tarball 解开后 = package.json + dist/ 子目录
+ * （宿主从 plugins/<pkg>/dist/install.js 装载、manifest.clientEntry 指
+ * dist/client-runtime.global.js）。所以 publish/ = package.json（exports
+ * → ./dist/…）+ dist/（tsup 产物原样拷入），npm publish 从 publish/ 出。
  *
- * 用法：在各应用 build 脚本末尾调用（cwd = 应用目录）。
+ * 为什么不直接 publish dist/：包根=dist 内容时装上没有 dist/ 子目录，宿主
+ * 解析必失败（0.4.4 首发实测）。npm publish/pack 也不应用 publishConfig
+ * （pnpm 专属）——所以 manifest 在此显式生成，release 管道零改动。
+ *
+ * 用法：各应用 build 脚本末尾调用（cwd = 应用目录）：
  *   "build": "tsup && node ../../scripts/write-dist-manifest.mjs"
  */
 import fs from "node:fs";
@@ -18,6 +21,7 @@ import process from "node:process";
 const appDir = process.cwd();
 const pkgFile = path.join(appDir, "package.json");
 const distDir = path.join(appDir, "dist");
+const publishDir = path.join(appDir, "publish");
 const pkg = JSON.parse(fs.readFileSync(pkgFile, "utf-8"));
 
 if (!fs.existsSync(path.join(distDir, "install.js"))) {
@@ -31,23 +35,8 @@ if (!pc.exports) {
   process.exit(1);
 }
 
-// 发布就绪 manifest：exports 取 publishConfig 并把路径基准从包根改到 dist
-// （dist/package.json 的包根 = dist 本身，"./dist/install.js" → "./install.js"）
-const stripDist = (v) =>
-  typeof v === "string" ? v.replace(/^\.\/dist\//, "./") : v;
-const rewriteExports = (exports) => {
-  const out = {};
-  for (const [key, val] of Object.entries(exports)) {
-    out[key] =
-      typeof val === "string"
-        ? stripDist(val)
-        : Object.fromEntries(
-            Object.entries(val).map(([k, v2]) => [k, stripDist(v2)])
-          );
-  }
-  return out;
-};
-
+// 发布就绪 manifest：exports 保留 ./dist/… 形态（包根含 dist/ 子目录），
+// 裁掉私有字段；dependencies 为 registry 区间（0.4.1 起）。
 const distPkg = {
   name: pkg.name,
   version: pkg.version,
@@ -57,15 +46,18 @@ const distPkg = {
   engines: pkg.engines,
   repository: pkg.repository,
   type: "module",
-  exports: rewriteExports(pc.exports),
+  exports: pc.exports,
   dependencies: pkg.dependencies ?? {},
   peerDependencies: pkg.peerDependencies,
   publishConfig: { access: "public" },
 };
-
 for (const key of Object.keys(distPkg)) {
   if (distPkg[key] == null) delete distPkg[key];
 }
 
-fs.writeFileSync(path.join(distDir, "package.json"), JSON.stringify(distPkg, null, 2) + "\n");
-console.log(`[dist-manifest] ${pkg.name}@${pkg.version} → dist/package.json（exports=dist 形态）`);
+// publish/ 暂存：dist/ 原样拷入（每次重建，不累积）
+fs.rmSync(publishDir, { recursive: true, force: true });
+fs.mkdirSync(path.join(publishDir, "dist"), { recursive: true });
+fs.cpSync(distDir, path.join(publishDir, "dist"), { recursive: true });
+fs.writeFileSync(path.join(publishDir, "package.json"), JSON.stringify(distPkg, null, 2) + "\n");
+console.log(`[dist-manifest] ${pkg.name}@${pkg.version} → publish/（package.json + dist/，发布形态就绪）`);

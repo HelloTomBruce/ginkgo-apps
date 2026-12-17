@@ -1,49 +1,71 @@
-# @ginkgolab/app-design
+# @ginkgolab/app-design — 体验设计工坊
 
-**体验设计工坊（Ginkgo Design Studio）**：基于 `claude-design`、`claude-design-system` 与 `claude-data` CLI 打造的专业 UI/UX 体验设计、响应式多画板视觉原型、Design Tokens 规范管理与代码合规审计应用。
+对话式建立与迭代 **Design System**：设计系统 Token（色彩/字号/间距/组件规格）索引、
+画布产物（designArtifacts）的可视化工作台、样式审计与规范输出。与基座主题契约
+（`theme.css` 的 CSS token 体系）同一套语义——产出的 tokens.json 可直接作为
+前端工程的样式事实来源。
 
-## 核心能力
+> 本 README 自足：迭代本应用只需本仓 + 全局 `@ginkgolab/cli`，无需查基座仓。
+> 平台契约的完整规范见基座 `docs/app-integration-guide.md`（§3 契约 / §4.11.1 npm 发布）。
 
-1. **交互式视觉画板 (Claude Design)**
-   - 自动规划与构建符合标准规范的 `project/canvas.json` 与 `project/*.dc.html`；
-   - 本地启动轻量预览服务，并在右侧多维工作台以嵌入式 iframe 呈现；
-   - 支持桌面端 (100% / 1440px)、平板端 (768px)、手机端 (390px) 视口无缝切换。
+## 目录结构
 
-2. **设计系统与 Token 治理 (Claude Design System)**
-   - 建立与查看品牌全局色盘、字阶规范与基础组件；
-   - 一键执行 `claude-design-system audit` 扫描前端代码，严禁硬编码色值。
+| 路径 | 职责 |
+| --- | --- |
+| `src/index.ts` | workspace 完整定义（dev 通道） |
+| `src/install.ts` | npm 安装根出口（`.`）：install 定义 = manifest + **纯数据 client 契约** + server 全量 |
+| `src/manifestMeta.ts` | 纯元数据（`engines.platform: ">=0.3.0 <0.5.0"` / `clientAbi: 1` / `clientEntry`） |
+| `src/clientContract.ts` | 纯数据客户端契约（工作台 Tab / 欢迎语 / 预设问题） |
+| `src/clientRuntime.ts` | 插件 IIFE 入口：`WorkspaceComponent`（DesignStudioViewer）。**必须具名导出**——`const __GINKGO_PLUGIN__ = {...}` 再导出会被 tsup 双层包裹，宿主读取落空 → 工作台退化文件树（本应用首发实测，详见文件注释） |
+| `src/prompt.ts` | 设计系统方法论 prompt（+ 快照锁定测试） |
+| `src/server/designSystemInit.ts` | **design-system.json 索引初始化**：工作区工程的样式事实来源（缺失/非法即报错——测试夹具 `project/design-system.json` 必须存在） |
+| `src/server/cliBridge.ts` | 设计 CLI 桥（token 提取/审计命令的进程封装） |
+| `src/server/designService.ts` | 设计域服务编排 |
+| `src/server/tools.ts` / `dispatchAction.ts` / `health.ts` | 工具装配 / 动作分发 / 健康检查 |
+| `src/client/DesignStudioViewer.tsx` | 工作台主视图（画布 + 工具栏：标题/看板路径截断宽度走 scoped style `gk-ds-*`） |
+| `src/client/designArtifacts.tsx` / `useDesignWorkspace.ts` | 产物视图与工作台状态 |
 
-3. **双栏人机协作与模式隔离 (HITL)**
-   - **Plan 规划模式**：梳理信息架构与视觉风格，未获用户确认前禁止写操作；
-   - **Build 执行模式**：落地生成画板代码并调用静态 check 检查；
-   - **操作审批 (ApprovalCard)**：修改全局设计系统文件或覆写已有画板触发风险审批。
+## 工作区数据模型
 
+- 工作区工程的 `project/design-system.json` 是**设计系统索引**（tokens/组件规格
+  清单）：服务端 `designSystemInit` 启动校验，缺失即 fail-fast（测试夹具见
+  `designSystemInit.test.ts`）。
+- 产物（画布/规范文档）经平台交付物通道落盘工作区，客户端经
+  `workspaceFileUrl` 同款只读投影展示。
 
-## npm 发布出口
+## 命令
 
-本包在 npm 上**不暴露根入口**（根入口内联客户端插槽组件，服务端 import 会触发 RSC 边界错误），
-按用途拆成显式子路径：
-
-| 子路径 | 用途 | 运行环境 |
-| --- | --- | --- |
-| `./manifest` | 纯元数据（`AppManifest`） | 服务端安全 |
-| `./server` | 运行时能力（工具装配 / prompt / 动作分发） | 服务端 |
-| `./definition` | 完整应用定义（manifest + client 契约 + 插槽组件），带 `"use client"` | 客户端 |
-| `./client` | 纯 UI 组件 | 客户端 |
-| `./isomorphic` / `./isomorphic/dashboardCapture` | 同构工具（按需） | 双端 |
-
-```ts
-// 服务端注册
-import { designManifest } from "@ginkgolab/app-design/manifest";
-// 客户端渲染
-import appPackage from "@ginkgolab/app-design/definition";
-// ❌ 根入口不存在：import appPackage from "@ginkgolab/app-design";
+```bash
+pnpm build            # tsup 多入口 + client-runtime IIFE + publish/ 暂存
+pnpm test             # vitest（34 用例：init 索引 / cliBridge / dispatchAction / 工作台）
+pnpm dev              # tsup watch（dev-link 时保持运行）
 ```
 
-安装应用（宿主侧）默认关闭，需要 `GINKGO_ALLOW_APP_INSTALL=1` + 安装令牌；
-应用声明了 `permissions` 时须在 UI 确认后才会启用（详见仓库 `docs/package-publishing.md`）。
+- **dev-link 调试**：`ginkgo dev apps/design --home <隔离home> -p <端口>`
+- **发布**：`git tag app-design-v<版本>` → CI `release.yml` 从 `publish/` 发布 npm
+- **安装验证**：应用中心 / `POST /api/apps/install`（CLI ≥0.4.2）
 
+## 平台契约速查（实测教训，改动前必读）
 
-## License
+1. **manifest 三件套**：`engines.platform: ">=0.3.0 <0.5.0"`（基准 =
+   `PLATFORM_APP_API_VERSION`=0.3.0，**不是平台 npm 版本**——0.4.3 曾误声明
+   `>=0.4.1` 被兼容门拒绝）、`clientAbi: 1`、`clientEntry`、install manifest
+   `package: "@ginkgolab/app-design"`（0.4.5 首发补齐——缺它 client-entry 404）。
+2. **clientRuntime 具名导出**（本应用首发即踩：双层嵌套 → 工作台退化文件树）。
+3. **样式**：宿主 Tailwind 扫描不含本仓——`max-w-[110px] sm:max-w-[180px]` 等
+   截断宽度类不会生成：scoped style `gk-ds-name/gk-ds-meta`（含 sm 断点）兜底
+   （DesignStudioViewer 是样板）。
+4. **publish/ 暂存**：npm publish 不应用 publishConfig——build 收尾由
+   `scripts/write-dist-manifest.mjs` 产出 `publish/`（package.json + dist/），
+   CI 从 `publish/` 发布；tarball 解开 = package.json + dist/（宿主契约布局）。
+5. **publishConfig.exports 必须完整**（0.4.5 补齐——缺失时 CI 形态校验直接失败）。
+<!-- BEGIN:auto:manifest-contract（scripts/gen-docs.ts 从 manifestMeta 常量生成；手工编辑会红 docsContract.test） -->
+### manifest 契约（自动生成区块）
 
-MIT © 2026 Ginkgo contributors — 完整条款见包内 `LICENSE`（或仓库根 `LICENSE`）。
+| 字段 | 值 |
+| --- | --- |
+| engines.platform | `>=0.3.0 <0.5.0`（基准 = PLATFORM_APP_API_VERSION 0.3.0，不是平台 npm 版本） |
+| clientAbi | 1 |
+| clientEntry | `dist/client-runtime.global.js` |
+| package | `@ginkgolab/app-design` |
+<!-- END:auto:manifest-contract -->

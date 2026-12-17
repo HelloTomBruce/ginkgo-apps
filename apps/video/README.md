@@ -1,77 +1,82 @@
-# @ginkgolab/app-video · 视频创作工坊
+# @ginkgolab/app-video — 视频创作工坊
 
-对话式生成 [HyperFrames](https://hyperframes.heygen.com) 视频的 Ginkgo 平台应用（npm 安装形态，首个环境校验契约消费者）。
+对话式生成 HyperFrames 视频：方案卡（StorylineCard）定故事线与整体风格 → HTML 工程
+搭建（compose 同构内核）→ 多级预览逐级确认 → 确定性渲染 MP4 交付。工程保留在会话
+沙箱可继续改稿；关键帧故事板驱动渲染门禁（L3）。
 
-## 能力
+> 本 README 自足：迭代本应用只需本仓 + 全局 `@ginkgolab/cli`，无需查基座仓。
+> 平台契约的完整规范见基座 `docs/app-integration-guide.md`（§3 契约 / §4.11.1 npm 发布）。
+> **外部依赖**：`hyperframes` CLI（渲染/snapshot/check/timeline 全走它）。
 
-- **方案前置**：plan 档先出三条故事线与风格板（形容词全部落成数字），挑选即修订、确认才制作；
-- **预览阶梯**：风格帧（静帧 snapshot）→ 关键帧故事板（批量 snapshot）→ 正片渲染，渲染前至少三道眼；
-- **确定性渲染**：HTML/CSS/JS + GSAP 工程，逐帧 seek 合成 MP4，结果可复现；工程保留在会话沙箱可继续改稿；
-- **复用优先**：HyperFrames registry（~450 现成块）优先，禁止手写已有效果。
+## 目录结构
 
-## 环境要求（安装期自动校验）
+| 路径 | 职责 |
+| --- | --- |
+| `src/index.ts` | workspace 完整定义（dev 通道） |
+| `src/install.ts` | npm 安装根出口（`.`）：install 定义 = manifest + **纯数据 client 契约** + server 全量（含 `needsWorkspace: true` + filesystem/bash 工具能力） |
+| `src/manifestMeta.ts` | 纯元数据（`engines.platform: ">=0.3.0 <0.5.0"` / `clientAbi: 1` / `clientEntry`） |
+| `src/clientContract.ts` | 纯数据客户端契约（`sidebarTabs` 七个工作台 Tab / `sidebarQuickActions` 风格模板入口） |
+| `src/clientRuntime.ts` | 插件 IIFE 入口：`WorkspaceComponent`（VideoWorkspace）+ `dashboardLibrary`（videoLibrary）。**必须具名导出**——`const __GINKGO_PLUGIN__ = {...}` 再导出会被 tsup 双层包裹（design 踩过） |
+| `src/prompt.ts` | 七段构造 prompt（两态差异化）+ **快照展示 urls 硬规则**（禁止工程相对路径进 markdown，见下）+ prompt.test 快照锁定（变更需显式评审 `-u` 重录） |
+| `src/server/tools.ts` | `video_*` 命令族：register_project / stage（事实推导）/ check（lint 门禁）/ snapshot / snapshot_strip（关键帧→storyboard）/ render（后台作业）/ render_status / preview_link / timeline / list_projects/snapshots/renders |
+| `src/server/snapshotSync.ts` | **关键帧同步链**：hyperframes 只写 `.hyperframes/artifacts/snapshots/<run>/`，本模块把新增 PNG 同步到工程 `snapshots/`（风格帧）与 `storyboard/`（L3 门禁数据源） |
+| `src/server/artifacts.ts` | 工程/产物/快照枚举（兼容工程根与 snapshots/ 回填） |
+| `src/server/stage.ts` | `VideoStage` 阶段推导：plan → styleframe → built → storyboarded → rendered（从沙箱事实推导，不依赖对话记忆） |
+| `src/server/renderGate.ts` | 渲染门禁：check 全绿 + storyboard 关键帧确认后才放行 render |
+| `src/server/previewSession.ts` | L4 活预览会话（独立窗口 Studio，`video_preview_link`） |
+| `src/server/projectRegistry.ts` | 工程登记（多工程支持，`自动（登记顺序）`下拉的数据源） |
+| `src/server/compositionVars.ts` | 组合变量（工作台「变量」Tab 的可编辑参数） |
+| `src/client/VideoWorkspace.tsx` | 工作台（七 Tab 容器 + 工程切换） |
+| `src/client/panels/` | 概览 / 预览 / 故事板（SnapshotStrip + Lightbox）/ 变量 / 时间线（`parseTimeline` 可视化：lane 色块用 `var(--chart-*)` + 内联定位）/ 检查 / 成片 |
+| `src/client/videoLibrary.ts` | dashboardLibrary（Root / StorylineCard / StyleBoardCard——方案卡渲染） |
+| `src/client/workspaceTypes.ts` | `workspaceFileUrl`（沙箱文件只读投影 URL：`/api/workspace?...&raw=true`——**所有帧图/成片展示必须走它**） |
+| `src/cliBridge.ts` / `src/compose/renderHtml.ts` | hyperframes CLI 桥 / 同构 compose 渲染（`COMPOSE_LAYOUT_CSS`） |
 
-| 依赖 | 级别 | 说明 |
-| --- | --- | --- |
-| Node.js ≥ 22.19 | 必须 | HyperFrames 渲染栈硬门槛（高于平台 engines） |
-| @hyperframes/cli（npm 依赖，随包安装） | 必须 | CLI 经依赖图直连（版本由 lockfile 固定，安全下限 0.10.17） |
-| ffmpeg | 降级可用 | PATH 缺失时 CLI 首次渲染自动下载静态构建 |
-| Chrome/Chromium | 降级可用 | 缺失时 CLI 自动下载 Chrome for Testing |
+## 关键链路
 
-校验逻辑由本应用声明（`server.checkEnvironment`），底座安装器负责执行时机、超时守卫与非阻断提示。
+1. **快照生成**：`video_snapshot` → hyperframes 写缓存 → snapshotSync 同步到工程
+   `snapshots/` → 工作台故事板 Tab 展示（走 `workspaceFileUrl`）→ 工具结果附
+   `urls` 字段（模型向用户展示**必须用 urls**，相对路径按页面根解析必 404）。
+2. **渲染门禁**：`video_check` 全绿 → `video_snapshot_strip` 出关键帧（用户确认）
+   → `video_render`（后台作业，`video_render_status` 轮询）→ MP4 落工程 `renders/`。
+3. **时间线可视化**：`video_timeline --json` → `parseTimeline`（容错深遍历）→
+   lane 色块（定位/贴合内联兜底——`bottom-0.5` 类宿主 CSS 不含，实测塌 2px）。
 
-## 合成创作契约（生成质量的硬规约）
-
-本应用生成的工程受一套确定性红线约束——**权威定义在 `src/prompt.ts`**（System Prompt
-即规格），此处是开发侧速查。改动生成契约时两处同步。
-
-**确定性红线**：一切可见物必须是时间线的函数（禁 Date.now / 未播种随机 / 网络 / timer /
-repeat:-1）；场景用 `fromTo`（禁 `from`，宿主重复 seek 会漂移）；每合成一条时间线最后注册
-进 `window.__timelines["<composition-id>"]`；GSAP 本地引用（登记工程时自动拷入 vendor 版）。
-
-**`<template>` 实例化纪律（脚本开头强制两步）**：场景内容放在 `<template>` 内，但内容在
-脚本执行瞬间**尚未挂载进 DOM**——直接跑 GSAP 选择器全部落空、check/lint 找不到
-`[data-composition-id]`。脚本必须先实例化再建时间线：
-
-```js
-document.getElementById("root").appendChild(document.querySelector("template").content.cloneNode(true));
-document.querySelector("template").remove(); // 防宿主二次挂载出双份（清空等价）
-```
-
-**首帧纪律（封面帧）**：时间线 0s 画面不得全空——放半显墨滴（工程色板墨色圆滴，
-opacity≈0.35 / scale≈0.6 / 偏画面下三分之一）或标题底图作开场静止元素。抖音等平台截
-第 1 帧做封面，全空首帧 = 黑封面（`data-no-timeline` 静帧合成豁免）。
-
-## 开发
-
-```bash
-pnpm build && pnpm test && pnpm verify:pack
-```
-
-实现规划见仓库 `docs/app-video-implementation-plan.md`。
-
-## 本地 dev 验证（npm 安装形态）
+## 命令
 
 ```bash
-# 安装形态演练（GINKGO_HOME 指向仓库外）时执行：
-GINKGO_HOME=/tmp/ginkgo-dev node scripts/dev-install-apps.mjs
-# 或单应用手动装配：pnpm --filter @ginkgolab/app-video dev:install
+pnpm build            # tsup 多入口 + client-runtime IIFE + publish/ 暂存
+pnpm test             # vitest（138 用例：timeline/check 解析 / prompt 快照 / dispatchAction / 工具契约）
+pnpm dev              # tsup watch（dev-link 时保持运行）
 ```
 
-`scripts/dev-install-apps.mjs` 是**领域中立**的 dev 装配器，覆盖 config/apps.json 里全部非内置 workspace 应用（ppt 与 video 同一套逻辑：tar 解包零剪枝、@ginkgolab/* 用最新 dist 桩、第三方依赖从 .pnpm 存储软链）。仓库根 `pnpm dev` 走 dev 源码通道（workspaceAppsDev），不再自动做 plugins 装配。真实安装（生产/分发）走宿主标准安装器：**`npm pack` 取物 + SRI 校验 + 平台自建依赖树**（平台独占 `plugins/`，npm 只负责解析与取物）+ 两段握手 + 权限确认；dev 装配脚本不改变该链路。
+- **dev-link 调试**：`ginkgo dev apps/video --home <隔离home> -p <端口>`
+- **发布**：`git tag app-video-v<版本>` → CI `release.yml` 从 `publish/` 发布 npm
+- **安装验证**：应用中心 / `POST /api/apps/install`（CLI ≥0.4.2）
 
-验证点清单：
+## 平台契约速查（实测教训，改动前必读）
 
-1. **应用切换器** → 「视频创作工坊」：欢迎语（预览阶梯工作法）与三条推荐问题；
-2. **方案阶段**：输入任意视频需求（如「做一条 10 秒产品 launch 片」）→ 回复含 ` ```ginkgo ` 围栏方案卡（三条 StorylineCard + StyleBoardCard）；挑选故事线 = 保持 plan，确认按钮才进入制作；
-3. **制作阶段**：先风格帧（snapshot PNG）确认 look → 展开场景 → check 全绿 → 关键帧故事板 → 用户确认后 `video_render`（后台作业，`video_render_status` 轮询）；
-4. **工作台四 Tab**：概览 / 时间线 / 检查 / 成片（数据全走动作网关）；
-5. **健康徽章**：`GET /api/apps` 中 video 应为 ready（healthCheck 深探测，零 spawn 读依赖树版本）。
+1. **manifest 三件套**：`engines.platform: ">=0.3.0 <0.5.0"`（基准 =
+   `PLATFORM_APP_API_VERSION`=0.3.0，**不是平台 npm 版本**——0.4.3 曾误声明
+   `>=0.4.1` 被兼容门拒绝）、`clientAbi: 1`、`clientEntry`、install manifest
+   `package: "@ginkgolab/app-video"`。
+2. **clientRuntime 必须具名导出**（双层嵌套坑见 design/clientRuntime.ts 注释）。
+3. **dashboardToolbar 声明暂缺**：看板 REST 宿主由声明解析且声明者需自行实现
+   （httpHandlers 接缝）——本应用未实现前**不得声明**（解析到它即 404）。
+   方案卡的展示经 `dashboardLibrary`（videoLibrary）不受影响。
+4. **样式**：宿主 Tailwind 扫描不含本仓——`bottom-0.5` / `aspect-video` /
+   `bg-surface-inverse/90` / `max-h-[78vh]` 等私有类不会生成（实测）：定位贴合
+   与遮罩底色一律内联兜底（StoryboardPanel/Lightbox 是样板）。
+5. **prompt 快照**：`prompt.test.ts` 快照锁定——改 prompt 后 `-u` 重录即显式评审。
+6. **hyperframes 超时**：snapshot 180s / strip 300s / render 走后台作业——
+   AbortError 必须透传（取消语义优先于错误收敛）。
+<!-- BEGIN:auto:manifest-contract（scripts/gen-docs.ts 从 manifestMeta 常量生成；手工编辑会红 docsContract.test） -->
+### manifest 契约（自动生成区块）
 
-已知环境注意事项：
-
-- **不要在 `plugins/` 目录手工执行 `npm install`**：0.3.0 起插件树由平台独占（`npm pack` 只取物、不 reify），手工 npm 会把 `@ginkgolab/*` 桩替换/剪枝（registry 旧版缺新导出会直接崩），并留下会被启动期清理的 `package-lock.json`。需要重装应用请走应用中心，或 `pnpm --filter @ginkgolab/app-video dev:install` 单应用装配；
-- 本机 npm 缓存属主异常（`~/.npm` root 属主）会让 CLI 解析失败——healthCheck 的 remediation 会给出 chown 指引，或 `export npm_config_cache=<可写目录>`；
-- 渲染若报 Chrome SIGTRAP：CLI 自指引 `--docker`（本机未装 docker 时不可用）——部署侧按规划 §14 走 Docker 渲染容器；
-- sdk 发版（含 `aggregateEnvCheckStatus`）后，可改走应用中心标准 tarball 安装链路，dev 装配脚本即退役。
-
+| 字段 | 值 |
+| --- | --- |
+| engines.platform | `>=0.3.0 <0.5.0`（基准 = PLATFORM_APP_API_VERSION 0.3.0，不是平台 npm 版本） |
+| clientAbi | 1 |
+| clientEntry | `dist/client-runtime.global.js` |
+| package | `@ginkgolab/app-video` |
+<!-- END:auto:manifest-contract -->

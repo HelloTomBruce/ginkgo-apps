@@ -17,6 +17,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import process from "node:process";
+import { pathToFileURL } from "node:url";
 
 const appDir = process.cwd();
 const pkgFile = path.join(appDir, "package.json");
@@ -31,7 +32,47 @@ if (!fs.existsSync(path.join(distDir, "install.js"))) {
 
 const pc = pkg.publishConfig ?? {};
 if (!pc.exports) {
-  console.error(`[dist-manifest] ${pkg.name}: publishConfig.exports 缺失（发布形态单一事实在源 package.json）`);
+  console.error(
+    `[dist-manifest] ${pkg.name}: publishConfig.exports 缺失（发布形态单一事实在源 package.json）`,
+  );
+  process.exit(1);
+}
+
+// 守卫 1：publishConfig.exports 声明的每个目标文件必须在 dist/ 真实存在。
+// （design 0.4.5 首发：exports 少写入口 → CI 形态校验才红；此校验前移到本地
+// build，exports ↔ tsup entry ↔ dist 三者不一致即构建失败。）
+const missingExports = new Set();
+const walkExports = (node) => {
+  if (typeof node === "string") {
+    if (!fs.existsSync(path.join(appDir, node))) missingExports.add(node);
+  } else if (node && typeof node === "object") {
+    for (const child of Object.values(node)) walkExports(child);
+  }
+};
+for (const target of Object.values(pc.exports)) walkExports(target);
+if (missingExports.size > 0) {
+  console.error(
+    `[dist-manifest] ${pkg.name}: exports 声明的文件在 dist/ 缺失（entry ↔ exports 漂移）：\n  ${[...missingExports].join("\n  ")}`,
+  );
+  process.exit(1);
+}
+
+// 守卫 2：manifest.clientEntry 指向的 IIFE 必须真实产出（对齐 release.yml
+// 的 manifest 兼容校验——本地 build 即验证，不推 tag 才发现）。
+const manifestMetaUrl = pathToFileURL(path.join(distDir, "manifestMeta.js")).href;
+const manifestMeta = await import(manifestMetaUrl);
+const manifest = Object.values(manifestMeta).find((x) => x && typeof x === "object" && "engines" in x);
+if (!manifest?.engines?.platform || !manifest.clientAbi) {
+  console.error(`[dist-manifest] ${pkg.name}: manifest 缺 engines.platform / clientAbi（平台兼容门会拒绝）`);
+  process.exit(1);
+}
+const clientEntryPath = manifest.clientEntry
+  ? path.join(appDir, manifest.clientEntry.replace(/^\.\//, ""))
+  : undefined;
+if (!clientEntryPath || !fs.existsSync(clientEntryPath)) {
+  console.error(
+    `[dist-manifest] ${pkg.name}: manifest.clientEntry（${manifest.clientEntry ?? "缺失"}）指向的产物不存在`,
+  );
   process.exit(1);
 }
 

@@ -6,8 +6,10 @@
   "type": "module",
   "scripts": {
     "dev": "tsup --watch",
-    "build": "tsup && node ../../scripts/write-dist-manifest.mjs",
-    "test": "vitest run"
+    "build": "tsup && node ../../scripts/write-dist-manifest.mjs && node ../../scripts/verify-client-runtime.mjs",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "gen:docs": "node --experimental-strip-types scripts/gen-docs.ts"
   },
   "dependencies": {},
   "peerDependencies": {

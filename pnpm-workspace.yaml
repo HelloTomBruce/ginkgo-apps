@@ -6,7 +6,7 @@ nodeLinker: hoisted
 allowBuilds:
   esbuild: true
   sharp: false
-  '@openuidev/lang-core': true
+  "@openuidev/lang-core": true
 
 # 平台 0.4.1 起全部 @ginkgolab/* 契约发布到 npm（clean-build 守卫保证发布
 # 产物无双代 chunk）——vendor tarball 过渡态按设计移除，apps 依赖直连 registry。

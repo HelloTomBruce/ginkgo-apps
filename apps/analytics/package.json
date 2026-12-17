@@ -1,6 +1,6 @@
 {
   "name": "@ginkgolab/app-analytics",
-  "version": "0.4.1",
+  "version": "0.4.2",
   "description": "智能数据分析师：自然语言多数据源取数与流式可交互看板",
   "license": "MIT",
   "type": "module",

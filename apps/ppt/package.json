@@ -1,6 +1,6 @@
 {
   "name": "@ginkgolab/app-ppt",
-  "version": "0.4.1",
+  "version": "0.4.2",
   "description": "演示工坊：spec 驱动的演示文稿工程（可翻页 HTML 预览 + .pptx 交付）",
   "license": "MIT",
   "type": "module",

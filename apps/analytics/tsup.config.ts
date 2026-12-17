@@ -2,6 +2,7 @@ import path from "node:path";
 import fs from "node:fs/promises";
 import { defineConfig } from "tsup";
 import { createRuntimeShimPlugin } from "@ginkgolab/app-build";
+import { assertBundledDeps } from "@ginkgolab/app-build/bundledDeps";
 
 /**
  * 构建配置（外仓 apps/analytics；构建规则与平台仓同源——datasources 特有的
@@ -112,8 +113,17 @@ const serverEntry = {
   banner: {
     js: "import { createRequire as __ginkgoCreateRequire } from 'node:module';\nconst require = __ginkgoCreateRequire(import.meta.url);",
   },
-  // 只对含 sqlite 方言的本组入口生效；其它组无副作用
-  onSuccess: fixNodeSqliteSpecifiers,
+  // 只对含 sqlite 方言的本组入口生效；其它组无副作用 + 基座 0.4.3 构建期
+  // 断言：manifest.bundledDeps ↔ 产物内联面逐项相等（预设应用由
+  // serverInstallBuild 默认注入；手写配置自行挂载，扫描口径对齐预设——
+  // 安装形态出口全量、排除发布链 definition/client）。
+  onSuccess: async () => {
+    await fixNodeSqliteSpecifiers();
+    await assertBundledDeps({
+      cwd: import.meta.dirname,
+      entries: ["install.js", "server.js", "manifestMeta.js", "isomorphic.js", "dashboardCapture.js"],
+    });
+  },
 };
 
 /**

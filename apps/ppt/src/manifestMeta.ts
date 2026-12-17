@@ -15,6 +15,13 @@ export const pptManifest: AppManifest = {
   /** 平台版本契约（W1）：针对平台 0.3.x + 客户端 ABI 1 构建与验证 */
   engines: { platform: ">=0.3.0 <0.5.0" },
   clientAbi: 1,
+  /**
+   * 安装态自包含面声明（基座 R2）：manifest.bundledDeps 与产物实际内联面
+   * 逐项相等（assertBundledDeps 构建期强制）。本应用 dependencies 全部为
+   * 外部供给（契约包走运行时白名单 / 数据库与原生依赖 registry 下载进
+   * 私有树），无内联 dependencies——空集。
+   */
+  bundledDeps: [],
   /** npm 包名（宿主据此在 plugins 目录定位包与客户端入口） */
   package: "@ginkgolab/app-ppt",
   /**

@@ -14,6 +14,13 @@ export const designManifest: AppManifest = {
   clientEntry: "dist/client-runtime.global.js",
   engines: { platform: ">=0.3.0 <0.5.0" },
   clientAbi: 1,
+  /**
+   * 安装态自包含面声明（基座 R2）：manifest.bundledDeps 与产物实际内联面
+   * 逐项相等（assertBundledDeps 构建期强制）。本应用 dependencies 全部为
+   * 外部供给（契约包走运行时白名单 / 数据库与原生依赖 registry 下载进
+   * 私有树），无内联 dependencies——空集。
+   */
+  bundledDeps: [],
   /** npm 包名（宿主据此在 plugins 目录定位包与客户端入口，ppt/video 同款内联） */
   package: "@ginkgolab/app-design",
   category: "设计与创意",

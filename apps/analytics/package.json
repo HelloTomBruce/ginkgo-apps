@@ -12,17 +12,15 @@
     "gen:docs": "node --experimental-strip-types scripts/gen-docs.ts"
   },
   "dependencies": {
-    "@clickhouse/client": "^1.12.1",
-    "@duckdb/node-api": "2.0.0-r.1",
     "@ginkgolab/datasources": "^0.4.1",
     "@openuidev/lang-core": "^0.3.1",
-    "exceljs": "^4.4.0",
-    "mysql2": "^3.24.5",
-    "pg": "^8.23.1"
+    "@openuidev/react-lang": "^0.3.1",
+    "lucide-react": "^1.73.0",
+    "react": "^19.2.0"
   },
   "devDependencies": {
-    "@ginkgolab/app-build": "^0.4.1",
-    "@ginkgolab/app-sdk": "^0.4.1",
+    "@ginkgolab/app-build": "^0.4.3",
+    "@ginkgolab/app-sdk": "^0.4.3",
     "@ginkgolab/chart-spec": "^0.4.1",
     "@ginkgolab/components": "^0.4.1",
     "@ginkgolab/harness-core": "^0.4.1",

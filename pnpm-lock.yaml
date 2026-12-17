@@ -32,34 +32,28 @@ importers:
 
   apps/analytics:
     dependencies:
-      '@clickhouse/client':
-        specifier: ^1.12.1
-        version: 1.26.0
-      '@duckdb/node-api':
-        specifier: 2.0.0-r.1
-        version: 2.0.0-r.1
       '@ginkgolab/datasources':
         specifier: ^0.4.1
         version: 0.4.1(@types/node@24.19.5)(ai@5.0.299(zod@4.6.7))(react@19.3.1)
       '@openuidev/lang-core':
         specifier: ^0.3.1
         version: 0.3.2(@modelcontextprotocol/sdk@1.32.2(supports-color@7.2.0)(zod@4.6.7))(zod@4.6.7)
-      exceljs:
-        specifier: ^4.4.0
-        version: 4.4.0
-      mysql2:
-        specifier: ^3.24.5
-        version: 3.27.0(@types/node@24.19.5)
-      pg:
-        specifier: ^8.23.1
-        version: 8.23.1
+      '@openuidev/react-lang':
+        specifier: ^0.3.1
+        version: 0.3.2(@modelcontextprotocol/sdk@1.32.2(supports-color@7.2.0)(zod@4.6.7))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(zod@4.6.7)
+      lucide-react:
+        specifier: ^1.73.0
+        version: 1.92.0(@types/react@19.3.4)(react@19.3.1)
+      react:
+        specifier: ^19.2.0
+        version: 19.3.1
     devDependencies:
       '@ginkgolab/app-build':
-        specifier: ^0.4.1
-        version: 0.4.1(tsup@8.5.1(postcss@8.5.35)(supports-color@7.2.0)(typescript@5.9.3))
+        specifier: ^0.4.3
+        version: 0.4.3(tsup@8.5.1(postcss@8.5.35)(supports-color@7.2.0)(typescript@5.9.3))
       '@ginkgolab/app-sdk':
-        specifier: ^0.4.1
-        version: 0.4.1(react@19.3.1)
+        specifier: ^0.4.3
+        version: 0.4.3(react@19.3.1)
       '@ginkgolab/chart-spec':
         specifier: ^0.4.1
         version: 0.4.1
@@ -96,9 +90,6 @@ importers:
       jsdom:
         specifier: ^26.1.0
         version: 26.1.0(supports-color@7.2.0)
-      react:
-        specifier: ^19.2.0
-        version: 19.3.1
       react-dom:
         specifier: ^19.2.0
         version: 19.3.1(react@19.3.1)
@@ -118,11 +109,11 @@ importers:
   apps/design:
     devDependencies:
       '@ginkgolab/app-build':
-        specifier: ^0.4.1
-        version: 0.4.1(tsup@8.5.1(postcss@8.5.35)(supports-color@7.2.0)(typescript@5.9.3))
+        specifier: ^0.4.3
+        version: 0.4.3(tsup@8.5.1(postcss@8.5.35)(supports-color@7.2.0)(typescript@5.9.3))
       '@ginkgolab/app-sdk':
-        specifier: ^0.4.1
-        version: 0.4.1(react@19.3.1)
+        specifier: ^0.4.3
+        version: 0.4.3(react@19.3.1)
       '@ginkgolab/harness-core':
         specifier: ^0.4.1
         version: 0.4.1(react@19.3.1)(supports-color@7.2.0)
@@ -182,11 +173,11 @@ importers:
         version: 0.35.5(@types/node@24.19.5)
     devDependencies:
       '@ginkgolab/app-build':
-        specifier: ^0.4.1
-        version: 0.4.1(tsup@8.5.1(postcss@8.5.35)(supports-color@7.2.0)(typescript@5.9.3))
+        specifier: ^0.4.3
+        version: 0.4.3(tsup@8.5.1(postcss@8.5.35)(supports-color@7.2.0)(typescript@5.9.3))
       '@ginkgolab/app-sdk':
-        specifier: ^0.4.1
-        version: 0.4.1(react@19.3.1)
+        specifier: ^0.4.3
+        version: 0.4.3(react@19.3.1)
       '@ginkgolab/components':
         specifier: ^0.4.1
         version: 0.4.1(@modelcontextprotocol/sdk@1.32.2(supports-color@7.2.0)(zod@4.6.7))(@types/react-dom@19.3.0(@types/react@19.3.4))(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react-is@19.3.1)(react@19.3.1)(redux@5.0.1)
@@ -267,11 +258,11 @@ importers:
         version: 0.10.46(@types/node@24.19.5)(supports-color@7.2.0)
     devDependencies:
       '@ginkgolab/app-build':
-        specifier: ^0.4.1
-        version: 0.4.1(tsup@8.5.1(postcss@8.5.35)(supports-color@7.2.0)(typescript@5.9.3))
+        specifier: ^0.4.3
+        version: 0.4.3(tsup@8.5.1(postcss@8.5.35)(supports-color@7.2.0)(typescript@5.9.3))
       '@ginkgolab/app-sdk':
-        specifier: ^0.4.1
-        version: 0.4.1(react@19.3.1)
+        specifier: ^0.4.3
+        version: 0.4.3(react@19.3.1)
       '@ginkgolab/components':
         specifier: ^0.4.1
         version: 0.4.1(@modelcontextprotocol/sdk@1.32.2(supports-color@7.2.0)(zod@4.6.7))(@types/react-dom@19.3.0(@types/react@19.3.4))(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react-is@19.3.1)(react@19.3.1)(redux@5.0.1)
@@ -887,8 +878,8 @@ packages:
   '@floating-ui/utils@0.2.12':
     resolution: {integrity: sha512-HpCo8tmWzLVad5s2d19EhAz5zqrrQ6s69qd6moPMQvkOuSwDT1YgRfWSVuc4ennqrgv3OHppiOGMQ7oC13yIww==}
 
-  '@ginkgolab/app-build@0.4.1':
-    resolution: {integrity: sha512-r+7Y/YVBl9oFjRpJquuVSfgbRnT2M0m5bN6SpRwfdsrKDv/KCsnLEKGpZECztWNEuIjlycSrTrNJZaDTGKOaDQ==}
+  '@ginkgolab/app-build@0.4.3':
+    resolution: {integrity: sha512-+n4TVr7sVm0lr0ULu9kfiHkds5MsoztmvmAitrNaxNcNegBwuIkjleoaE4qZol/nXSjFB/YvZpVZSvC89YHpXg==}
     engines: {node: '>=22.12'}
     peerDependencies:
       tsup: '>=8'
@@ -898,6 +889,15 @@ packages:
 
   '@ginkgolab/app-sdk@0.4.1':
     resolution: {integrity: sha512-57Vn3puXWAnRT/91A6X8WYJDBBk2pIcp0/h8AgP+8UMGi+UmzGLJR0IYPVTKJQw2Kkj18IzNIxWtRrWFFxewtA==}
+    engines: {node: '>=22.12'}
+    peerDependencies:
+      react: '>=18'
+    peerDependenciesMeta:
+      react:
+        optional: true
+
+  '@ginkgolab/app-sdk@0.4.3':
+    resolution: {integrity: sha512-0XF8rZc/mcd+9q93QPLxm8v+VOh4wgqZf4BUsYq6WG/m7Zbs/Qrr/rhGyZAiFkTAdDrkIt9SxjpI7QjCn/RhVA==}
     engines: {node: '>=22.12'}
     peerDependencies:
       react: '>=18'
@@ -5427,11 +5427,15 @@ snapshots:
 
   '@floating-ui/utils@0.2.12': {}
 
-  '@ginkgolab/app-build@0.4.1(tsup@8.5.1(postcss@8.5.35)(supports-color@7.2.0)(typescript@5.9.3))':
+  '@ginkgolab/app-build@0.4.3(tsup@8.5.1(postcss@8.5.35)(supports-color@7.2.0)(typescript@5.9.3))':
     optionalDependencies:
       tsup: 8.5.1(postcss@8.5.35)(supports-color@7.2.0)(typescript@5.9.3)
 
   '@ginkgolab/app-sdk@0.4.1(react@19.3.1)':
+    optionalDependencies:
+      react: 19.3.1
+
+  '@ginkgolab/app-sdk@0.4.3(react@19.3.1)':
     optionalDependencies:
       react: 19.3.1
 

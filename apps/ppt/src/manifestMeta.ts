@@ -13,7 +13,7 @@ export const pptManifest: AppManifest = {
   icon: "Presentation",
   version: "0.1.0",
   /** 平台版本契约（W1）：针对平台 0.3.x + 客户端 ABI 1 构建与验证 */
-  engines: { platform: ">=0.4.1 <0.5.0" },
+  engines: { platform: ">=0.3.0 <0.5.0" },
   clientAbi: 1,
   /** npm 包名（宿主据此在 plugins 目录定位包与客户端入口） */
   package: "@ginkgolab/app-ppt",

@@ -15,8 +15,8 @@ overrides:
   "ai": "5.0.299"
 
 minimumReleaseAgeExclude:
-  - "@ginkgolab/app-build@0.4.1"
-  - "@ginkgolab/app-sdk@0.4.1"
+  - "@ginkgolab/app-build@0.4.1 || 0.4.3"
+  - "@ginkgolab/app-sdk@0.4.1 || 0.4.3"
   - "@ginkgolab/chart-spec@0.4.1"
   - "@ginkgolab/components@0.4.1"
   - "@ginkgolab/datasources@0.4.1"

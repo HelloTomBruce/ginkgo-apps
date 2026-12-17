@@ -17,8 +17,8 @@
     "hyperframes": "^0.10.17"
   },
   "devDependencies": {
-    "@ginkgolab/app-build": "^0.4.1",
-    "@ginkgolab/app-sdk": "^0.4.1",
+    "@ginkgolab/app-build": "^0.4.3",
+    "@ginkgolab/app-sdk": "^0.4.3",
     "@ginkgolab/components": "^0.4.1",
     "@ginkgolab/harness-core": "^0.4.1",
     "@ginkgolab/llm": "^0.4.1",

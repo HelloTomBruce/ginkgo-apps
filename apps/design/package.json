@@ -17,8 +17,8 @@
     "react-dom": ">=18"
   },
   "devDependencies": {
-    "@ginkgolab/app-build": "^0.4.1",
-    "@ginkgolab/app-sdk": "^0.4.1",
+    "@ginkgolab/app-build": "^0.4.3",
+    "@ginkgolab/app-sdk": "^0.4.3",
     "@ginkgolab/harness-core": "^0.4.1",
     "@ginkgolab/sandbox": "^0.4.1",
     "@testing-library/jest-dom": "^6.6.0",

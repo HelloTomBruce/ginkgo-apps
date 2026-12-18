@@ -19,6 +19,7 @@ export const analyticsClientData: Pick<
   | "workspaceView"
   | "workspaceTitle"
   | "hasWorkspace"
+  | "workspaceMount"
   | "hasInputAccessory"
   | "sidebarTabs"
   | "dashboardToolbar"
@@ -49,6 +50,8 @@ export const analyticsClientData: Pick<
     },
   },
   hasWorkspace: true,
+  // 会话支持挂载本地文件夹为工作区（侧栏「选择文件夹」开关，其余三应用同款）
+  workspaceMount: true,
   workspaceView: "canvas",
   workspaceTitle: "数据分析画布",
   hasInputAccessory: true,

@@ -7,11 +7,13 @@ import path from "node:path";
 
 /**
  * hyperframes 运行时经 package-resolution 解析（CLI spawn，无静态导入面）。
- * 此副作用导入 package.json 元数据让产物携带外部依赖标记：bundledDeps
- * 断言（安装态供给契约）据此把 hyperframes 判为 external+declared
- * （registry 下载进私有树），而非误判为「已内联零安装」而跳过安装。
+ * 此副作用导入其纯函数 API 入口让产物携带外部依赖标记：bundledDeps 断言
+ * （安装态供给契约）据此把 hyperframes 判为 external+declared（registry
+ * 下载进私有树），而非误判为「已内联零安装」而跳过安装。
+ * 注意不可导入 hyperframes/package.json——esbuild 会原样外发 JSON 导入，
+ * Node ESM 运行期要求 import attribute（type: json），载入即抛错（dev-link 实测）。
  */
-import "hyperframes/package.json";
+import "hyperframes/api";
 
 const execFileAsync = promisify(execFile);
 

@@ -13,7 +13,18 @@ export const analyticsAppPackage: AppPackageDefinition = {
   client: analyticsClient,
   server: {
     requiresDataTools: true,
-    requiredCapabilities: ["sql_query", "chart_spec", "methodology"],
+    // workspaceMount（本地文件夹挂载为工作区）的完整能力链：会话需要沙箱
+    // 工作区（needsWorkspace）+ 沙箱/文件系统能力读挂载目录；bash 为文件
+    // 处理类命令预留（四应用基础能力面对齐，install 通道工厂同源声明）。
+    needsWorkspace: true,
+    requiredCapabilities: [
+      "workspace_sandbox",
+      "filesystem",
+      "bash",
+      "sql_query",
+      "chart_spec",
+      "methodology",
+    ],
   },
 };
 

@@ -281,9 +281,19 @@ export function createAnalyticsServer(deps: AnalyticsServerDeps) {
 
   return {
     requiresDataTools: true as const,
+    // workspaceMount 配套：会话需要沙箱工作区（与 dev 静态契约同源，
+    // install 通道经本工厂产出 server 契约——installContract 守卫锁 parity）。
+    needsWorkspace: true as const,
     // 能力声明与 dev 静态契约（src/index.ts）保持同源——install 通道经本工厂
     // 产出 server 契约，缺漏会造成两通道能力面漂移（installContract 守卫）。
-    requiredCapabilities: ["sql_query", "chart_spec", "methodology"],
+    requiredCapabilities: [
+      "workspace_sandbox",
+      "filesystem",
+      "bash",
+      "sql_query",
+      "chart_spec",
+      "methodology",
+    ],
 
     /** 无 API Key 降级流文案（宿主 analyze 入口经默认应用 server 契约读取） */
     noApiKeyMessage: analyticsNoApiKeyMessage,

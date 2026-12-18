@@ -36,7 +36,13 @@ export const designInstallPackage: AppPackageDefinition = defineApp({
     listArtifacts: (ctx) => DesignService.listArtifacts(ctx.sandboxDir),
     needsWorkspace: true,
     requiresDataTools: false,
-    requiredCapabilities: ["workspace_sandbox", "filesystem", "claude_design", "claude_design_system"],
+    requiredCapabilities: [
+      "workspace_sandbox",
+      "filesystem",
+      "bash",
+      "claude_design",
+      "claude_design_system",
+    ],
   },
 });
 

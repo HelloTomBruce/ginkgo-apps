@@ -40,8 +40,8 @@ describe("analytics install/index 双通道等价性", () => {
     expect(install.client?.hasWorkspace).toEqual(dev.client?.hasWorkspace);
   });
 
-  it("server 能力字段两通道一致（requiresDataTools / requiredCapabilities）", () => {
-    for (const key of ["requiresDataTools", "requiredCapabilities"] as const) {
+  it("server 能力字段两通道一致（needsWorkspace / requiresDataTools / requiredCapabilities）", () => {
+    for (const key of ["needsWorkspace", "requiresDataTools", "requiredCapabilities"] as const) {
       expect(install.server?.[key], `server.${key} 两通道不一致`).toEqual(dev.server?.[key]);
     }
   });

@@ -1,6 +1,6 @@
 {
   "name": "@ginkgolab/app-video",
-  "version": "0.4.5",
+  "version": "0.4.6",
   "description": "视频创作工坊：HyperFrames 工程、关键帧故事板与确定性视频渲染",
   "license": "MIT",
   "type": "module",

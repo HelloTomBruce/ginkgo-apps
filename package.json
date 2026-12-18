@@ -14,9 +14,9 @@
     "format:check": "prettier --check .",
     "dev:link": "ginkgo dev apps/analytics apps/ppt apps/video apps/design --home ~/.ginkgo-dev -p 3007 --build-cmd \"pnpm dev\"",
     "dev:link:analytics": "ginkgo dev apps/analytics --home ~/.ginkgo-dev -p 3007 --build-cmd \"pnpm --filter @ginkgolab/app-analytics dev\"",
-    "dev:link:ppt": "ginkgo dev apps/ppt --home ~/.ginkgo-dev -p 3008 --build-cmd \"pnpm --filter @ginkgolab/app-ppt dev\"",
-    "dev:link:video": "ginkgo dev apps/video --home ~/.ginkgo-dev -p 3009 --build-cmd \"pnpm --filter @ginkgolab/app-video dev\"",
-    "dev:link:design": "ginkgo dev apps/design --home ~/.ginkgo-dev -p 3010 --build-cmd \"pnpm --filter @ginkgolab/app-design dev\""
+    "dev:link:ppt": "ginkgo dev apps/ppt --home ~/.ginkgo-dev -p 3007 --build-cmd \"pnpm --filter @ginkgolab/app-ppt dev\"",
+    "dev:link:video": "ginkgo dev apps/video --home ~/.ginkgo-dev -p 3007 --build-cmd \"pnpm --filter @ginkgolab/app-video dev\"",
+    "dev:link:design": "ginkgo dev apps/design --home ~/.ginkgo-dev -p 3007 --build-cmd \"pnpm --filter @ginkgolab/app-design dev\""
   },
   "engines": {
     "node": ">=22.12"

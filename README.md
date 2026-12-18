@@ -37,9 +37,9 @@ pnpm -r --filter "./apps/**" run test       # 全量测试
 pnpm --filter @ginkgolab/app-ppt run dev    # 单应用构建监听（dev-link 时保持运行）
 ```
 
-- **本地调试（dev-link）**：`pnpm dev:link`（四应用联调，:3007）或
-  `pnpm dev:link:<name>`（单应用：analytics :3007 / ppt :3008 / video :3009 /
-  design :3010）。脚本自动拉起应用 tsup --watch（`--build-cmd`），产物变化
+- **本地调试（dev-link）**：`pnpm dev:link`（四应用联调）或
+  `pnpm dev:link:<name>`（单应用，任一均可）。统一监听 :3007——同一时刻
+  只开一个实例。脚本自动拉起应用 tsup --watch（`--build-cmd`），产物变化
   平台自动重启；数据根隔离在 `~/.ginkgo-dev`（不碰正式 `~/.ginkgo`，
   `rm -rf` 即清理）。等价手工命令：`ginkgo dev apps/<name> --home <隔离home>
   -p <端口>`；`ginkgo link/unlink/links` 管理持久链接

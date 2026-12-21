@@ -8,6 +8,24 @@
 > 本 README 自足：迭代本应用只需本仓 + 全局 `@ginkgolab/cli`，无需查基座仓。
 > 平台契约的完整规范见基座 `docs/app-integration-guide.md`（§3 契约 / §4.11.1 npm 发布）。
 
+## 产品定位与迭代方向
+
+**定位**：对话式建立与迭代 Design System——产出是工程样式事实来源
+（tokens.json 可直接作为前端工程样式基座，与基座 theme.css token 体系同一
+语义）。确定性工具收拢（designSystemInit）/ 权限审批卡 / Path Traversal
+安全线是四应用中最完整的「守卫优先」实践。
+
+**迭代方向**（详细任务拆解与验收标准见 [tasks/plan-design.md](../../tasks/plan-design.md)，
+2026-12-21 评审版）：
+
+- P0 校验与评估双补：校验器坏例夹具语料（无 Key 门禁，先于真模型 eval）；
+  Tier-B 真模型 eval（check 全绿硬断言 + 自愈重试轨迹，对齐其余三应用框架）
+- P1 展示纵深：Token 可视化工作台（色板墙/字阶尺/间距刻度 + 组件预览对接）；
+  audit 报告结构化（通过率/分布/高危排序，原文视图兕底）；自愈闭环上限
+  与遥测
+- P2 演进治理与预研：Token 变更 diff/changelog（下游工程感知变更面）；
+  截图逆向提取（依赖平台多模态，先预研）；平台 0.5 门随全仓
+
 ## 目录结构
 
 | 路径 | 职责 |
@@ -37,7 +55,7 @@
 
 ```bash
 pnpm build            # tsup 多入口 + client-runtime IIFE + publish/ 暂存
-pnpm test             # vitest（34 用例：init 索引 / cliBridge / dispatchAction / 工作台）
+pnpm test             # vitest（init 索引 / cliBridge / dispatchAction / 工作台）
 pnpm dev              # tsup watch（dev-link 时保持运行）
 ```
 

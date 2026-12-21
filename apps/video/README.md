@@ -8,6 +8,25 @@
 > 平台契约的完整规范见基座 `docs/app-integration-guide.md`（§3 契约 / §4.11.1 npm 发布）。
 > **外部依赖**：`hyperframes` CLI（渲染/snapshot/check/timeline 全走它）。
 
+## 产品定位与迭代方向
+
+**定位**：对话式生成 HyperFrames 视频，预览阶梯（方案卡 → 风格帧 → 关键帧
+故事板 → 渲染）摊薄制作成本风险——「挑选即修订，确认才制作」；HTML 工程
+为源、工程留沙箱可继续改稿，渲染走 L3 门禁 + 后台作业。
+
+**迭代方向**（详细任务拆解与验收标准见 [tasks/plan-video.md](../../tasks/plan-video.md)，
+2026-12-21 评审版）：
+
+- P0 质量评估扩展：Tier-B eval 补 build 档（check 全绿率 + 快照成功率基线；
+  render 维持排除定案）
+- P1 展示供给侧：风格模板库（sidebarQuickActions 入口落地：StyleBoardCard
+  预设档 + HyperFrames 工程模板双态）；音频供给链（BGM 素材面 + 变量化
+  注入规范）
+- P1 渲染体验：渲染成本预告（门禁确认附帧数/区间耗时）；渲染失败归因层
+  （场景定位 + 常见错因映射，AbortError 透传纪律不破）
+- P1/P2 能力扩展：竖屏 9:16 画幅档位；ppt 联动消费（随 plan-ppt T8 契约
+  对齐）；平台 0.5 门随全仓预研
+
 ## 目录结构
 
 | 路径 | 职责 |
@@ -15,7 +34,7 @@
 | `src/index.ts` | workspace 完整定义（dev 通道） |
 | `src/install.ts` | npm 安装根出口（`.`）：install 定义 = manifest + **纯数据 client 契约** + server 全量（含 `needsWorkspace: true` + filesystem/bash 工具能力） |
 | `src/manifestMeta.ts` | 纯元数据（`engines.platform: ">=0.3.0 <0.5.0"` / `clientAbi: 1` / `clientEntry`） |
-| `src/clientContract.ts` | 纯数据客户端契约（`sidebarTabs` 七个工作台 Tab / `sidebarQuickActions` 风格模板入口） |
+| `src/clientContract.ts` | 纯数据客户端契约（welcomeMessage / presetQueries / planConfirm 等 messageExtensions；工作台七 Tab 属 VideoWorkspace 组件） |
 | `src/clientRuntime.ts` | 插件 IIFE 入口：`WorkspaceComponent`（VideoWorkspace）+ `dashboardLibrary`（videoLibrary）。**必须具名导出**——`const __GINKGO_PLUGIN__ = {...}` 再导出会被 tsup 双层包裹（design 踩过） |
 | `src/prompt.ts` | 七段构造 prompt（两态差异化）+ **快照展示 urls 硬规则**（禁止工程相对路径进 markdown，见下）+ prompt.test 快照锁定（变更需显式评审 `-u` 重录） |
 | `src/server/tools.ts` | `video_*` 命令族：register_project / stage（事实推导）/ check（lint 门禁）/ snapshot / snapshot_strip（关键帧→storyboard）/ render（后台作业）/ render_status / preview_link / timeline / list_projects/snapshots/renders |
@@ -46,7 +65,7 @@
 
 ```bash
 pnpm build            # tsup 多入口 + client-runtime IIFE + publish/ 暂存
-pnpm test             # vitest（138 用例：timeline/check 解析 / prompt 快照 / dispatchAction / 工具契约）
+pnpm test             # vitest（timeline/check 解析 / prompt 快照 / dispatchAction / 工具契约）
 pnpm dev              # tsup watch（dev-link 时保持运行）
 ```
 

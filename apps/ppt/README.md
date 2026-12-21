@@ -7,6 +7,26 @@
 > 本 README 自足：迭代本应用只需本仓 + 全局 `@ginkgolab/cli`，无需查基座仓。
 > 平台契约的完整规范见基座 `docs/app-integration-guide.md`（§3 契约 / §4.11.1 npm 发布）。
 
+## 产品定位与迭代方向
+
+**定位**：对话式生成演示文稿，spec-first 两阶段（pptSpec 预览确认 →
+确定性编译 PPTX+HTML 双交付物）；LLM 只产 DSL、编译是代码，对话内预览
+与产物同一份实现（compose 同构渲染内核）。阶段机 / previewDsl 机械回出 /
+权限档同源 / 分批填充纪律四件套防 LLM 漂移。
+
+**迭代方向**（详细任务拆解与验收标准见 [tasks/plan-ppt.md](../../tasks/plan-ppt.md)，
+2026-12-21 评审版）：
+
+- P0 质量门禁：Tier-B 式生成质量评估（风格×主题矩阵基线，对齐 analytics
+  方法论）；大纲 ↔ spec 对齐守卫（漂移提醒不阻塞）
+- P1 体验纵深：品牌定制派生风格档（UI 化 palette/typeScale 覆盖）；
+  单页重生成语义动作（不变性校验硬断言）；个人模板库（layouts+palette
+  沉淀复用）
+- P1 跨应用联动：analytics 数据快照消费（chart 页自动填数，依赖 analytics
+  T6 契约对齐）
+- P2 预研：图型词汇对齐（radar 缺失 + 高级图型需求提交基座）；PPTX 嵌
+  视频 / video 联动草案；动效词汇扩展评估；PPTX/HTML 视觉一致性 diff
+
 ## 目录结构
 
 | 路径 | 职责 |
@@ -58,7 +78,7 @@
 
 ```bash
 pnpm build            # tsup 多入口 + client-runtime IIFE + publish/ 暂存（write-dist-manifest）
-pnpm test             # vitest（177 用例：compose 渲染快照 / spec 校验 / 工具契约 / 风格预设）
+pnpm test             # vitest（compose 渲染快照 / spec 校验 / 工具契约 / 风格预设）
 pnpm dev              # tsup watch（dev-link 时保持运行）
 pnpm gen:docs         # 从 pptSpec/chartSpec 常量重写 README 布局契约区块
 ```

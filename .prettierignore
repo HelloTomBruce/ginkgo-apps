@@ -1,6 +1,5 @@
-# 文档类不参与格式化（README 手工排版/生成区块 + 用户的文档 WIP 不被 churn）
+# 文档类不参与格式化（README 手工排版/生成区块不被 churn）
 *.md
-tasks/
 # 构建产物与暂存
 publish/
 dist/

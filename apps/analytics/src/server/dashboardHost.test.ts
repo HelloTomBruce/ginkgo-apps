@@ -15,7 +15,6 @@
 import { describe, it, expect, vi } from "vitest";
 import type { DatasourceManager } from "@ginkgolab/datasources";
 import { buildAnalyticsHttpHandlers } from "./httpRoutes";
-import { dashboardStore } from "./dashboardStore";
 import { analyticsInstallPackage } from "../install";
 import { analyticsClientData } from "../clientContract";
 

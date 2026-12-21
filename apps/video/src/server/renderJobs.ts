@@ -8,6 +8,7 @@
  */
 import type { ChildProcess } from "node:child_process";
 import { killProcessTree, spawnCliProcess } from "../cliBridge";
+import { recordRenderOutcome } from "./renderEstimate";
 
 interface RenderJob {
   id: string;
@@ -18,6 +19,8 @@ interface RenderJob {
   output?: string;
   error?: string;
   child?: ChildProcess;
+  /** T4 成本预告：预估耗时上限（秒，来自 timeline 推导）；偏差遥测的分类依据 */
+  predictedMaxSec?: number;
 }
 
 /** 嵌套注册表：会话 → 作业 id → 作业 */
@@ -57,7 +60,11 @@ export function getRunningRenderJobId(sessionId: string): string | undefined {
  * 现有作业（reused=true），由调用方提示模型轮询现有作业而非重复渲染——
  * 同工程并发渲染会互相覆盖 renders/ 输出。
  */
-export function startRenderJob(sessionId: string, sandboxDir: string): { job: RenderJob; reused: boolean } {
+export function startRenderJob(
+  sessionId: string,
+  sandboxDir: string,
+  predictedMaxSec?: number,
+): { job: RenderJob; reused: boolean } {
   sweepRenderJobs();
   const runningId = getRunningRenderJobId(sessionId);
   if (runningId) {
@@ -65,7 +72,7 @@ export function startRenderJob(sessionId: string, sandboxDir: string): { job: Re
     if (existing) return { job: existing, reused: true };
   }
   const id = `render_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 8)}`;
-  const job: RenderJob = { id, sessionId, status: "running", startedAt: Date.now() };
+  const job: RenderJob = { id, sessionId, status: "running", startedAt: Date.now(), predictedMaxSec };
   spawnCliProcess(["render"], sandboxDir, sessionId)
     .then((child) => {
       job.child = child;
@@ -113,6 +120,12 @@ function attachRenderChild(job: RenderJob, child: ChildProcess): void {
         job.error = code == null ? `render 被信号 ${signal ?? "unknown"} 终止` : `render 退出码 ${code}`;
       }
     }
+    // T4 偏差遥测：仅自然退出（code 非 null）计入——信号终止（超时杀/会话释放/
+    // 用户取消）不代表真实耗时，不进校准数据源
+    if (code != null && job.predictedMaxSec != null) {
+      const actualSec = (job.endedAt - job.startedAt) / 1000;
+      recordRenderOutcome(job.id, actualSec, job.predictedMaxSec);
+    }
   });
   child.on("error", (err) => {
     clearTimeout(timer);
@@ -137,7 +150,28 @@ export function getRenderStatus(sessionId: string, jobId: string) {
     endedAt: job.endedAt,
     output: job.output,
     error: job.error,
+    predictedMaxSec: job.predictedMaxSec,
+    ...(job.endedAt != null ? { actualSec: Number(((job.endedAt - job.startedAt) / 1000).toFixed(1)) } : {}),
   };
+}
+
+/**
+ * T5 归因层：会话内最近一次 failed 作业（endedAt 降序；注册表纯查询无 I/O）。
+ * 信号终止（取消/会话释放）的作业不计——那不是真实失败，不进归因面。
+ */
+export function getLastRenderFailure(
+  sessionId: string,
+): { jobId: string; error: string; endedAt: number } | undefined {
+  sweepRenderJobs();
+  let latest: { jobId: string; error: string; endedAt: number } | undefined;
+  for (const job of renderJobs.get(sessionId)?.values() ?? []) {
+    if (job.status !== "failed" || job.endedAt == null || !job.error) continue;
+    if (/被信号|渲染已终止/.test(job.error)) continue; // 取消/释放语义不进归因
+    if (!latest || job.endedAt > latest.endedAt) {
+      latest = { jobId: job.id, error: job.error, endedAt: job.endedAt };
+    }
+  }
+  return latest;
 }
 
 /**

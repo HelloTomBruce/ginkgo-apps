@@ -25,6 +25,8 @@ export interface StorylineCardProps {
   tone?: string;
   pace?: string;
   recommended?: boolean;
+  /** T6 画幅档位（缺省 16:9）；竖屏安全区指引见 prompt 段6 */
+  aspect?: "16:9" | "9:16" | "1:1";
 }
 
 /**
@@ -46,6 +48,7 @@ export function buildStorylineSelectionPrompt(props: StorylineCardProps): string
   const metas = [
     props.tone ? `情绪走向 ${props.tone}` : null,
     props.pace ? `节奏 ${props.pace}` : null,
+    props.aspect ? `画幅 ${props.aspect}` : null,
   ].filter(Boolean);
   return [
     `选定故事线方案：《${props.title}》${metas.length ? `（${metas.join("；")}）` : ""}`,
@@ -70,7 +73,15 @@ const PALETTE = {
   border: "var(--border)",
 } as const;
 
-export function StorylineCard({ title, logline, beats, tone, pace, recommended }: StorylineCardProps) {
+export function StorylineCard({
+  title,
+  logline,
+  beats,
+  tone,
+  pace,
+  recommended,
+  aspect,
+}: StorylineCardProps) {
   const weights = beats.map((b) => beatWeight(b.duration));
   const total = weights.reduce((a, b) => a + b, 0) || 1;
   const triggerAction = useTriggerAction();
@@ -83,7 +94,7 @@ export function StorylineCard({ title, logline, beats, tone, pace, recommended }
     try {
       void Promise.resolve(
         triggerAction(
-          buildStorylineSelectionPrompt({ title, logline, beats, tone, pace, recommended }),
+          buildStorylineSelectionPrompt({ title, logline, beats, tone, pace, recommended, aspect }),
           undefined,
           { type: SELECT_STORYLINE_ACTION_TYPE },
         ),
@@ -206,6 +217,11 @@ export const StorylineCardDef = defineComponent({
       tone={typeof props?.tone === "string" ? props.tone : undefined}
       pace={typeof props?.pace === "string" ? props.pace : undefined}
       recommended={props?.recommended === true}
+      aspect={
+        props?.aspect === "9:16" || props?.aspect === "1:1" || props?.aspect === "16:9"
+          ? props.aspect
+          : undefined
+      }
     />
   ),
 });

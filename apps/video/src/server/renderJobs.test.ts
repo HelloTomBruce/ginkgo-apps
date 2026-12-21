@@ -30,6 +30,16 @@ spawnMock.mockImplementation(() => {
 const { startRenderJob, getRenderStatus, getRunningRenderJobId, sweepRenderJobs } =
   await import("./renderJobs");
 
+/**
+ * T4 收窄 helper：getRenderStatus 返回联合类型（ok:false 无 status），测试只走
+ * ok 分支——!ok 时直接抛错（测试失败信息即查询失败原因）。
+ */
+function renderStatusOf(...args: Parameters<typeof getRenderStatus>) {
+  const r = getRenderStatus(...args);
+  if (!r.ok) throw new Error(`渲染作业查询失败: ${r.error}`);
+  return r;
+}
+
 const sandboxDirPromise = fs.mkdtemp(path.join(os.tmpdir(), "app-video-renderjobs-"));
 const runningJobs: { child: FakeChild | undefined }[] = [];
 
@@ -70,7 +80,7 @@ describe("渲染作业治理（并发上限 1/会话 + TTL）", () => {
     expect(getRunningRenderJobId("sessA")).not.toBe(other.job.id);
     // 收尾
     (other.job.child as unknown as FakeChild).emit("exit", 0);
-    expect(getRenderStatus("sessB-isolation", other.job.id).status).toBe("done");
+    expect(renderStatusOf("sessB-isolation", other.job.id).status).toBe("done");
   });
 
   it("TTL：超时的已结束作业被清除，running 不受影响", async () => {
@@ -79,7 +89,7 @@ describe("渲染作业治理（并发上限 1/会话 + TTL）", () => {
     const done = startRenderJob("sessC-ttl", dir);
     await vi.waitFor(() => expect(done.job.child).toBeTruthy());
     (done.job.child as unknown as FakeChild).emit("exit", 0);
-    expect(getRenderStatus("sessC-ttl", done.job.id).status).toBe("done");
+    expect(renderStatusOf("sessC-ttl", done.job.id).status).toBe("done");
 
     // 造一个长期 running 作业
     const running = startRenderJob("sessC-ttl", dir);
@@ -89,7 +99,7 @@ describe("渲染作业治理（并发上限 1/会话 + TTL）", () => {
     const future = Date.now() + 31 * 60_000;
     sweepRenderJobs(future);
     expect(getRenderStatus("sessC-ttl", done.job.id).ok).toBe(false);
-    expect(getRenderStatus("sessC-ttl", running.job.id).status).toBe("running");
+    expect(renderStatusOf("sessC-ttl", running.job.id).status).toBe("running");
 
     // 收尾
     (running.job.child as unknown as FakeChild).emit("exit", 0);
@@ -100,7 +110,7 @@ describe("渲染作业治理（并发上限 1/会话 + TTL）", () => {
     const { job } = startRenderJob("sessD-done", dir);
     await vi.waitFor(() => expect(job.child).toBeTruthy());
     (job.child as unknown as FakeChild).emit("exit", 0);
-    const r = getRenderStatus("sessD-done", job.id);
+    const r = renderStatusOf("sessD-done", job.id);
     expect(r.ok).toBe(true);
     expect(r.status).toBe("done");
   });
@@ -116,7 +126,7 @@ describe("渲染作业失败/超时分支（T0-11 补关键路径覆盖）", () 
     const { job } = startRenderJob("sessE-fail", dir);
     await vi.waitFor(() => expect(job.child).toBeTruthy());
     (job.child as unknown as FakeChild).emit("exit", 1);
-    const r = getRenderStatus("sessE-fail", job.id);
+    const r = renderStatusOf("sessE-fail", job.id);
     expect(r.status).toBe("failed");
     expect(r.error).toBe("render 退出码 1");
   });
@@ -126,7 +136,7 @@ describe("渲染作业失败/超时分支（T0-11 补关键路径覆盖）", () 
     const { job } = startRenderJob("sessE-signal", dir);
     await vi.waitFor(() => expect(job.child).toBeTruthy());
     (job.child as unknown as FakeChild).emit("exit", null, "SIGTERM");
-    const r = getRenderStatus("sessE-signal", job.id);
+    const r = renderStatusOf("sessE-signal", job.id);
     expect(r.status).toBe("failed");
     expect(r.error).toBe("render 被信号 SIGTERM 终止");
     expect(r.error).not.toContain("退出码 null");
@@ -142,11 +152,11 @@ describe("渲染作业失败/超时分支（T0-11 补关键路径覆盖）", () 
       // 时间推进到超时点：running → failed + kill
       vi.advanceTimersByTime(15 * 60_000 + 1);
       expect(child.kill).toHaveBeenCalledWith("SIGKILL");
-      expect(getRenderStatus("sessE-timeout", job.id).status).toBe("failed");
-      expect(getRenderStatus("sessE-timeout", job.id).error).toContain("渲染超时");
+      expect(renderStatusOf("sessE-timeout", job.id).status).toBe("failed");
+      expect(renderStatusOf("sessE-timeout", job.id).error).toContain("渲染超时");
       // 15min 后进程才真正退出：running 守卫不得覆盖终态文案
       child.emit("exit", null, "SIGKILL");
-      const r = getRenderStatus("sessE-timeout", job.id);
+      const r = renderStatusOf("sessE-timeout", job.id);
       expect(r.status).toBe("failed");
       expect(r.error).toContain("渲染超时");
       expect(r.error).not.toContain("信号");
@@ -162,7 +172,7 @@ describe("渲染作业失败/超时分支（T0-11 补关键路径覆盖）", () 
     });
     const { job } = startRenderJob("sessE-spawnfail", dir);
     await vi.waitFor(() => expect(job.status).toBe("failed"));
-    const r = getRenderStatus("sessE-spawnfail", job.id);
+    const r = renderStatusOf("sessE-spawnfail", job.id);
     expect(r.status).toBe("failed");
     expect(r.error).toContain("渲染进程启动失败");
     expect(r.error).toContain("ENOENT");

@@ -7,6 +7,7 @@ import {
   currentRevisionSnapshotImages,
   listCacheSnapshotPngs,
   syncSnapshotFiles,
+  toSandboxRelPaths,
 } from "./snapshotSync";
 import { listVideoSnapshots } from "./artifacts";
 
@@ -96,5 +97,22 @@ describe("snapshot 缓存同步", () => {
 
     const listed = listVideoSnapshots(root);
     expect(listed.map((item) => item.path).sort()).toEqual(copied.map((rel) => `demo/${rel}`).sort());
+  });
+});
+
+describe("toSandboxRelPaths（T5 走查 404 修复：宿主解析基准是沙箱根）", () => {
+  it("子工程：工程相对路径补前缀到沙箱根相对", () => {
+    expect(toSandboxRelPaths("/ws/launch-video", "/ws", ["storyboard/f1.png", "snapshots/f2.png"])).toEqual([
+      "launch-video/storyboard/f1.png",
+      "launch-video/snapshots/f2.png",
+    ]);
+  });
+
+  it("根工程（projectRel 空）→ 原样返回", () => {
+    expect(toSandboxRelPaths("/ws", "/ws", ["storyboard/f1.png"])).toEqual(["storyboard/f1.png"]);
+  });
+
+  it("反斜杠路径统一为正斜杠", () => {
+    expect(toSandboxRelPaths("/ws/sub", "/ws", ["storyboard\\f1.png"])).toEqual(["sub/storyboard/f1.png"]);
   });
 });

@@ -3,6 +3,7 @@ import { videoManifest } from "./manifestMeta";
 import { videoClientData } from "./clientContract";
 import { VideoWorkspace } from "./client/VideoWorkspace";
 import { videoLibrary } from "./client/videoLibrary";
+import { sidebarQuickActions, toolRenderers } from "./clientRuntime";
 import { videoDeliverable } from "./deliverable";
 import { buildVideoSystemPrompt } from "./prompt";
 import { videoToolPermissions } from "./toolPermissions";
@@ -19,6 +20,10 @@ export const videoAppPackage: AppPackageDefinition = defineApp({
     // dev 源码通道走本 index 定义（不经 clientEntry IIFE 时组件也必须可用）
     WorkspaceComponent: VideoWorkspace,
     dashboardLibrary: videoLibrary,
+    // T2 风格模板入口（单源：从 clientRuntime 引入，避免双处定义漂移）
+    sidebarQuickActions,
+    // T5 走查：video_timeline 结果的对话面轨道可视化（单源同上）
+    toolRenderers,
   },
   server: {
     buildSystemPrompt: buildVideoSystemPrompt,

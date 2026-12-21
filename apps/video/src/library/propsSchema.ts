@@ -31,6 +31,12 @@ export const storylineCardProps = z.object({
   tone: z.string().optional().describe("情绪走向，如「紧张→释然」"),
   pace: z.string().optional().describe("节奏描述，如「前快后缓」"),
   recommended: z.boolean().optional().describe("推荐方向（渲染高亮角标）"),
+  aspect: z
+    .enum(["16:9", "9:16", "1:1"])
+    .optional()
+    .describe(
+      "画幅档位（缺省 16:9 横屏）；9:16 竖屏需考虑平台 UI 遮挡区（顶部 ~12% / 底部 ~20%），字幕与关键文字收在中带",
+    ),
 });
 
 export const STYLE_BOARD_CARD_NAME = "StyleBoardCard";

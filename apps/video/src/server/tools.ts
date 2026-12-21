@@ -7,10 +7,11 @@ import { createSandboxTools, permissionForMode } from "@ginkgolab/sandbox";
 import { parseCheckErrorCount, runHyperframes } from "../cliBridge";
 import { buildSemanticLabels, listProjectDirs } from "./artifacts";
 import { getRenderStatus, releaseRenderResources, startRenderJob } from "./renderJobs";
+import { estimateRenderCost, recordRenderPrediction, type RenderEstimate } from "./renderEstimate";
 import { clearSessionEnvCache } from "../cliBridge";
 import { ensurePreviewLink, releasePreviewResources } from "./previewSession";
 import { registerProject, RegistryError } from "./projectRegistry";
-import { listCacheSnapshotPngs, syncSnapshotFiles } from "./snapshotSync";
+import { listCacheSnapshotPngs, syncSnapshotFiles, toSandboxRelPaths } from "./snapshotSync";
 
 /**
  * 视频创作工坊的工具装配（运行时实现，仅服务端经 `@ginkgolab/app-video/server`
@@ -124,7 +125,8 @@ function buildVideoTimelineTool(sandboxDir: string) {
   return zodTool({
     description:
       "输出工程时间线的结构化清单（clip 的 absStart/absEnd/lane/文件），零渲染成本。" +
-      "继续编辑已有工程、排查时间重叠/越界、或需要向用户解释节奏结构前先调用本工具。",
+      "继续编辑已有工程、排查时间重叠/越界、或需要向用户解释节奏结构前先调用本工具。" +
+      "调用后结果有专属时间线卡片自动渲染（轨道色块）；回复用一两句话文字概述节奏结构（总时长/clip 数/轨道划分/重叠警告）即可，禁止把原始 JSON 粘进回复。",
     inputSchema: z.object({
       project: z
         .string()
@@ -259,10 +261,11 @@ function buildVideoSnapshotTool(sandboxDir: string, sessionId: string) {
         // hyperframes 只写 .hyperframes/artifacts/snapshots/<run>/；同步到工作台
         // Storyboard Tab 消费的 project/snapshots/（不污染 L3 storyboard 门禁）。
         const fresh = listCacheSnapshotPngs(cwd).filter((file) => !before.has(file));
-        const snapshots = syncSnapshotFiles(cwd, "snapshots", fresh);
+        const snapshots = toSandboxRelPaths(cwd, sandboxDir, syncSnapshotFiles(cwd, "snapshots", fresh));
         // 快照展示路由 URL：沙箱文件只读投影（宿主 /api/workspace raw 直出，
-        // MIME 白名单内）。相对路径在聊天渲染面按页面根解析必然 404（实测），
-        // 模型向用户展示快照必须用这里的 urls，不得拼相对路径。
+        // MIME 白名单内）。路径必须是沙箱根相对形态（工程在子目录时工程相对
+        // 路径少一级必 404——T5 走查实测）；相对路径在聊天渲染面按页面根解析
+        // 也必 404，模型向用户展示快照必须用这里的 urls，不得拼相对路径。
         const snapshotUrls = snapshots.map(
           (p) =>
             `/api/workspace?${new URLSearchParams({
@@ -567,13 +570,28 @@ function buildVideoRenderTool(sessionId: string, sandboxDir: string) {
             );
           }
         }
-        const { job, reused } = startRenderJob(sessionId, cwd);
+        // T4 成本预告（增强面）：timeline 推导帧总量与区间耗时；失败不阻塞渲染
+        let renderEstimate: RenderEstimate | undefined;
+        try {
+          const tl = await runHyperframes(["timeline", "--json"], { cwd, timeoutMs: 120_000 });
+          const durationSec = extractTimelineDuration(tl.stdout);
+          if (durationSec != null) renderEstimate = estimateRenderCost(durationSec);
+        } catch {
+          /* 预告不可得 → 照常渲染 */
+        }
+        const { job, reused } = startRenderJob(sessionId, cwd, renderEstimate?.maxSec);
+        if (renderEstimate && !reused) recordRenderPrediction(job.id);
         return {
           ok: true,
           jobId: job.id,
+          ...(renderEstimate && !reused ? { renderEstimate } : {}),
           message: reused
             ? "已有一个渲染作业进行中（每会话并发上限 1），已返回现有作业。用 video_render_status 轮询即可，无需重复渲染。"
-            : "渲染已后台启动。用 video_render_status 轮询状态（status=done 后产物在 renders/ 目录）。",
+            : `渲染已后台启动。${
+                renderEstimate
+                  ? `成本预告：约 ${renderEstimate.frames} 帧（${renderEstimate.fps}fps × ${renderEstimate.durationSec}s），预计 ${renderEstimate.human}（区间含机器差异，以 video_render_status 实际耗时为准）。`
+                  : ""
+              }用 video_render_status 轮询状态（status=done 后产物在 renders/ 目录）。`,
         };
       } catch (err: unknown) {
         return toolFailure("video_render", err instanceof Error ? err.message : String(err));
@@ -612,6 +630,9 @@ function buildVideoSnapshotStripTool(sandboxDir: string, sessionId: string) {
             "timeline 中既没有 clip 窗口也没有总时长——先搭建场景或补全根元素 data-duration",
           );
         }
+        // T4 成本预告（增强面）：timeline 已在手，零成本推导帧总量与区间耗时
+        const durationSec = extractTimelineDuration(tl.stdout);
+        const renderEstimate = durationSec != null ? estimateRenderCost(durationSec) : undefined;
         const before = new Set(listCacheSnapshotPngs(cwd));
         const r = await runHyperframes(["snapshot", "--at", times.join(",")], {
           cwd,
@@ -622,7 +643,11 @@ function buildVideoSnapshotStripTool(sandboxDir: string, sessionId: string) {
         const copied = syncSnapshotFiles(cwd, "storyboard", fresh, {
           clear: fresh.length > 0,
         });
-        const urls = copied.map(
+        // T5 走查 404 修复：urls/snapshots 必须是沙箱根相对形态（宿主
+        // /api/workspace 解析基准）——工程在子目录时工程相对路径少一级必 404
+        const copiedRel = toSandboxRelPaths(cwd, sandboxDir, copied);
+        const projectRel = path.relative(sandboxDir, cwd).replace(/\\/g, "/");
+        const urls = copiedRel.map(
           (p) =>
             `/api/workspace?${new URLSearchParams({
               appId: "video",
@@ -634,8 +659,13 @@ function buildVideoSnapshotStripTool(sandboxDir: string, sessionId: string) {
         return {
           ok: true,
           times,
+          ...(renderEstimate ? { renderEstimate } : {}),
           ...(copied.length > 0
-            ? { copiedTo: "storyboard/", snapshots: copied, urls }
+            ? {
+                copiedTo: projectRel ? `${projectRel}/storyboard/` : "storyboard/",
+                snapshots: copiedRel,
+                urls,
+              }
             : { warning: "快照已生成，但未在 .hyperframes 缓存中发现本次新增 PNG（无法同步故事板）" }),
           output: r.stdout,
         };

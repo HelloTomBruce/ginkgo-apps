@@ -29,6 +29,11 @@ export const videoClientData: AppClientContract = {
       text: "给我三条不同叙事方向的故事线和风格板，我先挑方向",
       category: "风格探索",
     },
+    {
+      id: "portrait-seeding",
+      text: "竖屏 15s 产品种草视频（9:16）：单产品特写开场 + 三个卖点节奏 + 结尾行动引导",
+      category: "竖屏种草",
+    },
   ],
   hasWorkspace: true,
   workspaceView: "files",
@@ -45,6 +50,8 @@ export const videoClientData: AppClientContract = {
         "data-animation": "Turn the key numbers in this CSV into a short data animation",
         "style-explore":
           "Give me three storylines and style frames in different narrative directions to pick from",
+        "portrait-seeding":
+          "Make a 15-second portrait (9:16) product seeding video: single-product close-up opening, three selling-point beats, and a closing call to action",
       },
     },
   },

@@ -1,9 +1,11 @@
 import path from "node:path";
+import { readdirSync, statSync } from "node:fs";
 import { toolFailure, type AppActionContext } from "@ginkgolab/app-sdk";
 import { runHyperframes } from "../cliBridge";
 import { ensurePreviewLink, previewSessionOutputTail, stopPreviewSession } from "./previewSession";
 import { resolveProjectDir, resolveSandboxDir, safeProjectDir } from "./tools";
-import { getRenderStatus } from "./renderJobs";
+import { getRenderStatus, getLastRenderFailure } from "./renderJobs";
+import { classifyRenderFailure } from "./renderFailureAtlas";
 import {
   listProjectVariables,
   saveProjectVariables,
@@ -32,6 +34,40 @@ export async function dispatchVideoAction(
     typeof payload?.project === "string" && payload.project.trim() ? payload.project.trim() : undefined;
 
   switch (action) {
+    case "video_render_failure": {
+      // T5 归因层：会话内最近一次 failed 作业 → 分类归因卡（成片 Tab 失败态
+      // 数据源）。信号终止/未命中 → attribution: null（原文透传，不吞不编）。
+      // 失败已过时判定：renders/ 最新产物 mtime 晚于失败时间 → stale=true
+      // （后续渲染已成功，失败不再值得展示）。
+      const last = getLastRenderFailure(ctx.sessionId);
+      if (!last) return { ok: true, none: true };
+      let stale = false;
+      try {
+        const rendersDir = path.join(resolveSandboxDir(ctx), "renders");
+        let newest = 0;
+        const walk = (d: string): void => {
+          for (const n of readdirSync(d)) {
+            const p = path.join(d, n);
+            const st = statSync(p);
+            if (st.isDirectory()) walk(p);
+            else newest = Math.max(newest, st.mtimeMs);
+          }
+        };
+        walk(rendersDir);
+        stale = newest > last.endedAt;
+      } catch {
+        /* renders/ 不存在 → 失败仍最新 */
+      }
+      return {
+        ok: true,
+        jobId: last.jobId,
+        error: last.error,
+        endedAt: last.endedAt,
+        stale,
+        attribution: classifyRenderFailure(last.error),
+      };
+    }
+
     case "video_timeline": {
       try {
         const cwd = safeProjectDir(sandboxDir, project);

@@ -35,7 +35,7 @@
 | `src/install.ts` | npm 安装根出口（`.`）：install 定义 = manifest + **纯数据 client 契约** + server 全量（含 `needsWorkspace: true` + filesystem/bash 工具能力） |
 | `src/manifestMeta.ts` | 纯元数据（`engines.platform: ">=0.3.0 <0.5.0"` / `clientAbi: 1` / `clientEntry`） |
 | `src/clientContract.ts` | 纯数据客户端契约（welcomeMessage / presetQueries / planConfirm 等 messageExtensions；工作台七 Tab 属 VideoWorkspace 组件） |
-| `src/clientRuntime.ts` | 插件 IIFE 入口：`WorkspaceComponent`（VideoWorkspace）+ `dashboardLibrary`（videoLibrary）。**必须具名导出**——`const __GINKGO_PLUGIN__ = {...}` 再导出会被 tsup 双层包裹（design 踩过） |
+| `src/clientRuntime.ts` | 插件 IIFE 入口：`WorkspaceComponent`（VideoWorkspace）+ `dashboardLibrary`（videoLibrary）+ `sidebarQuickActions`（T2 风格模板库入口，Palette 弹层）。**必须具名导出**——`const __GINKGO_PLUGIN__ = {...}` 再导出会被 tsup 双层包裹（design 踩过） |
 | `src/prompt.ts` | 七段构造 prompt（两态差异化）+ **快照展示 urls 硬规则**（禁止工程相对路径进 markdown，见下）+ prompt.test 快照锁定（变更需显式评审 `-u` 重录） |
 | `src/server/tools.ts` | `video_*` 命令族：register_project / stage（事实推导）/ check（lint 门禁）/ snapshot / snapshot_strip（关键帧→storyboard）/ render（后台作业）/ render_status / preview_link / timeline / list_projects/snapshots/renders |
 | `src/server/snapshotSync.ts` | **关键帧同步链**：hyperframes 只写 `.hyperframes/artifacts/snapshots/<run>/`，本模块把新增 PNG 同步到工程 `snapshots/`（风格帧）与 `storyboard/`（L3 门禁数据源） |
@@ -68,6 +68,13 @@ pnpm build            # tsup 多入口 + client-runtime IIFE + publish/ 暂存
 pnpm test             # vitest（timeline/check 解析 / prompt 快照 / dispatchAction / 工具契约）
 pnpm dev              # tsup watch（dev-link 时保持运行）
 ```
+
+- **Tier-B eval（plan + build 双档）**：`LLM_API_KEY`（或 `OPENAI_API_KEY`）就绪后
+  `pnpm --filter @ginkgolab/app-video exec vitest run src/evals/tier-b.real-model.test.ts`。
+  plan 档评方案卡格式合规率；build 档（T1）走完整确认→搭建链路，硬断言
+  `video_check` 全绿 + ≥1 风格帧（render 维持排除定案）。夹具 3 个少而精，
+  单夹具 maxSteps 40 / timeout 10min；写盘经 `GINKGO_DATA_DIR` 重定向隔离；
+  需 hyperframes 可用环境（含浏览器内核）。基线更新流程见 evals 文件头
 
 - **dev-link 调试**：`ginkgo dev apps/video --home <隔离home> -p <端口>`
 - **发布**：`git tag app-video-v<版本>` → CI `release.yml` 从 `publish/` 发布 npm

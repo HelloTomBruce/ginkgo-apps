@@ -75,6 +75,23 @@ export function syncSnapshotFiles(
   return copied;
 }
 
+/**
+ * 工程内相对路径 → 沙箱根相对路径（T5 走查 404 修复）：宿主 /api/workspace
+ * 解析基准是沙箱根；工程在子目录（如 <sandbox>/launch-video/）时，工程相对
+ * 路径少一级必 404。根工程（projectRel 为空）原样返回。
+ */
+export function toSandboxRelPaths(
+  projectDir: string,
+  sandboxDir: string,
+  paths: readonly string[],
+): string[] {
+  const rel = path.relative(sandboxDir, projectDir).replace(/\\/g, "/");
+  return paths.map((p) => {
+    const normalized = p.replace(/\\/g, "/");
+    return rel ? `${rel}/${normalized}` : normalized;
+  });
+}
+
 /** hyperframes 快照单条（video-state.json 的 snapshots.revisions[rev] 元素） */
 interface StateSnapshotRecord {
   image?: unknown;

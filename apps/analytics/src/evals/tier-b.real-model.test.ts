@@ -4,12 +4,24 @@
  *
  * 运行方式:在环境变量提供 OPENAI_API_KEY(/ LLM_API_KEY)后执行
  *   pnpm --filter @ginkgolab/app-analytics exec vitest run src/evals/tier-b.real-model.test.ts
- * 无 Key 时整组自动跳过(CI 默认不跑)。
+ * 无 Key 时整组自动跳过(CI 默认不跑;判定逻辑回归在 tierBGates.test.ts 无 Key 常跑)。
  *
- * 固定夹具:文件数据源(CSV→DuckDB)加载确定性渠道营销数据,问题集固定,
- * 轨迹(步数/token/终态/看板解析结果)落盘 src/evals/baselines/tier-b-baseline.json;
- * 与既有基线的差异仅打印对比(人工审阅),硬断言只锁结构成功:
- * 每个问题必须产出能通过 serverLibrary schema 解析的 ```ginkgo 看板。
+ * 固定夹具:文件数据源(CSV→DuckDB)加载确定性渠道营销数据,问题集固定。
+ * 分层闸门(判定逻辑在 tierBGates.ts,纯函数可测):
+ * - L1 结构成功:每题硬断言——看板产出且通过 serverLibrary schema 解析;
+ * - L2 合规率闸门:本轮 passRate 较**黄金锚点**(历史最优 bestPassRate)下降
+ *   超 PASS_RATE_DROP_TOLERANCE 即红——对比锚点而非上次 run,防慢退化棘轮下滑;
+ * - L3 轨迹闸门:单题步数/token 较上次通过 run 尖峰(倍数阈值)即红。
+ *
+ * 轨迹(步数/token/终态/看板解析结果)落盘 src/evals/baselines/<model>.json
+ * 与 <model>-summary.json(本地不入库;夜间 CI 的基线持久化随 Key 方案一并定,
+ * 见 plan.md 决策记录 #1)。
+ *
+ * 【基线更新流程】以下情形允许人工更新基线(删 baselines/<model>*.json 后重跑):
+ * 1) 刻意模型切换(OPENAI_MODEL/LLM_MODEL 变更);
+ * 2) prompt 有意变更且经评审(对齐 prompt 快照 -u 纪律),伴随对比说明;
+ * 3) 模型供应商侧波动(同模型同 prompt 连续两轮超阈,且人工确认产物质量未降)。
+ * 其余情况红了先查原因,不重录基线。
  *
  * 用途:prompt/模型任何变更前后各跑一次,对比任务成功率与成本漂移。
  */
@@ -27,6 +39,7 @@ import {
 } from "../server";
 import { createDatasourceManager, type DatasourceManager } from "@ginkgolab/datasources";
 import type { HarnessEvent, TelemetrySink } from "@ginkgolab/harness-core";
+import { assertPassRateWithinTolerance, findTrajectoryViolation, nextGoldenSummary } from "./tierBGates";
 
 const hasApiKey = Boolean(process.env.OPENAI_API_KEY || process.env.LLM_API_KEY);
 
@@ -215,6 +228,13 @@ describe.skipIf(!hasApiKey)("Tier B 真实模型行为评估(需 OPENAI_API_KEY)
               : ""),
         );
       }
+      // L3 轨迹闸门:较上次通过 run 尖峰即红(阈值常量见 tierBGates.ts;慢爬升由预算闸门兜底)
+      const violation = prev ? findTrajectoryViolation(metric, prev.metric) : null;
+      expect(
+        violation,
+        `轨迹尖峰(问题:「${question.slice(0, 18)}…」):${violation ?? ""}。若为刻意变更请人工更新基线`,
+      ).toBeNull();
+
       history.push(entry);
       fs.writeFileSync(baselinePath, JSON.stringify(history, null, 2));
       runMetrics.push(metric);
@@ -231,11 +251,12 @@ describe.skipIf(!hasApiKey)("Tier B 真实模型行为评估(需 OPENAI_API_KEY)
     );
     const budget = Number(process.env.LLM_TIER_B_BUDGET);
     const prevSummaryPath = path.join(baselineDir, `${safeModel}-summary.json`);
-    let prevSummary: { passRate: number; evaluatedAt: string } | undefined;
+    let prevSummary: { passRate: number; bestPassRate?: number; evaluatedAt: string } | undefined;
     if (fs.existsSync(prevSummaryPath)) {
       try {
         prevSummary = JSON.parse(fs.readFileSync(prevSummaryPath, "utf-8")) as {
           passRate: number;
+          bestPassRate?: number;
           evaluatedAt: string;
         };
       } catch {
@@ -248,10 +269,8 @@ describe.skipIf(!hasApiKey)("Tier B 真实模型行为评估(需 OPENAI_API_KEY)
       console.log(
         `[Tier B 汇总] 合规率 ${prevSummary.passRate.toFixed(3)}→${passRate.toFixed(3)}(降 ${drop.toFixed(3)}),总 token ${totalTokens}`,
       );
-      expect(
-        drop,
-        `终态合规率较基线下降 ${(drop * 100).toFixed(1)}pt(阈值 5pt):${prevSummary.evaluatedAt} → 本轮。若为模型正常波动请人工更新基线。`,
-      ).toBeLessThanOrEqual(0.05);
+      // L2 合规率闸门:对比黄金锚点(历史最优)而非上次 run——防慢退化棘轮下滑
+      assertPassRateWithinTolerance(passRate, prevSummary);
     }
     if (Number.isFinite(budget) && budget > 0) {
       expect(
@@ -264,7 +283,12 @@ describe.skipIf(!hasApiKey)("Tier B 真实模型行为评估(需 OPENAI_API_KEY)
     fs.writeFileSync(
       prevSummaryPath,
       JSON.stringify(
-        { model: modelName, evaluatedAt: new Date().toISOString(), passRate, totalTokens },
+        {
+          model: modelName,
+          evaluatedAt: new Date().toISOString(),
+          totalTokens,
+          ...nextGoldenSummary(prevSummary, passRate),
+        },
         null,
         2,
       ),

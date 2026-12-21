@@ -21,6 +21,7 @@ import {
   type TransformSpec,
 } from "@ginkgolab/app-analytics/isomorphic";
 import { evaluateTimeMacros } from "@ginkgolab/app-analytics/isomorphic";
+import { recordReplayExhausted, recordReplayRepaired, recordReplayRetry } from "./queryReplayStats";
 import type { DashboardRecord, DashboardQuery } from "./dashboardStore";
 
 /** 数据源网关（datasource manager 的结构子集，便于测试注入） */
@@ -76,6 +77,39 @@ function isReplayableTool(tool: string, args: Record<string, unknown>): boolean 
 }
 
 /**
+ * 单查询重放最大尝试次数（T12 实跑修正版：确定性零 LLM——仅对执行层抛错的
+ * 瞬时故障（连接抖动/超时/锁冲突）原样重试一次；词法违规/白名单拒绝/payload
+ * 非法等确定性失败不重试（重试无意义且放大故障面）。原案「回灌 LLM 修正」
+ * 与刷新 compute-only 基石冲突，不做；字段名级 SQL 重写属基座能力位，不做。
+ */
+export const QUERY_REPLAY_MAX_ATTEMPTS = 2;
+
+/**
+ * 执行层重试包装：run 抛错 → 原样重试一次；干净返回（含 null 行）不重试。
+ * 遥测只记次数（retries / repaired / exhausted），不记录查询内容。
+ */
+async function executeWithReplayRetry<T>(queryId: string, run: () => Promise<T>): Promise<T | null> {
+  // 无条件 for：循环内每个分支必 return（重试上限走 exhausted 分支），无尾部不可达代码
+  for (let attempt = 1; ; attempt++) {
+    try {
+      const result = await run();
+      if (attempt > 1) recordReplayRepaired(); // 瞬时故障被消化
+      return result;
+    } catch (err) {
+      if (attempt >= QUERY_REPLAY_MAX_ATTEMPTS) {
+        recordReplayExhausted();
+        console.warn(
+          `[dashboardRefresh] 查询 ${queryId} 重放失败（${QUERY_REPLAY_MAX_ATTEMPTS} 次尝试）:`,
+          err instanceof Error ? err.message : String(err),
+        );
+        return null;
+      }
+      recordReplayRetry();
+    }
+  }
+}
+
+/**
  * 单查询重放：成功返回行数组，失败返回 null（调用方按 stale 降级）。
  * - kind=sql：词法守卫快失败 + dbMcpServer execute_sql（只读事务/超时/行封顶）
  * - kind=tool：payload {tool,args} JSON → 只读白名单复核 → 同源连接 callTool
@@ -88,9 +122,11 @@ async function replayQuery(
   try {
     if (query.kind === "sql") {
       const sql = evaluateTimeMacros(query.payload);
-      assertReadOnlySql(sql);
-      const res = await conn.callTool("execute_sql", { sql });
-      return extractQueryRows(parseMcpToolResult(res, `刷新重放 ${query.id}`));
+      assertReadOnlySql(sql); // 确定性词法违规：不重试（直接降级）
+      return await executeWithReplayRetry(query.id, async () => {
+        const res = await conn.callTool("execute_sql", { sql });
+        return extractQueryRows(parseMcpToolResult(res, `刷新重放 ${query.id}`));
+      });
     }
     const parsed: unknown = JSON.parse(query.payload);
     if (!isPlainObject(parsed) || typeof parsed.tool !== "string" || !parsed.tool) {
@@ -104,8 +140,11 @@ async function replayQuery(
       console.warn(`[dashboardRefresh] 查询 ${query.id} 工具 "${parsed.tool}" 不在只读白名单，拒绝重放`);
       return null;
     }
-    const res = await conn.callTool(parsed.tool, args);
-    return extractQueryRows(parseMcpToolResult(res, `刷新重放 ${query.id}`));
+    const toolName: string = parsed.tool; // 守卫后收窄为 string；落局部常量供重试闭包使用（属性收窄不进闭包）
+    return await executeWithReplayRetry(query.id, async () => {
+      const res = await conn.callTool(toolName, args);
+      return extractQueryRows(parseMcpToolResult(res, `刷新重放 ${query.id}`));
+    });
   } catch (err: unknown) {
     console.warn(
       `[dashboardRefresh] 查询 ${query.id} 重放失败:`,

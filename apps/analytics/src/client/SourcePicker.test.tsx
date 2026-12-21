@@ -1,6 +1,7 @@
 // @vitest-environment jsdom
 import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
 import { render, screen, cleanup, fireEvent } from "@testing-library/react";
+import { resetPlanSuggestions } from "./modeSuggestion";
 import { SourcePicker } from "./SourcePicker";
 
 const SOURCES = [
@@ -111,5 +112,103 @@ describe("SourcePicker", () => {
     fireEvent.click(screen.getByText("Jira MCP"));
     expect(onChange).toHaveBeenCalledTimes(2);
     expect(onChange).toHaveBeenLastCalledWith(["postgres", "jira", "mysql-a"]);
+  });
+
+  it("画像卡（T11b）：展开时拉取单选源画像并渲染；失败静默不渲染", async () => {
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(
+        async () =>
+          new Response(
+            JSON.stringify({
+              available: true,
+              profile: {
+                tables: [
+                  {
+                    table: "orders",
+                    rowCount: 1234,
+                    timeRange: { field: "created_at", min: "2025-01-01", max: "2025-03-31" },
+                    enums: [
+                      {
+                        field: "status",
+                        top: [
+                          { value: "won", count: 60 },
+                          { value: "lost", count: 40 },
+                        ],
+                      },
+                    ],
+                  },
+                ],
+              },
+            }),
+            { status: 200 },
+          ),
+      ),
+    );
+    render(<SourcePicker sources={SOURCES} selected={["postgres"]} onChange={vi.fn()} />);
+    fireEvent.click(screen.getByRole("button", { name: /数据源/ }));
+
+    // 单选源 postgres → 画像卡出现（表名/行数/时间跨度/枚举 top）
+    const card = await screen.findByTestId("source-profile-card");
+    expect(card.textContent).toContain("画像 · orders");
+    expect(card.textContent).toContain("1,234");
+    expect(card.textContent).toContain("created_at: 2025-01-01 ~ 2025-03-31");
+    expect(card.textContent).toContain("status: won / lost");
+    expect(vi.mocked(globalThis.fetch)).toHaveBeenCalledWith("/api/apps/analytics/profile?sourceId=postgres");
+
+    // 失败路径：REST 拒绝 → 无卡片、无未处理异常
+    cleanup();
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async () => {
+        throw new Error("offline");
+      }),
+    );
+    render(<SourcePicker sources={SOURCES} selected={["postgres"]} onChange={vi.fn()} />);
+    fireEvent.click(screen.getByRole("button", { name: /数据源/ }));
+    await new Promise((r) => setTimeout(r, 20));
+    expect(screen.queryByTestId("source-profile-card")).toBeNull();
+    vi.unstubAllGlobals();
+  });
+});
+
+describe("模式建议（T10：画像信号 → 首会话一次，纯文案不打断）", () => {
+  beforeEach(() => {
+    localStorage.clear();
+    resetPlanSuggestions();
+  });
+
+  function stubProfile(tables: Array<{ table: string; rowCount?: number }>) {
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(
+        async () => new Response(JSON.stringify({ available: true, profile: { tables } }), { status: 200 }),
+      ),
+    );
+  }
+
+  it("大源（行数合计 ≥ 阈值）→ 首次展开出现建议行（含原因与规划模式提示）", async () => {
+    stubProfile([{ table: "orders", rowCount: 150_000 }]);
+    render(<SourcePicker sources={SOURCES} selected={["postgres"]} onChange={vi.fn()} />);
+    fireEvent.click(screen.getByRole("button", { name: /数据源/ }));
+
+    const line = await screen.findByTestId("plan-suggestion");
+    expect(line.textContent).toContain("150,000");
+    expect(line.textContent).toContain("规划模式");
+    vi.unstubAllGlobals();
+  });
+
+  // 「会话一次」语义的回归由 modeSuggestion.test.ts 模块单测覆盖（避免
+  // RTL 跨测试容器时序的脆弱 DOM 双挂载断言）。
+
+  it("小源（阈值内）→ 不建议", async () => {
+    cleanup(); // 防前序用例 DOM 泄漏
+    stubProfile([{ table: "orders", rowCount: 1_234 }]);
+    render(<SourcePicker sources={SOURCES} selected={["postgres"]} onChange={vi.fn()} />);
+    fireEvent.click(screen.getByRole("button", { name: /数据源/ }));
+    await screen.findByTestId("source-profile-card");
+    await new Promise((r) => setTimeout(r, 20));
+    expect(screen.queryByTestId("plan-suggestion")).toBeNull();
+    vi.unstubAllGlobals();
   });
 });

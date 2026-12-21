@@ -3,11 +3,26 @@
 import React, { useState, useRef, useEffect } from "react";
 import { Database, Lock } from "lucide-react";
 import { Checkbox } from "@ginkgolab/components/ui/checkbox";
+import { evalPlanSuggestion } from "./modeSuggestion";
+import { SourceProfileCard } from "./SourceProfileCard";
 
 export interface PickerSource {
   id: string;
   name: string;
   enabled: boolean;
+}
+
+/** T11b 画像卡负载（GET profile 投影；只读增强面，失败静默不渲染） */
+interface ProfileTable {
+  table: string;
+  rowCount?: number | null;
+  timeRange?: { field: string; min: string; max: string } | null;
+  enums?: Array<{ field: string; top: Array<{ value: string; count: number }> }>;
+}
+
+interface ProfilePayload {
+  available?: boolean;
+  profile?: { tables?: ProfileTable[] };
 }
 
 export interface SourcePickerProps {
@@ -40,6 +55,43 @@ export function SourcePicker({
   const enabledIds = enabled.map((s) => s.id);
   const checkedIds = selected ?? enabledIds;
   const checkedCount = enabledIds.filter((id) => checkedIds.includes(id)).length;
+
+  // T11b 画像卡：下拉展开时拉取关注源（单选即选中源；多选/全选取首个启用源）
+  const focusSourceId = checkedIds.length === 1 ? checkedIds[0] : enabledIds[0];
+  const [profileTable, setProfileTable] = useState<ProfileTable | null>(null);
+  // T10 模式建议：画像信号（行数量级合计 / 表数）→ 本会话一次建议（纯文案，
+  // 模式切换是宿主会话能力，应用不越权）
+  const [planSuggestion, setPlanSuggestion] = useState<string | undefined>(undefined);
+  useEffect(() => {
+    if (!open || !focusSourceId) return;
+    let cancelled = false;
+    setProfileTable(null);
+    setPlanSuggestion(undefined);
+    fetch(`/api/apps/analytics/profile?sourceId=${encodeURIComponent(focusSourceId)}`)
+      .then((res) => (res.ok ? (res.json() as Promise<ProfilePayload>) : null))
+      .then((body) => {
+        if (cancelled) return;
+        const tables = body?.profile?.tables ?? [];
+        const t = tables[0];
+        if (t) setProfileTable(t);
+        const totalRows = tables.reduce(
+          (sum, x) => sum + (typeof x.rowCount === "number" ? x.rowCount : 0),
+          0,
+        );
+        const suggestion = evalPlanSuggestion({
+          sourceId: focusSourceId,
+          totalRows,
+          tableCount: tables.length,
+        });
+        if (suggestion.suggest && suggestion.reason) setPlanSuggestion(suggestion.reason);
+      })
+      .catch(() => {
+        /* 画像/建议都是增强面：REST 不可达不渲染，选择主链路不受影响 */
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [open, focusSourceId]);
 
   useEffect(() => {
     if (!open) return;
@@ -127,6 +179,8 @@ export function SourcePicker({
               </span>
             </label>
           ))}
+          {/* T11b 画像卡 + T10 模式建议（评审 Consider 2 提取为纯展示组件） */}
+          <SourceProfileCard table={profileTable} planSuggestion={planSuggestion} />
         </div>
       )}
     </div>

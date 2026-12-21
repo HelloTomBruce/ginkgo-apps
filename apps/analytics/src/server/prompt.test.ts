@@ -49,6 +49,13 @@ describe("getUiSpecSystemPrompt 全动态数据源段", () => {
     expect(prompt).not.toContain("GitLab Repository");
   });
 
+  it("ActionButton 不在生成词汇内（T9 评估拍板：动作面属宿主，悬空动作降级普通消息）", () => {
+    const prompt = getUiSpecSystemPrompt(ACTIVE);
+    expect(prompt).toContain("Do NOT emit **ActionButton**");
+    // 排除必须伴随替代出口：画布内交互走 AnalyticsFilterBar
+    expect(prompt).toContain("use **AnalyticsFilterBar** for in-dashboard interactivity");
+  });
+
   it("空源列表仍生成可用 prompt", () => {
     const prompt = getUiSpecSystemPrompt([]);
     expect(prompt).toContain("## Data Access:");

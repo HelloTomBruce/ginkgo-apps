@@ -3,3 +3,5 @@ dist/
 publish/
 *.tsbuildinfo
 .DS_Store
+# 应用本地用户数据（看板/凭据/状态；storage.ts cwd 兜底会落在包根 data/）
+data/

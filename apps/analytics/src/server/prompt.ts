@@ -333,6 +333,7 @@ Dashboards whose components bind directly to query results can be refreshed late
    - For A/B tests or comparing two entities (channels/repos/members/versions) side by side -> **ComparisonLayout** (labeled left/right panels + verdict)
    - For system health / stability inspections / alert triage -> **MonitoringLayout**
    - For user lifecycle retention / cohort decay -> **CohortRetentionLayout**
+   - Do NOT emit **ActionButton**: its action surface belongs to the host/platform shell — a dashboard-generated button only degrades into a dangling plain-message action; use **AnalyticsFilterBar** for in-dashboard interactivity instead
    - For simple single-topic answers -> place components directly under Root
 ${contrastiveExamplesSection()}`;
 

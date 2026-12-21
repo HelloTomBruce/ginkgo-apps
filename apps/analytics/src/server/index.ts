@@ -25,6 +25,8 @@ import { getDefaultCrossSourceRegistry, CrossSourceRegistry } from "./crossSourc
 import { handlePreviewQuery, handleCreateFromTemplate } from "./dashboardRoutes";
 import { buildAnalyticsHttpHandlers } from "./httpRoutes";
 import { dashboardStore } from "./dashboardStore";
+import { countComponentOccurrences, incrementComponentUsage } from "./componentUsage";
+import { readFollowupOf, buildFollowupContext, renderFollowupSection } from "./followup";
 
 export * from "./prompt";
 export * from "./layoutRouter";
@@ -401,6 +403,22 @@ export function createAnalyticsServer(deps: AnalyticsServerDeps) {
       // 布局范例动态选择（Dynamic Few-Shot）：按问法挑 1 组最相关布局，替代全量注入
       const layoutExamples = selectLayoutExamples(userQueryHint);
 
+      // T3 追问链：actionPayload.followupOf 引用既有看板 → 注入思路摘要（DATA 口径，
+      // 只进本轮 prompt 工程，不写任何存储——载荷不持久化是 SDK 契约）。引用无效
+      // 静默跳过（向后兼容：无载荷 = 无追问语义，prompt 逐字节不变）
+      let followupSection = "";
+      if (!isPlanTurn) {
+        const followupOf = readFollowupOf(ctx.actionPayload);
+        if (followupOf) {
+          const record = await dashboardStore.get(followupOf).catch(() => undefined);
+          if (record) {
+            followupSection = renderFollowupSection(buildFollowupContext(record));
+          } else {
+            console.warn(`[analytics] followupOf 引用的看板不存在: ${followupOf}（按普通轮次处理）`);
+          }
+        }
+      }
+
       // 输出语言指令（i18n-plan §5）：outputLocale 优先、否则跟随界面语言；中文不追加
       const outputInstruction = outputLanguageInstruction(ctx);
 
@@ -420,6 +438,7 @@ export function createAnalyticsServer(deps: AnalyticsServerDeps) {
             layoutExamples,
           ) +
           renderActionPayloadSection(ctx.actionPayload) +
+          followupSection +
           outputInstruction
         );
       }
@@ -430,13 +449,27 @@ export function createAnalyticsServer(deps: AnalyticsServerDeps) {
           methodIndexText,
           certifiedMatches,
           layoutExamples,
-        ) + outputInstruction
+        ) +
+        followupSection +
+        outputInstruction
       );
     },
 
-    /** 任务收尾钩子：plan 阶段从最终文本提取结构化 methods，登记为 pendingPlan */
+    /** 任务收尾钩子：plan 阶段从最终文本提取结构化 methods，登记为 pendingPlan；
+     *  全模式组件使用计数（T9 遥测计数面，键 = 组件名不打内容） */
     async onTaskFinish(event: AppTaskFinishEvent): Promise<void> {
       const { sessionId, mode, finalText, sessions } = event;
+      if (mode !== "plan" && finalText) {
+        try {
+          const names = countComponentOccurrences(finalText);
+          if (names.length > 0) {
+            await incrementComponentUsage(names);
+            console.log(`[analytics:usage] components=${names.join(",")}`);
+          }
+        } catch {
+          /* 遥测绝不阻塞任务收尾 */
+        }
+      }
       if (mode !== "plan" || !sessionId || !sessions) return;
       const planIds = extractPlanMethods(finalText ?? "");
       if (planIds.length > 0) {

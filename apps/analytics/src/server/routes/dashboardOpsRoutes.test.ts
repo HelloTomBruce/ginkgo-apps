@@ -1,15 +1,16 @@
 // @vitest-environment node
-// 移植自宿主 /api/dashboards/** 路由测试（Phase 5：REST 面接缝化后，协议与
-// 状态码映射断言随编排实现迁入包内，经 AppHttpHandler 直接驱动）。
+// 看板操作路由组测试（评审 Required 2 自 httpRoutes.test.ts 按域拆分）：
+// 活产物刷新 / 快照导出 / 模板派生 / 物化预览 / 模板实例化 / T2 感知链路。
 import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
 import type { AppHttpHandler } from "@ginkgolab/app-sdk";
 import type { DatasourceManager, DynamicSourceConfig } from "@ginkgolab/datasources";
-import { buildAnalyticsHttpHandlers } from "./httpRoutes";
-import { dashboardStore, type DashboardRecord } from "./dashboardStore";
+import { buildDashboardCrudRoutes } from "./dashboardCrudRoutes";
+import { buildDashboardOpsRoutes } from "./dashboardOpsRoutes";
+import { dashboardStore, type DashboardRecord } from "../dashboardStore";
 
-/** 接缝 mock：REST 面只验证协议/状态码/载荷形态，落盘行为由存储层单测覆盖 */
-vi.mock("./dashboardStore", async (importOriginal) => {
-  const actual = await importOriginal<typeof import("./dashboardStore")>();
+/** 接缝 mock：存储层 */
+vi.mock("../dashboardStore", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("../dashboardStore")>();
   return {
     ...actual,
     dashboardStore: {
@@ -22,13 +23,20 @@ vi.mock("./dashboardStore", async (importOriginal) => {
   };
 });
 
-vi.mock("./methodologyLoader", async (importOriginal) => {
-  const actual = await importOriginal<typeof import("./methodologyLoader")>();
+/** T2 接缝 mock：旁路刷新状态（内存版，避免测试触盘） */
+const refreshStateMem = vi.hoisted(() => new Map<string, "ok" | "partial" | "failed">());
+vi.mock("../dashboardRefreshState", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("../dashboardRefreshState")>();
   return {
     ...actual,
-    buildMethodologyOverview: vi.fn(() => ({
-      cards: [{ id: "m_funnel", name: "获客漏斗复盘", presetQuery: "按渠道复盘获客成本与转化漏斗" }],
-    })),
+    getRefreshStatus: vi.fn(async (id: string) => refreshStateMem.get(id)),
+    getRefreshStatusMap: vi.fn(async () => Object.fromEntries(refreshStateMem)),
+    setRefreshStatus: vi.fn(async (id: string, status: "ok" | "partial" | "failed") => {
+      refreshStateMem.set(id, status);
+    }),
+    clearRefreshStatus: vi.fn(async (id: string) => {
+      refreshStateMem.delete(id);
+    }),
   };
 });
 
@@ -46,7 +54,6 @@ const RECORD: DashboardRecord = {
 const storeMock = <K extends keyof typeof dashboardStore>(key: K) =>
   vi.mocked(dashboardStore[key] as unknown as ReturnType<typeof vi.fn>);
 
-/** 构造 handlers：refreshArtifact 由测试注入（复刻工厂注入位） */
 function makeHandlers(options: {
   datasources?: Partial<DatasourceManager>;
   refreshArtifact?: (input: {
@@ -55,7 +62,7 @@ function makeHandlers(options: {
     { ok: true; payload: string; stale?: string[] } | { ok: false; reason: string; error?: string }
   >;
 }): AppHttpHandler[] {
-  return buildAnalyticsHttpHandlers({
+  return buildDashboardOpsRoutes({
     datasources: {
       get: vi.fn(() => undefined),
       connect: vi.fn(),
@@ -97,116 +104,11 @@ function call(
 
 beforeEach(() => {
   vi.mocked(dashboardStore.get).mockResolvedValue(RECORD);
+  refreshStateMem.clear();
 });
 
 afterEach(() => {
   vi.clearAllMocks();
-});
-
-describe("GET dashboards（REST 面）", () => {
-  it("返回摘要列表（不含 dsl）", async () => {
-    const handlers = makeHandlers({});
-    storeMock("list").mockResolvedValueOnce([{ id: RECORD.id, title: RECORD.title, updatedAt: 200 }]);
-    const res = await call(handlers, "GET", "dashboards");
-    expect(res.status).toBe(200);
-    const body = await res.json();
-    expect(body.dashboards[0].id).toBe("dash_ab12cd34");
-    expect(Object.keys(body.dashboards[0])).not.toContain("dsl");
-  });
-
-  it("methodology 查看入口 → 200 卡集（fixture 注入）", async () => {
-    const handlers = makeHandlers({});
-    const res = await call(handlers, "GET", "methodology");
-    expect(res.status).toBe(200);
-    const body = await res.json();
-    expect(body.cards[0].id).toBe("m_funnel");
-  });
-});
-
-describe("POST dashboards（REST 面）", () => {
-  it("收藏成功 → 201 + 摘要（不含 dsl）", async () => {
-    const handlers = makeHandlers({});
-    storeMock("upsert").mockResolvedValueOnce({ ok: true, record: RECORD });
-    const res = await call(handlers, "POST", "dashboards", { dsl: RECORD.dsl, prompt: RECORD.prompt });
-    expect(res.status).toBe(201);
-    const body = await res.json();
-    expect(body.dashboard.id).toBe("dash_ab12cd34");
-    expect(Object.keys(body.dashboard)).not.toContain("dsl");
-    expect(storeMock("upsert")).toHaveBeenCalledWith({ dsl: RECORD.dsl, prompt: RECORD.prompt });
-  });
-
-  it("dsl 缺失 → 400 + errors", async () => {
-    const handlers = makeHandlers({});
-    storeMock("upsert").mockResolvedValueOnce({ ok: false, status: 400, errors: ["dsl 不能为空"] });
-    const res = await call(handlers, "POST", "dashboards", { prompt: "p" });
-    expect(res.status).toBe(400);
-    expect((await res.json()).errors).toContain("dsl 不能为空");
-  });
-
-  it("dsl 超限 → 413", async () => {
-    const handlers = makeHandlers({});
-    storeMock("upsert").mockResolvedValueOnce({
-      ok: false,
-      status: 413,
-      errors: ["dsl 超过 2097152 字符上限（2MB）"],
-    });
-    const res = await call(handlers, "POST", "dashboards", { dsl: "x" });
-    expect(res.status).toBe(413);
-  });
-
-  it("非 JSON 请求体 → 400（原样透传给存储层校验）", async () => {
-    const handlers = makeHandlers({});
-    storeMock("upsert").mockResolvedValueOnce({ ok: false, status: 400, errors: ["请求体必须是 JSON 对象"] });
-    const res = await call(handlers, "POST", "dashboards", "not-json");
-    expect(res.status).toBe(400);
-  });
-});
-
-describe("dashboards/:id（REST 面）", () => {
-  it("GET 存在 → 200 完整记录（含 dsl）", async () => {
-    const handlers = makeHandlers({});
-    const res = await call(handlers, "GET", "dashboards/:id");
-    expect(res.status).toBe(200);
-    expect((await res.json()).dashboard.dsl).toBe("root = Root([funnel])");
-  });
-
-  it("GET 不存在 → 404", async () => {
-    const handlers = makeHandlers({});
-    storeMock("get").mockResolvedValueOnce(null);
-    const res = await call(handlers, "GET", "dashboards/:id");
-    expect(res.status).toBe(404);
-  });
-
-  it("PUT 重命名 → 200 摘要", async () => {
-    const handlers = makeHandlers({});
-    storeMock("update").mockResolvedValueOnce({
-      ok: true,
-      record: { ...RECORD, title: "新名字", updatedAt: 300 },
-    });
-    const res = await call(handlers, "PUT", "dashboards/:id", { title: "新名字" });
-    expect(res.status).toBe(200);
-    expect((await res.json()).dashboard.title).toBe("新名字");
-    expect(storeMock("update")).toHaveBeenCalledWith("dash_ab12cd34", { title: "新名字" });
-  });
-
-  it("PUT 不存在 → 404；无字段 → 400；超限 → 413", async () => {
-    const handlers = makeHandlers({});
-    storeMock("update").mockResolvedValueOnce({ ok: false, status: 404, errors: ["x"] });
-    expect((await call(handlers, "PUT", "dashboards/:id", { title: "x" })).status).toBe(404);
-    storeMock("update").mockResolvedValueOnce({ ok: false, status: 400, errors: ["无可更新字段"] });
-    expect((await call(handlers, "PUT", "dashboards/:id", {})).status).toBe(400);
-    storeMock("update").mockResolvedValueOnce({ ok: false, status: 413, errors: ["dsl 超限"] });
-    expect((await call(handlers, "PUT", "dashboards/:id", { dsl: "x" })).status).toBe(413);
-  });
-
-  it("DELETE 成功 → 204；不存在 → 404", async () => {
-    const handlers = makeHandlers({});
-    storeMock("remove").mockResolvedValueOnce(true);
-    const res = await call(handlers, "DELETE", "dashboards/:id");
-    expect(res.status).toBe(204);
-    storeMock("remove").mockResolvedValueOnce(false);
-    expect((await call(handlers, "DELETE", "dashboards/:id")).status).toBe(404);
-  });
 });
 
 describe("POST dashboards/:id/refresh（REST 面）", () => {
@@ -318,6 +220,182 @@ describe("POST dashboards/:id/refresh（REST 面）", () => {
   });
 });
 
+describe("刷新状态旁路存储（T2 感知链路）", () => {
+  // 生命周期横跨两个路由组（refresh=ops；GET :id/list=crud）——按真实组装层
+  // 组合两组建承的 handlers，验证端到端状态可见性
+  function makeLifecycleHandlers(options: {
+    refreshArtifact?: (input: {
+      artifactId: string;
+    }) => Promise<
+      { ok: true; payload: string; stale?: string[] } | { ok: false; reason: string; error?: string }
+    >;
+  }): AppHttpHandler[] {
+    return [
+      ...buildDashboardCrudRoutes(),
+      ...buildDashboardOpsRoutes({
+        datasources: {
+          get: vi.fn(() => undefined),
+          connect: vi.fn(),
+        } as unknown as DatasourceManager,
+        refreshArtifact:
+          options.refreshArtifact ??
+          (async () => ({ ok: false, reason: "unsupported", error: "未注入刷新引擎" })),
+      }),
+    ];
+  }
+
+  it("全量成功 → ok：refresh 响应、GET :id 详情、列表投影三处可见", async () => {
+    const handlers = makeLifecycleHandlers({
+      refreshArtifact: async () => ({ ok: true, payload: "root = Root([chart])", stale: [] }),
+    });
+    storeMock("update").mockResolvedValueOnce({ ok: true, record: { ...RECORD } });
+    const refreshRes = await call(handlers, "POST", "dashboards/:id/refresh");
+    expect(refreshRes.status).toBe(200);
+    expect((await refreshRes.json()).refreshStatus).toBe("ok");
+
+    const detail = (await (await call(handlers, "GET", "dashboards/:id")).json()) as {
+      dashboard: { refreshStatus?: string };
+    };
+    expect(detail.dashboard.refreshStatus).toBe("ok");
+
+    storeMock("list").mockResolvedValueOnce([{ id: RECORD.id, title: RECORD.title }]);
+    const list = (await (await call(handlers, "GET", "dashboards")).json()) as {
+      dashboards: Array<{ refreshStatus?: string }>;
+    };
+    expect(list.dashboards[0].refreshStatus).toBe("ok");
+  });
+
+  it("部分 stale → partial：状态可查且 dataUpdatedAt 保留旧值（既有语义不变）", async () => {
+    const handlers = makeLifecycleHandlers({
+      refreshArtifact: async () => ({ ok: true, payload: "new dsl", stale: ["chart"] }),
+    });
+    storeMock("update").mockResolvedValueOnce({ ok: true, record: { ...RECORD, dsl: "new dsl" } });
+    const res = await call(handlers, "POST", "dashboards/:id/refresh");
+    expect(res.status).toBe(200);
+    expect((await res.json()).refreshStatus).toBe("partial");
+    expect(
+      (storeMock("update").mock.calls[0][1] as { dataUpdatedAt?: number }).dataUpdatedAt,
+    ).toBeUndefined();
+    const detail = (await (await call(handlers, "GET", "dashboards/:id")).json()) as {
+      dashboard: { refreshStatus?: string };
+    };
+    expect(detail.dashboard.refreshStatus).toBe("partial");
+  });
+
+  it("整体重放失败 → 502 且 failed 留痕：REST 可查、store.update 不触（数据保持原样）", async () => {
+    const handlers = makeLifecycleHandlers({
+      refreshArtifact: async () => ({
+        ok: false,
+        reason: "replay-failed",
+        error: "全部取数查询重放失败（源异常或查询已失效），看板数据保持原样；建议基于原提问重新分析",
+      }),
+    });
+    const res = await call(handlers, "POST", "dashboards/:id/refresh");
+    expect(res.status).toBe(502);
+    expect((await res.json()).refreshStatus).toBe("failed");
+    expect(storeMock("update")).not.toHaveBeenCalled();
+    const detail = (await (await call(handlers, "GET", "dashboards/:id")).json()) as {
+      dashboard: { refreshStatus?: string };
+    };
+    expect(detail.dashboard.refreshStatus).toBe("failed");
+  });
+
+  it("请求层失败（readonly 400 / not-found 404）不写数据状态", async () => {
+    await call(
+      makeLifecycleHandlers({
+        refreshArtifact: async () => ({ ok: false, reason: "readonly", error: "静态快照" }),
+      }),
+      "POST",
+      "dashboards/:id/refresh",
+    );
+    await call(
+      makeLifecycleHandlers({
+        refreshArtifact: async () => ({ ok: false, reason: "not-found", error: "x" }),
+      }),
+      "POST",
+      "dashboards/:id/refresh",
+    );
+    expect(refreshStateMem.size).toBe(0);
+  });
+});
+
+describe("POST dashboards/export（T6 供给面，契约草案 v1）", () => {
+  const EXPORT_DSL = [
+    "root = Root([chart])",
+    'chart = AnalyticsChart("bar", "渠道对比", "按渠道", "channel", [{"channel":"A","deals":1},{"channel":"B","deals":2}], [])',
+  ].join("\n");
+  const EXPORT_RECORD: DashboardRecord = { ...RECORD, dsl: EXPORT_DSL };
+
+  it("批量导出 → 契约结构（contractVersion/sourceApp/图表事实/missing）", async () => {
+    const handlers = makeHandlers({});
+    // 按 id 分发（不用 Once 链：前序用例残留的 get 一次性队列会先被消费，
+    // mockImplementation 与队列状态无关，确定性）
+    storeMock("get").mockImplementation(async (id: string) => {
+      if (id === "dash_ab12cd34") return EXPORT_RECORD;
+      if (id === "dash_bb22bb22") return { ...EXPORT_RECORD, id: "dash_bb22bb22", title: "第二条" };
+      return undefined;
+    });
+    const res = await call(handlers, "POST", "dashboards/export", {
+      ids: ["dash_ab12cd34", "dash_bb22bb22", "dash_ghost"],
+    });
+    expect(res.status).toBe(200);
+    const body = (await res.json()) as {
+      contractVersion: number;
+      sourceApp: string;
+      dashboards: Array<{ id: string; charts: Array<Record<string, unknown>>; dsl: string }>;
+      missing: string[];
+    };
+    expect(body.contractVersion).toBe(1);
+    expect(body.sourceApp).toBe("analytics");
+    expect(body.missing).toEqual(["dash_ghost"]);
+    expect(body.dashboards).toHaveLength(2);
+    const chart = body.dashboards[0].charts[0];
+    expect(chart.component).toBe("AnalyticsChart");
+    expect(chart.statementId).toBe("chart");
+    expect(chart.title).toBe("渠道对比");
+    expect(chart.chartType).toBe("bar");
+    expect(chart.rows).toEqual([
+      { channel: "A", deals: 1 },
+      { channel: "B", deals: 2 },
+    ]);
+    expect(chart.truncated).toBe(false);
+    // 完整 DSL 权威附带（自包含真相源）
+    expect(body.dashboards[0].dsl).toContain("Root([chart])");
+  });
+
+  it("行数据截断：超过 EXPORT_ROWS_PER_COMPONENT → 截至上限 + truncated 标记", async () => {
+    const rows = Array.from({ length: 150 }, (_, i) => ({ channel: `c${i}`, deals: i }));
+    const handlers = makeHandlers({});
+    storeMock("get").mockResolvedValueOnce({
+      ...EXPORT_RECORD,
+      dsl: `root = Root([chart])\nchart = AnalyticsChart("bar", "t", "s", "channel", ${JSON.stringify(rows)}, [])`,
+    });
+    const res = await call(handlers, "POST", "dashboards/export", { ids: ["dash_ab12cd34"] });
+    const chart = (
+      (await res.json()) as { dashboards: Array<{ charts: Array<{ rows: unknown[]; truncated: boolean }> }> }
+    ).dashboards[0].charts[0];
+    expect(chart.rows).toHaveLength(100);
+    expect(chart.truncated).toBe(true);
+  });
+
+  it("缺 ids / 空数组 → 400", async () => {
+    const handlers = makeHandlers({});
+    expect((await call(handlers, "POST", "dashboards/export")).status).toBe(400);
+    expect((await call(handlers, "POST", "dashboards/export", { ids: [] })).status).toBe(400);
+    expect((await call(handlers, "POST", "dashboards/export", { ids: ["", 42] })).status).toBe(400);
+  });
+
+  it("ids 超上限 → 去重后截至 EXPORT_IDS_MAX，多出部分不报错", async () => {
+    const handlers = makeHandlers({});
+    const ids = Array.from({ length: 25 }, (_, i) => `dash_${i}`);
+    const res = await call(handlers, "POST", "dashboards/export", { ids });
+    expect(res.status).toBe(200);
+    const body = (await res.json()) as { dashboards: unknown[]; missing: string[] };
+    expect(body.dashboards.length).toBe(0); // 均不存在 → missing
+    expect(body.missing.length).toBe(20);
+  });
+});
+
 describe("POST dashboards/:id/save-as-template（REST 面）", () => {
   it("收藏转模板：update kind+meta，200 返回摘要", async () => {
     const handlers = makeHandlers({});
@@ -355,11 +433,9 @@ describe("POST dashboards/preview-query（REST 面，真实物化链路 + 内存
     connectionString: "postgres://localhost/t",
     enabled: true,
   };
-
   const mcpRows = (rows: Record<string, unknown>[]) => ({
     content: [{ type: "text", text: JSON.stringify({ rowCount: rows.length, rows }) }],
   });
-
   function makeRealDatasources() {
     const callTool = vi.fn();
     const manager = {
@@ -384,7 +460,6 @@ describe("POST dashboards/preview-query（REST 面，真实物化链路 + 内存
     });
     return { manager, callTool };
   }
-
   const validSpec = {
     dims: [{ field: "province" }],
     meas: [{ field: "capacity", agg: "sum" }],
@@ -392,7 +467,6 @@ describe("POST dashboards/preview-query（REST 面，真实物化链路 + 内存
     sourceId: "pg1",
     filters: [{ field: "province", op: "eq", value: "江苏" }],
   };
-
   it("合法声明 → 200 rows（筛选值随 spec 物化）", async () => {
     const { manager, callTool } = makeRealDatasources();
     const handlers = makeHandlers({ datasources: manager });
@@ -406,7 +480,6 @@ describe("POST dashboards/preview-query（REST 面，真实物化链路 + 内存
     const exec = callTool.mock.calls.find(([n]) => n === "execute_sql");
     expect(String(exec?.[1].sql)).toContain("WHERE province = ?");
   });
-
   it("spec 非法 / 表名不合法 / 缺 sourceId → 400", async () => {
     const { manager } = makeRealDatasources();
     const handlers = makeHandlers({ datasources: manager });
@@ -432,7 +505,6 @@ describe("POST dashboards/preview-query（REST 面，真实物化链路 + 内存
       (await call(handlers, "POST", "dashboards/preview-query", { table: "t", spec: validSpec })).status,
     ).toBe(400);
   });
-
   it("源不存在 → 404", async () => {
     const { manager } = makeRealDatasources();
     const handlers = makeHandlers({ datasources: manager });
@@ -446,7 +518,6 @@ describe("POST dashboards/preview-query（REST 面，真实物化链路 + 内存
       ).status,
     ).toBe(404);
   });
-
   it("声明字段在结果集缺失 → 400 且回传 missing 清单", async () => {
     const { manager, callTool } = makeRealDatasources();
     const handlers = makeHandlers({ datasources: manager });
@@ -457,7 +528,7 @@ describe("POST dashboards/preview-query（REST 面，真实物化链路 + 内存
           content: [{ type: "text", text: JSON.stringify([{ column: "other", type: "text" }]) }],
         };
       }
-      return mcpRows([{ other: 1 }]);
+      return mcpRows([{ other: "x" }]);
     });
     const res = await call(handlers, "POST", "dashboards/preview-query", {
       sourceId: "pg1",
@@ -465,29 +536,13 @@ describe("POST dashboards/preview-query（REST 面，真实物化链路 + 内存
       spec: validSpec,
     });
     expect(res.status).toBe(400);
-    const body = await res.json();
-    expect(body.missing).toContain("province");
+    expect((await res.json()).missing).toEqual(["province", "capacity"]);
   });
-
   it("物化执行失败 → 502（源侧错误不冒泡成 500）", async () => {
     const { manager, callTool } = makeRealDatasources();
     const handlers = makeHandlers({ datasources: manager });
-    // describe_table 正常返回列，SELECT 阶段抛错 → 走 default(502) 分支
-    callTool.mockImplementation(async (name: string) => {
-      if (name === "describe_table") {
-        return {
-          content: [
-            {
-              type: "text",
-              text: JSON.stringify([
-                { column: "province", type: "text" },
-                { column: "capacity", type: "numeric" },
-              ]),
-            },
-          ],
-        };
-      }
-      throw new Error('relation "power_stats" does not exist');
+    callTool.mockImplementation(async () => {
+      throw new Error("源侧执行失败");
     });
     const res = await call(handlers, "POST", "dashboards/preview-query", {
       sourceId: "pg1",

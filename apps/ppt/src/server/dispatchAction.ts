@@ -4,12 +4,16 @@ import type { Dirent } from "node:fs";
 import { toolFailure, type AppActionContext } from "@ginkgolab/app-sdk";
 import { assertSafePath } from "@ginkgolab/sandbox";
 import { DECKS_DIR } from "../pptSpec";
+import { hasCompletePaletteSlots, listBrandStyles, removeBrandStyle, saveBrandStyle } from "./brandStyleStore";
 import {
-  isStyleColorSetShape,
-  listBrandStyles,
-  removeBrandStyle,
-  saveBrandStyle,
-} from "./brandStyleStore";
+  extractTemplateFromSpec,
+  listDeckTemplates,
+  removeDeckTemplate,
+  saveDeckTemplate,
+} from "./deckTemplateStore";
+import { STYLE_PRESET_CATEGORIES } from "../compose/stylePresets";
+import { cancelPageRegen, readPageRegenLock, startPageRegen, verifyPageRegen } from "./pageRegen";
+import { inspectDeckStage } from "./deckStage";
 
 /**
  * 演示工坊自治动作分发（承接宿主统一网关 POST /api/apps/ppt/action）。
@@ -33,6 +37,8 @@ export interface DeckStatusItem {
   preview?: DeckArtifactFile | null;
   /** spec 比 html/pptx 新，或缺失 html/pptx → 需要重编译（与 deckStage.fresh 对齐） */
   needsCompile: boolean;
+  /** T4 页级重生成进行中（deck-templates 同款沙箱锁；仅默认 decks/ 目录投影） */
+  regenLock?: { page: number; total: number; startedAt: number };
 }
 
 export interface DeckStatusPayload {
@@ -127,6 +133,16 @@ async function readDeckStatus(workspaceDir: string, relDir = DECKS_DIR): Promise
       return tb - ta;
     });
 
+  // T4 AC1：deck_status 投影页级动作声明（目标页 N）——仅默认 decks/ 目录扫描锁
+  if (normalizedDir === DECKS_DIR) {
+    for (const deck of decks) {
+      const lock = await readPageRegenLock(workspaceDir, deck.deckId);
+      if (lock) {
+        deck.regenLock = { page: lock.page, total: lock.total, startedAt: lock.startedAt };
+      }
+    }
+  }
+
   return { decksDir: normalizedDir, decks, total: decks.length };
 }
 
@@ -171,8 +187,8 @@ export async function dispatchPptAction(
       typeof body.baseStyle !== "string" ||
       typeof body.brand !== "string" ||
       typeof body.promptSnippet !== "string" ||
-      !isStyleColorSetShape(body.paletteLight) ||
-      !isStyleColorSetShape(body.paletteDark)
+      !hasCompletePaletteSlots(body.paletteLight) ||
+      !hasCompletePaletteSlots(body.paletteDark)
     ) {
       return toolFailure(
         "brand-style-save",
@@ -205,6 +221,97 @@ export async function dispatchPptAction(
     const id = typeof payload.id === "string" ? payload.id : "";
     if (!id) return toolFailure("brand-style-delete", "缺少 id");
     await removeBrandStyle(ctx.workspaceDir, id);
+    return { ok: true };
+  }
+
+  // T5：个人模板库——已交付 deck 的 layouts + palette/typeScale 沉淀为可复用条目
+  // （沙箱会话域 deck-templates.json；跨会话持久化见 OQ1 随基座）
+  if (action === "deck-template-save") {
+    const deckId = typeof payload.deckId === "string" ? payload.deckId : "";
+    const name = typeof payload.name === "string" ? payload.name : "";
+    const categoryRaw = typeof payload.category === "string" ? payload.category : "";
+    const category = (STYLE_PRESET_CATEGORIES as readonly string[]).includes(categoryRaw)
+      ? (categoryRaw as (typeof STYLE_PRESET_CATEGORIES)[number])
+      : STYLE_PRESET_CATEGORIES[0];
+    if (!/^[A-Za-z0-9][A-Za-z0-9._-]*$/.test(deckId) || deckId.includes("..")) {
+      return toolFailure("deck-template-save", "deckId 非法（仅字母数字与 .-_，禁止路径穿越）");
+    }
+    if (!name.trim()) return toolFailure("deck-template-save", "缺少 name（模板命名必填）");
+    try {
+      const raw = await fs.readFile(path.join(ctx.workspaceDir, DECKS_DIR, `${deckId}.spec.json`), "utf-8");
+      const spec = JSON.parse(raw) as unknown;
+      const extracted = extractTemplateFromSpec(spec);
+      const entry = await saveDeckTemplate(ctx.workspaceDir, {
+        name,
+        category,
+        ...(typeof payload.description === "string" && payload.description.trim()
+          ? { description: payload.description.trim() }
+          : {}),
+        ...extracted,
+      });
+      return { ok: true, entry };
+    } catch (err) {
+      if (err instanceof Error && err.name === "AbortError") throw err;
+      return toolFailure("deck-template-save", err instanceof Error ? err.message : String(err));
+    }
+  }
+
+  if (action === "deck-template-list") {
+    return { ok: true, templates: await listDeckTemplates(ctx.workspaceDir) };
+  }
+
+  if (action === "deck-template-delete") {
+    const id = typeof payload.id === "string" ? payload.id : "";
+    if (!id) return toolFailure("deck-template-delete", "缺少 id");
+    await removeDeckTemplate(ctx.workspaceDir, id);
+    return { ok: true };
+  }
+
+  // T4：单页重生成语义动作（声明目标页 → 编辑 → 不变性校验，违反即红）
+  if (action === "page_regen_start") {
+    const deckId = typeof payload.deckId === "string" ? payload.deckId : "";
+    const page = Number(payload.page);
+    if (!deckId) return toolFailure("page_regen_start", "缺少 deckId");
+    if (!Number.isInteger(page) || page < 1) {
+      return toolFailure("page_regen_start", "page 必须为正整数（1-based）");
+    }
+    try {
+      // AC4 阶段机门槛：仅 filling / deliverable 可用（preview_ready 前无页可重做）
+      const stage = await inspectDeckStage(ctx.workspaceDir, `${DECKS_DIR}/${deckId}.spec.json`, "full");
+      if (stage.stage !== "filling" && stage.stage !== "deliverable") {
+        return toolFailure(
+          "page_regen_start",
+          `当前阶段 ${stage.stage} 无页可重做（页级重生成仅 filling/deliverable 阶段可用）`,
+        );
+      }
+      const lock = await startPageRegen(ctx.workspaceDir, deckId, page);
+      return {
+        ok: true,
+        lock: { deckId, page: lock.page, total: lock.total, startedAt: lock.startedAt },
+        instruction: `页级硬约束：仅允许改动第 ${lock.page} 页（pages[${lock.page - 1}]）；其余页必须逐字节保持不变。编辑后调用 validate_deck 自修，再调用 page_regen_verify 确认不变性（violations 非空即红：恢复被改页后重验）。`,
+      };
+    } catch (err) {
+      if (err instanceof Error && err.name === "AbortError") throw err;
+      return toolFailure("page_regen_start", err instanceof Error ? err.message : String(err));
+    }
+  }
+
+  if (action === "page_regen_verify") {
+    const deckId = typeof payload.deckId === "string" ? payload.deckId : "";
+    if (!deckId) return toolFailure("page_regen_verify", "缺少 deckId");
+    try {
+      const result = await verifyPageRegen(ctx.workspaceDir, deckId);
+      return result; // ok:true 消费锁；ok:false 违反即红（violations + detail，锁保留）
+    } catch (err) {
+      if (err instanceof Error && err.name === "AbortError") throw err;
+      return toolFailure("page_regen_verify", err instanceof Error ? err.message : String(err));
+    }
+  }
+
+  if (action === "page_regen_cancel") {
+    const deckId = typeof payload.deckId === "string" ? payload.deckId : "";
+    if (!deckId) return toolFailure("page_regen_cancel", "缺少 deckId");
+    await cancelPageRegen(ctx.workspaceDir, deckId);
     return { ok: true };
   }
 

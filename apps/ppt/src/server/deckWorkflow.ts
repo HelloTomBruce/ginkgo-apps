@@ -55,12 +55,12 @@ const STAGE_TEXT: Record<DeckStageName, StageText> = {
   filling: {
     label: "逐页填充中",
     readonly: "完善逐页填充方案（每页必配 notes）；落盘需执行权限",
-    full: "逐页 layout:template + params 填充 + notes，**分批推进（每批 4-6 页）**：每批完成后调用 validate_deck 自修并简报进度，回复结束；用户说「继续」后调用 deck_status 接续（状态在磁盘，零损耗）。全部批次完成后调用 compile_deck 一次性生成交付产物",
+    full: "逐页 layout:template + params 填充 + notes，**分批推进（每批 4-6 页）**：每批完成后调用 validate_deck 自修并简报进度，回复结束；用户说「继续」后调用 deck_status 接续（状态在磁盘，零损耗）。全部批次完成后调用 compile_deck 一次性生成交付产物。重做单页：page_regen_start 声明目标页（硬约束：仅允许改该页，其余页逐字节不变）→ edit_file 页级替换 → validate_deck 自修 → page_regen_verify 确认不变性（违反即红：恢复被改页后重验）",
   },
   deliverable: {
     label: "可交付",
     readonly: "总结产物路径与页数，向用户交付",
-    full: "收尾：报告产物路径（PPTX 为主交付物）与页数，提示可在 PowerPoint / WPS 中继续编辑",
+    full: "收尾：报告产物路径（PPTX 为主交付物）与页数，提示可在 PowerPoint / WPS 中继续编辑。修订单页：page_regen_start 声明目标页 → edit_file 页级替换 → validate_deck 自修 → page_regen_verify 确认不变性 → compile_deck 重出产物",
   },
 };
 

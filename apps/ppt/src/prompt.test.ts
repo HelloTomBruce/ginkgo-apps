@@ -31,6 +31,23 @@ describe("buildPptSystemPrompt 演示工坊系统提示词", () => {
     }
   });
 
+  it("T5 个人模板库：版式模板消息解析规则入 prompt", () => {
+    const prompt = buildPptSystemPrompt(ctxOf("build"));
+    expect(prompt).toContain("【版式模板：");
+    expect(prompt).toContain("deck-templates.json");
+    expect(prompt).toContain("不另起炉灶重造版式");
+  });
+
+  it("T4 页级重生成：工作流速查段仅 full 档注入硬约束（readonly 档不宣称）", () => {
+    const fullPrompt = buildPptSystemPrompt(ctxOf("build", true));
+    expect(fullPrompt).toContain("page_regen_start");
+    expect(fullPrompt).toContain("page_regen_verify");
+    expect(fullPrompt).toContain("违反即红");
+
+    const readonlyPrompt = buildPptSystemPrompt(ctxOf("plan"));
+    expect(readonlyPrompt).not.toContain("page_regen_start");
+  });
+
   it("修订纪律：页级编辑、改完必编译、PPTX 主交付物", () => {
     const prompt = buildPptSystemPrompt(ctxOf("build", true));
 

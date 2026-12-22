@@ -15,7 +15,7 @@ import type { StyleColorSet } from "../compose/stylePresets";
  * - 读失败/损坏 → 空表（UI 降级为无已存条目，不阻塞弹层主链路）
  * - 写失败 → 抛给网关转 toolFailure（用户需知道保存失败）
  *
- * 校验：palette 9 键完整 hex 由网关写入前校验（isStyleColorSetShape），
+ * 校验：palette 9 键完整 hex 由网关写入前校验（hasCompletePaletteSlots），
  * 存储层只做最终防线（防御性再验）。
  */
 
@@ -40,12 +40,10 @@ export interface SavedBrandStyle {
 const PALETTE_KEYS = ["bg", "card", "fg", "subtle", "brand", "brandSoft", "gold", "border", "muted"] as const;
 
 /** palette 槽位防线：9 键齐全且均为 #RRGGBB */
-export function isStyleColorSetShape(v: unknown): v is StyleColorSet {
+export function hasCompletePaletteSlots(v: unknown): v is StyleColorSet {
   if (!v || typeof v !== "object") return false;
   const rec = v as Record<string, unknown>;
-  return PALETTE_KEYS.every(
-    (k) => typeof rec[k] === "string" && /^#[0-9a-fA-F]{6}$/.test(rec[k] as string),
-  );
+  return PALETTE_KEYS.every((k) => typeof rec[k] === "string" && /^#[0-9a-fA-F]{6}$/.test(rec[k] as string));
 }
 
 const STORE_FILE = "brand-styles.json";
@@ -93,7 +91,7 @@ export async function saveBrandStyle(
   entry: SaveBrandStyleInput,
 ): Promise<SavedBrandStyle> {
   if (!entry.name?.trim()) throw new Error("name 不能为空");
-  if (!isStyleColorSetShape(entry.paletteLight) || !isStyleColorSetShape(entry.paletteDark)) {
+  if (!hasCompletePaletteSlots(entry.paletteLight) || !hasCompletePaletteSlots(entry.paletteDark)) {
     throw new Error("palette 形态不完整（9 键 #RRGGBB）");
   }
   if (!entry.baseKey?.trim() || !entry.baseStyle?.trim() || !entry.promptSnippet?.trim()) {
@@ -113,5 +111,8 @@ export async function saveBrandStyle(
 /** 删除（幂等：不存在也成功） */
 export async function removeBrandStyle(workspaceDir: string, id: string): Promise<void> {
   const styles = await readStore(workspaceDir);
-  await writeStore(workspaceDir, styles.filter((s) => s.id !== id));
+  await writeStore(
+    workspaceDir,
+    styles.filter((s) => s.id !== id),
+  );
 }

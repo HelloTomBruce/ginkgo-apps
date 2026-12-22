@@ -1,6 +1,6 @@
 // @vitest-environment node
 // 品牌风格档存储（T3 step 2）：save/list/delete 往返 + 覆盖更新 + 损坏容错。
-import { describe, it, expect, beforeEach } from "vitest";
+import { describe, it, expect, beforeEach, vi } from "vitest";
 import fs from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
@@ -13,14 +13,26 @@ const ENTRY_A = {
   brand: "#2563EB",
   accent: "#F59E0B",
   paletteLight: {
-    bg: "#FFFFFF", card: "#F8FAFC", fg: "#0F172A", subtle: "#64748B",
-    brand: "#2563EB", brandSoft: "#DBEAFE", gold: "#F59E0B",
-    border: "#E2E8F0", muted: "#94A3B8",
+    bg: "#FFFFFF",
+    card: "#F8FAFC",
+    fg: "#0F172A",
+    subtle: "#64748B",
+    brand: "#2563EB",
+    brandSoft: "#DBEAFE",
+    gold: "#F59E0B",
+    border: "#E2E8F0",
+    muted: "#94A3B8",
   },
   paletteDark: {
-    bg: "#0F172A", card: "#1E293B", fg: "#F1F5F9", subtle: "#94A3B8",
-    brand: "#3B82F6", brandSoft: "#1E3A5F", gold: "#F59E0B",
-    border: "#334155", muted: "#64748B",
+    bg: "#0F172A",
+    card: "#1E293B",
+    fg: "#F1F5F9",
+    subtle: "#94A3B8",
+    brand: "#3B82F6",
+    brandSoft: "#1E3A5F",
+    gold: "#F59E0B",
+    border: "#334155",
+    muted: "#64748B",
   },
   promptSnippet: "【视觉风格：品牌定制 · 基于「classic」】调色板（9 键完整 hex，浅色档）：…",
 };
@@ -32,8 +44,16 @@ describe("brandStyleStore（沙箱会话域存储）", () => {
   });
 
   it("save → list 往返（id/savedAt 自动生成，savedAt 倒序）", async () => {
+    // savedAt = Date.now()：mock 确定性时间戳，避免同毫秒平局导致排序断言抖动
+    // （ENTRY_A 无 id → id+savedAt 两次 Date.now；brand_b 有 id → 仅 savedAt 一次）
+    const nowSpy = vi
+      .spyOn(Date, "now")
+      .mockReturnValueOnce(1_000)
+      .mockReturnValueOnce(1_000)
+      .mockReturnValueOnce(2_000);
     await saveBrandStyle(workspaceDir, ENTRY_A);
     await saveBrandStyle(workspaceDir, { ...ENTRY_A, id: "brand_b", name: "第二套" });
+    nowSpy.mockRestore();
     const list = await listBrandStyles(workspaceDir);
     expect(list).toHaveLength(2);
     expect(list[0].name).toBe("第二套"); // 倒序：最新在前
@@ -56,11 +76,11 @@ describe("brandStyleStore（沙箱会话域存储）", () => {
   });
 
   it("校验防线：palette 形态不完整 / name 空 / 关键字段空 → 抛错不落盘", async () => {
-    const bad = { ...ENTRY_A, paletteLight: { bg: "not-hex" } } as unknown as Parameters<typeof saveBrandStyle>[1];
+    const bad = { ...ENTRY_A, paletteLight: { bg: "not-hex" } } as unknown as Parameters<
+      typeof saveBrandStyle
+    >[1];
     await expect(saveBrandStyle(workspaceDir, bad)).rejects.toThrow(/palette 形态不完整/);
-    await expect(
-      saveBrandStyle(workspaceDir, { ...ENTRY_A, name: "  " }),
-    ).rejects.toThrow(/name 不能为空/);
+    await expect(saveBrandStyle(workspaceDir, { ...ENTRY_A, name: "  " })).rejects.toThrow(/name 不能为空/);
     await expect(listBrandStyles(workspaceDir)).resolves.toHaveLength(0);
   });
 

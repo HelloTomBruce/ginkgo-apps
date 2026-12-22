@@ -127,12 +127,16 @@ analytics T1 协调）、`apps/ppt/README.md`
 - [x] 生成链路：派生 palette 经规范消息（规则 186 解析格式：9 键完整 hex +
       typeScale 沿用声明）→ deck 级 palette/typeScale 覆盖注入 spec——
       prompt/快照零改动（骑既有粘贴风格解析规则）
-- [ ] 派生档可保存复用（沙箱内会话域存储，第二步交付：dispatchAction
-      save/list 动作 + 弹层已存条目区；Open Question 1 跨会话持久化随基座）
+- [x] 派生档可保存复用（沙箱内会话域存储，第二步交付：brandStyleStore 存储
+      三原语（save/list/remove，宽容读 + 形态防线）+ dispatchAction
+      brand-style-save/list/delete 三动作 + 弹层保存按钮与已存条目区；
+      Open Question 1 跨会话持久化随基座）
 
 **Verification**：
 - [x] 全量测试全绿（brandStyle 12 例：确定性/插槽映射/hex 工具/确定性重复
-      + StyleLibraryModal 品牌定制区 2 例）
+      + StyleLibraryModal 品牌定制区 2 例 + brandStyleStore 存储往返 5 例
+      + dispatch brand-style 网关 wiring 3 例；ppt 全套 223 例全绿，
+      build 发布形态冒烟通过）
 - [ ] dev-link 手动：输品牌色 → 预览更新 → 生成 deck 视觉符合品牌色（待本地
       环境；调色板色带预览已可单元验证）
 
@@ -150,16 +154,24 @@ prompt 注入「仅允许改动第 N 页」硬约束，其余页文件在重生�
 校验（compile_deck 前后 spec 除目标页外逐字节一致）。
 
 **Acceptance criteria**：
-- [ ] dispatchAction / deck_status 支持页级动作声明（目标页 N）
-- [ ] prompt 工作流速查段注入页级硬约束（仅 full 档）
-- [ ] 不变性校验：动作执行前后非目标页内容 diff 为零，违反即红（负例
-      实验记录进测试注释）
-- [ ] 与阶段机协同：仅 filling / deliverable 阶段可用（preview_ready 前
-      无页可重做）
+- [x] dispatchAction / deck_status 支持页级动作声明（目标页 N）：
+      page_regen_start/verify/cancel 三动作 + deck_status 逐 deck 投影
+      regenLock { page, total, startedAt }（目标页锁定可见）
+- [x] prompt 工作流速查段注入页级硬约束（仅 full 档）：deckWorkflow 阶段
+      文案追加指引（filling/deliverable 的 full 档，速查表与工具 nextAction
+      话术同源双侧生效）；readonly 档不宣称（测试断言双向锁定）
+- [x] 不变性校验：pageRegen.ts 快照锁（canonical JSON 逐字节比对非目标
+      页）——违反即红（violations 精确指向被改页，锁保留修复后重验，
+      验证通过才消费）；页数漂移视为全体非目标页违规。负例实验记录进
+      pageRegen.test.ts 头注释（改非目标页/增删页/无锁 verify/损坏锁）
+- [x] 与阶段机协同：page_regen_start 前置 inspectDeckStage 门槛，仅
+      filling/deliverable 可用（preview_ready 前无页可重做 → 拒绝并报当前阶段）
 
 **Verification**：
-- [ ] 全量测试全绿（含不变性负例）
-- [ ] dev-link 手动：交付后重做第 3 页 → 其余页 spec 不变
+- [x] 全量测试全绿（含不变性负例：pageRegen 6 例 + dispatch wiring 3 例
+      全链路/短路拒绝/取消 + prompt 双档断言；ppt 全套 246 例全绿，
+      build 发布形态冒烟通过）
+- [ ] dev-link 手动：交付后重做第 3 页 → 其余页 spec 不变（待本地环境）
 
 **Dependencies**: None
 **Files likely touched**: `src/server/dispatchAction.ts`、`src/server/deckWorkflow.ts`、
@@ -175,16 +187,23 @@ prompt 注入「仅允许改动第 N 页」硬约束，其余页文件在重生�
 版式机制，零编译改动）。
 
 **Acceptance criteria**：
-- [ ] 交付后入口：抽取当前 deck.layouts + palette → 模板条目（命名必填 /
-      分类沿用风格品类）
-- [ ] 模板选择后生成：spec 草稿段注入「以该模板 layouts 为基础」（LLM
-      填槽位，不重造版式）
-- [ ] 模板与 12 预设并存展示（「我的模板」分区），可删除
-- [ ] 存储面落沙箱会话域（跨会话持久化升级见 Open Question 1）
+- [x] 交付后入口：弹层「我的模板」分区从 deck_status 拉已落盘 deck 下拉 →
+      deck-template-save 抽取当前 deck.layouts + palette/typeScale → 模板条目
+      （命名必填禁用态门控 / 分类沿风格品类四选一）
+- [x] 模板选择后生成：带入规范消息【版式模板：名】→ prompt 版式库规则新增
+      解析段（读沙箱 deck-templates.json 按名定位，以其 layouts 为基础填槽
+      不重造版式；palette/typeScale 并入 deck 级覆盖）
+- [x] 模板与 12 预设并存展示（「我的模板」分区），可删除（幂等）
+- [x] 存储面落沙箱会话域（deck-templates.json，与 T3 brandStyleStore 同款
+      惯例：宽容读/倒序/同 id 覆盖/防穿越；跨会话持久化升级见 Open Question 1）
 
 **Verification**：
-- [ ] 全量测试全绿（抽取 / 注入 / 删除三路径）
+- [x] 全量测试全绿（抽取 / 注入 / 删除三路径：store 往返+抽取+损坏容错 6 例
+      + dispatch wiring 4 例（含防穿越/无 layouts 拒绝）+ 弹层列表/带入/删除/
+      抽取保存/网关降级 2 例 + prompt 解析段断言；ppt 全套 236 例全绿，
+      build 发布形态冒烟通过）
 - [ ] dev-link 手动：交付 deck → 存模板 → 新会话用模板生成 → 版式一致
+      （待本地环境）
 
 **Dependencies**: None（与 Task 3 共享存储面，建议同批实施）
 **Files likely touched**: `src/server/dispatchAction.ts`、`src/client/`（四件套

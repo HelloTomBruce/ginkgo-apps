@@ -14,7 +14,7 @@ import React, { useEffect, useMemo, useState } from "react";
 import { Palette, X } from "lucide-react";
 import { PlainDialog } from "@ginkgolab/components/ui/dialog-plain";
 import type { AppQuickActionModalProps } from "@ginkgolab/app-sdk";
-import { STYLE_PRESETS } from "./styleLibrary";
+import { STYLE_PRESETS, STYLE_PRESET_CATEGORIES } from "./styleLibrary";
 import { StyleCatalogView } from "./StyleCatalogView";
 import { deriveBrandStyle } from "../compose/brandStyle";
 
@@ -25,6 +25,19 @@ interface SavedBrandStyleEntry {
   baseLabel: string;
   paletteLight: Record<string, string>;
   promptSnippet: string;
+}
+
+/** 已存个人模板条目（deck-template-list 投影；layouts 原样不展开） */
+interface SavedDeckTemplateEntry {
+  id: string;
+  name: string;
+  category: string;
+  layouts: unknown[];
+}
+
+/** 模板带入的规范消息（prompt 版式库规则解析：读沙箱 deck-templates.json 按名定位） */
+function templateSnippet(name: string): string {
+  return `【版式模板：${name}】以模板库中「${name}」的版式为基础生成 deck：沿用其 layouts 结构填槽位（不重造版式），palette/typeScale 有则并入 deck 级覆盖。`;
 }
 
 /** action 网关调用（同源；网关做鉴权与沙箱归一化） */
@@ -55,6 +68,14 @@ export const StyleLibraryModal: React.FC<AppQuickActionModalProps> = ({ open, on
   const [savedStyles, setSavedStyles] = useState<SavedBrandStyleEntry[]>([]);
   const [savedLoaded, setSavedLoaded] = useState(false);
 
+  // T5 个人模板库：条目列表 + 来源 deck 下拉（deck_status 投影，仅已落盘 spec）
+  const [savedTemplates, setSavedTemplates] = useState<SavedDeckTemplateEntry[]>([]);
+  const [templatesLoaded, setTemplatesLoaded] = useState(false);
+  const [deckOptions, setDeckOptions] = useState<string[]>([]);
+  const [tplDeckId, setTplDeckId] = useState("");
+  const [tplName, setTplName] = useState("");
+  const [tplCategory, setTplCategory] = useState<string>(STYLE_PRESET_CATEGORIES[0]);
+
   useEffect(() => {
     if (!open) return;
     let cancelled = false;
@@ -71,6 +92,32 @@ export const StyleLibraryModal: React.FC<AppQuickActionModalProps> = ({ open, on
           setSavedStyles([]); // 网关不可达 → 降级为无已存条目
           setSavedLoaded(true);
         }
+      });
+    postAction("deck-template-list")
+      .then((body) => {
+        if (!cancelled) {
+          setSavedTemplates((body as { templates?: SavedDeckTemplateEntry[] }).templates ?? []);
+          setTemplatesLoaded(true);
+        }
+      })
+      .catch(() => {
+        if (!cancelled) {
+          setSavedTemplates([]);
+          setTemplatesLoaded(true);
+        }
+      });
+    postAction("deck_status", {})
+      .then((body) => {
+        if (!cancelled) {
+          const withSpec = ((body as { decks?: Array<{ deckId: string; spec: unknown }> }).decks ?? [])
+            .filter((d) => d.spec)
+            .map((d) => d.deckId);
+          setDeckOptions(withSpec);
+          setTplDeckId((prev) => prev || withSpec[0] || "");
+        }
+      })
+      .catch(() => {
+        if (!cancelled) setDeckOptions([]);
       });
     return () => {
       cancelled = true;
@@ -114,6 +161,35 @@ export const StyleLibraryModal: React.FC<AppQuickActionModalProps> = ({ open, on
     if (!onSelectPrompt) return;
     onSelectPrompt(snippet);
     onClose();
+  };
+
+  const saveTemplate = () => {
+    if (!tplDeckId || !tplName.trim()) return;
+    postAction("deck-template-save", {
+      deckId: tplDeckId,
+      name: tplName.trim(),
+      category: tplCategory,
+    })
+      .then(() => postAction("deck-template-list"))
+      .then((body) => setSavedTemplates((body as { templates?: SavedDeckTemplateEntry[] }).templates ?? []))
+      .then(() => setTplName(""))
+      .catch(() => {
+        /* 保存失败静默——下次打开弹层重试 */
+      });
+  };
+
+  const applyTemplate = (t: SavedDeckTemplateEntry) => {
+    if (!onSelectPrompt) return;
+    onSelectPrompt(templateSnippet(t.name));
+    onClose();
+  };
+
+  const removeTemplate = (id: string) => {
+    postAction("deck-template-delete", { id })
+      .then(() => setSavedTemplates((list) => list.filter((t) => t.id !== id)))
+      .catch(() => {
+        /* 删除失败静默——条目保留，用户可重试 */
+      });
   };
 
   return (
@@ -201,7 +277,11 @@ export const StyleLibraryModal: React.FC<AppQuickActionModalProps> = ({ open, on
           )}
         </div>
         {derivedBrand && (
-          <div className="flex items-center gap-1" data-testid="brand-palette-strip" aria-label="派生调色板预览">
+          <div
+            className="flex items-center gap-1"
+            data-testid="brand-palette-strip"
+            aria-label="派生调色板预览"
+          >
             {(["bg", "card", "fg", "brand", "gold", "muted"] as const).map((slot) => (
               <span
                 key={slot}
@@ -244,6 +324,80 @@ export const StyleLibraryModal: React.FC<AppQuickActionModalProps> = ({ open, on
                 type="button"
                 onClick={() => removeSaved(s.id)}
                 aria-label={`删除 ${s.name}`}
+                className="text-foreground-faint hover:text-foreground cursor-pointer"
+              >
+                删除
+              </button>
+            </div>
+          ))}
+        </div>
+      )}
+
+      {/* T5 我的模板：与 12 预设并存展示；抽取来源限已落盘 spec 的 deck */}
+      {templatesLoaded && (
+        <div
+          className="border-b border-border px-5 py-3 space-y-1.5 shrink-0"
+          data-testid="my-templates-section"
+        >
+          <div className="text-xs font-medium text-foreground">我的模板（{savedTemplates.length}）</div>
+          <div className="flex items-center gap-1.5 flex-wrap text-11">
+            <select
+              value={tplDeckId}
+              onChange={(e) => setTplDeckId(e.target.value)}
+              aria-label="模板来源 deck"
+              className="h-7 px-2 rounded-lg border border-border bg-card text-foreground-subtle text-11 cursor-pointer"
+            >
+              {deckOptions.length === 0 && <option value="">（无已落盘 deck）</option>}
+              {deckOptions.map((d) => (
+                <option key={d} value={d}>
+                  {d}
+                </option>
+              ))}
+            </select>
+            <input
+              value={tplName}
+              onChange={(e) => setTplName(e.target.value)}
+              placeholder="模板名（必填）"
+              aria-label="模板名"
+              className="h-7 px-2 rounded-lg border border-border bg-card text-foreground-subtle text-11 w-36"
+            />
+            <select
+              value={tplCategory}
+              onChange={(e) => setTplCategory(e.target.value)}
+              aria-label="模板分类"
+              className="h-7 px-2 rounded-lg border border-border bg-card text-foreground-subtle text-11 cursor-pointer"
+            >
+              {STYLE_PRESET_CATEGORIES.map((c) => (
+                <option key={c} value={c}>
+                  {c}
+                </option>
+              ))}
+            </select>
+            <button
+              type="button"
+              onClick={saveTemplate}
+              disabled={!tplDeckId || !tplName.trim()}
+              className="h-7 px-3 text-11 font-medium rounded-lg bg-brand-soft text-brand-fg border border-brand-border hover:bg-muted transition-colors cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
+            >
+              从 deck 抽取保存
+            </button>
+          </div>
+          {savedTemplates.map((t) => (
+            <div key={t.id} className="flex items-center gap-2 text-11">
+              <button
+                type="button"
+                onClick={() => applyTemplate(t)}
+                className="truncate text-foreground-subtle hover:text-foreground hover:underline cursor-pointer"
+              >
+                {t.name}
+              </button>
+              <span className="text-foreground-faint">
+                {t.category} · {t.layouts.length} 版式
+              </span>
+              <button
+                type="button"
+                onClick={() => removeTemplate(t.id)}
+                aria-label={`删除模板 ${t.name}`}
                 className="text-foreground-faint hover:text-foreground cursor-pointer"
               >
                 删除

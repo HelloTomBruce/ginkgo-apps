@@ -3,6 +3,7 @@
 import React, { useCallback, useEffect, useState } from "react";
 import { BookOpen, RefreshCw, AlertTriangle, Lightbulb, ListOrdered, PieChart } from "lucide-react";
 import { Dialog, DialogContent, DialogTitle } from "@ginkgolab/components/ui/dialog";
+import { useAnalyticsT } from "./i18n";
 
 /** 查看契约：GET /api/apps/analytics/methodology 的 cards 项（不含 executeGuidance——LLM prompt 内部件） */
 interface MethodCardView {
@@ -35,7 +36,7 @@ async function fetchMethodology(): Promise<MethodologyPayload> {
     if (!res.ok) return `HTTP ${res.status}`;
     const body: unknown = await res.json();
     if (typeof body !== "object" || body === null || !Array.isArray((body as MethodologyResponse).cards)) {
-      return "响应格式不正确";
+      return `HTTP ${res.status}: unexpected body`;
     }
     return body as MethodologyResponse;
   } catch (err) {
@@ -49,6 +50,7 @@ async function fetchMethodology(): Promise<MethodologyPayload> {
  * 打开时按需拉取；加载失败展示错误态与重试。
  */
 export function MethodologyModal({ open, onClose }: MethodologyModalProps) {
+  const t = useAnalyticsT();
   const [data, setData] = useState<MethodologyResponse | null>(null);
   const [error, setError] = useState<string | null>(null);
   /** 重试等事件处理器置位；effect 路径靠派生 loading 兜底 */
@@ -87,7 +89,7 @@ export function MethodologyModal({ open, onClose }: MethodologyModalProps) {
         aria-describedby={undefined}
         className="max-w-[calc(100%-2rem)] sm:max-w-2xl max-h-[85vh] w-full p-0 gap-0 rounded-2xl bg-card border border-border shadow-2xl overflow-hidden flex flex-col"
       >
-        <DialogTitle className="sr-only">分析方法论</DialogTitle>
+        <DialogTitle className="sr-only">{t("methodology.title")}</DialogTitle>
 
         {/* 头部 */}
         <div className="flex items-center gap-2.5 px-5 py-4 border-b border-border shrink-0">
@@ -95,13 +97,14 @@ export function MethodologyModal({ open, onClose }: MethodologyModalProps) {
             <BookOpen className="w-4 h-4" />
           </div>
           <div className="min-w-0 flex-1">
-            <h2 className="font-semibold text-sm">分析方法论</h2>
-            <p className="text-11 text-foreground-faint">分析师工具箱：提问时自动匹配下列方法卡组织分析</p>
+            <h2 className="font-semibold text-sm">{t("methodology.title")}</h2>
+            <p className="text-11 text-foreground-faint">{t("methodology.desc")}</p>
           </div>
           {data && (
             <div className="text-11 text-foreground-faint shrink-0 text-right leading-relaxed">
-              内置 {data.counts.builtin} 张{data.counts.user > 0 && ` · 自定义 ${data.counts.user} 张`}
-              {data.counts.overridden > 0 && `（覆盖内置 ${data.counts.overridden}）`}
+              {t("methodology.counts.builtin", { builtin: data.counts.builtin })}
+              {data.counts.user > 0 && t("methodology.counts.user", { user: data.counts.user })}
+              {data.counts.overridden > 0 && t("methodology.counts.overridden", { overridden: data.counts.overridden })}
             </div>
           )}
         </div>
@@ -109,19 +112,19 @@ export function MethodologyModal({ open, onClose }: MethodologyModalProps) {
         {/* 内容区 */}
         <div className="flex-1 overflow-y-auto px-5 py-4">
           {loading && (
-            <div className="py-12 text-center text-xs text-foreground-faint">正在加载方法论库...</div>
+            <div className="py-12 text-center text-xs text-foreground-faint">{t("methodology.loading")}</div>
           )}
 
           {!loading && error && (
             <div className="py-10 text-center space-y-3">
               <AlertTriangle className="w-5 h-5 mx-auto text-warning-fg" />
-              <p className="text-xs text-muted-foreground">加载失败：{error}</p>
+              <p className="text-xs text-muted-foreground">{t("methodology.loadError", { error })}</p>
               <button
                 onClick={retry}
                 className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-brand-solid hover:bg-brand-solid-hover text-brand-on-solid text-xs font-medium transition-colors"
               >
                 <RefreshCw className="w-3.5 h-3.5" />
-                重试
+                {t("methodology.retry")}
               </button>
             </div>
           )}
@@ -129,13 +132,13 @@ export function MethodologyModal({ open, onClose }: MethodologyModalProps) {
           {!loading && !error && data && (
             <div className="space-y-3">
               {data.cards.map((card) => (
-                <MethodCardItem key={card.id} card={card} />
+                <MethodCardItem key={card.id} card={card} t={t} />
               ))}
               {data.skipped.length > 0 && (
                 <div className="flex items-start gap-2 p-3 rounded-lg bg-warning-soft text-11 text-warning-fg-strong leading-relaxed">
                   <AlertTriangle className="w-3.5 h-3.5 shrink-0 mt-0.5" />
                   <span>
-                    {data.skipped.length} 张自定义卡被跳过（坏 JSON / 形态不完整）， 详见服务端启动日志。
+                    {t("methodology.skipped", { count: data.skipped.length })}
                   </span>
                 </div>
               )}
@@ -146,7 +149,7 @@ export function MethodologyModal({ open, onClose }: MethodologyModalProps) {
         {/* 底部：用户卡扩展提示 */}
         <div className="px-5 py-3 border-t border-border-subtle bg-surface-sunken/50 shrink-0">
           <p className="text-11 text-foreground-faint leading-relaxed">
-            自定义方法卡：在{" "}
+            {t("methodology.footer", { path: "data/methodology/*.json" })}
             <code className="px-1 py-0.5 rounded bg-muted text-muted-foreground">
               data/methodology/*.json
             </code>{" "}
@@ -159,7 +162,7 @@ export function MethodologyModal({ open, onClose }: MethodologyModalProps) {
 }
 
 /** 单张方法卡：名称/id/来源 + 适用信号 + 分析步骤 + 图表配对 */
-function MethodCardItem({ card }: { card: MethodCardView }) {
+function MethodCardItem({ card, t }: { card: MethodCardView; t: (key: string) => string }) {
   return (
     <div className="p-3.5 rounded-xl border border-border/80 bg-surface-sunken/50 space-y-2.5">
       <div className="flex items-center gap-2 flex-wrap">
@@ -172,7 +175,7 @@ function MethodCardItem({ card }: { card: MethodCardView }) {
             card.source === "user" ? "bg-brand-soft text-brand-fg" : "bg-muted text-foreground-faint"
           }`}
         >
-          {card.source === "user" ? "自定义覆盖" : "内置"}
+          {card.source === "user" ? t("methodology.cardSourceUser") : t("methodology.cardSourceBuiltin")}
         </span>
       </div>
 

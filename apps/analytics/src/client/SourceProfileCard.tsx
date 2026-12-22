@@ -1,8 +1,11 @@
 "use client";
 
+import { useAnalyticsT } from "./i18n";
+
 /**
  * 数据源画像卡 + 模式建议行（评审 Consider 2 自 SourcePicker 提取的纯展示组件）：
  * 数据由 SourcePicker 的画像拉取 effect 供给，本组件零状态零请求。
+ * 文案经 useAnalyticsT（i18n-plan §4.3）。
  */
 interface ProfileTable {
   table: string;
@@ -18,6 +21,7 @@ export interface SourceProfileCardProps {
 }
 
 export function SourceProfileCard({ table, planSuggestion }: SourceProfileCardProps) {
+  const t = useAnalyticsT();
   if (!table && !planSuggestion) return null;
   return (
     <>
@@ -27,8 +31,8 @@ export function SourceProfileCard({ table, planSuggestion }: SourceProfileCardPr
           style={{ lineHeight: 1.5 }}
           data-testid="source-profile-card"
         >
-          <div className="font-medium text-foreground-subtle mb-0.5">画像 · {table.table}</div>
-          <div>行数 {typeof table.rowCount === "number" ? table.rowCount.toLocaleString() : "—"}</div>
+          <div className="font-medium text-foreground-subtle mb-0.5">{t("profile.title", { table: table.table })}</div>
+          <div>{t("profile.rowCount", { count: typeof table.rowCount === "number" ? table.rowCount.toLocaleString() : "—" })}</div>
           {table.timeRange && (
             <div className="truncate">
               {table.timeRange.field}: {table.timeRange.min} ~ {table.timeRange.max}
@@ -51,7 +55,7 @@ export function SourceProfileCard({ table, planSuggestion }: SourceProfileCardPr
           style={{ lineHeight: 1.5 }}
           data-testid="plan-suggestion"
         >
-          该源{planSuggestion}——建议先用规划模式（plan）明确分析思路，再出看板
+          {t("profile.suggestionPrefix")}{planSuggestion}{t("profile.suggestionSuffix")}
         </div>
       )}
     </>

@@ -117,7 +117,7 @@ describe("AnalysisCanvas 分析画布组件", () => {
       />,
     );
     expect(screen.getByRole("button", { name: "还原" })).toBeInTheDocument();
-    const aside = screen.getByRole("complementary", { name: "分析画布" });
+    const aside = screen.getByRole("complementary", { name: "分析画布 (Analysis Canvas)" });
     expect(aside.className).not.toContain("fixed inset-0");
     expect(aside.className).toContain("h-full w-full");
   });

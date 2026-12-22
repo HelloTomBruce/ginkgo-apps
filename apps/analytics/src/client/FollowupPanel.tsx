@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { useAnalyticsT } from "./i18n";
 
 /**
  * T4 追问面板（评审 Consider 2 自 AnalysisCanvas 提取）：
@@ -15,9 +16,10 @@ export interface FollowupPanelProps {
   onClose: () => void;
 }
 
-const EXAMPLE_CHIPS = ["换一个维度", "下钻 Top 贡献"];
+const CHIP_KEYS = ["followup.chipDimension", "followup.chipDrill"] as const;
 
 export function FollowupPanel({ dashboardId, onAction, onClose }: FollowupPanelProps) {
+  const t = useAnalyticsT();
   const [text, setText] = useState("");
 
   const submit = () => {
@@ -30,15 +32,15 @@ export function FollowupPanel({ dashboardId, onAction, onClose }: FollowupPanelP
   return (
     <div className="border-b border-border px-4 py-3 space-y-2 shrink-0" data-testid="followup-panel">
       <div className="flex items-center gap-1.5 flex-wrap">
-        <span className="text-2xs text-muted-foreground">追问示例：</span>
-        {EXAMPLE_CHIPS.map((chip) => (
+        <span className="text-2xs text-muted-foreground">{t("followup.examplesLabel")}</span>
+        {CHIP_KEYS.map((key) => (
           <button
-            key={chip}
+            key={key}
             type="button"
-            onClick={() => setText(chip)}
+            onClick={() => setText(t(key))}
             className="text-2xs px-2 py-0.5 rounded-full border border-border text-foreground-subtle hover:text-foreground hover:bg-muted transition-colors"
           >
-            {chip}
+            {t(key)}
           </button>
         ))}
       </div>
@@ -49,8 +51,8 @@ export function FollowupPanel({ dashboardId, onAction, onClose }: FollowupPanelP
           onKeyDown={(e) => {
             if (e.key === "Enter") submit();
           }}
-          placeholder="针对当前看板继续追问，例如：换一个维度"
-          aria-label="追问输入"
+          placeholder={t("followup.placeholder")}
+          aria-label={t("followup.inputAria")}
           className="flex-1 h-8 px-3 text-xs rounded-lg border border-border bg-transparent text-foreground"
           style={{ minWidth: 0 }}
         />
@@ -60,7 +62,7 @@ export function FollowupPanel({ dashboardId, onAction, onClose }: FollowupPanelP
           disabled={!text.trim()}
           className="h-8 px-3 text-xs font-medium rounded-lg bg-brand-soft text-brand-fg border border-brand-border disabled:opacity-50 disabled:cursor-not-allowed hover:bg-muted transition-colors shrink-0"
         >
-          发送追问
+          {t("followup.send")}
         </button>
         <button
           type="button"
@@ -70,7 +72,7 @@ export function FollowupPanel({ dashboardId, onAction, onClose }: FollowupPanelP
           }}
           className="h-8 px-2 text-xs text-foreground-subtle hover:text-foreground rounded-lg hover:bg-muted transition-colors shrink-0"
         >
-          取消
+          {t("followup.cancel")}
         </button>
       </div>
     </div>

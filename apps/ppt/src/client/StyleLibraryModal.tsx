@@ -7,15 +7,36 @@
  * 焦点陷阱 / 初始焦点 / body 滚动锁 / 焦点归还由原语统一承担（评审 F7）。
  * 数据来自同构 STYLE_PRESETS（无活跃会话时也可立即预览并一键带入输入框）。
  * T3：新增「品牌定制」区块——品牌主色/辅色 → 从所选基底派生调色板，
- * 一键带入规范消息（prompt 规则 186 解析为 deck 级 palette）。
+ * 一键带入规范消息（prompt 规则 186 解析为 deck 级 palette）；派生档可
+ * 保存复用（沙箱会话域 brand-styles.json，经 action 网关读写）。
  */
-import React, { useMemo, useState } from "react";
+import React, { useEffect, useMemo, useState } from "react";
 import { Palette, X } from "lucide-react";
 import { PlainDialog } from "@ginkgolab/components/ui/dialog-plain";
 import type { AppQuickActionModalProps } from "@ginkgolab/app-sdk";
 import { STYLE_PRESETS } from "./styleLibrary";
 import { StyleCatalogView } from "./StyleCatalogView";
 import { deriveBrandStyle } from "../compose/brandStyle";
+
+/** 已存品牌风格档条目（GET brand-style-list 投影） */
+interface SavedBrandStyleEntry {
+  id: string;
+  name: string;
+  baseLabel: string;
+  paletteLight: Record<string, string>;
+  promptSnippet: string;
+}
+
+/** action 网关调用（同源；网关做鉴权与沙箱归一化） */
+async function postAction(action: string, payload?: Record<string, unknown>): Promise<unknown> {
+  const res = await fetch("/api/apps/ppt/action", {
+    method: "POST",
+    headers: { "content-type": "application/json" },
+    body: JSON.stringify(payload ? { action, payload } : { action }),
+  });
+  if (!res.ok) throw new Error(`action ${action} 失败: ${res.status}`);
+  return res.json();
+}
 
 export const StyleLibraryModal: React.FC<AppQuickActionModalProps> = ({ open, onClose, onSelectPrompt }) => {
   // T3 品牌定制：基底预设 + 品牌主色（辅色可缺省沿用基底 gold 槽）
@@ -30,9 +51,68 @@ export const StyleLibraryModal: React.FC<AppQuickActionModalProps> = ({ open, on
     }
   }, [brandBaseKey, brandColor, accentColor]);
 
+  // 已存派生档（沙箱会话域；跨会话持久化见 OQ1，随基座能力后置）
+  const [savedStyles, setSavedStyles] = useState<SavedBrandStyleEntry[]>([]);
+  const [savedLoaded, setSavedLoaded] = useState(false);
+
+  useEffect(() => {
+    if (!open) return;
+    let cancelled = false;
+    setSavedLoaded(false);
+    postAction("brand-style-list")
+      .then((body) => {
+        if (!cancelled) {
+          setSavedStyles((body as { styles?: SavedBrandStyleEntry[] }).styles ?? []);
+          setSavedLoaded(true);
+        }
+      })
+      .catch(() => {
+        if (!cancelled) {
+          setSavedStyles([]); // 网关不可达 → 降级为无已存条目
+          setSavedLoaded(true);
+        }
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [open]);
+
   const applyBrandStyle = () => {
     if (!derivedBrand || !onSelectPrompt) return;
     onSelectPrompt(derivedBrand.promptSnippet);
+    onClose();
+  };
+
+  const saveDerived = () => {
+    if (!derivedBrand) return;
+    postAction("brand-style-save", {
+      name: derivedBrand.name,
+      baseKey: derivedBrand.baseKey,
+      baseStyle: derivedBrand.baseStyle,
+      brand: derivedBrand.paletteLight.brand,
+      accent: derivedBrand.paletteLight.gold,
+      paletteLight: derivedBrand.paletteLight,
+      paletteDark: derivedBrand.paletteDark,
+      promptSnippet: derivedBrand.promptSnippet,
+    })
+      .then(() => postAction("brand-style-list"))
+      .then((body) => setSavedStyles((body as { styles?: SavedBrandStyleEntry[] }).styles ?? []))
+      .catch(() => {
+        /* 保存失败静默——下次打开弹层重试 */
+      });
+  };
+
+  const removeSaved = (id: string) => {
+    postAction("brand-style-delete", { id })
+      .then(() => setSavedStyles((list) => list.filter((s) => s.id !== id)))
+      .catch(() => {
+        /* 删除失败静默——条目保留，用户可重试 */
+      });
+  };
+
+  const applySaved = (snippet: string) => {
+    if (!onSelectPrompt) return;
+    onSelectPrompt(snippet);
     onClose();
   };
 
@@ -121,11 +201,7 @@ export const StyleLibraryModal: React.FC<AppQuickActionModalProps> = ({ open, on
           )}
         </div>
         {derivedBrand && (
-          <div
-            className="flex items-center gap-1"
-            data-testid="brand-palette-strip"
-            aria-label="派生调色板预览"
-          >
+          <div className="flex items-center gap-1" data-testid="brand-palette-strip" aria-label="派生调色板预览">
             {(["bg", "card", "fg", "brand", "gold", "muted"] as const).map((slot) => (
               <span
                 key={slot}
@@ -137,7 +213,45 @@ export const StyleLibraryModal: React.FC<AppQuickActionModalProps> = ({ open, on
             <span className="text-2xs text-foreground-faint ml-1">派生预览（浅色档）</span>
           </div>
         )}
+        {derivedBrand && (
+          <button
+            type="button"
+            onClick={saveDerived}
+            className="text-11 text-foreground-subtle hover:text-foreground hover:underline cursor-pointer"
+          >
+            保存为品牌风格档（本会话）
+          </button>
+        )}
       </div>
+
+      {/* 已存派生档（savedLoaded 门控：网关未达时不渲染空态避免闪烁） */}
+      {savedLoaded && savedStyles.length > 0 && (
+        <div
+          className="border-b border-border px-5 py-3 space-y-1.5 shrink-0"
+          data-testid="saved-brand-styles"
+        >
+          <div className="text-xs font-medium text-foreground">已存品牌风格档</div>
+          {savedStyles.map((s) => (
+            <div key={s.id} className="flex items-center gap-2 text-11">
+              <button
+                type="button"
+                onClick={() => applySaved(s.promptSnippet)}
+                className="truncate text-foreground-subtle hover:text-foreground hover:underline cursor-pointer"
+              >
+                {s.name}
+              </button>
+              <button
+                type="button"
+                onClick={() => removeSaved(s.id)}
+                aria-label={`删除 ${s.name}`}
+                className="text-foreground-faint hover:text-foreground cursor-pointer"
+              >
+                删除
+              </button>
+            </div>
+          ))}
+        </div>
+      )}
 
       <StyleCatalogView
         styles={STYLE_PRESETS}

@@ -5,6 +5,7 @@ import { Database, Lock } from "lucide-react";
 import { Checkbox } from "@ginkgolab/components/ui/checkbox";
 import { evalPlanSuggestion } from "./modeSuggestion";
 import { SourceProfileCard } from "./SourceProfileCard";
+import { useAnalyticsT } from "./i18n";
 
 export interface PickerSource {
   id: string;
@@ -49,6 +50,7 @@ export function SourcePicker({
   className = "",
 }: SourcePickerProps) {
   const [open, setOpen] = useState(false);
+  const t = useAnalyticsT();
   const containerRef = useRef<HTMLDivElement>(null);
 
   const enabled = sources.filter((s) => s.enabled !== false);
@@ -128,7 +130,7 @@ export function SourcePicker({
         type="button"
         onClick={() => setOpen((v) => !v)}
         aria-expanded={open}
-        title={disabled ? "会话已开始，数据源选择已锁定" : "选择当前会话可用的数据源"}
+        title={disabled ? t("picker.locked") : t("picker.title")}
         className="flex items-center gap-1.5 h-8 px-2.5 rounded-lg text-xs font-medium text-foreground-subtle hover:text-foreground hover:bg-surface-raised transition-colors cursor-pointer select-none"
       >
         {disabled ? (
@@ -137,25 +139,25 @@ export function SourcePicker({
           <Database className="w-3.5 h-3.5 text-brand-fg shrink-0" />
         )}
         <span className="font-medium truncate max-w-[120px] sm:max-w-[160px]">
-          数据源 {checkedCount}/{enabledIds.length}
+          {t("picker.count", { selected: checkedCount, total: enabledIds.length })}
         </span>
       </button>
 
       {open && (
         <div
           role="group"
-          aria-label="数据源选择"
+          aria-label={t("picker.aria")}
           className="absolute left-0 bottom-full mb-2 z-50 bg-card border border-border rounded-xl shadow-xl p-2 w-72 space-y-0.5 animate-in fade-in-0"
         >
           {disabled && (
             <div className="text-2xs text-foreground-faint flex items-center gap-1 px-2 py-1.5 border-b border-border-subtle mb-1">
               <Lock className="w-3 h-3" />
-              <span>会话已开始，数据源选择已锁定</span>
+              <span>{t("picker.locked")}</span>
             </div>
           )}
           {enabled.length === 0 && (
             <div className="text-11 text-foreground-faint px-2 py-1.5">
-              暂无可用数据源，请在「设置 → 数据源」中启用
+              {t("picker.empty")}
             </div>
           )}
           {enabled.map((s) => (

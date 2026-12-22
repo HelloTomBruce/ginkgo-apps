@@ -9,6 +9,7 @@ import type { AppWorkspaceProps } from "@ginkgolab/app-sdk";
 import { Hint } from "@ginkgolab/components/ui/hint";
 import { DashboardRefreshBadge } from "./RefreshBadge";
 import { FollowupPanel } from "./FollowupPanel";
+import { useAnalyticsT } from "./i18n";
 
 export interface CanvasDashboardData {
   id: string;
@@ -33,6 +34,7 @@ export function AnalysisCanvas({
   onToggleExpand,
 }: AnalysisCanvasProps) {
   const data = rawData as CanvasDashboardData | null;
+  const t = useAnalyticsT();
   const [internalExpanded, setInternalExpanded] = useState(false);
 
   // T4 追问交互（OQ3 拍板：收进「继续分析」按钮，不常驻）；面板与刷新徽标
@@ -51,7 +53,7 @@ export function AnalysisCanvas({
 
   return (
     <aside
-      aria-label="分析画布"
+      aria-label={t("canvas.title")}
       className={`flex flex-col border-l border-border bg-card transition-all duration-panel overflow-hidden shrink-0 ${
         isExpanded && controlledExpanded === undefined
           ? "fixed inset-0 z-50 bg-card/95 backdrop-blur-md"
@@ -66,10 +68,10 @@ export function AnalysisCanvas({
           </div>
           <div className="min-w-0">
             <h3 className="text-xs font-semibold text-foreground truncate max-w-[200px] sm:max-w-xs">
-              {data?.title || "分析画布 (Analysis Canvas)"}
+              {data?.title || t("canvas.title")}
             </h3>
             <span className="text-2xs text-muted-foreground flex items-center gap-1">
-              {data?.isLive ? "活看板 · 零 LLM 联动" : "协同分析视图"}
+              {data?.isLive ? t("canvas.statusLive") : t("canvas.statusCollab")}
             </span>
           </div>
           <DashboardRefreshBadge id={data?.id} isLive={data?.isLive} />
@@ -77,11 +79,11 @@ export function AnalysisCanvas({
 
         <div className="flex items-center gap-1 shrink-0">
           {data && onAction && data.id && (
-            <Hint label="继续分析（追问迭代此看板）">
+            <Hint label={t("canvas.followupHint")}>
               <button
                 type="button"
                 onClick={() => setFollowupOpen((v) => !v)}
-                aria-label="继续分析"
+                aria-label={t("canvas.followup")}
                 aria-expanded={followupOpen}
                 className={`p-1.5 rounded-lg transition-colors ${
                   followupOpen
@@ -94,32 +96,32 @@ export function AnalysisCanvas({
             </Hint>
           )}
           {data && onPrint && (
-            <Hint label="打印 / 导出 PDF">
+            <Hint label={t("canvas.printHint")}>
               <button
                 type="button"
                 onClick={() => onPrint(data.id)}
-                aria-label="导出 PDF"
+                aria-label={t("canvas.printAria")}
                 className="p-1.5 text-foreground-subtle hover:text-foreground rounded-lg hover:bg-muted transition-colors"
               >
                 <Printer className="w-3.5 h-3.5" />
               </button>
             </Hint>
           )}
-          <Hint label={isExpanded ? "还原分栏" : "放大至全屏"}>
+          <Hint label={isExpanded ? t("canvas.restoreHint") : t("canvas.expandHint")}>
             <button
               type="button"
               onClick={handleToggleExpand}
-              aria-label={isExpanded ? "还原" : "全屏"}
+              aria-label={isExpanded ? t("canvas.restoreAria") : t("canvas.expandAria")}
               className="p-1.5 text-foreground-subtle hover:text-foreground rounded-lg hover:bg-muted transition-colors"
             >
               {isExpanded ? <Minimize2 className="w-3.5 h-3.5" /> : <Maximize2 className="w-3.5 h-3.5" />}
             </button>
           </Hint>
-          <Hint label="收起画布">
+          <Hint label={t("canvas.closeHint")}>
             <button
               type="button"
               onClick={onClose}
-              aria-label="关闭画布"
+              aria-label={t("canvas.closeAria")}
               className="p-1.5 text-foreground-subtle hover:text-foreground rounded-lg hover:bg-muted transition-colors"
             >
               <X className="w-3.5 h-3.5" />
@@ -140,8 +142,8 @@ export function AnalysisCanvas({
             <div className="w-12 h-12 rounded-2xl bg-surface-raised border border-border flex items-center justify-center mb-3">
               <Layers className="w-5 h-5 text-foreground-faint" />
             </div>
-            <p className="text-xs">分析画布已就绪</p>
-            <p className="text-2xs mt-1 text-foreground-faint">生成的分析看板将在此处展示</p>
+            <p className="text-xs">{t("canvas.ready")}</p>
+            <p className="text-2xs mt-1 text-foreground-faint">{t("canvas.readyDesc")}</p>
           </div>
         ) : (
           <DashboardScopeProvider scopeId={data.id}>

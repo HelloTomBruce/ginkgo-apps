@@ -4,6 +4,7 @@ import React, { useCallback, useEffect, useId, useRef, useState } from "react";
 import { AlertTriangle, ArrowRight, Link2, Loader2, Pencil, Plus, RefreshCw, Trash2 } from "lucide-react";
 import type { AppSettingsSectionProps } from "@ginkgolab/app-sdk";
 import { Hint } from "@ginkgolab/components/ui/hint";
+import { useAnalyticsT } from "./i18n";
 
 /** 查看契约：GET /api/cross-source 的 mappings 项（编排见 @ginkgolab/datasources/http 工厂） */
 interface MappingView {
@@ -63,7 +64,7 @@ async function fetchCrossSource(request: AppSettingsSectionProps["request"]): Pr
     const res = await request("/api/cross-source");
     if (!res.ok) return `HTTP ${res.status}`;
     const body: unknown = await readJson(res);
-    return isPayload(body) ? body : "响应格式不正确";
+    return isPayload(body) ? body : `HTTP ${res.status}: unexpected body`;
   } catch (err) {
     return err instanceof Error ? err.message : String(err);
   }
@@ -109,6 +110,7 @@ const CLOSED_FORM: null = null;
  * 能力是否开启直接展示服务端判定的 active。
  */
 export function CrossSourceSettings({ request }: AppSettingsSectionProps) {
+  const t = useAnalyticsT();
   const [data, setData] = useState<CrossSourcePayload | null>(null);
   const [loadError, setLoadError] = useState<string | null>(null);
   /** 取数/保存进行中：按钮置灰并给出反馈 */
@@ -274,17 +276,17 @@ export function CrossSourceSettings({ request }: AppSettingsSectionProps) {
               data.active ? "bg-success-soft text-success-fg" : "bg-warning-soft text-warning-fg-strong"
             }`}
           >
-            {data.active ? "已开启" : "未开启"}
+            {data.active ? t("crossSource.active") : t("crossSource.inactive")}
           </span>
         )}
       </div>
 
-      {loading && <div className="py-8 text-center text-11 text-foreground-faint">正在加载跨源映射...</div>}
+      {loading && <div className="py-8 text-center text-11 text-foreground-faint">{t("crossSource.loading")}</div>}
 
       {!loading && loadError && (
         <div className="py-8 text-center space-y-3">
           <AlertTriangle className="w-5 h-5 mx-auto text-warning-fg" />
-          <p className="text-xs text-muted-foreground">加载失败：{loadError}</p>
+          <p className="text-xs text-muted-foreground">{t("crossSource.loadError", { error: loadError })}</p>
           <button
             type="button"
             onClick={retry}
@@ -306,7 +308,7 @@ export function CrossSourceSettings({ request }: AppSettingsSectionProps) {
           )}
 
           {/* 删除失败的错误提示（表单打开时错误提示随表单展示） */}
-          {errors.length > 0 && !form && errorBox("保存失败：")}
+          {errors.length > 0 && !form && errorBox(t("crossSource.saveError"))}
 
           <div className="space-y-2">
             {data.mappings.map((m, index) => {
@@ -318,7 +320,7 @@ export function CrossSourceSettings({ request }: AppSettingsSectionProps) {
                 >
                   <div className="min-w-0 flex-1 flex items-center gap-2">
                     <MappingSide
-                      label="项目管理侧"
+                      label={t("crossSource.projectSourceLabel")}
                       sourceId={m.projectSource}
                       primary={m.project}
                       secondary={m.projectName}
@@ -326,7 +328,7 @@ export function CrossSourceSettings({ request }: AppSettingsSectionProps) {
                     />
                     <ArrowRight className="w-3.5 h-3.5 text-foreground-faint shrink-0" />
                     <MappingSide
-                      label="代码仓库侧"
+                      label={t("crossSource.repoSourceLabel")}
                       sourceId={m.repoSource}
                       primary={m.repo}
                       source={sourceById.get(m.repoSource)}
@@ -340,7 +342,7 @@ export function CrossSourceSettings({ request }: AppSettingsSectionProps) {
                         type="button"
                         onClick={() => void remove(index)}
                         disabled={busy}
-                        aria-label={`确认删除映射 ${index + 1}`}
+                        aria-label={t("crossSource.confirmDeleteAria", { index: index + 1 })}
                         className="px-2 py-0.5 text-11 bg-danger-solid hover:bg-danger-solid-hover text-danger-on-solid rounded font-medium transition-colors disabled:opacity-50 cursor-pointer"
                       >
                         确认
@@ -355,23 +357,23 @@ export function CrossSourceSettings({ request }: AppSettingsSectionProps) {
                     </div>
                   ) : (
                     <div className="flex items-center gap-1 shrink-0">
-                      <Hint label="编辑">
+                      <Hint label={t("crossSource.editHint")}>
                         <button
                           type="button"
                           onClick={() => openEdit(index)}
                           disabled={busy}
-                          aria-label={`编辑映射 ${index + 1}`}
+                          aria-label={t("crossSource.editAria", { index: index + 1 })}
                           className="p-1 rounded text-foreground-faint hover:text-foreground-subtle hover:bg-muted disabled:opacity-50 cursor-pointer"
                         >
                           <Pencil className="w-3.5 h-3.5" />
                         </button>
                       </Hint>
-                      <Hint label="删除">
+                      <Hint label={t("crossSource.deleteHint")}>
                         <button
                           type="button"
                           onClick={() => setConfirmingIndex(index)}
                           disabled={busy}
-                          aria-label={`删除映射 ${index + 1}`}
+                          aria-label={t("crossSource.deleteAria", { index: index + 1 })}
                           className="p-1 rounded text-foreground-faint hover:text-danger-fg hover:bg-muted disabled:opacity-50 cursor-pointer"
                         >
                           <Trash2 className="w-3.5 h-3.5" />
@@ -398,7 +400,7 @@ export function CrossSourceSettings({ request }: AppSettingsSectionProps) {
           {form && (
             <div className="border border-border rounded-lg p-3 space-y-3 bg-surface-sunken/50">
               <div className="font-medium text-foreground">
-                {form.index === null ? "添加映射" : "编辑映射"}
+                {form.index === null ? t("crossSource.addMapping") : t("crossSource.editMapping")}
               </div>
 
               <div className="grid grid-cols-2 gap-2">
@@ -412,7 +414,7 @@ export function CrossSourceSettings({ request }: AppSettingsSectionProps) {
                     type="text"
                     value={form.projectSource}
                     onChange={(e) => setForm({ ...form, projectSource: e.target.value })}
-                    placeholder="数据源 id"
+                    placeholder={t("crossSource.sourceIdPlaceholder")}
                     className={inputClass}
                   />
                 </div>
@@ -425,7 +427,7 @@ export function CrossSourceSettings({ request }: AppSettingsSectionProps) {
                     type="text"
                     value={form.project}
                     onChange={(e) => setForm({ ...form, project: e.target.value })}
-                    placeholder="项目管理侧的项目 ID"
+                    placeholder={t("crossSource.projectIdPlaceholder")}
                     className={inputClass}
                   />
                 </div>
@@ -439,7 +441,7 @@ export function CrossSourceSettings({ request }: AppSettingsSectionProps) {
                     type="text"
                     value={form.repoSource}
                     onChange={(e) => setForm({ ...form, repoSource: e.target.value })}
-                    placeholder="数据源 id"
+                    placeholder={t("crossSource.sourceIdPlaceholder")}
                     className={inputClass}
                   />
                 </div>
@@ -452,7 +454,7 @@ export function CrossSourceSettings({ request }: AppSettingsSectionProps) {
                     type="text"
                     value={form.repo}
                     onChange={(e) => setForm({ ...form, repo: e.target.value })}
-                    placeholder="代码仓库侧的仓库路径"
+                    placeholder={t("crossSource.repoPathPlaceholder")}
                     className={inputClass}
                   />
                 </div>
@@ -465,7 +467,7 @@ export function CrossSourceSettings({ request }: AppSettingsSectionProps) {
                     type="text"
                     value={form.projectName}
                     onChange={(e) => setForm({ ...form, projectName: e.target.value })}
-                    placeholder="展示名"
+                    placeholder={t("crossSource.displayNamePlaceholder")}
                     className={baseInputClass}
                   />
                 </div>
@@ -475,7 +477,7 @@ export function CrossSourceSettings({ request }: AppSettingsSectionProps) {
               <datalist id={projectListId}>{sourceOptions}</datalist>
               <datalist id={repoListId}>{sourceOptions}</datalist>
 
-              {errors.length > 0 && errorBox("保存失败：")}
+              {errors.length > 0 && errorBox(t("crossSource.saveError"))}
 
               <div className="flex justify-end gap-2 pt-1">
                 <button
@@ -492,14 +494,14 @@ export function CrossSourceSettings({ request }: AppSettingsSectionProps) {
                   className="px-4 py-1.5 rounded-lg bg-brand-solid text-brand-on-solid text-xs font-medium hover:bg-brand-solid-hover shadow-xs disabled:opacity-50 flex items-center gap-1 cursor-pointer"
                 >
                   {busy && <Loader2 className="w-3 h-3 animate-spin" />}
-                  <span>保存</span>
+                  <span>{t("crossSource.save")}</span>
                 </button>
               </div>
             </div>
           )}
 
           <p className="text-11 text-foreground-faint">
-            映射保存在{" "}
+            {t("crossSource.mappingSavedAt", { path: "<存储根>/config" })}
             <code className="px-1 py-0.5 rounded bg-muted text-muted-foreground">
               config/cross-source-map.json
             </code>
@@ -528,6 +530,7 @@ function MappingSide({
   secondary?: string;
   source?: SourceView;
 }) {
+  const t = useAnalyticsT();
   return (
     <div className="min-w-0 flex-1 space-y-1">
       <div className="text-2xs text-foreground-faint flex items-center gap-1.5">
@@ -535,7 +538,7 @@ function MappingSide({
         <span className="px-1.5 py-0.5 rounded bg-muted font-mono text-foreground-subtle truncate">
           {sourceId}
         </span>
-        {source && !source.enabled && <span className="shrink-0 text-warning-fg-strong">已停用</span>}
+        {source && !source.enabled && <span className="shrink-0 text-warning-fg-strong">{t("crossSource.disabled")}</span>}
       </div>
       <div className="font-mono text-foreground truncate">{primary}</div>
       {secondary && <div className="text-11 text-muted-foreground truncate">{secondary}</div>}

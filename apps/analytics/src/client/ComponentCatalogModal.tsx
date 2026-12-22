@@ -5,6 +5,7 @@ import { LayoutGrid, ChevronDown } from "lucide-react";
 import { Dialog, DialogContent, DialogTitle } from "@ginkgolab/components/ui/dialog";
 import { Renderer } from "@openuidev/react-lang";
 import { ErrorBoundary } from "@ginkgolab/components";
+import { useAnalyticsT } from "./i18n";
 import {
   componentCatalog,
   componentDemos,
@@ -29,6 +30,7 @@ const DEFAULT_SELECTED = FLAT_ENTRIES.find((e) => componentDemos[e.name])?.name 
  * 点击左侧条目切换。目录数据来自 componentCatalog（与 analyticsLibrary 同源）。
  */
 export function ComponentCatalogModal({ open, onClose }: ComponentCatalogModalProps) {
+  const t = useAnalyticsT();
   const total = FLAT_ENTRIES.length;
   const [selectedName, setSelectedName] = useState(DEFAULT_SELECTED);
   const [collapsed, setCollapsed] = useState<Record<string, boolean>>({});
@@ -57,7 +59,7 @@ export function ComponentCatalogModal({ open, onClose }: ComponentCatalogModalPr
             .gk-catalog-nav-scroll { max-height: 10rem; }
           }
         `}</style>
-        <DialogTitle className="sr-only">可视化组件</DialogTitle>
+        <DialogTitle className="sr-only">{t("catalog.title")}</DialogTitle>
 
         {/* 头部 */}
         <div className="flex items-center gap-2.5 px-5 py-4 border-b border-border shrink-0">
@@ -65,13 +67,13 @@ export function ComponentCatalogModal({ open, onClose }: ComponentCatalogModalPr
             <LayoutGrid className="w-4 h-4" />
           </div>
           <div className="min-w-0 flex-1">
-            <h2 className="font-semibold text-sm">可视化组件</h2>
+            <h2 className="font-semibold text-sm">{t("catalog.title")}</h2>
             <p className="text-11 text-foreground-faint">
-              分析结果中的图表与卡片由下列组件渲染，点击查看实况预览
+              {t("catalog.desc")}
             </p>
           </div>
           <div className="text-11 text-foreground-faint shrink-0 text-right leading-relaxed">
-            {componentCatalog.length} 个分类 · {total} 个组件
+            {t("catalog.counts", { groups: componentCatalog.length, total })}
           </div>
         </div>
 
@@ -136,7 +138,7 @@ export function ComponentCatalogModal({ open, onClose }: ComponentCatalogModalPr
               {selected.variants && selected.variants.length > 0 && (
                 <div className="flex items-center gap-1 flex-wrap">
                   <span className="text-2xs text-foreground-faint shrink-0">
-                    {selected.variants.length} 种图表类型
+                    {t("catalog.variants", { count: selected.variants.length })}
                   </span>
                   {selected.variants.map((v) => (
                     <span key={v} className="px-1.5 py-0.5 rounded bg-muted text-2xs text-foreground-faint">
@@ -160,7 +162,7 @@ export function ComponentCatalogModal({ open, onClose }: ComponentCatalogModalPr
               </div>
             ) : (
               <div className="flex-1 flex items-center justify-center text-11 text-foreground-faint">
-                DSL 根容器：仅作为页面顶层布局，无独立预览
+                {t("catalog.noPreview")}
               </div>
             )}
           </div>
@@ -169,9 +171,7 @@ export function ComponentCatalogModal({ open, onClose }: ComponentCatalogModalPr
         {/* 底部：扩展提示 */}
         <div className="px-5 py-3 border-t border-border-subtle bg-surface-sunken/50 shrink-0">
           <p className="text-11 text-foreground-faint leading-relaxed">
-            预览为组件实况渲染（真实主题配色，亮暗自适应）。目录与渲染库同源维护： 新增组件注册进{" "}
-            <code className="px-1 py-0.5 rounded bg-muted text-muted-foreground">@ginkgolab/components</code>{" "}
-            后自动出现在此处。
+            {t("catalog.footer", { pkg: "@ginkgolab/components" })}
           </p>
         </div>
       </DialogContent>

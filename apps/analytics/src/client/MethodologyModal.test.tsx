@@ -97,6 +97,6 @@ describe("MethodologyModal 方法论查看", () => {
 
     renderModal();
 
-    expect(await screen.findByText(/响应格式不正确/)).toBeInTheDocument();
+    expect(await screen.findByText(/加载失败：HTTP 200/)).toBeInTheDocument();
   });
 });

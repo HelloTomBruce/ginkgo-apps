@@ -4,6 +4,12 @@ import type { Dirent } from "node:fs";
 import { toolFailure, type AppActionContext } from "@ginkgolab/app-sdk";
 import { assertSafePath } from "@ginkgolab/sandbox";
 import { DECKS_DIR } from "../pptSpec";
+import {
+  isStyleColorSetShape,
+  listBrandStyles,
+  removeBrandStyle,
+  saveBrandStyle,
+} from "./brandStyleStore";
 
 /**
  * 演示工坊自治动作分发（承接宿主统一网关 POST /api/apps/ppt/action）。
@@ -143,6 +149,63 @@ export async function dispatchPptAction(
       if (err instanceof Error && err.name === "AbortError") throw err;
       return toolFailure("deck_status", err instanceof Error ? err.message : String(err));
     }
+  }
+
+  // T3 step 2（沙箱内会话域）：派生品牌风格档保存/列表/删除——可复用条目的
+  // 持久化面（跨会话持久化见 Open Question 1，随基座能力后置）
+  if (action === "brand-style-save") {
+    const body = payload as {
+      name?: unknown;
+      baseKey?: unknown;
+      baseStyle?: unknown;
+      brand?: unknown;
+      accent?: unknown;
+      paletteLight?: unknown;
+      paletteDark?: unknown;
+      promptSnippet?: unknown;
+    };
+    if (
+      typeof body.name !== "string" ||
+      !body.name.trim() ||
+      typeof body.baseKey !== "string" ||
+      typeof body.baseStyle !== "string" ||
+      typeof body.brand !== "string" ||
+      typeof body.promptSnippet !== "string" ||
+      !isStyleColorSetShape(body.paletteLight) ||
+      !isStyleColorSetShape(body.paletteDark)
+    ) {
+      return toolFailure(
+        "brand-style-save",
+        "payload 形态不合法（name/baseKey/baseStyle/brand/promptSnippet 字符串，paletteLight/paletteDark 9 键 #RRGGBB）",
+      );
+    }
+    try {
+      const entry = await saveBrandStyle(ctx.workspaceDir, {
+        name: body.name,
+        baseKey: body.baseKey,
+        baseStyle: body.baseStyle,
+        brand: body.brand,
+        ...(typeof body.accent === "string" && body.accent ? { accent: body.accent } : {}),
+        paletteLight: body.paletteLight,
+        paletteDark: body.paletteDark,
+        promptSnippet: body.promptSnippet,
+      });
+      return { ok: true, entry };
+    } catch (err) {
+      if (err instanceof Error && err.name === "AbortError") throw err;
+      return toolFailure("brand-style-save", err instanceof Error ? err.message : String(err));
+    }
+  }
+
+  if (action === "brand-style-list") {
+    return { ok: true, styles: await listBrandStyles(ctx.workspaceDir) };
+  }
+
+  if (action === "brand-style-delete") {
+    const id = typeof payload.id === "string" ? payload.id : "";
+    if (!id) return toolFailure("brand-style-delete", "缺少 id");
+    await removeBrandStyle(ctx.workspaceDir, id);
+    return { ok: true };
   }
 
   throw new Error(`Unknown ppt action: ${action}`);

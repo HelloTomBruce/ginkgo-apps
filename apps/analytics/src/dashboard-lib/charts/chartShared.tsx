@@ -10,15 +10,9 @@ import { parseArrayProp } from "../internal/parseProp";
 import type { ChartSpec, MeasureFormat } from "@ginkgolab/chart-spec";
 
 /** 条件样式/辅助线的语义色类型（与 chart-spec 契约同源） */
-export type SemanticColorName = NonNullable<
-  NonNullable<ChartSpec["style"]>["thresholds"]
->[number]["color"];
-export type ThresholdRule = NonNullable<
-  NonNullable<ChartSpec["style"]>["thresholds"]
->[number];
-export type ReferenceLineSpec = NonNullable<
-  NonNullable<ChartSpec["style"]>["referenceLines"]
->[number];
+export type SemanticColorName = NonNullable<NonNullable<ChartSpec["style"]>["thresholds"]>[number]["color"];
+export type ThresholdRule = NonNullable<NonNullable<ChartSpec["style"]>["thresholds"]>[number];
+export type ReferenceLineSpec = NonNullable<NonNullable<ChartSpec["style"]>["referenceLines"]>[number];
 
 /**
  * 语义色名 → styles/theme.css solid token（唯一颜色事实来源）：
@@ -42,10 +36,7 @@ export function asNumberOr(v: unknown): number | null {
 }
 
 /** 单条阈值规则判定（row 为物化行，字段 = 维度/指标输出别名） */
-export function matchesThreshold(
-  row: Record<string, unknown>,
-  when: ThresholdRule["when"]
-): boolean {
+export function matchesThreshold(row: Record<string, unknown>, when: ThresholdRule["when"]): boolean {
   const v = asNumberOr(row[when.field]);
   if (v === null) return false;
   switch (when.op) {
@@ -66,7 +57,7 @@ export function matchesThreshold(
  */
 export function thresholdCellFill(
   row: Record<string, unknown>,
-  thresholds: readonly ThresholdRule[] | undefined
+  thresholds: readonly ThresholdRule[] | undefined,
 ): string | undefined {
   if (!thresholds || thresholds.length === 0) return undefined;
   for (const t of thresholds) {
@@ -123,21 +114,21 @@ export interface SeriesConfig {
 export function resolveSeries(
   series: unknown,
   rows: Array<Record<string, unknown>>,
-  xAxisKey: string
+  xAxisKey: string,
 ): SeriesConfig[] {
-  let s = parseArrayProp(series).filter(
-    (item) => typeof item.key === "string"
-  ) as unknown as SeriesConfig[];
+  // 类型谓词守卫：唯一必需字段 key: string（label/color 可选，消费侧缺省兜底）；
+  // 交叉 Record 索引签名满足 filter 窄化重载的 S extends T 约束
+  const isSeriesConfig = (item: Record<string, unknown>): item is SeriesConfig & Record<string, unknown> =>
+    typeof item.key === "string";
+  let s = parseArrayProp(series).filter(isSeriesConfig);
 
   if (s.length === 0 && rows.length > 0 && rows[0] && typeof rows[0] === "object") {
     const firstRow = rows[0];
     const candidateKeys = Object.keys(firstRow).filter(
-      (k) => k !== xAxisKey && typeof firstRow[k] === "number"
+      (k) => k !== xAxisKey && typeof firstRow[k] === "number",
     );
     if (candidateKeys.length === 0) {
-      candidateKeys.push(
-        ...Object.keys(firstRow).filter((k) => k !== xAxisKey)
-      );
+      candidateKeys.push(...Object.keys(firstRow).filter((k) => k !== xAxisKey));
     }
     s = candidateKeys.map((k, idx) => ({
       key: k,

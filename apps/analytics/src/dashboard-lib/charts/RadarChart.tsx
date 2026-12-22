@@ -17,7 +17,6 @@ import { defineComponent } from "@openuidev/react-lang";
 import { ComponentSafeWrapper } from "../internal/ComponentSafeWrapper";
 import { radarChartProps, radarChartDescription } from "../props/charts";
 
-
 export interface RadarSeriesConfig {
   key: string;
   name?: string;
@@ -52,15 +51,18 @@ export const RadarChart: React.FC<RadarChartProps> = ({
 }) => {
   const safeData: Array<Record<string, unknown>> = parseArrayProp(data);
 
-  let safeSeries: RadarSeriesConfig[] = parseArrayProp(series).filter(
-    (s) => typeof s.key === "string"
-  ) as unknown as RadarSeriesConfig[];
+  // 类型谓词守卫：唯一必需字段 key: string（name/color 可选，消费侧缺省兜底）；
+  // 交叉 Record 索引签名满足 filter 窄化重载的 S extends T 约束
+  const isRadarSeriesConfig = (
+    item: Record<string, unknown>,
+  ): item is RadarSeriesConfig & Record<string, unknown> => typeof item.key === "string";
+  let safeSeries: RadarSeriesConfig[] = parseArrayProp(series).filter(isRadarSeriesConfig);
 
   // 自动提取数值字段
   if (safeSeries.length === 0 && safeData.length > 0 && safeData[0] && typeof safeData[0] === "object") {
     const firstRow = safeData[0];
     const candidateKeys = Object.keys(firstRow).filter(
-      (k) => k !== angleKey && (typeof firstRow[k] === "number" || !isNaN(Number(firstRow[k])))
+      (k) => k !== angleKey && (typeof firstRow[k] === "number" || !isNaN(Number(firstRow[k]))),
     );
     safeSeries = candidateKeys.map((k, idx) => ({
       key: k,
@@ -79,11 +81,7 @@ export const RadarChart: React.FC<RadarChartProps> = ({
               <span>{title}</span>
             </h3>
           )}
-          {description && (
-            <p className="text-xs text-muted-foreground mt-0.5">
-              {description}
-            </p>
-          )}
+          {description && <p className="text-xs text-muted-foreground mt-0.5">{description}</p>}
         </div>
       )}
 
@@ -96,11 +94,13 @@ export const RadarChart: React.FC<RadarChartProps> = ({
           <ResponsiveContainer width="100%" height={height} minWidth={0} debounce={50}>
             <RechartsRadarChart data={safeData} outerRadius="75%">
               <PolarGrid stroke="var(--border)" strokeOpacity={0.4} />
-              <PolarAngleAxis
-                dataKey={angleKey}
-                tick={{ fontSize: 11, fill: "var(--muted-foreground)" }}
+              <PolarAngleAxis dataKey={angleKey} tick={{ fontSize: 11, fill: "var(--muted-foreground)" }} />
+              <PolarRadiusAxis
+                angle={30}
+                domain={[0, "auto"]}
+                stroke="var(--border-strong)"
+                tick={{ fontSize: 10 }}
               />
-              <PolarRadiusAxis angle={30} domain={[0, "auto"]} stroke="var(--border-strong)" tick={{ fontSize: 10 }} />
               <Tooltip
                 contentStyle={{
                   borderRadius: "8px",

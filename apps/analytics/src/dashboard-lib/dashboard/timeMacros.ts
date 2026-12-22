@@ -97,7 +97,7 @@ export function resolveSingleMacro(
   sign?: string,
   amountStr?: string,
   unit?: string,
-  now: Date = new Date()
+  now: Date = new Date(),
 ): string {
   const amount = amountStr ? parseInt(amountStr, 10) : 0;
 
@@ -144,16 +144,15 @@ export function resolveSingleMacro(
 export function evaluateTimeMacros<T>(input: T, now: Date = new Date()): T {
   if (typeof input === "string") {
     // 若整个字符串仅为一个宏，且为 timestamp，原样返回字符串数字
-    const evaluated = input.replace(
-      MACRO_PATTERN,
-      (_match, name, sign, amount, unit) => {
-        return resolveSingleMacro(name, sign, amount, unit, now);
-      }
-    );
+    const evaluated = input.replace(MACRO_PATTERN, (_match, name, sign, amount, unit) => {
+      return resolveSingleMacro(name, sign, amount, unit, now);
+    });
+    // SAFETY: T 仅以 JSON 值实例化（调用侧契约）；宏替换保形 string→string，输出恒为合法 T
     return evaluated as unknown as T;
   }
 
   if (Array.isArray(input)) {
+    // SAFETY: 数组保长逐项递归（同保形契约），映射结果恒为合法 T
     return input.map((item) => evaluateTimeMacros(item, now)) as unknown as T;
   }
 
@@ -162,6 +161,7 @@ export function evaluateTimeMacros<T>(input: T, now: Date = new Date()): T {
     for (const [k, v] of Object.entries(input as Record<string, unknown>)) {
       res[k] = evaluateTimeMacros(v, now);
     }
+    // SAFETY: 对象保键重建（同保形契约），重建结果恒为合法 T
     return res as unknown as T;
   }
 
@@ -199,11 +199,7 @@ export function isTimeField(key?: string): boolean {
  * "2026-11-04" -> "{{$today - 7d}}"
  * "2026-11-01" -> "{{$start_of_month}}"
  */
-export function inferTimeMacro(
-  val: string,
-  now: Date = new Date(),
-  fieldName?: string
-): string | null {
+export function inferTimeMacro(val: string, now: Date = new Date(), fieldName?: string): string | null {
   // 若提供了明确字段名且非时间语义字段（如 title, name, description, id），不进行过度推测
   if (fieldName && !isTimeField(fieldName)) return null;
 
@@ -214,7 +210,7 @@ export function inferTimeMacro(
   if (!isDateOnly && !isIso) return null;
 
   const targetTime = new Date(cleanVal).getTime();
-  if (isNaN(targetTime)) return null;
+  if (Number.isNaN(targetTime)) return null;
 
   const todayStr = formatDate(now);
   if (isDateOnly) {
@@ -252,10 +248,12 @@ export function inferTimeMacro(
 export function inferTimeMacrosInObject<T>(input: T, now: Date = new Date(), parentKey?: string): T {
   if (typeof input === "string") {
     const macro = inferTimeMacro(input, now, parentKey);
+    // SAFETY: T 仅以 JSON 值实例化（调用侧契约）；推断保形 string→string，输出恒为合法 T
     return (macro ?? input) as unknown as T;
   }
 
   if (Array.isArray(input)) {
+    // SAFETY: 数组保长逐项递归（同保形契约），映射结果恒为合法 T
     return input.map((item) => inferTimeMacrosInObject(item, now, parentKey)) as unknown as T;
   }
 
@@ -264,6 +262,7 @@ export function inferTimeMacrosInObject<T>(input: T, now: Date = new Date(), par
     for (const [k, v] of Object.entries(input as Record<string, unknown>)) {
       res[k] = inferTimeMacrosInObject(v, now, k);
     }
+    // SAFETY: 对象保键重建（同保形契约），重建结果恒为合法 T
     return res as unknown as T;
   }
 

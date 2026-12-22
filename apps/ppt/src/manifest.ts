@@ -17,7 +17,7 @@ export const pptClient: AppClientContract = {
   // 工作区视图语义：文件产物工作台（幻灯片只读投影）
   hasWorkspace: true,
   // UiSpec 组件库自持（与 analytics 同构）：底座渲染引擎通用，组件归应用维护
-  dashboardLibrary: pptLibrary,
+  uiSpecLibrary: pptLibrary,
   // 工作台插槽：三件套清单 + HTML 放映投影（写操作走对话 → agent）
   WorkspaceComponent: PptWorkspace,
   // diagram 工具的对话流预览（能力包通用卡片 + 领域标题）：示意图校验/导出

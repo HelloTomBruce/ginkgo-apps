@@ -8,8 +8,8 @@ describe("app-video 客户端工作台契约", () => {
     expect(videoAppPackage.client.hasWorkspace).toBe(true);
   });
 
-  it("dev index 定义自带 WorkspaceComponent 与 dashboardLibrary", () => {
+  it("dev index 定义自带 WorkspaceComponent 与 uiSpecLibrary", () => {
     expect(videoAppPackage.client.WorkspaceComponent).toBeTruthy();
-    expect(videoAppPackage.client.dashboardLibrary).toBeTruthy();
+    expect(videoAppPackage.client.uiSpecLibrary).toBeTruthy();
   });
 });

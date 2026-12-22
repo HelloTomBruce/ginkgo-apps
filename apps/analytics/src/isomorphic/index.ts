@@ -6,4 +6,4 @@
  * 注意：dashboardCapture 经 "./dashboardCapture" 子出口薄壳再导出
  * （@ginkgolab/components/dashboard-capture），独立子出口约束不变。
  */
-export * from "@ginkgolab/components/dashboard";
+export * from "../dashboard-lib/dashboard/index";

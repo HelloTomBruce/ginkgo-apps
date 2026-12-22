@@ -2,7 +2,9 @@
 
 import { useState } from "react";
 import { Pin, X, Maximize2, Minimize2, Printer, Layers, Sparkles } from "lucide-react";
-import { UiSpecRenderer, DashboardScopeProvider } from "@ginkgolab/components";
+import { UiSpecRenderer } from "@ginkgolab/components";
+import { DashboardScopeProvider } from "../dashboard-lib/charts/filterBus";
+import { analyticsLibrary } from "../dashboard-lib/index";
 import type { AppWorkspaceProps } from "@ginkgolab/app-sdk";
 import { Hint } from "@ginkgolab/components/ui/hint";
 import { DashboardRefreshBadge } from "./RefreshBadge";
@@ -144,7 +146,7 @@ export function AnalysisCanvas({
         ) : (
           <DashboardScopeProvider scopeId={data.id}>
             <div className="max-w-5xl mx-auto space-y-4">
-              <UiSpecRenderer content={data.dsl} isStreaming={false} onAction={onAction} />
+              <UiSpecRenderer content={data.dsl} isStreaming={false} onAction={onAction} library={analyticsLibrary} />
             </div>
           </DashboardScopeProvider>
         )}

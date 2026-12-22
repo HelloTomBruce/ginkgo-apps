@@ -57,19 +57,21 @@
 漂移打印对比（人工审阅）。
 
 **Acceptance criteria**：
-- [ ] `src/evals/` 建立：矩阵夹具（12 风格 × ≥2 主题）+ 基线落盘
-      `src/evals/baselines/`（对齐 analytics 目录惯例）
-- [ ] 硬断言只锁结构成功：每夹具产出可通过 pptSpec 校验的 spec 且
-      compile_deck 成功（PPTX + HTML 双产物落盘）
-- [ ] 无 Key 环境整组自动跳过（CI 默认不跑，与 analytics 一致）
-- [ ] 基线更新流程注明（何种改动允许重录，对齐 analytics T1 纪律）
+- [x] `src/evals/` 建立：矩阵夹具（12 风格全量，每风格按品类配对代表主题）+
+      基线落盘 `baselines/<model>.json`（环形 20，对齐 video 惯例）
+- [x] 硬断言只锁结构成功：每夹具产出可通过 pptSpec 校验（validateSlideSpec）
+      的 spec 且 compile_deck 成功（PPTX + HTML 双产物落盘）+ spec.style =
+      指定风格 baseStyle
+- [x] 无 Key 环境整组自动跳过（CI 默认不跑，与 analytics 一致）
+- [x] 基线更新流程注明（何种改动允许重录，对齐 analytics T1 纪律）
 - [ ] 与 analytics T1 共享夜间 workflow 设计（同一 job 分矩阵，或各自
-      workflow——取实施时更简者，文档注明）
+      workflow——取实施时更简者，文档注明）——待夜间 workflow 统一设计时
+      一并定（analytics T1 遗留同步项）
 
 **Verification**：
-- [ ] 无 Key `pnpm --filter @ginkgolab/app-ppt test` 全绿（evals 跳过）
-- [ ] 有 Key 手动跑一轮：12 夹具编译全绿，基线文件落盘
-- [ ] 人为注入劣化 prompt（删分批纪律段）→ 有 Key 跑可见轨迹漂移
+- [x] 无 Key `pnpm --filter @ginkgolab/app-ppt test` 全绿（evals 跳过）
+- [ ] 有 Key 手动跑一轮：12 夹具编译全绿，基线文件落盘（待 Key）
+- [ ] 人为注入劣化 prompt（删分批纪律段）→ 有 Key 跑可见轨迹漂移（待 Key）
 
 **Dependencies**: None
 **Files likely touched**: `src/evals/`（新）、`.github/workflows/`（与
@@ -117,17 +119,22 @@ analytics T1 协调）、`apps/ppt/README.md`
 （复用 stylePresets 的 palette 派生逻辑），落为可复用条目并在生成时注入。
 
 **Acceptance criteria**：
-- [ ] 品牌定制 UI：选预设 + 输品牌色（≥1 主色，辅色可缺省派生）→ 预览卡
-      实时反映（复用 StylePreviewCard 缩放预览）
-- [ ] 派生逻辑走 stylePresets 既有 palette 派生（对比度 / 明暗双档一致性
-      由既有代码保证，不另造轮子）
-- [ ] 派生档可保存复用（存储面见 Open Question 1，先落沙箱内会话域）
-- [ ] 生成链路：派生档以 deck 级 palette/typeScale 覆盖注入 spec（既有
-      机制，零编译改动）
+- [x] 品牌定制 UI（第一步已交付）：选预设 + 主/辅色输入 → 派生调色板色带
+      实时预览（非法色值输入中不派生）；规范消息一键带入
+- [x] 派生逻辑：brand 原值落 brand 槽（明暗两档一致——品牌识别跨明暗）；
+      brandSoft 向底色混 85%/75%（软底不刺眼）；accent 缺省沿用基底 gold；
+      其余五槽继承基底（气质继承不另造轮子）——确定性（同输入同输出）
+- [x] 生成链路：派生 palette 经规范消息（规则 186 解析格式：9 键完整 hex +
+      typeScale 沿用声明）→ deck 级 palette/typeScale 覆盖注入 spec——
+      prompt/快照零改动（骑既有粘贴风格解析规则）
+- [ ] 派生档可保存复用（沙箱内会话域存储，第二步交付：dispatchAction
+      save/list 动作 + 弹层已存条目区；Open Question 1 跨会话持久化随基座）
 
 **Verification**：
-- [ ] 全量测试全绿（派生逻辑 / UI 组件测试）
-- [ ] dev-link 手动：输品牌色 → 预览更新 → 生成 deck 视觉符合品牌色
+- [x] 全量测试全绿（brandStyle 12 例：确定性/插槽映射/hex 工具/确定性重复
+      + StyleLibraryModal 品牌定制区 2 例）
+- [ ] dev-link 手动：输品牌色 → 预览更新 → 生成 deck 视觉符合品牌色（待本地
+      环境；调色板色带预览已可单元验证）
 
 **Dependencies**: None
 **Files likely touched**: `src/client/StyleLibraryModal.tsx`（或新组件）、

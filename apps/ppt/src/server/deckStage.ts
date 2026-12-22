@@ -4,6 +4,7 @@ import { assertSafePath } from "@ginkgolab/sandbox";
 import { deckSlug, validateSlideSpec, type SlideSpec } from "../pptSpec";
 import { nextActionFor, type DeckStageName, type WorkflowPermission } from "./deckWorkflow";
 import { buildLayoutsPreviewDsl } from "./previewDsl";
+import { checkOutlineAlignment, readOutline, type OutlineAlignment } from "./outlineAlignment";
 
 /**
  * 演示工作流状态投影：从沙箱事实（spec 内容 + 产物文件 freshness）推导当前阶段。
@@ -170,7 +171,14 @@ export async function validateDeckInSandbox(
   sandboxDir: string,
   specPath: string,
 ): Promise<
-  | { ok: true; warnings: string[]; previewDsl?: string; note?: string; message: string }
+  | {
+      ok: true;
+      warnings: string[];
+      previewDsl?: string;
+      note?: string;
+      outlineCheck?: OutlineAlignment;
+      message: string;
+    }
   | { ok: false; errors: string[]; warnings: string[]; errorCount: number }
 > {
   const raw = await fs.readFile(assertSafePath(sandboxDir, specPath), "utf-8");
@@ -186,12 +194,21 @@ export async function validateDeckInSandbox(
   }
   const spec = verdict.spec as SlideSpec;
   const previewDsl = spec.layouts?.length ? buildLayoutsPreviewDsl(spec) : undefined;
+  // T2 大纲对齐守卫（增强面）：已确认大纲与 spec 页清单的漂移检查——漂移提醒
+  // 不阻塞，「以哪边为准」交用户裁决；无大纲静默跳过（直出合法）
+  const outline = await readOutline(sandboxDir);
+  const outlineCheck = checkOutlineAlignment(outline?.pages ?? null, spec.pages);
   return {
     ok: true,
     warnings: verdict.warnings ?? [],
     ...(previewDsl
       ? { previewDsl, note: "版式预览代码已按当前 spec 刷新——粘贴到回复即可与产物同源预览" }
       : {}),
-    message: "spec 结构校验通过",
+    outlineCheck,
+    message:
+      "spec 结构校验通过" +
+      (outlineCheck.status === "drift"
+        ? `；${outlineCheck.note}——请向用户确认以哪边为准`
+        : ""),
   };
 }

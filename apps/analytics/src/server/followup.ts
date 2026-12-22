@@ -1,4 +1,4 @@
-import { createParser, serverLibrary } from "@ginkgolab/components/server";
+import { createParser, serverLibrary } from "../dashboard-lib/server";
 import type { DashboardRecord } from "./dashboardStore";
 
 /**

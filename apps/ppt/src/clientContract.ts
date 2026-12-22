@@ -2,7 +2,7 @@ import type { AppClientContract } from "@ginkgolab/app-sdk";
 
 /**
  * ppt 客户端契约的纯数据部分（不含组件引用，服务端/安装入口安全）。
- * 完整客户端运行期组件（WorkspaceComponent、dashboardLibrary 等）由
+ * 完整客户端运行期组件（WorkspaceComponent、uiSpecLibrary 等）由
  * ./clientRuntime.ts 打包为 IIFE（manifest.clientEntry），浏览器运行时通过
  * GET /api/apps/ppt/client-entry 加载并与本纯数据投影合并。
  */
@@ -11,12 +11,10 @@ export const pptClientData: Pick<
   | "welcomeMessage"
   | "presetQueries"
   | "defaultInteractionMode"
-  | "workspaceView"
   | "workspaceMount"
   | "workspaceTitle"
   | "hasInputAccessory"
   | "sidebarTabs"
-  | "dashboardToolbar"
   | "messageExtensions"
   | "toolRenderers"
   | "messages"
@@ -65,7 +63,6 @@ export const pptClientData: Pick<
   },
   // 先出叙事大纲，确认后再逐页设计（platform plan → execute 节奏）
   defaultInteractionMode: "plan",
-  workspaceView: "files",
   // 支持挂载本地文件夹为会话工作区（侧栏「选择文件夹」按钮）
   workspaceMount: true,
   workspaceTitle: "幻灯片产物",
@@ -78,12 +75,11 @@ export const pptClientData: Pick<
       description: "演示场景与方法卡",
     },
   ],
-  // UiSpec 区块标题：曾经用 dashboardToolbar: { title: "版式预览" } 定制——
-  // 但「声明者即宿主」按**声明存在**解析看板 REST 宿主（不分特性位），
-  // 与 analytics 双声明导致宿主把收藏动作路由到 ppt（未实现 httpHandlers）
-  // 而报"未声明 HTTP 路由面"（2026-12-17 实测）。本应用不实现看板 REST，
-  // **恢复声明的前提 = 同步实现 httpHandlers**（install.test 有禁声明守卫）。
-  // dashboardToolbar: { title: "版式预览" },
+  // UiSpec 围栏标题：曾经用 dashboardToolbar: { title: "版式预览" } 定制。
+  // 契约 v0.5 起该字段与宿主内置看板外壳一并移除（v2 归账：工具条归应用
+  // MessageBlockExtension 自持）；围栏流式文案经 streamingHint 声明，ppt 未
+  // 声明即用渲染器领域中性缺省。看板 REST 宿主语义随字段一并成为历史
+  // （2026-12-17 双声明事故不再可能复发）。
   // 消息流扩展：Plan 轮产出叙事大纲后的快捷确认（patterns 与 prompt plan 段收尾话术同源）
   messageExtensions: {
     planConfirm: {

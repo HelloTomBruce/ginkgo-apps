@@ -29,7 +29,7 @@ import { resolveAnalyticsStorageDirs } from "./server/storage";
  *   createAppMethodology 随存储根解析；
  * - 产物服务：dashboardStore / refreshDashboard 本就是包内存储根单例，直接接线。
  *
- * 客户端契约保持纯数据（clientContract）；AnalysisCanvas / dashboardLibrary 等
+ * 客户端契约保持纯数据（clientContract）；AnalysisCanvas / uiSpecLibrary 等
  * 运行期插槽经 client-runtime IIFE（manifest.clientEntry）动态加载合并
  * （app-ppt 同款双通道）。
  */

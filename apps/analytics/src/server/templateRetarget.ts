@@ -14,7 +14,7 @@
  * - 模板缺取数声明（无 queries 且无 SpecChart 声明 = 静态快照不可重绑定）
  * - DSL 解析失败且无 queries 通道兜底（queries 存在时不阻断，仅 DSL 换源降级）
  */
-import { createParser, jsonToUiSpec, serverLibrary } from "@ginkgolab/components/server";
+import { createParser, jsonToUiSpec, serverLibrary } from "../dashboard-lib/server";
 import { SOURCE_ID_RE } from "@ginkgolab/chart-spec";
 import type { DashboardRecord, DashboardQuery } from "./dashboardStore";
 

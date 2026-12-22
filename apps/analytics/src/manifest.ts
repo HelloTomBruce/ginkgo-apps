@@ -1,11 +1,13 @@
 import type { AppClientContract } from "@ginkgolab/app-sdk";
-import { analyticsLibrary } from "@ginkgolab/components";
+import { analyticsLibrary } from "./dashboard-lib/index";
 import { AnalysisCanvas } from "./client/AnalysisCanvas";
 import { SourcePicker } from "./client/SourcePicker";
 import { resolveMethodologyPresets } from "./client/methodologyPresets";
 import { MethodologyModal } from "./client/MethodologyModal";
 import { ComponentCatalogModal } from "./client/ComponentCatalogModal";
 import { CrossSourceSettings } from "./client/CrossSourceSettings";
+import { DashboardBlockExtension } from "./client/DashboardBlockExtension";
+import { DashboardsTab } from "./client/DashboardsTab";
 
 // 客户端契约的纯数据部分收敛到服务端安全文件（单一事实来源）：
 // clientContract 同时被本文件（workspace 完整形态）与 ./install.ts（npm 安装
@@ -19,6 +21,13 @@ export const analyticsClient: AppClientContract = {
   // 声明该应用所需的外部插槽与其对应组件
   WorkspaceComponent: AnalysisCanvas,
   InputAccessoryComponent: SourcePicker,
+  // 消息内容块扩展（ginkgo 围栏操作条：收藏 / 导出 PDF，应用自持）
+  MessageBlockExtension: DashboardBlockExtension,
+  // 侧栏「看板」Tab 收藏面板（组件随 workspace 完整契约下发；install 形态由
+  // client-runtime IIFE 同款导出经 key 合并补齐）
+  sidebarTabs: (analyticsClientData.sidebarTabs ?? []).map((tab) =>
+    tab.key === "dashboards" ? { ...tab, Component: DashboardsTab } : tab
+  ),
   sidebarQuickActions: [
     {
       key: "methodology",
@@ -36,7 +45,7 @@ export const analyticsClient: AppClientContract = {
     },
   ],
   // 显式声明本应用自治的看板组件库（包含 24 个数据分析图表/布局/指标组件）
-  dashboardLibrary: analyticsLibrary,
+  uiSpecLibrary: analyticsLibrary,
   // 设置中心应用分区：跨源映射为本应用领域自有配置（平台级数据源/模型配置归宿主）
   settingsSections: [
     {

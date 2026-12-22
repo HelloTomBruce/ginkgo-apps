@@ -83,6 +83,13 @@ pnpm dev              # tsup watch（dev-link 时保持运行）
 pnpm gen:docs         # 从 pptSpec/chartSpec 常量重写 README 布局契约区块
 ```
 
+- **Tier-B eval（T1 build 档工程搭建）**：`LLM_API_KEY`（或 `OPENAI_API_KEY`）就绪后
+  `pnpm --filter @ginkgolab/app-ppt exec vitest run src/evals/tier-b.real-model.test.ts`。
+  12 风格 × 品类主题矩阵（build 档直出），硬断言：spec 落盘且 validateSlideSpec
+  通过 + compile_deck 成功（PPTX+HTML 双产物落盘）+ spec.style = 指定风格
+  baseStyle。单夹具 maxSteps 40 / timeout 15min；写盘经 `GINKGO_DATA_DIR`
+  重定向隔离；基线更新流程见 evals 文件头。无 Key 全跳过
+
 - **dev-link 调试**：`ginkgo dev apps/ppt --home <隔离home> -p <端口>`
 - **发布**：`git tag app-ppt-v<版本>` → CI `release.yml` 从 `publish/` 发布 npm
 - **安装验证**：应用中心 / `POST /api/apps/install`（CLI ≥0.4.2）

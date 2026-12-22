@@ -2,7 +2,7 @@
 import { describe, it, expect, vi, beforeEach } from "vitest";
 import { refreshDashboard, QUERY_REPLAY_MAX_ATTEMPTS, type RefreshGateway } from "./dashboardRefresh";
 import { createParser } from "@openuidev/react-lang";
-import { serverLibrary } from "@ginkgolab/components/server";
+import { serverLibrary } from "../dashboard-lib/server";
 import type { DashboardRecord } from "./dashboardStore";
 import type { DynamicSourceConfig, McpConnection } from "@ginkgolab/datasources";
 

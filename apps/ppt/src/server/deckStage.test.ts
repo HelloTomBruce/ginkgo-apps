@@ -231,3 +231,58 @@ describe("validateDeckInSandbox 编辑期校验（编译策略分层）", () => 
     await expect(validateDeckInSandbox(sandbox, "decks/vd4.spec.json")).rejects.toThrow("JSON");
   });
 });
+
+describe("大纲对齐检查（T2：outlineCheck 三路径）", () => {
+  it("aligned：大纲与 spec 页数一致 → outlineCheck aligned（validate_deck 结果可见）", async () => {
+    const sandbox = await makeSandbox();
+    await fs.mkdir(path.join(sandbox, "decks"), { recursive: true });
+    await fs.writeFile(path.join(sandbox, "decks", "vd-aligned.spec.json"), specJson({}), "utf-8");
+    await fs.writeFile(
+      path.join(sandbox, "decks", "outline.json"),
+      JSON.stringify({ pages: [{ layout: "title", title: "阶段验证" }] }),
+      "utf-8",
+    );
+
+    const r = await validateDeckInSandbox(sandbox, "decks/vd-aligned.spec.json");
+    expect(r.ok).toBe(true);
+    if (r.ok) {
+      expect(r.outlineCheck?.status).toBe("aligned");
+      if (r.outlineCheck?.status === "aligned") {
+        expect(r.outlineCheck.outlinePages).toBe(1);
+      }
+    }
+  });
+
+  it("drift：大纲页数不符 → outlineCheck drift 附计数", async () => {
+    const sandbox = await makeSandbox();
+    await fs.mkdir(path.join(sandbox, "decks"), { recursive: true });
+    await fs.writeFile(path.join(sandbox, "decks", "vd-drift.spec.json"), specJson({}), "utf-8");
+    await fs.writeFile(
+      path.join(sandbox, "decks", "outline.json"),
+      JSON.stringify({
+        pages: [
+          { layout: "title", title: "t" },
+          { layout: "bullets", title: "b" },
+        ],
+      }),
+      "utf-8",
+    );
+    const r = await validateDeckInSandbox(sandbox, "decks/vd-drift.spec.json");
+    expect(r.ok).toBe(true);
+    if (r.ok) {
+      expect(r.outlineCheck?.status).toBe("drift");
+      expect(r.message).toContain("大纲与 spec 漂移");
+    }
+  });
+
+  it("无大纲 → no-outline 静默跳过（直出合法路径）", async () => {
+    const sandbox = await makeSandbox();
+    await fs.mkdir(path.join(sandbox, "decks"), { recursive: true });
+    await fs.writeFile(path.join(sandbox, "decks", "vd-nooutline.spec.json"), specJson({}), "utf-8");
+    const r = await validateDeckInSandbox(sandbox, "decks/vd-nooutline.spec.json");
+    expect(r.ok).toBe(true);
+    if (r.ok) {
+      expect(r.outlineCheck?.status).toBe("no-outline");
+    }
+  });
+});

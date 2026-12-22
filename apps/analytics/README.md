@@ -8,9 +8,10 @@
 
 ## 产品定位与迭代方向
 
-**定位**：深度数据分析应用 + 平台看板 REST 宿主（唯一 `dashboardToolbar`
-声明者）——用户配置数据源后，以方法学引导完成「探查/确认 → 看板产出 →
-产物复用」闭环；看板是可沉淀资产（收藏 / 物化重放 / 模板 / 活看板刷新全自持）。
+**定位**：深度数据分析应用 + 看板产物域自持（v2 归账 §6.6：收藏/模板/活看板
+刷新 REST 与消息内工具条、侧栏收藏面板全部在本应用闭环，基座零看板语义）——
+用户配置数据源后，以方法学引导完成「探查/确认 → 看板产出 → 产物复用」闭环；
+看板是可沉淀资产（收藏 / 物化重放 / 模板 / 活看板刷新全自持）。
 
 **主链路**：数据源配置（跨源映射可选）→ 方法卡引导（10 张内置卡 +
 presetQuery 推荐合集）→ 双模式分流（direct 直出看板 / plan 探查后
@@ -38,19 +39,20 @@ PlanReviewCard 确认再执行）→ 产物域四件套复用。
 | `src/clientContract.ts` | 纯数据客户端契约（`GET /api/apps` JSON 投影可承载；组件不可序列化故不含） |
 | `src/clientRuntime.ts` | 插件 IIFE 入口（`__GINKGO_PLUGIN__`）：`WorkspaceComponent` / `SourcePicker` / `dashboardLibrary` + 图表服务端点注入 |
 | `src/server/` | 服务端全量：`prompt.ts`（三模式 prompt + 认证示例）、`dashboardStore/Routes/Refresh`（看板产物 REST）、`dashboardRefreshState.ts`（刷新状态旁路存储）、`componentUsage.ts`（组件使用遥测计数）、`crossSource.ts`（跨源映射）、`layoutRouter.ts`、`methodologyLoader.ts`、`httpRoutes.ts`（宿主 catch-all 挂载的 `httpHandlers` 接缝） |
-| `src/client/` | 插槽组件：`AnalysisCanvas`（多维工作台）、`ComponentCatalogModal`（可视化组件目录）、`SourcePicker`（数据源选择辅助件）、`MethodologyModal` + `methodologyPresets`、`CrossSourceSettings` |
-| `src/isomorphic/` | 同构域：`dashboardCapture`（活看板生成期捕获）——确定性变换/取数行提取已下沉平台 `@ginkgolab/components/dashboard` |
+| `src/client/` | 插槽组件：`AnalysisCanvas`（多维工作台）、`DashboardBlockExtension`（消息围栏操作条：收藏/导出 PDF，MessageBlockExtension 槽位）、`DashboardsTab` + `DashboardPreviewDialog`（侧栏看板收藏面板与预览，sidebarTabs Component 槽位）、`ComponentCatalogModal`（可视化组件目录）、`SourcePicker`（数据源选择辅助件）、`MethodologyModal` + `methodologyPresets`、`CrossSourceSettings`；`i18n.ts`（插件自持字典，`__GINKGO_RUNTIME__.useT`） |
+| `src/isomorphic/` | 同构域：`dashboardCapture`（活看板生成期捕获）——确定性变换/取数行提取自持于 `src/dashboard-lib/dashboard/` |
 | `src/methodology/` | 方法学卡注册（cards/registry） |
 | `src/evals/` | Tier-B 质量评估 |
 
 ## 看板产物域（本应用的核心职责）
 
-本应用声明 `dashboardToolbar` **并实现**看板 REST（`httpHandlers` 接缝挂载
-`/api/apps/analytics/dashboards*`）——是平台的**看板 REST 宿主**。宿主按
-「声明者即宿主」解析（`artifactHost.ts`），收藏库 CRUD 走平台
-`useDashboardLibrary` headless 钩子（`@ginkgolab/components/dashboard-library`，
-依赖注入：baseUrl/appId/authHeaders）。注意：**声明 `dashboardToolbar` 必须同时
-实现 REST**，否则解析到本应用却 404（video 曾因只声明不实现被移除声明）。
+看板 REST 完全自持（`httpHandlers` 接缝挂载 `/api/apps/analytics/dashboards*`，
+宿主 catch-all 只做门禁与路由分发，零应用语义）。客户端收藏链路走自持的
+`useDashboardLibrary`（`src/dashboard-lib/dashboard/`，依赖注入：baseUrl/appId/
+request——宿主插槽组件注入带鉴权请求通道，插件不感知令牌存储）。基座 v0.5 起
+`dashboardToolbar`/内置看板面板/钉选已移除：消息围栏操作条经
+`MessageBlockExtension` 槽位自绘（`DashboardBlockExtension`），侧栏收藏面板经
+`sidebarTabs[].Component` 自绘（`DashboardsTab`），钉选与重新分析已按裁决移除。
 
 ## 命令
 
@@ -84,7 +86,7 @@ pnpm dev              # tsup watch（dev-link 时保持运行，产物变化平�
 
 1. **manifest 三件套**：`engines.platform: ">=0.3.0 <0.5.0"`（基准 =
    `PLATFORM_APP_API_VERSION`=0.3.0，**不是平台 npm 版本**——声明 `>=0.4.1` 会被
-   兼容门拒绝）、`clientAbi: 1`、`clientEntry: "dist/client-runtime.global.js"`、
+   兼容门拒绝）、`clientAbi: 2`、`clientEntry: "dist/client-runtime.global.js"`、
    install manifest `package: "@ginkgolab/app-analytics"`（client-entry 路由双字段门禁）。
 2. **clientRuntime 必须具名导出**（`export { X as WorkspaceComponent }`）——
    `const __GINKGO_PLUGIN__ = {...}` 再导出会被 tsup 包成双层嵌套，宿主读取落空。
@@ -110,7 +112,7 @@ pnpm dev              # tsup watch（dev-link 时保持运行，产物变化平�
 | 字段 | 值 |
 | --- | --- |
 | engines.platform | `>=0.3.0 <0.5.0`（基准 = PLATFORM_APP_API_VERSION 0.3.0，不是平台 npm 版本） |
-| clientAbi | 1 |
+| clientAbi | 2 |
 | clientEntry | `dist/client-runtime.global.js` |
 | package | `@ginkgolab/app-analytics` |
 <!-- END:auto:manifest-contract -->

@@ -10,20 +10,32 @@
  * **客户端插槽组件与运行期导出**（AppClientRuntimeExports 面），不含
  * manifest / server 契约——那些走服务端定义。
  *
- * dashboardLibrary：UiSpec 渲染引擎（底座通用能力）消费的看板组件库实例
+ * uiSpecLibrary：宿主 UiSpec 渲染引擎消费的组件库实例
  * （analyticsLibrary，含 24 个数据分析图表/布局/指标组件）。它是运行时对象
  * （含函数），无法经 JSON 投影下发——必须随客户端 bundle 一起送达
  * （app-ppt 同通道已验证）。
  */
-import { setPreviewQueryUrl } from "@ginkgolab/components";
+import { setPreviewQueryUrl } from "./dashboard-lib/charts/chartServices";
 import { analyticsManifest } from "./manifestMeta";
+import { analyticsClientData } from "./clientContract";
 import { MethodologyModal } from "./client/MethodologyModal";
 import { ComponentCatalogModal } from "./client/ComponentCatalogModal";
 import { CrossSourceSettings } from "./client/CrossSourceSettings";
+import { DashboardsTab } from "./client/DashboardsTab";
 
 export { AnalysisCanvas as WorkspaceComponent } from "./client/AnalysisCanvas";
 export { SourcePicker as InputAccessoryComponent } from "./client/SourcePicker";
-export { analyticsLibrary as dashboardLibrary } from "@ginkgolab/components";
+export { analyticsLibrary as uiSpecLibrary } from "./dashboard-lib/index";
+export { DashboardBlockExtension as MessageBlockExtension } from "./client/DashboardBlockExtension";
+
+/**
+ * 侧栏扩展 Tab（AppSidebarTabSpec）：dashboards tab 的收藏面板组件由本 IIFE
+ * 供给（组件不可 JSON 序列化）；纯数据（label/icon/描述与 en 覆盖层）在
+ * clientContract（安装定义投影），宿主按 key 合并后 localize 覆盖层仍生效。
+ */
+export const sidebarTabs = (analyticsClientData.sidebarTabs ?? []).map((tab) =>
+  tab.key === "dashboards" ? { ...tab, Component: DashboardsTab } : tab
+);
 
 /**
  * 图表服务端点注入（本 IIFE 自带一份 @ginkgolab/components 实例，与宿主那份

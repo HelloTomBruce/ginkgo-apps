@@ -3,7 +3,7 @@ import { RootComponent } from "@ginkgolab/components/layout/Root";
 import { SlideThumbnailsDef } from "./SlideThumbnails";
 
 /**
- * ppt 自持 UiSpec 组件库（与 analytics 同构：dashboardLibrary 声明注入）。
+ * ppt 自持 UiSpec 组件库（与 analytics 同构：uiSpecLibrary 声明注入）。
  *
  * 底座通用能力（UiSpecRenderer 渲染引擎）在 L2 ginkgo-components；
  * 组件归应用维护——SlideThumbnails 为 ppt 自持实现（同签名），内部调用

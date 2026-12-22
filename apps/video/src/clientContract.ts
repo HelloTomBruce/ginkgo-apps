@@ -36,7 +36,6 @@ export const videoClientData: AppClientContract = {
     },
   ],
   hasWorkspace: true,
-  workspaceView: "files",
   workspaceMount: true,
   // 界面文案多语言覆盖层（i18n-plan §4）：messages[locale]?.[field] ?? 扁平字段
   messages: {
@@ -56,17 +55,14 @@ export const videoClientData: AppClientContract = {
     },
   },
   defaultInteractionMode: "plan",
-  /**
-   * 看板区块声明：方案卡经 ```ginkgo 围栏渲染时套宿主看板外壳——
-   * 标题必须声明为视频域文案，否则吃到宿主兜底「动态看板」（analytics 语境泄漏）。
-   * pin/favorite/exportPdf 不启用：方案卡不是看板收藏/画布协同的对象。
-   */
-  // dashboardToolbar 声明暂缺：宿主看板 REST（收藏/模板/重命名）由声明者
-  // 自行实现（analytics 的 httpHandlers 接缝），video 尚未实现——声明即被
-  // 解析为看板 REST 宿主却 404（dev-link 实测）。实现后再恢复声明。
+  // 契约 v0.5 起 dashboardToolbar 与宿主内置看板外壳一并移除（v2 归账）：
+  // 方案卡围栏不再有宿主标题壳，流式文案经上方 streamingHint 声明；
+  // 方案卡也不是看板收藏对象，video 未实现看板 REST（旧「声明者即宿主」
+  // 404 事故形态随字段移除一并成为历史）。
   messageExtensions: {
     planConfirm: {
-      patterns: ["请确认", "确认方案", "方案已就绪", "故事线已就绪", "风格确认", "确认这个故事线和风格"],
+      // 征询式锚点（禁「请确认」「确认方案」等通用短语——Plan 开场白复述会误命中，2026-12-22）
+      patterns: ["方案已就绪", "故事线已就绪", "确认这个故事线和风格"],
       label: "确认方案并开始制作",
       actionPrompt:
         "方案已确认：请按选定故事线与风格板搭建 HyperFrames 工程——先出风格帧（L1b）定 look，经确认后展开全部场景，check 全绿后出关键帧故事板，最后渲染正片。",

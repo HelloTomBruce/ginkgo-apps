@@ -1,5 +1,5 @@
 import path from "node:path";
-import { createParser, serverLibrary } from "@ginkgolab/components/server";
+import { createParser, serverLibrary } from "../dashboard-lib/server";
 import { createJsonRmw, warnJsonRmwFailure, type JsonRmw } from "./jsonRmw";
 import { resolveAnalyticsStorageDirs } from "./storage";
 

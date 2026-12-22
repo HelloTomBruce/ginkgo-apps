@@ -13,7 +13,7 @@ export const designManifest: AppManifest = {
   /** 平台版本契约（W1）：针对平台 0.3.x + 客户端 ABI 1 构建与验证 */
   clientEntry: "dist/client-runtime.global.js",
   engines: { platform: ">=0.3.0 <0.5.0" },
-  clientAbi: 1,
+  clientAbi: 2,
   /**
    * 安装态自包含面声明（基座 R2）：manifest.bundledDeps 与产物实际内联面
    * 逐项相等（assertBundledDeps 构建期强制）。本应用 dependencies 全部为

@@ -30,7 +30,7 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { createAnalyzeHandler } from "@ginkgolab/llm";
-import { serverLibrary, createParser } from "@ginkgolab/components/server";
+import { serverLibrary, createParser } from "../dashboard-lib/server";
 import {
   createAnalyticsServer,
   analyticsDeliverable,

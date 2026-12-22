@@ -1,4 +1,4 @@
-import { serverLibrary, renderComponentKitDocumentation } from "@ginkgolab/components/server";
+import { serverLibrary, renderComponentKitDocumentation } from "../dashboard-lib/server";
 import { resolveCrossSourcePairs } from "./crossSource";
 import type { ActiveSourceSummary, CertifiedQueryMatch } from "@ginkgolab/datasources";
 

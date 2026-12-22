@@ -46,12 +46,10 @@ describe("ppt install/index 双通道等价性", () => {
     }
   });
 
-  it("dashboardToolbar 保持未声明（声明即看板 REST 宿主候选——2026-12-17 双声明事故回归锁）", () => {
-    // 实测：analytics 全特性声明 + ppt title-only 声明并存时，宿主把 analytics
-    // 画板的收藏动作解析到 ppt（未实现 httpHandlers）→ "未声明 HTTP 路由面"。
-    // 声明存在本身即参与宿主解析，与特性位无关。恢复声明的前提 =
-    // 同步实现 httpHandlers，届时本断言与 clientContract 注释一起解除。
-    expect(install.client?.dashboardToolbar).toBeUndefined();
-    expect(dev.client?.dashboardToolbar).toBeUndefined();
+  it("看板工具条契约已随 v2 归账移除（宿主零看板语义，工具条归应用 MessageBlockExtension）", () => {
+    // v0.5 契约：dashboardToolbar 字段不复存在；ppt 从未声明、也无看板 REST——
+    // 本断言锁定「不回潮」（历史：2026-12-17 双声明事故）。
+    expect("dashboardToolbar" in (install.client ?? {})).toBe(false);
+    expect("dashboardToolbar" in (dev.client ?? {})).toBe(false);
   });
 });

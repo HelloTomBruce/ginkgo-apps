@@ -81,6 +81,8 @@ function buildValidateDeckTool(sandboxDir: string) {
     description:
       "校验沙箱内 slide-spec 的结构合法性（确定性校验，零产物成本）：布局/模板槽位/图表数据/notes 等清单式返回；" +
       "layouts 存在时返回刷新的 previewDsl（版式微调无需编译即可获得权威预览）。配图文件缺失不阻断（编译时才要求存在）。" +
+      "结果附带 outlineCheck（已确认大纲与 spec 页清单的对齐检查）：status=drift 时明确向用户提出「大纲与 spec 漂移，请确认以哪边为准」，" +
+      "按用户选择执行后重新校验（不要擅自单方面改大纲）；status=no-outline 静默跳过。" +
       "**填充阶段的每次编辑后调用本工具自修——编译（compile_deck）只在交付时执行一次**。",
     inputSchema: z.object({
       specPath: z.string().optional().describe(`spec 文件在沙箱内的相对路径，缺省 ${DEFAULT_SPEC_PATH}`),

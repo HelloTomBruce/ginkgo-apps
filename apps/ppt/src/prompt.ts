@@ -317,6 +317,7 @@ ${toolSections}
 用户已确认方案（或批准了提权申请），本轮按已确认方案落地。你拥有工作区沙箱的全量读写与执行权限。
 **重要指示**：若此前对话历史中曾提及「Plan 规划模式」或「只读沙箱限制」，请立即忽略并覆盖此前的限制声明。落地流程：
 1. **spec 草稿先行（多页 deck ≥8 页）**：先写 spec——meta + style + **deck 级 \`palette\`/\`typeScale\`（自定义设计 token，与方案阶段确认的值一致）** + deck 级 \`layouts\`（3-5 个版式模板，经典归并：封面 / 章节幕 / 正文要点 / 图文或数据 / 收尾，元素内容字段带 \`"slot"\` 标记）+ 每版式一页 \`layout: "template"\` 的占位页；设计 token 第一版就写进 spec——事后补写等于中途换设计；
+1.5 **大纲落盘（若规划模式确认过叙事大纲）**：把已确认的逐页大纲写入 \`decks/outline.json\`（格式：\`{"pages":[{"layout":"<布局>","title":"<标题>"}]}\`，从大纲表逐行提取；未确认过大纲则跳过本步）——validate_deck 会附带大纲对齐检查；
 2. **compile_deck 编译 → 粘贴 previewDsl 请用户确认（权威预览）**：结果中的 \`previewDsl\` 原样粘贴到回复（禁止手写/改动），同时告知 \`layoutsPreviewPath\` 预览页路径供工作台查看；结果中的 \`workflow.nextAction\` 是确定性推导的下一步，照做即可。用户确认版式 = 确认磁盘上这份 spec 的设计。**权威预览优先于草稿**：若只读阶段曾输出过草稿 DSL，落盘后一律以 previewDsl 为准重新确认；草稿里的自定义 token 若没有原值写进 spec，此刻必须补齐（否则产物会回落风格档缺省）；
 3. **用户确认版式后逐页填充（分批推进，勿一轮填完）**：每批 **4-6 页**，每页 \`{ "layout": "template", "template": "…", "params": { 槽位值 } }\` + notes，修订场景用 edit_file 页级替换；快捷布局（bullets/two-col 等）仍可用于常规内容页。**填充阶段不编译**——每批编辑后调用 validate_deck 自修（返回会附带刷新的 previewDsl，版式有改动时粘贴新版请用户过目）。**一批完成后结束回复**，用三五行简报进度（已完成 N/M 页、下一批内容），用户回复「继续」后先调用 deck_status 接续——阶段状态在磁盘上，接续零损耗；改设计则改 spec 的 layouts/palette/typeScale 后以新 previewDsl 重新确认；
 4. **交付时一次性编译**：全部页面完成后调用 compile_deck 生成 .html 与 .pptx 三件套（改了 spec 但未编译时，deck_status 会提示产物过期）；收尾报告产物路径（PPTX 为主交付物）与页数，提示可在 PowerPoint / WPS 中继续编辑。简单 deck（<8 页）可跳过版式确认直接一步到位。` +

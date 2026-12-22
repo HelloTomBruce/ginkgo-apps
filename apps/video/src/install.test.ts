@@ -50,23 +50,10 @@ describe("video install/index 双通道等价性", () => {
     }
   });
 
-  it("dashboardToolbar 声明纪律：启用 pin/favorite（REST 特性位）必须实现 httpHandlers", () => {
-    // 「声明者即宿主」：声明 dashboardToolbar（**无论是否带特性位**）即成为
-    // 看板 REST 宿主解析候选——2026-12-17 实测 title-only 声明也曾抢占路由。
-    // 启用 pin/favorite 而未实现 httpHandlers 必然 404/无路由面。
-    const toolbar = install.client?.dashboardToolbar;
-    const needsRest = Boolean(toolbar && (toolbar.pin || toolbar.favorite));
-    if (needsRest) {
-      expect(
-        install.server?.httpHandlers,
-        "声明 pin/favorite 即看板 REST 宿主——必须实现 httpHandlers",
-      ).toBeDefined();
-    }
-  });
-
-  it("dashboardToolbar 保持未声明（看板 REST 实现前不得声明——video 404 事故回归锁）", () => {
-    // 实现看板 REST 后：本断言与 clientContract 注释一起解除，恢复声明。
-    expect(install.client?.dashboardToolbar).toBeUndefined();
-    expect(dev.client?.dashboardToolbar).toBeUndefined();
+  it("看板工具条契约已随 v2 归账移除（宿主零看板语义，video 404 事故形态不再可能复发）", () => {
+    // v0.5 契约：dashboardToolbar 字段不复存在。video 从未声明、也无看板 REST；
+    // 「声明者即宿主」解析随字段一并移除，无回潮面。
+    expect("dashboardToolbar" in (install.client ?? {})).toBe(false);
+    expect("dashboardToolbar" in (dev.client ?? {})).toBe(false);
   });
 });

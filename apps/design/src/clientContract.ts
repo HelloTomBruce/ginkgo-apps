@@ -13,7 +13,6 @@ export const designClientData: Pick<
   | "welcomeMessage"
   | "presetQueries"
   | "defaultInteractionMode"
-  | "workspaceView"
   | "workspaceMount"
   | "workspaceTitle"
   | "hasWorkspace"
@@ -61,7 +60,6 @@ export const designClientData: Pick<
     },
   },
   hasWorkspace: true,
-  workspaceView: "files",
   workspaceMount: true,
   workspaceTitle: "设计工作台",
   hasInputAccessory: false,
@@ -101,7 +99,8 @@ export const designClientData: Pick<
   ],
   messageExtensions: {
     planConfirm: {
-      patterns: ["请确认", "是否按此方案", "确认方案", "设计方案已就绪", "认可上述设计规划"],
+      // 征询式锚点（禁「请确认」「确认方案」等通用短语——Plan 开场白复述会误命中，2026-12-22）
+      patterns: ["是否按此方案", "设计方案已就绪", "认可上述设计规划"],
       label: "确认设计方案并开始构建",
       actionPrompt: "设计方案已确认，请严格按照上述规划执行落地并生成视觉画板与规范文件。",
     },

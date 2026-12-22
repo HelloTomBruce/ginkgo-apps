@@ -24,7 +24,6 @@ describe("app-ppt 静态包契约", () => {
 
   it("声明工作台投影与平台能力（不申请数据源工具）", () => {
     expect(pptClient.hasWorkspace).toBe(true);
-    expect(pptClient.workspaceView).toBe("files");
     expect(pptClient.workspaceMount).toBe(true);
     expect(pptClient.hasInputAccessory).toBe(false);
 

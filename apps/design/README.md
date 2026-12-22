@@ -83,7 +83,7 @@ pnpm dev              # tsup watch（dev-link 时保持运行）
 | 字段 | 值 |
 | --- | --- |
 | engines.platform | `>=0.3.0 <0.5.0`（基准 = PLATFORM_APP_API_VERSION 0.3.0，不是平台 npm 版本） |
-| clientAbi | 1 |
+| clientAbi | 2 |
 | clientEntry | `dist/client-runtime.global.js` |
 | package | `@ginkgolab/app-design` |
 <!-- END:auto:manifest-contract -->

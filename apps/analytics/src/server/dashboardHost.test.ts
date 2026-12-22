@@ -16,7 +16,6 @@ import { describe, it, expect, vi } from "vitest";
 import type { DatasourceManager } from "@ginkgolab/datasources";
 import { buildAnalyticsHttpHandlers } from "./httpRoutes";
 import { analyticsInstallPackage } from "../install";
-import { analyticsClientData } from "../clientContract";
 
 vi.mock("./dashboardStore", async (importOriginal) => {
   const actual = await importOriginal<typeof import("./dashboardStore")>();
@@ -29,18 +28,11 @@ vi.mock("./dashboardStore", async (importOriginal) => {
   };
 });
 
-describe("dashboardToolbar 声明与看板 REST 配对（声明者即宿主）", () => {
-  it("client 契约声明 dashboardToolbar 并启用 REST 特性位（pin/favorite）", () => {
-    const toolbar = analyticsClientData.dashboardToolbar;
-    expect(toolbar, "dashboardToolbar 声明缺失——本应用是平台看板 REST 宿主").toBeDefined();
-    expect(toolbar?.pin).toBe(true);
-    expect(toolbar?.favorite).toBe(true);
-  });
-
-  it("声明 pin/favorite ⟹ server 必须实现 httpHandlers（配对纪律）", () => {
+describe("看板 REST 实现面存活（v2 归账：应用自持）", () => {
+  it("server 必须实现 httpHandlers（看板 REST 面自持）", () => {
     expect(
       analyticsInstallPackage.server?.httpHandlers,
-      "声明了看板工具条 REST 特性位但未实现看板 REST（video 404 事故形态）",
+      "未实现看板 REST（应用自持面缺失）",
     ).toBeDefined();
   });
 

@@ -1,5 +1,6 @@
 packages:
   - "apps/*"
+  - "packages/*"
 
 nodeLinker: hoisted
 
@@ -17,7 +18,6 @@ overrides:
 minimumReleaseAgeExclude:
   - "@ginkgolab/app-build@0.4.1 || 0.4.3"
   - "@ginkgolab/app-sdk@0.4.1 || 0.4.3"
-  - "@ginkgolab/chart-spec@0.4.1 || 0.4.3"
   - "@ginkgolab/components@0.4.1 || 0.4.3"
   - "@ginkgolab/datasources@0.4.1 || 0.4.3"
   - "@ginkgolab/diagram@0.4.1 || 0.4.3"

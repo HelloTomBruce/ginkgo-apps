@@ -3,12 +3,12 @@ import type { AppClientContract } from "@ginkgolab/app-sdk";
 /**
  * analytics 客户端契约的纯数据部分（不含组件与函数引用，服务端/安装入口安全）。
  *
- * 与 ./manifest.ts（完整客户端契约，含 WorkspaceComponent / dashboardLibrary /
- * sidebarQuickActions 弹层组件 / settingsSections 分区组件 / resolvePresetQueries
- * 运行期插槽）分离——npm 安装形态下本文件随 install 定义交付（`GET /api/apps`
- * 的 JSON 序列化投影可承载），组件与运行期插槽由 client-runtime IIFE
- * （manifest.clientEntry → __GINKGO_PLUGIN__）经 clientRuntimeMerge 合并
- * （app-ppt 同款双通道）。
+ * 与 ./manifest.ts（完整客户端契约，含 WorkspaceComponent / uiSpecLibrary /
+ * MessageBlockExtension / sidebarTabs 面板组件 / sidebarQuickActions 弹层组件 /
+ * settingsSections 分区组件 / resolvePresetQueries 运行期插槽）分离——npm 安装
+ * 形态下本文件随 install 定义交付（`GET /api/apps` 的 JSON 序列化投影可承载），
+ * 组件与运行期插槽由 client-runtime IIFE（manifest.clientEntry →
+ * __GINKGO_PLUGIN__）经 clientRuntimeMerge 合并（app-ppt 同款双通道）。
  */
 export const analyticsClientData: Pick<
   AppClientContract,
@@ -16,13 +16,11 @@ export const analyticsClientData: Pick<
   | "defaultSessionTitle"
   | "presetQueries"
   | "defaultInteractionMode"
-  | "workspaceView"
   | "workspaceTitle"
   | "hasWorkspace"
   | "workspaceMount"
   | "hasInputAccessory"
   | "sidebarTabs"
-  | "dashboardToolbar"
   | "messageExtensions"
   | "messages"
 > = {
@@ -52,7 +50,6 @@ export const analyticsClientData: Pick<
   hasWorkspace: true,
   // 会话支持挂载本地文件夹为工作区（侧栏「选择文件夹」开关，其余三应用同款）
   workspaceMount: true,
-  workspaceView: "canvas",
   workspaceTitle: "数据分析画布",
   hasInputAccessory: true,
   defaultInteractionMode: "plan",
@@ -65,8 +62,6 @@ export const analyticsClientData: Pick<
       description: "一键带入分析模板（按方法卡生成）",
     },
   ],
-  // 消息内看板工具条：三项操作全开（general 等其他应用未声明则不渲染操作按钮）
-  dashboardToolbar: { title: "动态看板", pin: true, favorite: true, exportPdf: true },
   // 消息区扩展：patterns 与 prompt.ts 对模型输出话术的硬性要求同源维护
   messageExtensions: {
     planConfirm: {

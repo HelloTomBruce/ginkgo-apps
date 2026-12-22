@@ -4,13 +4,13 @@ import React, { useState } from "react";
 import { LayoutGrid, ChevronDown } from "lucide-react";
 import { Dialog, DialogContent, DialogTitle } from "@ginkgolab/components/ui/dialog";
 import { Renderer } from "@openuidev/react-lang";
+import { ErrorBoundary } from "@ginkgolab/components";
 import {
   componentCatalog,
   componentDemos,
   analyticsLibrary,
-  ErrorBoundary,
   type ComponentCatalogEntry,
-} from "@ginkgolab/components";
+} from "../dashboard-lib/index";
 
 interface ComponentCatalogModalProps {
   open: boolean;

@@ -1,1 +1,1 @@
-export * from "@ginkgolab/components/dashboard-capture";
+export * from "../dashboard-lib/dashboard/dashboardCapture";

@@ -1,4 +1,4 @@
-import { createParser, serverLibrary } from "@ginkgolab/components/server";
+import { createParser, serverLibrary } from "../dashboard-lib/server";
 import { rowPropFor } from "@ginkgolab/app-analytics/isomorphic";
 import type { DashboardRecord } from "./dashboardStore";
 

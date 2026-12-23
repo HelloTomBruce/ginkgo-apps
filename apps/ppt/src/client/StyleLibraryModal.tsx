@@ -69,13 +69,12 @@ export const StyleLibraryModal: React.FC<AppQuickActionModalProps> = ({ open, on
   const [savedStyles, setSavedStyles] = useState<SavedBrandStyleEntry[]>([]);
   const [savedLoaded, setSavedLoaded] = useState(false);
 
-  // T5 个人模板库：条目列表 + 来源 deck 下拉（deck_status 投影，仅已落盘 spec）
+  // T5 个人模板库：条目列表（双来源投影：抽取 + 设计；抽取表单已移除——
+  // 模板设计走流程 B「+ 设计模板」，见列表区引导）
   const [savedTemplates, setSavedTemplates] = useState<SavedDeckTemplateEntry[]>([]);
   const [templatesLoaded, setTemplatesLoaded] = useState(false);
-  const [deckOptions, setDeckOptions] = useState<string[]>([]);
-  const [tplDeckId, setTplDeckId] = useState("");
-  const [tplName, setTplName] = useState("");
-  const [tplCategory, setTplCategory] = useState<string>(STYLE_PRESET_CATEGORIES[0]);
+  // P4 弹窗改版：tab 切换展示（风格库 = 目录 + 品牌定制；模板库 = 我的模板）
+  const [tab, setTab] = useState<"styles" | "templates">("styles");
 
   useEffect(() => {
     if (!open) return;
@@ -107,19 +106,7 @@ export const StyleLibraryModal: React.FC<AppQuickActionModalProps> = ({ open, on
           setTemplatesLoaded(true);
         }
       });
-    postAction("deck_status", {})
-      .then((body) => {
-        if (!cancelled) {
-          const withSpec = ((body as { decks?: Array<{ deckId: string; spec: unknown }> }).decks ?? [])
-            .filter((d) => d.spec)
-            .map((d) => d.deckId);
-          setDeckOptions(withSpec);
-          setTplDeckId((prev) => prev || withSpec[0] || "");
-        }
-      })
-      .catch(() => {
-        if (!cancelled) setDeckOptions([]);
-      });
+    
     return () => {
       cancelled = true;
     };
@@ -162,21 +149,6 @@ export const StyleLibraryModal: React.FC<AppQuickActionModalProps> = ({ open, on
     if (!onSelectPrompt) return;
     onSelectPrompt(snippet);
     onClose();
-  };
-
-  const saveTemplate = () => {
-    if (!tplDeckId || !tplName.trim()) return;
-    postAction("deck-template-save", {
-      deckId: tplDeckId,
-      name: tplName.trim(),
-      category: tplCategory,
-    })
-      .then(() => postAction("deck-template-list"))
-      .then((body) => setSavedTemplates((body as { templates?: SavedDeckTemplateEntry[] }).templates ?? []))
-      .then(() => setTplName(""))
-      .catch(() => {
-        /* 保存失败静默——下次打开弹层重试 */
-      });
   };
 
   const applyTemplate = (t: SavedDeckTemplateEntry) => {
@@ -228,6 +200,35 @@ export const StyleLibraryModal: React.FC<AppQuickActionModalProps> = ({ open, on
         </button>
       </div>
 
+      {/* P4：tab 切换展示（风格库 / 模板库） */}
+      <nav
+        role="tablist"
+        aria-label={t("styleLibrary.title")}
+        className="flex items-stretch border-b border-border shrink-0"
+      >
+        {([
+          ["styles", t("styleLibrary.tabStyles")],
+          ["templates", t("styleLibrary.tabTemplates")],
+        ] as const).map(([key, label]) => (
+          <button
+            key={key}
+            type="button"
+            role="tab"
+            aria-selected={tab === key}
+            onClick={() => setTab(key)}
+            className={`px-5 py-2.5 text-xs font-medium transition-colors cursor-pointer border-b-2 -mb-px ${
+              tab === key
+                ? "text-foreground border-brand-solid"
+                : "text-foreground-subtle border-transparent hover:text-foreground"
+            }`}
+          >
+            {label}
+          </button>
+        ))}
+      </nav>
+
+      {tab === "templates" && (
+        <>
       {/* T3 品牌定制区：主/辅色 → 从所选基底派生调色板，规范消息一键带入 */}
       <div
         className="border-b border-border px-5 py-3.5 space-y-2.5 shrink-0"
@@ -371,38 +372,11 @@ export const StyleLibraryModal: React.FC<AppQuickActionModalProps> = ({ open, on
             {t("styleLibrary.designTemplateAction")}
           </button>
         </div>
-        <div className="flex items-center gap-1.5 text-11">
-          <Select
-            value={tplDeckId}
-            onChange={setTplDeckId}
-            ariaLabel={t("styleLibrary.templateSourceAria")}
-            placeholder={t("styleLibrary.noDecksOption")}
-            className="flex-1 min-w-0"
-            options={deckOptions.map((d) => ({ value: d, label: d }))}
-          />
-          <input
-            value={tplName}
-            onChange={(e) => setTplName(e.target.value)}
-            placeholder={t("styleLibrary.templateNamePlaceholder")}
-            aria-label={t("styleLibrary.templateNameAria")}
-            className="h-7 px-2 rounded-lg border border-border bg-card text-foreground-subtle text-11 w-32 shrink-0"
-          />
-          <Select
-            value={tplCategory}
-            onChange={setTplCategory}
-            ariaLabel={t("styleLibrary.templateCategoryAria")}
-            className="w-28 shrink-0"
-            options={STYLE_PRESET_CATEGORIES.map((c) => ({ value: c, label: c }))}
-          />
-            <button
-              type="button"
-              onClick={saveTemplate}
-              disabled={!tplDeckId || !tplName.trim()}
-              className="h-7 px-3 text-11 font-medium rounded-lg bg-brand-soft text-brand-fg border border-brand-border hover:bg-muted transition-colors cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
-            >
-              {t("styleLibrary.saveFromDeck")}
-            </button>
-          </div>
+        <div
+          className="flex items-start gap-2 text-11 rounded-lg border border-dashed border-border px-3 py-2.5 text-muted-foreground"
+        >
+          <span className="leading-relaxed">{t("styleLibrary.templatesDesignHint")}</span>
+        </div>
           {savedTemplates.map((tpl) => (
             <div
               key={tpl.id}
@@ -446,12 +420,17 @@ export const StyleLibraryModal: React.FC<AppQuickActionModalProps> = ({ open, on
         </div>
       )}
 
+      </>
+      )}
+
+      {tab === "styles" && (
       <StyleCatalogView
         styles={STYLE_PRESETS}
         onSelectPrompt={onSelectPrompt}
         onApplied={onClose}
         columns={3}
       />
+      )}
     </PlainDialog>
   );
 };

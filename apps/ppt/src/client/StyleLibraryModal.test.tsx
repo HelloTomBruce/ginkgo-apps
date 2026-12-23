@@ -109,7 +109,9 @@ describe("StyleLibraryModal 左侧栏风格模板预览与带入", () => {
 
     render(<StyleLibraryModal open={true} onClose={onClose} onSelectPrompt={onSelectPrompt} />);
 
-    // 我的模板分区渲染（savedLoaded 门控，等待网关返回）
+    // 我的模板分区在「模板库」tab 内（P4 tab 改版）：切 tab 后再查询
+    fireEvent.click(await screen.findByRole("tab", { name: "模板库" }));
+    console.log("TABS DOM:", document.querySelectorAll('[role="tab"]').length, "sections:", document.querySelectorAll('[data-testid="my-templates-section"]').length, "body snippet:", document.body.innerHTML.slice(0, 400));
     expect(await screen.findByTestId("my-templates-section")).toBeTruthy();
     expect(screen.getByText("季度经营汇报版式")).toBeTruthy();
     // 新结构：category 为独立 chip、版式数独立 span
@@ -126,30 +128,10 @@ describe("StyleLibraryModal 左侧栏风格模板预览与带入", () => {
       expect(calls.some((c) => c.action === "deck-template-delete")).toBe(true);
     });
 
-    // 抽取保存：deck 选择器（基座 Select combobox）仅含已落盘 spec 的 deck
-    //（z9 spec:null 被滤除）+ 命名必填
-    fireEvent.click(screen.getByLabelText("模板来源 deck")); // 展开下拉面板
-    const deckOptions = screen.getAllByRole("option").map((o) => o.textContent);
-    expect(deckOptions).toEqual(["q1"]);
-    fireEvent.click(screen.getAllByRole("option")[0]); // 选中 q1
-    const saveBtn = screen.getByRole("button", { name: "从 deck 抽取保存" }) as HTMLButtonElement;
-    expect(saveBtn.disabled).toBe(true); // 模板名未填 → 禁用
-
-    fireEvent.change(screen.getByLabelText("模板名"), { target: { value: "新模板" } });
-    // 分类选择（基座 Select）：展开 → 选「科技发布」
-    fireEvent.click(screen.getByLabelText("模板分类"));
-    fireEvent.click(
-      screen.getAllByRole("option").find((o) => o.textContent === "科技发布") as HTMLElement,
-    );
-    expect((screen.getByRole("button", { name: "从 deck 抽取保存" }) as HTMLButtonElement).disabled).toBe(
-      false,
-    );
-
-    fireEvent.click(screen.getByRole("button", { name: "从 deck 抽取保存" }));
-    await waitFor(() => {
-      const save = calls.find((c) => c.action === "deck-template-save");
-      expect(save?.payload).toEqual({ deckId: "q1", name: "新模板", category: "科技发布" });
-    });
+    // 抽取表单已下线（P4 双流程改版）：模板设计走「+ 设计模板」引导（流程 B）
+    fireEvent.click(screen.getByRole("tab", { name: "模板库" }));
+        const tplSection2 = screen.getByTestId("my-templates-section");
+    expect(tplSection2.textContent).toContain("设计模板"); // 引导行/按钮（分区作用域内）
   });
 
   it("T5 网关不可达 → 我的模板分区降级为空（不阻塞主目录）", async () => {
@@ -161,6 +143,7 @@ describe("StyleLibraryModal 左侧栏风格模板预览与带入", () => {
     );
     const onSelectPrompt = vi.fn();
     render(<StyleLibraryModal open={true} onClose={vi.fn()} onSelectPrompt={onSelectPrompt} />);
+    fireEvent.click(screen.getByRole("tab", { name: "模板库" }));
     await waitFor(() => {
       // 分区渲染但无条目（降级语义）
       expect(screen.getByTestId("my-templates-section")).toBeTruthy();

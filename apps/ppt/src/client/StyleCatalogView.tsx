@@ -14,7 +14,6 @@ import {
   STYLE_PRESET_CATEGORIES,
   STYLE_PROMPT_PREFIX,
   type StyleItem,
-  type StylePresetCategory,
 } from "./styleLibrary";
 
 interface StyleCatalogViewProps {

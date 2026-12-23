@@ -54,7 +54,6 @@ describe("client i18n 防回归门（P4）", () => {
   });
 
   it("zh/en 字典键集合一致（防漏译）", () => {
-    const locales = ["zh-CN", "en-US"];
     const domains = ["workspace", "artifacts", "styleLibrary", "common"];
     for (const domain of domains) {
       // 读文件比对（字典为扁平 Record 键值对）

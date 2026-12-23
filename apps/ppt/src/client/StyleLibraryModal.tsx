@@ -16,7 +16,7 @@ import { PlainDialog } from "@ginkgolab/components/ui/dialog-plain";
 import { Select } from "@ginkgolab/components/ui/select";
 import { WorkspaceTabs } from "@ginkgolab/components/ui/tabs";
 import type { AppQuickActionModalProps } from "@ginkgolab/app-sdk";
-import { STYLE_PRESETS, STYLE_PRESET_CATEGORIES, templateSnippet } from "./styleLibrary";
+import { STYLE_PRESETS, templateSnippet } from "./styleLibrary";
 import { StyleCatalogView } from "./StyleCatalogView";
 import { deriveBrandStyle } from "../compose/brandStyle";
 import { usePptT } from "./i18n";

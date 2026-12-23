@@ -2,7 +2,6 @@ import { describe, it, expect } from "vitest";
 import {
   evaluatePptRun,
   failureQuotaOf,
-  PASS_RATE_DROP_TOLERANCE,
   type PptFixtureMetric,
   type PptBaselineState,
 } from "./tierBGates";

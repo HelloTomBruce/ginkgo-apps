@@ -8,7 +8,7 @@ import {
   type AppWorkspaceContext,
 } from "@ginkgolab/app-sdk";
 import { createSandboxTools, permissionForMode } from "@ginkgolab/sandbox";
-import { resolvePptDataRoot, templateStoreRoot, TEMPLATE_JSON_SHAPE_DESC } from "./pptDataRoot";
+import { templateStoreRoot, TEMPLATE_JSON_SHAPE_DESC } from "./pptDataRoot";
 import { checkDiagramHealth, createDiagramTools, type DiagramToolsPackage } from "@ginkgolab/diagram";
 import { compileDeckInSandbox } from "./compileDeck";
 import { buildGenerateImageTool } from "./imageGen";

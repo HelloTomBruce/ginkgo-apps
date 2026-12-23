@@ -1,5 +1,4 @@
 import type {
-  ComposeScale,
   SlideAnimation,
   SlideLayout,
   SlideSpec,

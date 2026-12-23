@@ -3,7 +3,6 @@ import { describe, it, expect } from "vitest";
 import { layoutVariety, varietyViolations, VARIETY_MIN_ENTROPY } from "./varietyMetrics";
 import type { SlideSpec } from "../pptSpec";
 
-const page = (layout: string) => ({ layout, notes: "n" });
 const spec = (layouts: string[]): Pick<SlideSpec, "pages"> => ({
   pages: layouts.map((l) => ({ layout: l, title: l, notes: "n" })) as SlideSpec["pages"],
 });

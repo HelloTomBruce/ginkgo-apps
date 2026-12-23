@@ -48,7 +48,6 @@ describe("client i18n 防回归门（design）", () => {
   });
 
   it("zh/en 字典键集合一致（防漏译）", () => {
-    const locales = ["zh-CN", "en-US"];
     const domains = ["common", "canvas", "data", "system", "files"];
     for (const domain of domains) {
       const zhSrc = fs.readFileSync(path.join(ALLOWED_DIR, `zh-CN.${domain}.ts`), "utf-8");

@@ -17,7 +17,6 @@
  */
 
 /** 浮点容差：合规率边界比较的 epsilon 硬化 */
-const RATE_EPSILON = 1e-9;
 
 /** 合规率较黄金锚点最大允许下降（5pt，沿用 analytics 既有口径） */
 export const PASS_RATE_DROP_TOLERANCE = 0.05;

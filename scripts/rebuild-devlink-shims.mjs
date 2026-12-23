@@ -75,7 +75,6 @@ for (const [name, baseName] of SHIMS) {
   const shim = path.join(nm, name);
 
   // 现状检查：已是 shim（含 dist 实体）则跳过，避免重复拷贝
-  const shimPkg = path.join(shim, "package.json");
   const shimDist = path.join(shim, "dist");
   if (fs.existsSync(shimDist) && !fs.lstatSync(shimDist).isSymbolicLink()) {
     console.log(`[shims] ${name}: 已存在（跳过）`);

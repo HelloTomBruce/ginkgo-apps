@@ -1,19 +1,15 @@
-import path from "node:path";
-import fs from "node:fs/promises";
-import type { Dirent } from "node:fs";
 import { toolFailure, type AppActionContext } from "@ginkgolab/app-sdk";
 import { assertSafePath } from "@ginkgolab/sandbox";
 import { DECKS_DIR } from "../pptSpec";
 import { PPT_ACTIONS, isPptAction } from "./actions";
-import { readDeckStatus, type DeckStatusPayload } from "./deckStatus";
+import { readDeckStatus } from "./deckStatus";
 import { saveDeckTemplate } from "./deckTemplateStore";
 import { hasCompletePaletteSlots, listBrandStyles, removeBrandStyle, saveBrandStyle } from "./brandStyleStore";
 import {
   listDeckTemplates,
   removeDeckTemplate,
 } from "./deckTemplateStore";
-import { STYLE_PRESET_CATEGORIES } from "../compose/stylePresets";
-import { cancelPageRegen, readPageRegenLock, startPageRegen, verifyPageRegen } from "./pageRegen";
+import { cancelPageRegen, startPageRegen, verifyPageRegen } from "./pageRegen";
 import { inspectDeckStage } from "./deckStage";
 
 /**

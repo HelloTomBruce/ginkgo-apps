@@ -34,13 +34,9 @@ import path from "node:path";
 import { createAnalyzeHandler } from "@ginkgolab/llm";
 import { buildPptSystemPrompt } from "../prompt";
 import { pptDeliverable } from "../deliverable";
-import { getPptTools } from "../server";
+import { getPptTools, resolveWorkspaceRoot } from "../server";
 import { STYLE_PRESETS } from "../compose/stylePresets";
-import {
-  evaluatePptRun,
-  type PptFixtureMetric,
-  type PptBaselineState,
-} from "./tierBGates";
+import { evaluatePptRun, type PptFixtureMetric, type PptBaselineState } from "./tierBGates";
 import { DEFAULT_SPEC_PATH, validateSlideSpec } from "../pptSpec";
 import type { HarnessEvent, TelemetrySink } from "@ginkgolab/harness-core";
 
@@ -97,13 +93,21 @@ function countFiles(dir: string, ext: string): number {
 
 describe.skipIf(!hasApiKey)("Tier B build 档工程搭建评测（需 OPENAI_API_KEY）", () => {
   let dataRoot = "";
+  let savedHome: string | undefined;
+  let savedResolvedHome: string | undefined;
   // 聚合闸门（P2）：夹具指标跨 it 收集，afterAll 统一判 L2/L3
   const fixtureMetrics: PptFixtureMetric[] = [];
   let baselineState: PptBaselineState = {};
 
   beforeAll(() => {
-    // 写盘重定向：沙箱工作区/遥测全部隔离到临时目录（测试零污染）
+    // 写盘重定向：沙箱工作区/遥测全部隔离到临时目录（测试零污染）。
+    // 中和宿主环境残留（M7）：GINKGO_HOME / GINKGO_RESOLVED_HOME 优先级高于
+    // GINKGO_DATA_DIR，任一存在都会让重定向失效、eval 写穿真实工作区
     dataRoot = fs.mkdtempSync(path.join(os.tmpdir(), "tier-b-ppt-build-"));
+    savedHome = process.env.GINKGO_HOME;
+    savedResolvedHome = process.env.GINKGO_RESOLVED_HOME;
+    delete process.env.GINKGO_HOME;
+    delete process.env.GINKGO_RESOLVED_HOME;
     process.env.GINKGO_DATA_DIR = dataRoot;
   });
 
@@ -124,9 +128,7 @@ describe.skipIf(!hasApiKey)("Tier B build 档工程搭建评测（需 OPENAI_API
       }
       const evaluation = evaluatePptRun(fixtureMetrics, baselineState);
       if (evaluation.violations.length > 0) {
-        violationText = evaluation.violations
-          .map((v) => `闸门违规（${v.code}）：${v.detail}`)
-          .join("；");
+        violationText = evaluation.violations.map((v) => `闸门违规（${v.code}）：${v.detail}`).join("；");
         return; // 红 run 不写基线推进（评审 R2）
       }
       const merged = { ...fileState, ...evaluation.nextBaseline } as Record<string, unknown>;
@@ -136,6 +138,8 @@ describe.skipIf(!hasApiKey)("Tier B build 档工程搭建评测（需 OPENAI_API
       );
     } finally {
       delete process.env.GINKGO_DATA_DIR;
+      if (savedHome !== undefined) process.env.GINKGO_HOME = savedHome;
+      if (savedResolvedHome !== undefined) process.env.GINKGO_RESOLVED_HOME = savedResolvedHome;
       fs.rmSync(dataRoot, { recursive: true, force: true });
     }
     if (violationText) throw new Error(violationText);
@@ -179,15 +183,10 @@ describe.skipIf(!hasApiKey)("Tier B build 档工程搭建评测（需 OPENAI_API
       const finish = events.find((e) => e.type === "task_finish") as
         Extract<HarnessEvent, { type: "task_finish" }> | undefined;
 
-      // 确定性后断言（不经 LLM）：沙箱派生路径与 getPptTools 的
-      // resolveSandboxDir 同式（<root>/data/workspaces/ppt/<sessionId>）
-      const sandboxDir = path.join(
-        path.resolve(process.env.GINKGO_DATA_DIR as string),
-        "data",
-        "workspaces",
-        "ppt",
-        sessionId,
-      );
+      // 确定性后断言（不经 LLM）：沙箱目录单源复用 server 的
+      // resolveWorkspaceRoot（TASK-009/M7——手推同式会被宿主 GINKGO_HOME
+      // 优先级绕过 GINKGO_DATA_DIR 重定向，写穿真实工作区）
+      const sandboxDir = path.join(resolveWorkspaceRoot("ppt"), sessionId);
       const specPath = path.join(sandboxDir, DEFAULT_SPEC_PATH);
       const specWritten = fs.existsSync(specPath);
       const failures: string[] = [];
@@ -220,13 +219,8 @@ describe.skipIf(!hasApiKey)("Tier B build 档工程搭建评测（需 OPENAI_API
 
       const passed = specWritten && specValid && styleMatch && compileOk && pptxWritten && htmlWritten;
 
-      // 结构硬断言（任一失败即红，failures 带定位）
-      expect(
-        passed,
-        `夹具失败（${preset.label}）：${failures.join("；")}。输出片段:${report.slice(0, 300)}`,
-      ).toBe(true);
-
-      // 轨迹基线落盘（环形 20，漂移打印人工审阅）
+      // 轨迹指标先入列再硬断言（TASK-009 ①，对齐 design）：失败夹具也进
+      // fixtureMetrics，否则 afterAll 的 passRate 恒 1.0、L2 合规率闸门成死代码
       const metric = {
         style: preset.key,
         theme,
@@ -244,6 +238,15 @@ describe.skipIf(!hasApiKey)("Tier B build 档工程搭建评测（需 OPENAI_API
         htmlWritten,
         failures,
       };
+      fixtureMetrics.push({ style: preset.key, passed, steps: metric.steps });
+
+      // 结构硬断言（任一失败即红，failures 带定位）
+      expect(
+        passed,
+        `夹具失败（${preset.label}）：${failures.join("；")}。输出片段:${report.slice(0, 300)}`,
+      ).toBe(true);
+
+      // 轨迹基线落盘（环形 20，漂移打印人工审阅）
       fs.mkdirSync(baselineDir, { recursive: true });
       const baselinePath = path.join(baselineDir, `${safeModel}.json`);
       type BuildBaseline = {
@@ -257,8 +260,8 @@ describe.skipIf(!hasApiKey)("Tier B build 档工程搭建评测（需 OPENAI_API
         baselineState = { bestPassRate: state.bestPassRate, perStyle: state.perStyle };
       }
       baseline.runs = baseline.runs ?? [];
-      fixtureMetrics.push({ style: preset.key, passed, steps: metric.steps });
-      const prev = [...baseline.runs].reverse().find((r) => r.style === preset.key);
+      // 日志对比锚仅取通过 run（失败 run 步数天然虚高，仅作展示不影响闸门）
+      const prev = [...baseline.runs].reverse().find((r) => r.style === preset.key && r.metric.passed);
       if (prev) {
         console.log(
           `[tier-b build 对比（人工审阅）] ${preset.key}: steps ${prev.metric.steps} → ${metric.steps}; ` +

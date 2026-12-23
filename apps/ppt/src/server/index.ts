@@ -42,8 +42,11 @@ export { pptDeliverable };
 /**
  * 工作区根目录（仅作 `ctx.workspace` 缺失时的兜底）。
  * 应用包禁止 import 宿主模块，经环境变量契约对齐存储根（同 app-general 约定）。
+ * 注意优先级：GINKGO_HOME > GINKGO_DATA_DIR > GINKGO_RESOLVED_HOME > cwd
+ * （eval 侧沙箱目录推导必须复用本函数，禁止手推同式——GINKGO_HOME 优先级
+ * 会绕过 GINKGO_DATA_DIR 重定向导致 eval 写穿真实工作区，design 侧 M7 同款教训）。
  */
-function resolveWorkspaceRoot(appDir: string): string {
+export function resolveWorkspaceRoot(appDir: string): string {
   const explicit = process.env.GINKGO_HOME?.trim() || process.env.GINKGO_DATA_DIR?.trim();
   if (explicit) return path.join(path.resolve(explicit), "data", "workspaces", appDir);
   const resolved = process.env.GINKGO_RESOLVED_HOME?.trim();
@@ -183,7 +186,8 @@ export async function getPptTools(ctx: AppServerContext) {
         ...tplSandbox.write_file,
         description:
           "把设计模板 JSON 写入模板库（本工具已锚定 ppt-templates/ 目录，路径只写 <模板名 slug>.json，一模板一文件）。" +
-          TEMPLATE_JSON_SHAPE_DESC + "仅用于模板设计流程（用户确认设计后）。",
+          TEMPLATE_JSON_SHAPE_DESC +
+          "仅用于模板设计流程（用户确认设计后）。",
       };
     }
   }

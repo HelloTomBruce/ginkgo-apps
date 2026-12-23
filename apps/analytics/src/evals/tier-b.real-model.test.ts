@@ -187,6 +187,10 @@ describe.skipIf(!hasApiKey)("Tier B 真实模型行为评估(需 OPENAI_API_KEY)
         dashboardParseErrors,
       };
 
+      // 指标先入列再硬断言（TASK-009 ①，对齐 design）：失败问题也进
+      // runMetrics，否则 run 级汇总的 passRate 恒 1.0、L2 合规率闸门成死代码
+      runMetrics.push(metric);
+
       // 结构硬断言:看板产出且通过 schema 解析
       expect(metric.hasDashboardBlock, `问题未产出看板块:${report.slice(0, 300)}`).toBe(true);
       expect(metric.dashboardParsed, `看板解析失败:${JSON.stringify(dashboardParseErrors)}`).toBe(true);
@@ -237,7 +241,7 @@ describe.skipIf(!hasApiKey)("Tier B 真实模型行为评估(需 OPENAI_API_KEY)
 
       history.push(entry);
       fs.writeFileSync(baselinePath, JSON.stringify(history, null, 2));
-      runMetrics.push(metric);
+      // runMetrics.push 已前移到 L1 硬断言之前（失败指标也要进 L2 汇总）
     });
   }
 

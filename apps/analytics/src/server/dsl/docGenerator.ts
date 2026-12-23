@@ -3,9 +3,7 @@ import type { Library } from "@openuidev/lang-core";
 // 机制件留守基座（v2 归账 §6 修正）：createServerLibrary/serverRoot/文档生成器
 // 是跨应用 server-kit 基建（ppt 同样消费），归 @ginkgolab/components/server；
 // 本文件只保留 **analytics 域组件的指引文案** 并按缺省指引绑定机制件。
-import {
-  renderComponentKitDocumentation as renderKitDocumentationBase,
-} from "@ginkgolab/components/server";
+import { renderComponentKitDocumentation as renderKitDocumentationBase } from "@ginkgolab/components/server";
 
 export { extractPropsSignature } from "@ginkgolab/components/server";
 
@@ -17,47 +15,37 @@ export const DEFAULT_COMPONENT_PROMPT_GUIDES: Record<string, string> = {
   ReportLayout:
     "BI report layout template — page header + KPI strip + 2-col charts zone + full-width detail zone + insights zone + optional controls. Use it for periodic comprehensive reviews (business/growth/iteration reports). Pass raw MetricCard arrays in kpis (NOT MetricGrid — the template grids them itself).",
   FocusLayout:
-    "deep-dive layout — wide main chart zone (2/3) + narrow sidebar insights (1/3) + optional bottom detail + optional controls. Use it for single-topic root-cause analysis / attribution (\"why did X rise/drop\"). The 1/3 sidebar fits ONLY compact widgets (InsightBox/GaugeProgress/single MetricCard/MetricGrid); put content-heavy components (ActionPlanCard/ActivityTimeline/DataTable) in detail, never in side.",
+    'deep-dive layout — wide main chart zone (2/3) + narrow sidebar insights (1/3) + optional bottom detail + optional controls. Use it for single-topic root-cause analysis / attribution ("why did X rise/drop"). The 1/3 sidebar fits ONLY compact widgets (InsightBox/GaugeProgress/single MetricCard/MetricGrid); put content-heavy components (ActionPlanCard/ActivityTimeline/DataTable) in detail, never in side.',
   ComparisonLayout:
     "side-by-side comparison layout with labeled panels + optional verdict zone + optional controls. Use it for A/B tests or comparing two channels/repos/members/versions.",
   MonitoringLayout:
     "System health / stability inspection / alert triage layout with status indicator, anomaly metrics, logs/details, and mitigation plans.",
   CohortRetentionLayout:
     "User cohort and lifecycle retention analysis template with headline metrics, retention matrix, decay curve, and verdict.",
-  MetricCard:
-    "KPI stats card with optional sparkline micro trend.",
-  MetricGrid:
-    "2, 3, or 4 column grid container for MetricCards.",
-  AnalyticsChart:
-    "Bar, Line, Area, or Pie charts.",
+  MetricCard: "KPI stats card with optional sparkline micro trend.",
+  MetricGrid: "2, 3, or 4 column grid container for MetricCards.",
+  AnalyticsChart: "Bar, Line, Area, or Pie charts.",
   SpecChart:
     'Declarative semantic chart — you declare a ChartSpec object (dims: category fields; meas: measures with aggregation sum/avg/count/min/max; chartType: "bar"|"stacked-bar"|"line"|"area"|"combo"|"pie"|"donut"|"scatter"|"table"; filters; sort; limit; style (thresholds: [{when:{field,op,value},color:"success"|"warning"|"danger"|"info"}] for conditional coloring; referenceLines: [{value,label?,color?}] for target/average lines); sourceId) instead of hand-building rendered rows. The system materializes the data and can refresh it later with ZERO LLM calls; changing spec.chartType switches the visual without changing the binding. PREFER SpecChart for source-table statistics. combo convention: bars = all measures except the last, line (right axis) = the last measure (e.g. counts + cumulative share for Pareto).',
   ComboChart:
     "Dual-axis mixed chart (bars for left axis volume, lines for right axis rates/percentages/averages).",
-  DataTable:
-    "Searchable, sortable, exportable table.",
+  DataTable: "Searchable, sortable, exportable table.",
   RankingList:
     "High-density ranking leaderboard for Top N items with relative progress bars and rank badges.",
-  InsightBox:
-    "Tip, Info, Warning, or Success callouts.",
+  InsightBox: "Tip, Info, Warning, or Success callouts.",
   AnalyticsFilterBar:
     "Interactive filter. DECLARATIVE MODE (preferred): pass filterField {sourceId, field, table, label?} where field is a dimension/filter field shared with same-page SpecCharts — options are pulled from the source's distinct values and picking one live-refreshes matching SpecCharts with ZERO LLM calls. Demo mode (no filterField): legacy three-control form that submits a re-analysis prompt.",
   FunnelChart:
     "Marketing / sales pipeline conversion and drop-off funnel, or Story requirement lifecycle funnel.",
-  GaugeProgress:
-    "KPI goal achievement progress bar or Project completion rate.",
-  ActionPlanCard:
-    "AI recommended decision measures and actionable checklist with priority badges.",
-  ActivityTimeline:
-    "Event/commit/MR/sprint milestone chronological history with status indicators.",
+  GaugeProgress: "KPI goal achievement progress bar or Project completion rate.",
+  ActionPlanCard: "AI recommended decision measures and actionable checklist with priority badges.",
+  ActivityTimeline: "Event/commit/MR/sprint milestone chronological history with status indicators.",
   RadarChart:
     "Multi-dimensional evaluation (e.g. Member workload/capability, project risk rating, code quality audit).",
-  ContributionHeatmap:
-    "Commit / activity / task log density heatmap matrix.",
+  ContributionHeatmap: "Commit / activity / task log density heatmap matrix.",
   ReactiveSimulator:
     "Interactive budget/workload forecasting calculator with local millisecond-speed reactive updates, form validation, and client CSV export.",
-  ActionButton:
-    "Triggerable client action / workflow button.",
+  ActionButton: "Triggerable client action / workflow button.",
 };
 
 /**
@@ -66,7 +54,7 @@ export const DEFAULT_COMPONENT_PROMPT_GUIDES: Record<string, string> = {
  */
 export function renderComponentKitDocumentation(
   library: Library,
-  customGuides: Record<string, string> = DEFAULT_COMPONENT_PROMPT_GUIDES
+  customGuides: Record<string, string> = DEFAULT_COMPONENT_PROMPT_GUIDES,
 ): string {
   return renderKitDocumentationBase(library, customGuides);
 }

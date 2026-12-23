@@ -207,8 +207,6 @@ export async function validateDeckInSandbox(
     outlineCheck,
     message:
       "spec 结构校验通过" +
-      (outlineCheck.status === "drift"
-        ? `；${outlineCheck.note}——请向用户确认以哪边为准`
-        : ""),
+      (outlineCheck.status === "drift" ? `；${outlineCheck.note}——请向用户确认以哪边为准` : ""),
   };
 }

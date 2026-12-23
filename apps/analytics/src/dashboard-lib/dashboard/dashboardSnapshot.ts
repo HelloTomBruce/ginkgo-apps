@@ -35,8 +35,7 @@ function passthroughLiveFields(rec: Record<string, unknown>): {
   queries?: DashboardQuery[];
   bindings?: Record<string, string>;
 } {
-  const out: { queries?: DashboardQuery[]; bindings?: Record<string, string> } =
-    {};
+  const out: { queries?: DashboardQuery[]; bindings?: Record<string, string> } = {};
   if (Array.isArray(rec.queries)) {
     const queries = rec.queries.filter(
       (q): q is DashboardQuery =>
@@ -44,18 +43,14 @@ function passthroughLiveFields(rec: Record<string, unknown>): {
         q !== null &&
         typeof (q as DashboardQuery).id === "string" &&
         typeof (q as DashboardQuery).sourceId === "string" &&
-        typeof (q as DashboardQuery).payload === "string"
+        typeof (q as DashboardQuery).payload === "string",
     );
     if (queries.length > 0) out.queries = queries;
   }
-  if (
-    typeof rec.bindings === "object" &&
-    rec.bindings !== null &&
-    !Array.isArray(rec.bindings)
-  ) {
-    const entries = Object.entries(
-      rec.bindings as Record<string, unknown>
-    ).filter(([, v]) => typeof v === "string") as [string, string][];
+  if (typeof rec.bindings === "object" && rec.bindings !== null && !Array.isArray(rec.bindings)) {
+    const entries = Object.entries(rec.bindings as Record<string, unknown>).filter(
+      ([, v]) => typeof v === "string",
+    ) as [string, string][];
     if (entries.length > 0) {
       out.bindings = Object.fromEntries(entries);
     }
@@ -69,7 +64,7 @@ function passthroughLiveFields(rec: Record<string, unknown>): {
  * 二次校验（含 2MB 上限与 bindings→queries 引用完整性）。
  */
 export function parseDashboardSnapshot(
-  text: string
+  text: string,
 ): { ok: true; value: SnapshotInput } | { ok: false; error: string } {
   let parsed: unknown;
   try {
@@ -77,11 +72,7 @@ export function parseDashboardSnapshot(
   } catch {
     return { ok: false, error: "快照文件不是有效的 JSON" };
   }
-  if (
-    typeof parsed !== "object" ||
-    parsed === null ||
-    Array.isArray(parsed)
-  ) {
+  if (typeof parsed !== "object" || parsed === null || Array.isArray(parsed)) {
     return { ok: false, error: "快照内容必须是 JSON 对象" };
   }
   const rec = parsed as Record<string, unknown>;
@@ -92,24 +83,16 @@ export function parseDashboardSnapshot(
     ok: true,
     value: {
       dsl: rec.dsl,
-      ...(typeof rec.title === "string" && rec.title.trim()
-        ? { title: rec.title.trim() }
-        : {}),
-      ...(typeof rec.prompt === "string" && rec.prompt
-        ? { prompt: rec.prompt }
-        : {}),
-      ...(Array.isArray(rec.sourceNames)
-        ? { sourceNames: rec.sourceNames.map(String) }
-        : {}),
+      ...(typeof rec.title === "string" && rec.title.trim() ? { title: rec.title.trim() } : {}),
+      ...(typeof rec.prompt === "string" && rec.prompt ? { prompt: rec.prompt } : {}),
+      ...(Array.isArray(rec.sourceNames) ? { sourceNames: rec.sourceNames.map(String) } : {}),
       ...passthroughLiveFields(rec),
     },
   };
 }
 
 /** 触发浏览器下载：Blob + 隐形锚点（无第三方依赖） */
-export async function downloadDashboardSnapshot(
-  record: DashboardRecord
-): Promise<void> {
+export async function downloadDashboardSnapshot(record: DashboardRecord): Promise<void> {
   const blob = new Blob([JSON.stringify(record, null, 2)], {
     type: "application/json",
   });

@@ -164,7 +164,12 @@ describe.skipIf(!hasApiKey)("Tier B 真实模型行为评估（需 OPENAI_API_KE
           fs.writeFileSync(
             summaryPath,
             JSON.stringify(
-              { model: modelName, evaluatedAt: new Date().toISOString(), totalTokens, ...nextGoldenSummary(prevSummary, passRate) },
+              {
+                model: modelName,
+                evaluatedAt: new Date().toISOString(),
+                totalTokens,
+                ...nextGoldenSummary(prevSummary, passRate),
+              },
               null,
               2,
             ),
@@ -209,8 +214,7 @@ describe.skipIf(!hasApiKey)("Tier B 真实模型行为评估（需 OPENAI_API_KE
       const stepEvents = events.filter((e) => e.type === "step_finish");
       const toolEvents = events.filter((e) => e.type === "tool_result");
       const finish = events.find((e) => e.type === "task_finish") as
-        | Extract<HarnessEvent, { type: "task_finish" }>
-        | undefined;
+        Extract<HarnessEvent, { type: "task_finish" }> | undefined;
       const canvasCheckCalls = toolEvents.filter(
         (e) => e.type === "tool_result" && e.tool === "design_canvas_check",
       ).length;
@@ -227,19 +231,28 @@ describe.skipIf(!hasApiKey)("Tier B 真实模型行为评估（需 OPENAI_API_KE
         if (boardCount < fixture.minBoards) failures.push(`画板数 ${boardCount} < ${fixture.minBoards}`);
       }
       if (canvas.problems !== 0) {
-        failures.push(`design_canvas_check 红（problems=${canvas.problems}）：${JSON.stringify(canvas.issues ?? canvas.rawOutput ?? "").slice(0, 300)}`);
+        failures.push(
+          `design_canvas_check 红（problems=${canvas.problems}）：${JSON.stringify(canvas.issues ?? canvas.rawOutput ?? "").slice(0, 300)}`,
+        );
       }
       if (fixture.needDesignSystem) {
         const ds = await CliBridge.checkDesignSystem(sandboxDir);
         if (ds.problems !== 0) {
-          failures.push(`design_system_check 红（problems=${ds.problems}）：${JSON.stringify(ds.issues ?? ds.error ?? "").slice(0, 300)}`);
+          failures.push(
+            `design_system_check 红（problems=${ds.problems}）：${JSON.stringify(ds.issues ?? ds.error ?? "").slice(0, 300)}`,
+          );
         }
       }
       const passed = failures.length === 0;
 
       // 轨迹指标先入列再硬断言（M4）：失败夹具也进 runMetrics，
       // 否则 afterAll 的 passRate 恒为 1.0、L2 合规率闸门成死代码
-      const metric: DesignGateMetric & { key: string; passed: boolean; healRetries: number; durationMs?: number } = {
+      const metric: DesignGateMetric & {
+        key: string;
+        passed: boolean;
+        healRetries: number;
+        durationMs?: number;
+      } = {
         key: fixture.key,
         passed,
         steps: stepEvents.length,
@@ -254,13 +267,21 @@ describe.skipIf(!hasApiKey)("Tier B 真实模型行为评估（需 OPENAI_API_KE
       runMetrics.push(metric);
 
       // L1 结构硬断言（失败即中止本用例，metric 已入列供 L2 闸门消费）
-      expect(passed, `夹具失败（${fixture.label}）：${failures.join("；")}。输出片段:${report.slice(0, 300)}`).toBe(true);
+      expect(
+        passed,
+        `夹具失败（${fixture.label}）：${failures.join("；")}。输出片段:${report.slice(0, 300)}`,
+      ).toBe(true);
 
       // 轨迹基线落盘（环形 20）+ L3 尖峰对比
       fs.mkdirSync(baselineDir, { recursive: true });
       const baselinePath = path.join(baselineDir, `${safeModel}.json`);
       type BaselineFile = {
-        runs?: Array<{ model: string; evaluatedAt: string; key: string; metric: DesignGateMetric & { passed?: boolean } }>;
+        runs?: Array<{
+          model: string;
+          evaluatedAt: string;
+          key: string;
+          metric: DesignGateMetric & { passed?: boolean };
+        }>;
       };
       let baseline: BaselineFile = {};
       if (fs.existsSync(baselinePath)) {
@@ -286,7 +307,10 @@ describe.skipIf(!hasApiKey)("Tier B 真实模型行为评估（需 OPENAI_API_KE
             `自愈 ${countHealRetries(prev.metric)}→${metric.healRetries}`,
         );
       }
-      baseline.runs = [...(baseline.runs ?? []), { model: modelName, evaluatedAt: new Date().toISOString(), key: fixture.key, metric }];
+      baseline.runs = [
+        ...(baseline.runs ?? []),
+        { model: modelName, evaluatedAt: new Date().toISOString(), key: fixture.key, metric },
+      ];
       baseline.runs = baseline.runs.slice(-20);
       fs.writeFileSync(baselinePath, JSON.stringify(baseline, null, 2));
 

@@ -11,9 +11,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
  * - 卸载取消挂载期取数；retry 会作废前一次 in-flight 结果（后到者胜）
  * - loading 同时覆盖首次取数与手动 retry
  */
-export type AsyncResourceResult<T> =
-  | { ok: true; data: T }
-  | { ok: false; error: string };
+export type AsyncResourceResult<T> = { ok: true; data: T } | { ok: false; error: string };
 
 export interface UseAsyncResource<T> {
   /** 资源数据（未加载成功前为 null） */

@@ -76,10 +76,7 @@ export function selectLayoutExamples(userQueryHint?: string): string[] {
   let best: { example: string; score: number } | undefined;
   if (query.trim()) {
     for (const entry of ROUTING_ENTRIES) {
-      const score = entry.keywordsLower.reduce(
-        (hits, kw) => (query.includes(kw) ? hits + 1 : hits),
-        0,
-      );
+      const score = entry.keywordsLower.reduce((hits, kw) => (query.includes(kw) ? hits + 1 : hits), 0);
       if (score > 0 && (!best || score > best.score)) {
         best = { example: EXAMPLE_BY_ID[entry.id], score };
       }

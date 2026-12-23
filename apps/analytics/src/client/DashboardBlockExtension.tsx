@@ -50,10 +50,7 @@ function GinkgoDashboardToolbar({
   useEffect(() => {
     requestRef.current = request;
   }, [request]);
-  const stableRequest = useCallback(
-    (path: string, init?: RequestInit) => requestRef.current(path, init),
-    []
-  );
+  const stableRequest = useCallback((path: string, init?: RequestInit) => requestRef.current(path, init), []);
 
   const { summaries, favorite } = useDashboardLibrary({
     baseUrl: `/api/apps/${analyticsManifest.id}/dashboards`,
@@ -75,7 +72,7 @@ function GinkgoDashboardToolbar({
       const capture = captureDashboardQueries(
         raw,
         toolCalls ?? [],
-        (activeSources ?? []).map((s) => ({ id: s.id }))
+        (activeSources ?? []).map((s) => ({ id: s.id })),
       );
       const wasFavorited = favorited;
       const res = await favorite({
@@ -95,7 +92,7 @@ function GinkgoDashboardToolbar({
       if (res.ok) {
         notify?.(
           wasFavorited ? t("dashboard.toast.favoriteUpdated") : t("dashboard.toast.favorited"),
-          "success"
+          "success",
         );
       } else {
         notify?.(res.error || t("dashboard.toast.favoriteFailed"), "error");
@@ -129,7 +126,9 @@ function GinkgoDashboardToolbar({
           type="button"
           onClick={handleFavorite}
           disabled={isStreaming || pending}
-          aria-label={favorited ? t("dashboard.favoritedAria") : t("dashboard.favoriteAria", { id: messageId })}
+          aria-label={
+            favorited ? t("dashboard.favoritedAria") : t("dashboard.favoriteAria", { id: messageId })
+          }
           title={favorited ? t("dashboard.favoritedTitle") : t("dashboard.favoriteTitle")}
           className={`flex items-center gap-1 text-2xs normal-case tracking-normal px-1.5 py-0.5 rounded transition-colors disabled:opacity-40 disabled:pointer-events-none ${
             favorited

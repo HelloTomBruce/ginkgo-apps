@@ -54,7 +54,6 @@ export const COLOR_KEY_LABEL: Record<keyof StyleColorSet, string> = {
   muted: "弱底",
 };
 
-
 /** 模板带入的规范消息（模板库「带入」的规范消息模板；模板库 = 应用级全局库 ppt-templates/） */
 /** 模板带入的规范消息（模板库「带入」的规范消息模板；模板库 = 应用级全局库 ppt-templates/） */
 export function templateSnippet(name: string): string {

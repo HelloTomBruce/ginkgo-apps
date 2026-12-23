@@ -26,7 +26,7 @@ export const analyticsClient: AppClientContract = {
   // 侧栏「看板」Tab 收藏面板（组件随 workspace 完整契约下发；install 形态由
   // client-runtime IIFE 同款导出经 key 合并补齐）
   sidebarTabs: (analyticsClientData.sidebarTabs ?? []).map((tab) =>
-    tab.key === "dashboards" ? { ...tab, Component: DashboardsTab } : tab
+    tab.key === "dashboards" ? { ...tab, Component: DashboardsTab } : tab,
   ),
   sidebarQuickActions: [
     {

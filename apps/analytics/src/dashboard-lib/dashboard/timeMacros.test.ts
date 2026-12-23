@@ -1,10 +1,5 @@
 import { describe, it, expect } from "vitest";
-import {
-  evaluateTimeMacros,
-  inferTimeMacro,
-  inferTimeMacrosInObject,
-  formatDate,
-} from "./timeMacros";
+import { evaluateTimeMacros, inferTimeMacro, inferTimeMacrosInObject, formatDate } from "./timeMacros";
 
 describe("timeMacros 时间宏引擎", () => {
   const fixedNow = new Date("2026-11-11T12:00:00.000Z");

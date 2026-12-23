@@ -2,11 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { DashboardRecord } from "@ginkgolab/app-analytics/isomorphic";
-import {
-  listWorkset,
-  readWorksetDashboard,
-  type WorksetItem,
-} from "./dashboardWorkset";
+import { listWorkset, readWorksetDashboard, type WorksetItem } from "./dashboardWorkset";
 
 /**
  * 看板工作集状态（工作台激活 M3 / §3.1 多看板切换）：
@@ -126,21 +122,21 @@ export function useDashboardWorkset(opts: {
       void scan()
         .catch(() => [] as WorksetItem[])
         .then((items) => {
-        const fresh = items.filter((i) => !seenIdsRef.current.has(i.id));
-        if (fresh.length === 0) {
+          const fresh = items.filter((i) => !seenIdsRef.current.has(i.id));
+          if (fresh.length === 0) {
+            setList(items);
+            return;
+          }
+          for (const i of fresh) seenIdsRef.current.add(i.id);
           setList(items);
-          return;
-        }
-        for (const i of fresh) seenIdsRef.current.add(i.id);
-        setList(items);
-        const newest = fresh[0]; // updatedAt 降序首个 = 最新
-        if (!manualOverrideRef.current) {
-          setActiveIdState(newest.id);
-          setPendingNewIds([]);
-        } else {
-          setPendingNewIds((cur) => [...new Set([...cur, ...fresh.map((f) => f.id)])]);
-        }
-      });
+          const newest = fresh[0]; // updatedAt 降序首个 = 最新
+          if (!manualOverrideRef.current) {
+            setActiveIdState(newest.id);
+            setPendingNewIds([]);
+          } else {
+            setPendingNewIds((cur) => [...new Set([...cur, ...fresh.map((f) => f.id)])]);
+          }
+        });
     }, 2000);
     return () => window.clearInterval(timer);
   }, [isStreaming, hasRequest, scan]);

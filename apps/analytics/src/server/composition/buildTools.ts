@@ -73,13 +73,9 @@ export function buildTools(deps: CompositionDeps) {
     if (!sandboxDir) {
       ctx.warn?.("SANDBOX_TOOLS_SKIPPED", "无沙箱工作区，未装配 write_file 等沙箱工具面");
     }
-    const crossSourcePairs = deps.crossSourceRegistry.resolveCrossSourcePairs(
-      summaries.map((s) => s.id),
-    );
+    const crossSourcePairs = deps.crossSourceRegistry.resolveCrossSourcePairs(summaries.map((s) => s.id));
     if (crossSourcePairs.length === 0) return { ...tools, ...sandboxTools };
-    const pairDesc = crossSourcePairs
-      .map((p) => `${p.projectSource} ↔ ${p.repoSource}`)
-      .join(", ");
+    const pairDesc = crossSourcePairs.map((p) => `${p.projectSource} ↔ ${p.repoSource}`).join(", ");
     return {
       ...tools,
       ...sandboxTools,

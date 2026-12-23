@@ -19,16 +19,19 @@ export const analyticsChartProps = z.object({
   description: z.string().optional().describe("图表副标题或说明"),
   xAxisKey: z.string().optional().default("name").describe("X轴对应的数据键名"),
   data: z.array(z.record(z.string(), z.any())).describe("结构化图表数据数组"),
-  series: z.array(
-    z.object({
-      key: z.string().describe("对应数据对象中的字段名"),
-      label: z.string().optional().describe("显示标签"),
-      color: z.string().optional().describe("颜色代码"),
-    })
-  ).optional().describe("数据序列配置"),
+  series: z
+    .array(
+      z.object({
+        key: z.string().describe("对应数据对象中的字段名"),
+        label: z.string().optional().describe("显示标签"),
+        color: z.string().optional().describe("颜色代码"),
+      }),
+    )
+    .optional()
+    .describe("数据序列配置"),
   height: z.number().optional().describe("图表容器高度（像素）"),
   queryId: z.string().optional().describe("数据查询绑定 ID"),
-  });
+});
 
 /** SpecChart：组件描述（进 Prompt 组件文档） */
 export const specChartDescription =
@@ -38,7 +41,7 @@ export const specChartDescription =
 export const specChartProps = z.object({
   title: z.string().optional().describe("图表标题（缺省用 spec.title）"),
   spec: ChartSpecSchema.describe(
-    "ChartSpec 声明对象：dims(维度数组)/meas(指标数组+聚合)/chartType(图形) 必填；filters/sort/limit/style 可选；sourceId 填当前激活数据源 id"
+    "ChartSpec 声明对象：dims(维度数组)/meas(指标数组+聚合)/chartType(图形) 必填；filters/sort/limit/style 可选；sourceId 填当前激活数据源 id",
   ),
   table: z.string().optional().describe("数据表名（刷新物化用，describe_table 可见的表）"),
   data: z
@@ -46,7 +49,7 @@ export const specChartProps = z.object({
     .optional()
     .describe("物化行数组（生成期由取数结果填充；不要凭空编造数据行）"),
   height: z.number().optional().describe("图表高度（像素）"),
-  });
+});
 
 /** ComboChart：组件描述（进 Prompt 组件文档） */
 export const comboChartDescription =
@@ -69,13 +72,13 @@ export const comboChartProps = z.object({
           .optional()
           .describe("所归属的 Y 轴（bar 默认 left，line 默认 right）"),
         unit: z.string().optional().describe("单位，如 '%' 或 '万'"),
-      })
+      }),
     )
     .describe("系列配置列表"),
   height: z.number().optional().describe("高度（像素）"),
   leftAxisUnit: z.string().optional().describe("左 Y 轴单位"),
   rightAxisUnit: z.string().optional().describe("右 Y 轴单位"),
-  });
+});
 
 /** FunnelChart：组件描述（进 Prompt 组件文档） */
 export const funnelChartDescription =
@@ -85,16 +88,18 @@ export const funnelChartDescription =
 export const funnelChartProps = z.object({
   title: z.string().optional().describe("漏斗图标题"),
   description: z.string().optional().describe("说明描述"),
-  stages: z.array(
-    z.object({
-      name: z.string().describe("阶段名称"),
-      value: z.number().describe("该阶段数值量"),
-      conversion: z.string().optional().describe("转化率说明"),
-      subtext: z.string().optional().describe("补充说明"),
-    })
-  ).describe("漏斗阶段序列"),
+  stages: z
+    .array(
+      z.object({
+        name: z.string().describe("阶段名称"),
+        value: z.number().describe("该阶段数值量"),
+        conversion: z.string().optional().describe("转化率说明"),
+        subtext: z.string().optional().describe("补充说明"),
+      }),
+    )
+    .describe("漏斗阶段序列"),
   unit: z.string().optional().describe("数值单位"),
-  });
+});
 
 /** RadarChart：组件描述（进 Prompt 组件文档） */
 export const radarChartDescription =
@@ -106,15 +111,18 @@ export const radarChartProps = z.object({
   description: z.string().optional().describe("图表说明"),
   data: z.array(z.record(z.string(), z.any())).describe("结构化极坐标数据数组"),
   angleKey: z.string().optional().default("metric").describe("极坐标维度键名"),
-  series: z.array(
-    z.object({
-      key: z.string().describe("对应数据字段名"),
-      name: z.string().optional().describe("系列名称"),
-      color: z.string().optional().describe("颜色代码"),
-    })
-  ).optional().describe("系列配置"),
+  series: z
+    .array(
+      z.object({
+        key: z.string().describe("对应数据字段名"),
+        name: z.string().optional().describe("系列名称"),
+        color: z.string().optional().describe("颜色代码"),
+      }),
+    )
+    .optional()
+    .describe("系列配置"),
   height: z.number().optional().describe("高度"),
-  });
+});
 
 /** ContributionHeatmap：组件描述（进 Prompt 组件文档） */
 export const contributionHeatmapDescription =
@@ -124,13 +132,15 @@ export const contributionHeatmapDescription =
 export const contributionHeatmapProps = z.object({
   title: z.string().optional().describe("热力图标题"),
   description: z.string().optional().describe("说明描述"),
-  data: z.array(
-    z.object({
-      date: z.string().optional().describe("日期"),
-      day: z.string().optional().describe("星期"),
-      count: z.number().describe("频次数值"),
-      label: z.string().optional().describe("悬浮标签"),
-    })
-  ).describe("热力分布数据点"),
+  data: z
+    .array(
+      z.object({
+        date: z.string().optional().describe("日期"),
+        day: z.string().optional().describe("星期"),
+        count: z.number().describe("频次数值"),
+        label: z.string().optional().describe("悬浮标签"),
+      }),
+    )
+    .describe("热力分布数据点"),
   color: z.enum(["green", "blue", "purple"]).optional().describe("色系主题"),
-  });
+});

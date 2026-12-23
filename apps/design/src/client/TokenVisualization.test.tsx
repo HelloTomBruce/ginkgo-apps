@@ -73,9 +73,7 @@ describe("parseTokens 解析层", () => {
           { id: "light", name: "Light" },
           { id: "dark", name: "Dark" },
         ],
-        tokens: [
-          { name: "surface", value: { light: "#fbf7f1", dark: "#1d1a17" }, usage: "页面背景" },
-        ],
+        tokens: [{ name: "surface", value: { light: "#fbf7f1", dark: "#1d1a17" }, usage: "页面背景" }],
       },
     });
     expect(p.colors).toEqual([

@@ -4,11 +4,13 @@ import { DECKS_DIR } from "../pptSpec";
 import { PPT_ACTIONS, isPptAction } from "./actions";
 import { readDeckStatus } from "./deckStatus";
 import { saveDeckTemplate } from "./deckTemplateStore";
-import { hasCompletePaletteSlots, listBrandStyles, removeBrandStyle, saveBrandStyle } from "./brandStyleStore";
 import {
-  listDeckTemplates,
-  removeDeckTemplate,
-} from "./deckTemplateStore";
+  hasCompletePaletteSlots,
+  listBrandStyles,
+  removeBrandStyle,
+  saveBrandStyle,
+} from "./brandStyleStore";
+import { listDeckTemplates, removeDeckTemplate } from "./deckTemplateStore";
 import { cancelPageRegen, startPageRegen, verifyPageRegen } from "./pageRegen";
 import { inspectDeckStage } from "./deckStage";
 
@@ -19,7 +21,6 @@ import { inspectDeckStage } from "./deckStage";
  * 同款投影通道）；本网关承载应用特有的聚合语义：
  * - deck_status：三件套分组与「spec 已修改未编译」标记。
  */
-
 
 export async function dispatchPptAction(
   action: string,

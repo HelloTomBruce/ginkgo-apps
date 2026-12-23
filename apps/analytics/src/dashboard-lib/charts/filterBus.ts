@@ -55,11 +55,7 @@ export function emitFilterChange(event: FilterChangeEvent): void {
     // 1. 若监听方未限定 scopeId，则接收所有事件
     // 2. 若事件未带 scopeId，则属于全局广播，所有监听方接收
     // 3. 若均指定了 scopeId，则仅当相等时分发
-    if (
-      !entry.scopeId ||
-      !event.scopeId ||
-      entry.scopeId === event.scopeId
-    ) {
+    if (!entry.scopeId || !event.scopeId || entry.scopeId === event.scopeId) {
       entry.cb(event);
     }
   }
@@ -73,7 +69,7 @@ export function emitFilterChange(event: FilterChangeEvent): void {
 export function onFilterChange(
   cb: FilterChangeListener,
   scopeId?: string,
-  replayCurrent = false
+  replayCurrent = false,
 ): () => void {
   const entry: ListenerEntry = { cb, scopeId };
   listenerEntries.add(entry);
@@ -109,9 +105,5 @@ export const DashboardScopeProvider: React.FC<{
   scopeId?: string;
   children: React.ReactNode;
 }> = ({ scopeId, children }) => {
-  return React.createElement(
-    DashboardScopeContext.Provider,
-    { value: scopeId },
-    children
-  );
+  return React.createElement(DashboardScopeContext.Provider, { value: scopeId }, children);
 };

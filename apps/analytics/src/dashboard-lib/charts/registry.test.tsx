@@ -2,12 +2,7 @@
 import { describe, it, expect, afterEach, vi } from "vitest";
 import { render, screen, cleanup } from "@testing-library/react";
 import { getChartRenderer, chartRegistry, type RegistryRenderProps } from "./registry";
-import {
-  resolveSeries,
-  formatMeasureValue,
-  CHART_COLORS,
-  thresholdCellFill,
-} from "./chartShared";
+import { resolveSeries, formatMeasureValue, CHART_COLORS, thresholdCellFill } from "./chartShared";
 import { CHART_TYPES, type ChartType } from "@ginkgolab/chart-spec";
 
 // jsdom 下 ResponsiveContainer 尺寸为 0，recharts 不渲染图例/系列文本：
@@ -19,9 +14,7 @@ vi.mock("recharts", async (importOriginal) => {
     ...mod,
     ResponsiveContainer: (props: { children?: React.ReactElement }) =>
       // 直通尺寸：图表组件需显式 width/height 才会渲染表面与图例
-      props.children
-        ? React.cloneElement(props.children, { width: 600, height: 280 } as never)
-        : null,
+      props.children ? React.cloneElement(props.children, { width: 600, height: 280 } as never) : null,
   };
 });
 
@@ -143,9 +136,7 @@ describe("图表注册表", () => {
     });
     const { container } = render(<entry.render {...props} />);
     expect(container.querySelector(".recharts-surface")).toBeInTheDocument();
-    expect(container.querySelectorAll(".recharts-surface path").length).toBeGreaterThanOrEqual(
-      rows.length
-    );
+    expect(container.querySelectorAll(".recharts-surface path").length).toBeGreaterThanOrEqual(rows.length);
   });
 
   it("donut：单指标环形渲染（SVG 表面 + 扇区路径）", () => {
@@ -156,9 +147,7 @@ describe("图表注册表", () => {
     // jsdom 中 recharts 图例文本渲染不稳定，改以结构断言验证渲染路径
     expect(container.querySelector(".recharts-surface")).toBeInTheDocument();
     // 扇区以 path 元素渲染（recharts 3 的 sector 类名与 v2 不同，按 path 数量断言）
-    expect(container.querySelectorAll(".recharts-surface path").length).toBeGreaterThanOrEqual(
-      rows.length
-    );
+    expect(container.querySelectorAll(".recharts-surface path").length).toBeGreaterThanOrEqual(rows.length);
   });
 
   it("table：DataTable 投影（维度列 + 指标列）", () => {
@@ -213,12 +202,7 @@ describe("table 全维度列与指标格式化（R8）", () => {
   it("dimFields 缺省时回退 dimField 单列", () => {
     const entry = getChartRenderer("table")!;
     render(
-      <entry.render
-        rows={multiDimRows}
-        dimField="province"
-        dimFields={[]}
-        measures={[{ key: "deals" }]}
-      />
+      <entry.render rows={multiDimRows} dimField="province" dimFields={[]} measures={[{ key: "deals" }]} />,
     );
     expect(screen.getByText("province")).toBeInTheDocument();
     expect(screen.queryByText("city")).not.toBeInTheDocument();
@@ -272,9 +256,7 @@ describe("条件样式与辅助线（M2-2）", () => {
     { channel: "B", deals: 50 }, // 低于阈值
     { channel: "C", deals: 900 },
   ];
-  const thresholds = [
-    { when: { field: "deals", op: "lt" as const, value: 100 }, color: "danger" as const },
-  ];
+  const thresholds = [{ when: { field: "deals", op: "lt" as const, value: 100 }, color: "danger" as const }];
   const referenceLines = [{ value: 300, label: "目标线", color: "success" as const }];
 
   it("阈值命中行返回语义色 token，未命中 undefined", () => {
@@ -290,7 +272,7 @@ describe("条件样式与辅助线（M2-2）", () => {
         {...renderPropsOf("stacked-bar").props}
         rows={styleRows}
         style={{ thresholds, referenceLines }}
-      />
+      />,
     );
     expect(container.querySelector(".recharts-reference-line")).toBeInTheDocument();
     // 阈值命中行的 Cell fill 覆盖基础色
@@ -305,7 +287,7 @@ describe("条件样式与辅助线（M2-2）", () => {
         rows={styleRows}
         measures={[{ key: "deals", label: "成交数" }]}
         style={{ thresholds, referenceLines }}
-      />
+      />,
     );
     expect(container.querySelector(".recharts-reference-line")).toBeInTheDocument();
     expect(container.innerHTML).toContain("var(--danger-solid)");
@@ -314,7 +296,7 @@ describe("条件样式与辅助线（M2-2）", () => {
   it("combo：辅助线 + 柱阈值着色并存", () => {
     const { entry, props } = renderPropsOf("combo");
     const { container } = render(
-      <entry.render {...props} rows={styleRows} style={{ thresholds, referenceLines }} />
+      <entry.render {...props} rows={styleRows} style={{ thresholds, referenceLines }} />,
     );
     expect(container.querySelector(".recharts-reference-line")).toBeInTheDocument();
     expect(container.innerHTML).toContain("var(--danger-solid)");
@@ -336,12 +318,15 @@ describe("条件样式与辅助线（M2-2）", () => {
     ];
     render(
       <entry.render
-        rows={[{ channel: "A", spend: 50 }, { channel: "B", spend: 500 }]}
+        rows={[
+          { channel: "A", spend: 50 },
+          { channel: "B", spend: 500 },
+        ]}
         dimField="channel"
         dimFields={[{ key: "channel" }]}
         measures={[{ key: "spend", label: "花费", format: "currency" }]}
         style={{ thresholds: spendThresholds }}
-      />
+      />,
     );
     // 50 → "¥50.00"（命中阈值着色）；500 → "¥500.00"（未命中）
     expect(screen.getByText("¥50.00").closest("td")).toHaveStyle({

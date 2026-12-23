@@ -14,11 +14,7 @@ import type { AppWorkspaceContext } from "@ginkgolab/app-sdk";
 import { DECKS_DIR } from "../pptSpec";
 import { assertSafePath } from "@ginkgolab/sandbox";
 import { readDeckStatus } from "./deckStatus";
-import {
-  expandTemplates,
-  validateSlideSpec,
-  type SlideSpec,
-} from "../pptSpec";
+import { expandTemplates, validateSlideSpec, type SlideSpec } from "../pptSpec";
 import { resolveDiagramAssets, resolveImageAssets } from "./compileDeck";
 import { renderDeckHtml } from "./deckHtml";
 import { resolveSessionWorkspace } from "./sessionWorkspaces";
@@ -87,8 +83,7 @@ export async function listArtifacts(
 export async function refreshArtifact(input: {
   artifactId: string;
 }): Promise<
-  | { ok: true; payload: string; dataUpdatedAt: number }
-  | { ok: false; reason: string; error?: string }
+  { ok: true; payload: string; dataUpdatedAt: number } | { ok: false; reason: string; error?: string }
 > {
   const parsed = parseArtifactId(input.artifactId);
   if (!parsed) {

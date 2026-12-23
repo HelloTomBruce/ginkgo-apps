@@ -112,8 +112,6 @@ export function parseDashboardSpec(input: unknown): DashboardSpec {
 /**
  * 安全解析 DashboardSpec 2.0 规格
  */
-export function safeParseDashboardSpec(
-  input: unknown
-): ReturnType<typeof DashboardSpecSchema.safeParse> {
+export function safeParseDashboardSpec(input: unknown): ReturnType<typeof DashboardSpecSchema.safeParse> {
   return DashboardSpecSchema.safeParse(input);
 }

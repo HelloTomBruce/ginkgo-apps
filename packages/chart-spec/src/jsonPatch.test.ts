@@ -82,9 +82,7 @@ describe("JSON Patch 增量编辑引擎", () => {
   it("原型链保护：拒绝 __proto__/constructor/prototype 路径段", () => {
     const doc = { a: 1 };
     for (const seg of ["__proto__", "constructor", "prototype"]) {
-      const result = applyJsonPatch(doc, [
-        { op: "add", path: `/${seg}/polluted`, value: true },
-      ]);
+      const result = applyJsonPatch(doc, [{ op: "add", path: `/${seg}/polluted`, value: true }]);
       expect(result.success).toBe(false);
       expect(result.error).toContain("原型链保护");
     }
@@ -95,9 +93,7 @@ describe("JSON Patch 增量编辑引擎", () => {
 
   it("根路径 replace 正确整文档替换，其他根操作报错", () => {
     const doc = { a: 1, b: 2 };
-    const replaced = applyJsonPatch(doc, [
-      { op: "replace", path: "", value: { c: 3 } },
-    ]);
+    const replaced = applyJsonPatch(doc, [{ op: "replace", path: "", value: { c: 3 } }]);
     expect(replaced.success).toBe(true);
     expect(replaced.doc).toEqual({ c: 3 });
     // 原文档不可变
@@ -106,9 +102,7 @@ describe("JSON Patch 增量编辑引擎", () => {
     const badOp = applyJsonPatch(doc, [{ op: "remove", path: "" }]);
     expect(badOp.success).toBe(false);
 
-    const badValue = applyJsonPatch(doc, [
-      { op: "replace", path: "", value: "not-an-object" },
-    ]);
+    const badValue = applyJsonPatch(doc, [{ op: "replace", path: "", value: "not-an-object" }]);
     expect(badValue.success).toBe(false);
   });
 

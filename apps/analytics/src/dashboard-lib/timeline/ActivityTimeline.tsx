@@ -6,7 +6,6 @@ import { defineComponent } from "@openuidev/react-lang";
 import { ComponentSafeWrapper } from "../internal/ComponentSafeWrapper";
 import { activityTimelineProps, activityTimelineDescription } from "../props/insight";
 
-
 export interface TimelineItem {
   time: string;
   title: string;
@@ -31,7 +30,9 @@ export const ActivityTimeline: React.FC<ActivityTimelineProps> = ({
     time: String(it.time || it.date || it.created_at || "最近"),
     title: String(it.title || it.message || it.name || "事件记录"),
     desc: it.desc || it.description ? String(it.desc || it.description) : undefined,
-    status: (["success", "warning", "error", "info"].includes(String(it.status)) ? it.status : "info") as TimelineItem["status"],
+    status: (["success", "warning", "error", "info"].includes(String(it.status))
+      ? it.status
+      : "info") as TimelineItem["status"],
     author: it.author || it.author_name ? String(it.author || it.author_name) : undefined,
     tag: it.tag ? String(it.tag) : undefined,
   }));
@@ -59,18 +60,12 @@ export const ActivityTimeline: React.FC<ActivityTimelineProps> = ({
             <span>{title}</span>
           </h3>
         )}
-        {description && (
-          <p className="text-xs text-muted-foreground mt-0.5">
-            {description}
-          </p>
-        )}
+        {description && <p className="text-xs text-muted-foreground mt-0.5">{description}</p>}
       </div>
 
       <div className="relative pl-6 space-y-4 before:absolute before:left-2.5 before:top-2 before:bottom-2 before:w-0.5 before:bg-surface-raised">
         {safeItems.length === 0 ? (
-          <div className="text-xs text-foreground-faint text-center py-4">
-            暂无时间线记录
-          </div>
+          <div className="text-xs text-foreground-faint text-center py-4">暂无时间线记录</div>
         ) : (
           safeItems.map((item, idx) => {
             const status = item.status || "info";
@@ -85,27 +80,17 @@ export const ActivityTimeline: React.FC<ActivityTimelineProps> = ({
 
                 <div className="space-y-1">
                   <div className="flex items-center gap-2 flex-wrap text-xs">
-                    <span className="font-semibold text-foreground-strong">
-                      {item.title}
-                    </span>
+                    <span className="font-semibold text-foreground-strong">{item.title}</span>
                     {item.tag && (
                       <span className="text-2xs bg-muted text-foreground-subtle px-1.5 py-0.5 rounded font-mono">
                         {item.tag}
                       </span>
                     )}
-                    {item.author && (
-                      <span className="text-2xs text-foreground-faint">@{item.author}</span>
-                    )}
-                    <span className="text-2xs text-foreground-faint ms-auto font-mono">
-                      {item.time}
-                    </span>
+                    {item.author && <span className="text-2xs text-foreground-faint">@{item.author}</span>}
+                    <span className="text-2xs text-foreground-faint ms-auto font-mono">{item.time}</span>
                   </div>
 
-                  {item.desc && (
-                    <p className="text-11 text-muted-foreground leading-relaxed">
-                      {item.desc}
-                    </p>
-                  )}
+                  {item.desc && <p className="text-11 text-muted-foreground leading-relaxed">{item.desc}</p>}
                 </div>
               </div>
             );

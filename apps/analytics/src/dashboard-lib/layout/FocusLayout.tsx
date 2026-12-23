@@ -45,11 +45,7 @@ export const FocusLayout: React.FC<FocusLayoutProps> = ({
                 <span className="truncate">{title}</span>
               </h2>
             )}
-            {subtitle && (
-              <p className="text-xs text-muted-foreground mt-0.5">
-                {subtitle}
-              </p>
-            )}
+            {subtitle && <p className="text-xs text-muted-foreground mt-0.5">{subtitle}</p>}
           </div>
           <span className="text-2xs bg-brand-soft text-brand-fg px-2.5 py-1 rounded-full font-semibold border border-brand-border shrink-0">
             Deep Dive
@@ -111,6 +107,6 @@ export const FocusLayoutDef = defineComponent({
           detail={zone(props?.detail, "数据明细")}
         />
       ),
-      renderNode
+      renderNode,
     ),
 });

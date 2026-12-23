@@ -63,8 +63,7 @@ export function varietyViolations(spec: Pick<SlideSpec, "pages">): string[] {
       violations.push(`版式种类 ${r.distinct} < ${VARIETY_MIN_DISTINCT}`);
     if (r.entropy < VARIETY_MIN_ENTROPY)
       violations.push(`版式分布熵 ${r.entropy.toFixed(2)} < ${VARIETY_MIN_ENTROPY}`);
-    if (r.maxRun > VARIETY_MAX_RUN)
-      violations.push(`最长连续同版式 ${r.maxRun} 页 > ${VARIETY_MAX_RUN}`);
+    if (r.maxRun > VARIETY_MAX_RUN) violations.push(`最长连续同版式 ${r.maxRun} 页 > ${VARIETY_MAX_RUN}`);
   }
   return violations;
 }

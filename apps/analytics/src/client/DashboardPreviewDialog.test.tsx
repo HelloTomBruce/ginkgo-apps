@@ -44,7 +44,7 @@ function renderDialog(dashboard: DashboardRecord | null = asRecord()) {
       onRefresh={onRefresh}
       onAction={onAction}
       notify={notify}
-    />
+    />,
   );
 }
 

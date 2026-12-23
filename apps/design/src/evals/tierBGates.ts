@@ -79,7 +79,10 @@ export function assertPassRateWithinTolerance(currentPassRate: number, golden: D
  * 基线缺失（首次运行该夹具）或字段缺失时静默通过（无锚不判）。
  * @returns null = 通过；字符串 = 违规描述（供上层断言消息）
  */
-export function findTrajectoryViolation(current: DesignGateMetric, baseline: DesignGateMetric): string | null {
+export function findTrajectoryViolation(
+  current: DesignGateMetric,
+  baseline: DesignGateMetric,
+): string | null {
   if (baseline.steps > 0 && current.steps > baseline.steps * STEPS_SPIKE_MULTIPLIER) {
     return `步数尖峰：基线 ${baseline.steps} → 本轮 ${current.steps}（>${STEPS_SPIKE_MULTIPLIER}×）`;
   }

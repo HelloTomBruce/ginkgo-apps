@@ -15,17 +15,10 @@ export * from "./crossSource";
 export { createAnalyticsServer, type AnalyticsServer } from "./composition";
 
 // 交付物契约与降级/摘要文案（独立同构纯数据模块，原 index.ts 内联声明迁入）
-export {
-  analyticsDeliverable,
-  analyticsNoApiKeyMessage,
-  buildAnalyticsSummaryPrompt,
-} from "./deliverable";
+export { analyticsDeliverable, analyticsNoApiKeyMessage, buildAnalyticsSummaryPrompt } from "./deliverable";
 
 // 产物域宿主侧结构契约（原 index.ts 内联声明迁入）
-export type {
-  AnalyticsDashboardRecordLike,
-  AnalyticsArtifactServices,
-} from "./artifactTypes";
+export type { AnalyticsDashboardRecordLike, AnalyticsArtifactServices } from "./artifactTypes";
 export type { AnalyticsServerDeps } from "./types";
 
 // 方法卡运行时装配（用户卡目录 + 合并）经 ./server 子入口暴露，宿主 API 薄壳消费

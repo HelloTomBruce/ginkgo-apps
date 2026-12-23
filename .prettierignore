@@ -5,3 +5,6 @@ publish/
 dist/
 node_modules/
 pnpm-lock.yaml
+
+# 校验器负例语料：故意写坏的 JSON/HTML 必须保持坏形态，格式化工具禁入
+apps/design/src/test/fixtures/

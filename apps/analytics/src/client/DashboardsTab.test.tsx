@@ -104,7 +104,7 @@ function renderTab(backend = createBackend()) {
       onSelectPrompt={vi.fn()}
       request={backend.request as unknown as (path: string, init?: RequestInit) => Promise<Response>}
       notify={notify}
-    />
+    />,
   );
   return backend;
 }
@@ -153,10 +153,7 @@ describe("DashboardsTab 侧栏看板收藏面板", () => {
     const dialog = await screen.findByRole("dialog", { name: "看板预览：渠道复盘" });
     expect(dialog).toBeInTheDocument();
     expect(screen.getByText("销售额")).toBeInTheDocument();
-    expect(backend.request).toHaveBeenCalledWith(
-      "/api/apps/analytics/dashboards/d1",
-      { cache: "no-store" }
-    );
+    expect(backend.request).toHaveBeenCalledWith("/api/apps/analytics/dashboards/d1", { cache: "no-store" });
   });
 
   it("删除走菜单内二次确认：DELETE 后列表刷新移除该项", async () => {
@@ -187,7 +184,7 @@ describe("DashboardsTab 侧栏看板收藏面板", () => {
       expect(notify).toHaveBeenCalledWith("已重命名", "success");
     });
     const put = backend.request.mock.calls.find(
-      ([, init]) => (init as RequestInit | undefined)?.method === "PUT"
+      ([, init]) => (init as RequestInit | undefined)?.method === "PUT",
     );
     expect(put).toBeDefined();
     expect(JSON.parse(String((put![1] as RequestInit).body))).toEqual({ title: "新标题" });
@@ -234,11 +231,9 @@ describe("DashboardsTab 侧栏看板收藏面板", () => {
   it("导入快照：文件解析校验后 POST 落库（origin 置空视为手动导入）", async () => {
     const backend = renderTab();
 
-    const file = new File(
-      [JSON.stringify({ dsl: DSL, title: "导入看板" })],
-      "import.ginkgo.json",
-      { type: "application/json" }
-    );
+    const file = new File([JSON.stringify({ dsl: DSL, title: "导入看板" })], "import.ginkgo.json", {
+      type: "application/json",
+    });
     fireEvent.change(screen.getByLabelText("导入看板快照文件"), {
       target: { files: [file] },
     });
@@ -248,8 +243,7 @@ describe("DashboardsTab 侧栏看板收藏面板", () => {
     });
     const post = backend.request.mock.calls.find(
       ([path, init]) =>
-        path === "/api/apps/analytics/dashboards" &&
-        (init as RequestInit | undefined)?.method === "POST"
+        path === "/api/apps/analytics/dashboards" && (init as RequestInit | undefined)?.method === "POST",
     );
     expect(post).toBeDefined();
     const body = JSON.parse(String((post![1] as RequestInit).body)) as Record<string, unknown>;
@@ -275,7 +269,7 @@ describe("DashboardsTab 侧栏看板收藏面板", () => {
     const fromTemplate = backend.request.mock.calls.find(
       ([path, init]) =>
         path === "/api/apps/analytics/dashboards/from-template" &&
-        (init as RequestInit | undefined)?.method === "POST"
+        (init as RequestInit | undefined)?.method === "POST",
     );
     expect(fromTemplate).toBeDefined();
     expect(JSON.parse(String((fromTemplate![1] as RequestInit).body))).toEqual({

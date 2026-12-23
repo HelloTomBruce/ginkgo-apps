@@ -76,10 +76,7 @@ export function getHealStats(workspaceDir: string): HealStats {
  * healRetries = max(0, check 调用总数 - 1)，canvas / 设计系统两侧分别计数取和。
  * 注：连续多次全绿也会计入（简化口径，文档已声明），超限判定不消费此字段。
  */
-export function countHealRetries(metric: {
-  canvasCheckCalls?: number;
-  systemCheckCalls?: number;
-}): number {
+export function countHealRetries(metric: { canvasCheckCalls?: number; systemCheckCalls?: number }): number {
   const canvas = Math.max(0, (metric.canvasCheckCalls ?? 0) - ((metric.canvasCheckCalls ?? 0) > 0 ? 1 : 0));
   const system = Math.max(0, (metric.systemCheckCalls ?? 0) - ((metric.systemCheckCalls ?? 0) > 0 ? 1 : 0));
   return canvas + system;

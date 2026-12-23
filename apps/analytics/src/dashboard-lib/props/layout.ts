@@ -8,13 +8,12 @@
 import { z } from "zod";
 
 /** Root：组件描述（进 Prompt 组件文档） */
-export const rootDescription =
-  "页面顶级布局容器";
+export const rootDescription = "页面顶级布局容器";
 
 /** Root：props（声明顺序 = DSL 位置参数顺序） */
 export const rootProps = z.object({
   children: z.array(z.any()).describe("子组件列表"),
-  });
+});
 
 /** ReportLayout：组件描述（进 Prompt 组件文档） */
 export const reportLayoutDescription =
@@ -24,12 +23,18 @@ export const reportLayoutDescription =
 export const reportLayoutProps = z.object({
   title: z.string().describe("报表标题"),
   subtitle: z.string().optional().describe("周期或范围说明，如：2026 Q3 · 全渠道"),
-  kpis: z.array(z.any()).optional().describe("KPI 横排区：直接传 MetricCard 数组（模板自动 4 列栅格，勿嵌套 MetricGrid）"),
-  charts: z.array(z.any()).optional().describe("双列图表区：AnalyticsChart/FunnelChart/RadarChart/GaugeProgress 等数组"),
+  kpis: z
+    .array(z.any())
+    .optional()
+    .describe("KPI 横排区：直接传 MetricCard 数组（模板自动 4 列栅格，勿嵌套 MetricGrid）"),
+  charts: z
+    .array(z.any())
+    .optional()
+    .describe("双列图表区：AnalyticsChart/FunnelChart/RadarChart/GaugeProgress 等数组"),
   detail: z.array(z.any()).optional().describe("全宽明细区：DataTable 数组"),
   insights: z.array(z.any()).optional().describe("结论区：InsightBox/ActionPlanCard 数组"),
   controls: z.any().optional().describe("全局控制区：AnalyticsFilterBar 等筛选组件"),
-  });
+});
 
 /** FocusLayout：组件描述（进 Prompt 组件文档） */
 export const focusLayoutDescription =
@@ -39,11 +44,19 @@ export const focusLayoutDescription =
 export const focusLayoutProps = z.object({
   title: z.string().describe("深钻主题标题，如：为什么 Q3 CAC 上升"),
   subtitle: z.string().optional().describe("聚焦对象或范围说明"),
-  main: z.array(z.any()).optional().describe("主分析区：核心趋势/对比图表数组（AnalyticsChart/FunnelChart/RadarChart）"),
-  side: z.array(z.any()).optional().describe("侧栏洞察（1/3 窄列，仅放紧凑结论件）：InsightBox/GaugeProgress/单个 MetricCard 或 MetricGrid；ActionPlanCard/ActivityTimeline/DataTable 等内容密集组件须放 detail"),
+  main: z
+    .array(z.any())
+    .optional()
+    .describe("主分析区：核心趋势/对比图表数组（AnalyticsChart/FunnelChart/RadarChart）"),
+  side: z
+    .array(z.any())
+    .optional()
+    .describe(
+      "侧栏洞察（1/3 窄列，仅放紧凑结论件）：InsightBox/GaugeProgress/单个 MetricCard 或 MetricGrid；ActionPlanCard/ActivityTimeline/DataTable 等内容密集组件须放 detail",
+    ),
   detail: z.array(z.any()).optional().describe("底部全宽明细区：DataTable 数组"),
   controls: z.any().optional().describe("全局控制区：AnalyticsFilterBar 等筛选组件"),
-  });
+});
 
 /** ComparisonLayout：组件描述（进 Prompt 组件文档） */
 export const comparisonLayoutDescription =
@@ -59,7 +72,7 @@ export const comparisonLayoutProps = z.object({
   right: z.array(z.any()).optional().describe("右栏内容数组"),
   verdict: z.array(z.any()).optional().describe("底部结论区：InsightBox 数组"),
   controls: z.any().optional().describe("全局控制区：AnalyticsFilterBar 等筛选组件"),
-  });
+});
 
 /** MonitoringLayout：组件描述（进 Prompt 组件文档） */
 export const monitoringLayoutDescription =
@@ -75,7 +88,7 @@ export const monitoringLayoutProps = z.object({
   anomalies: z.array(z.any()).optional().describe("异动指标网格：MetricCard 数组"),
   details: z.any().optional().describe("异常明细区：DataTable 或 ActivityTimeline"),
   actions: z.array(z.any()).optional().describe("应急预案与处置建议：ActionPlanCard 或 ActionButton 数组"),
-  });
+});
 
 /** CohortRetentionLayout：组件描述（进 Prompt 组件文档） */
 export const cohortRetentionLayoutDescription =
@@ -90,14 +103,16 @@ export const cohortRetentionLayoutProps = z.object({
   heatmapMatrix: z.any().optional().describe("队列留存矩阵：DataTable 等组件"),
   decayTrend: z.any().optional().describe("留存衰减趋势走势图：AnalyticsChart 或 ComboChart"),
   verdict: z.array(z.any()).optional().describe("归因结论区：InsightBox 数组"),
-  });
+});
 
 /** MetricGrid：组件描述（进 Prompt 组件文档） */
-export const metricGridDescription =
-  "并排布局多个 MetricCard 指标卡的栅格容器";
+export const metricGridDescription = "并排布局多个 MetricCard 指标卡的栅格容器";
 
 /** MetricGrid：props（声明顺序 = DSL 位置参数顺序） */
 export const metricGridProps = z.object({
-  columns: z.union([z.literal(2), z.literal(3), z.literal(4)]).optional().describe("网格列数"),
+  columns: z
+    .union([z.literal(2), z.literal(3), z.literal(4)])
+    .optional()
+    .describe("网格列数"),
   children: z.array(z.any()).describe("子组件列表"),
-  });
+});

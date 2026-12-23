@@ -16,7 +16,7 @@ describe("CohortRetentionLayout 留存队列模板", () => {
         heatmapMatrix={<div>留存热力表格</div>}
         decayTrend={<div>衰减折线图</div>}
         verdict={<div>结论建议</div>}
-      />
+      />,
     );
 
     expect(screen.getByText("用户7日留存分析")).toBeInTheDocument();

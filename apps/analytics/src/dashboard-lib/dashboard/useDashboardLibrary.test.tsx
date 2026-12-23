@@ -24,7 +24,7 @@ describe("useDashboardLibrary（L2 headless）", () => {
     const fetchSpy = vi.fn();
     vi.stubGlobal("fetch", fetchSpy);
     const { result } = renderHook(() =>
-      useDashboardLibrary({ baseUrl: null, appId: "analytics", authHeaders: noopHeaders })
+      useDashboardLibrary({ baseUrl: null, appId: "analytics", authHeaders: noopHeaders }),
     );
     await act(async () => {});
     expect(result.current.summaries).toEqual([]);
@@ -58,12 +58,16 @@ describe("useDashboardLibrary（L2 headless）", () => {
     vi.stubGlobal("fetch", fetchSpy);
 
     const { result } = renderHook(() =>
-      useDashboardLibrary({ baseUrl: "/api/apps/analytics/dashboards", appId: "analytics", authHeaders: noopHeaders })
+      useDashboardLibrary({
+        baseUrl: "/api/apps/analytics/dashboards",
+        appId: "analytics",
+        authHeaders: noopHeaders,
+      }),
     );
     await act(async () => {});
     expect(fetchSpy).toHaveBeenCalledWith(
       "/api/apps/analytics/dashboards?appId=analytics",
-      expect.objectContaining({ headers: expect.anything(), cache: "no-store" })
+      expect.objectContaining({ headers: expect.anything(), cache: "no-store" }),
     );
     expect(result.current.summaries).toHaveLength(1);
 
@@ -73,30 +77,27 @@ describe("useDashboardLibrary（L2 headless）", () => {
     });
     expect(fetchSpy).toHaveBeenCalledWith(
       "/api/apps/analytics/dashboards",
-      expect.objectContaining({ method: "POST" })
+      expect.objectContaining({ method: "POST" }),
     );
   });
 
   it("baseUrl 收敛（null → URL）：列表在就绪后自动补拉", async () => {
-    const fetchSpy = vi.fn(async () =>
-      new Response(JSON.stringify({ dashboards: [{ id: "d9" }] }), { status: 200 })
+    const fetchSpy = vi.fn(
+      async () => new Response(JSON.stringify({ dashboards: [{ id: "d9" }] }), { status: 200 }),
     );
     vi.stubGlobal("fetch", fetchSpy);
 
     const { result, rerender } = renderHook(
       ({ baseUrl }: { baseUrl: string | null }) =>
         useDashboardLibrary({ baseUrl, appId: undefined, authHeaders: noopHeaders }),
-      { initialProps: { baseUrl: null as string | null } }
+      { initialProps: { baseUrl: null as string | null } },
     );
     await act(async () => {});
     expect(result.current.summaries).toEqual([]);
 
     rerender({ baseUrl: "/api/apps/analytics/dashboards" });
     await act(async () => {});
-    expect(fetchSpy).toHaveBeenCalledWith(
-      "/api/apps/analytics/dashboards",
-      expect.anything()
-    );
+    expect(fetchSpy).toHaveBeenCalledWith("/api/apps/analytics/dashboards", expect.anything());
     expect(result.current.summaries).toHaveLength(1);
   });
 
@@ -115,7 +116,7 @@ describe("useDashboardLibrary（L2 headless）", () => {
         baseUrl: "/api/apps/analytics/dashboards",
         appId: "analytics",
         request: request as unknown as (path: string, init?: RequestInit) => Promise<Response>,
-      })
+      }),
     );
     await act(async () => {});
     expect(result.current.summaries).toHaveLength(1);
@@ -154,7 +155,7 @@ describe("useDashboardLibrary（L2 headless）", () => {
     expect(a.result.current.summaries).toHaveLength(1);
     expect(b.result.current.summaries).toHaveLength(1);
     const listCalls = fetchSpy.mock.calls.filter(
-      ([, init]) => (init as RequestInit | undefined)?.method !== "POST"
+      ([, init]) => (init as RequestInit | undefined)?.method !== "POST",
     );
     expect(listCalls).toHaveLength(1);
 

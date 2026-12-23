@@ -8,5 +8,5 @@ export const zh_CN_common: Record<string, string> = {
   "common.layoutPreview": "版式预览",
   "common.layoutPreviewN": "版式预览 {n}",
   "fence.dslHint": "版式 DSL——可复制后在对话中引用或编辑",
-  "fence.copyDsl": "复制预览 DSL"
+  "fence.copyDsl": "复制预览 DSL",
 };

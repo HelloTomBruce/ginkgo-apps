@@ -1,23 +1,9 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState } from "react";
-import {
-  Pin,
-  X,
-  Maximize2,
-  Minimize2,
-  Printer,
-  Layers,
-  Sparkles,
-  Star,
-  Check,
-} from "lucide-react";
+import { Pin, X, Maximize2, Minimize2, Printer, Layers, Sparkles, Star, Check } from "lucide-react";
 import { UiSpecRenderer } from "@ginkgolab/components";
-import {
-  DashboardScopeProvider,
-  getFilterState,
-  onFilterChange,
-} from "../dashboard-lib/charts/filterBus";
+import { DashboardScopeProvider, getFilterState, onFilterChange } from "../dashboard-lib/charts/filterBus";
 import { analyticsLibrary } from "../dashboard-lib/index";
 import type { AppWorkspaceProps } from "@ginkgolab/app-sdk";
 import { Hint } from "@ginkgolab/components/ui/hint";
@@ -74,10 +60,7 @@ export function AnalysisCanvas(props: AnalysisCanvasProps) {
   useEffect(() => {
     setActiveFilters(workset.activeId ? getFilterState(workset.activeId) : {});
     if (!workset.activeId) return;
-    const off = onFilterChange(
-      () => setActiveFilters(getFilterState(workset.activeId!)),
-      workset.activeId,
-    );
+    const off = onFilterChange(() => setActiveFilters(getFilterState(workset.activeId!)), workset.activeId);
     return off;
   }, [workset.activeId]);
 
@@ -110,8 +93,7 @@ export function AnalysisCanvas(props: AnalysisCanvasProps) {
     appId,
     request,
   });
-  const favorited =
-    data != null && library.summaries.some((s) => s.origin?.messageId === `ws:${data.id}`);
+  const favorited = data != null && library.summaries.some((s) => s.origin?.messageId === `ws:${data.id}`);
   const handleFavorite = () => {
     if (!data) return;
     void library
@@ -138,8 +120,6 @@ export function AnalysisCanvas(props: AnalysisCanvasProps) {
       setInternalExpanded((v) => !v);
     }
   };
-
-
 
   return (
     <aside
@@ -237,7 +217,10 @@ export function AnalysisCanvas(props: AnalysisCanvasProps) {
 
       {/* 工作集切换（§3.1 修订：select 组件，展示看板标题而非 id） */}
       {workset.list.length > 1 && (
-        <nav aria-label={t("canvas.workset")} className="border-b border-border px-3 py-1.5 flex items-center gap-2 shrink-0 bg-surface-sunken/20">
+        <nav
+          aria-label={t("canvas.workset")}
+          className="border-b border-border px-3 py-1.5 flex items-center gap-2 shrink-0 bg-surface-sunken/20"
+        >
           <Select
             value={workset.activeId ?? ""}
             onChange={(v) => workset.setActiveId(v)}
@@ -284,7 +267,12 @@ export function AnalysisCanvas(props: AnalysisCanvasProps) {
         ) : (
           <DashboardScopeProvider scopeId={data.id}>
             <div className="max-w-5xl mx-auto space-y-4">
-              <UiSpecRenderer content={data.dsl} isStreaming={false} onAction={onAction} library={analyticsLibrary} />
+              <UiSpecRenderer
+                content={data.dsl}
+                isStreaming={false}
+                onAction={onAction}
+                library={analyticsLibrary}
+              />
             </div>
           </DashboardScopeProvider>
         )}

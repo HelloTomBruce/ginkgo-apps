@@ -20,9 +20,7 @@ export const RootComponent = defineComponent({
     const rawChildren = props?.children;
     return (
       <ComponentSafeWrapper name="Root">
-        <div className="space-y-4 w-full">
-          {renderNode ? renderNode(rawChildren) : null}
-        </div>
+        <div className="space-y-4 w-full">{renderNode ? renderNode(rawChildren) : null}</div>
       </ComponentSafeWrapper>
     );
   },

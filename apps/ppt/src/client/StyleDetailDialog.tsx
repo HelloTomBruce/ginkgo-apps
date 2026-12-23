@@ -98,13 +98,17 @@ export const StyleDetailDialog: React.FC<StyleDetailDialogProps> = ({
             {t("styleLibrary.baseEngineLabel", { value: BASE_STYLE_LABEL[st.baseStyle] ?? st.baseStyle })}
           </span>
           {st.forceDark && (
-            <span className="text-2xs px-1.5 py-0.5 rounded bg-brand-soft text-brand-fg">{t("styleLibrary.forceDark")}</span>
+            <span className="text-2xs px-1.5 py-0.5 rounded bg-brand-soft text-brand-fg">
+              {t("styleLibrary.forceDark")}
+            </span>
           )}
           <span className="text-2xs px-1.5 py-0.5 rounded bg-muted text-foreground-subtle">
             {t("styleLibrary.decorLabel", { value: DECOR_LABEL[st.decor] ?? st.decor })}
           </span>
           <span className="text-2xs px-1.5 py-0.5 rounded bg-muted text-foreground-subtle">
-            {t("styleLibrary.transitionLabel", { value: TRANSITION_LABEL[st.motion.transition] ?? st.motion.transition })}
+            {t("styleLibrary.transitionLabel", {
+              value: TRANSITION_LABEL[st.motion.transition] ?? st.motion.transition,
+            })}
           </span>
         </div>
 

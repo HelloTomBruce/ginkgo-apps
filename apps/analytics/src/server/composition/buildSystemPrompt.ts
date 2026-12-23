@@ -1,11 +1,7 @@
 import type { ActiveSourceSummary } from "@ginkgolab/datasources";
 import type { AppServerContext } from "@ginkgolab/app-sdk";
 import { outputLanguageInstruction } from "@ginkgolab/app-sdk";
-import {
-  getUiSpecPlanPrompt,
-  getUiSpecSystemPrompt,
-  getConfirmedExecutionPrompt,
-} from "../prompt";
+import { getUiSpecPlanPrompt, getUiSpecSystemPrompt, getConfirmedExecutionPrompt } from "../prompt";
 import { dashboardToolsSection } from "../prompt/sections";
 import { selectLayoutExamples } from "../layoutRouter";
 import { buildMethodDetailsFromMessages, renderMethodDetailsByIds } from "../methodSelector";
@@ -114,9 +110,7 @@ export function buildSystemPrompt(deps: CompositionDeps) {
         methodDetails = renderMethodDetailsByIds(deps.methodLibrary, methodIds);
         // 消费即清空(置空数组,增量合并语义可落盘),防陈旧规划被后续轮次复用
         if (ctx.sessionId && ctx.sessions) {
-          void ctx.sessions
-            .updateContext(ctx.sessionId, { pendingPlan: { methodIds: [] } })
-            .catch(() => {});
+          void ctx.sessions.updateContext(ctx.sessionId, { pendingPlan: { methodIds: [] } }).catch(() => {});
         }
       }
       // 结构化 id 全部无效（模型写了不存在的 id）时同样回落散文兜底——
@@ -158,12 +152,8 @@ export function buildSystemPrompt(deps: CompositionDeps) {
 
     if (isPlanTurn) {
       return (
-        getUiSpecPlanPrompt(
-          summaries,
-          schemaDigest.text,
-          deps.methodIndexText,
-          certifiedMatches,
-        ) + outputInstruction
+        getUiSpecPlanPrompt(summaries, schemaDigest.text, deps.methodIndexText, certifiedMatches) +
+        outputInstruction
       );
     }
     if (isConfirmedExecution) {

@@ -11,9 +11,7 @@ vi.mock("recharts", async (importOriginal) => {
   return {
     ...mod,
     ResponsiveContainer: (props: { children?: React.ReactElement }) =>
-      props.children
-        ? React.cloneElement(props.children, { width: 600, height: 300 } as never)
-        : null,
+      props.children ? React.cloneElement(props.children, { width: 600, height: 300 } as never) : null,
   };
 });
 
@@ -36,7 +34,7 @@ describe("AnalyticsChart 分析图表", () => {
         description="2026年Q1数据"
         data={testData}
         xAxisKey="channel"
-      />
+      />,
     );
     expect(screen.getByText("渠道获客对比")).toBeInTheDocument();
     expect(screen.getByText("2026年Q1数据")).toBeInTheDocument();
@@ -48,13 +46,7 @@ describe("AnalyticsChart 分析图表", () => {
   });
 
   it("响应 filterBus 事件：根据外部筛选过滤数据行", () => {
-    const { container } = render(
-      <AnalyticsChart
-        type="bar"
-        data={testData}
-        xAxisKey="channel"
-      />
-    );
+    const { container } = render(<AnalyticsChart type="bar" data={testData} xAxisKey="channel" />);
     expect(container.querySelector(".recharts-surface")).toBeInTheDocument();
 
     // 广播筛选：仅保留 TikTok
@@ -81,7 +73,7 @@ describe("AnalyticsChart 分析图表", () => {
           meas: [{ field: "deals", agg: "sum" }],
         }}
         data={testData}
-      />
+      />,
     );
     expect(screen.getByText("声明式委托图表")).toBeInTheDocument();
   });

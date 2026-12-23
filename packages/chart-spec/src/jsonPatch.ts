@@ -55,7 +55,7 @@ export function deepClone<T>(obj: T): T {
  */
 export function applyJsonPatch<T extends object>(
   document: T,
-  patches: JsonPatchOperation[]
+  patches: JsonPatchOperation[],
 ): JsonPatchResult<T> {
   const cloned = deepClone(document);
   let appliedCount = 0;
@@ -102,7 +102,7 @@ export function applyJsonPatch<T extends object>(
 function applySinglePatch(
   root: Record<string, unknown>,
   segments: string[],
-  patch: JsonPatchOperation
+  patch: JsonPatchOperation,
 ): void {
   const lastKey = segments[segments.length - 1];
   let curr: unknown = root;
@@ -177,7 +177,9 @@ function applySinglePatch(
     case "test": {
       const actual = Array.isArray(parent) ? parent[Number(lastKey)] : parent[lastKey];
       if (JSON.stringify(actual) !== JSON.stringify(patch.value)) {
-        throw new Error(`Test 校验失败: 期望 ${JSON.stringify(patch.value)}, 实际为 ${JSON.stringify(actual)}`);
+        throw new Error(
+          `Test 校验失败: 期望 ${JSON.stringify(patch.value)}, 实际为 ${JSON.stringify(actual)}`,
+        );
       }
       break;
     }

@@ -25,7 +25,8 @@ export const DESIGN_DIMENSIONS: DesignDimension[] = [
   },
   {
     name: "配色",
-    specField: "deck 级 palette（9 键：bg / card / fg / brand / gold / border / muted / subtle / brandSoft，完整 hex）",
+    specField:
+      "deck 级 palette（9 键：bg / card / fg / brand / gold / border / muted / subtle / brandSoft，完整 hex）",
     handles: [
       "brand = 结构色（标题/图表主色），gold = 点缀色（强调/数据高亮），两者定整份 deck 的视觉识别",
       "bg/card 定页面与卡片的底色层次（暗主题下 bg 深、card 略浅）",
@@ -63,7 +64,8 @@ export const DESIGN_DIMENSIONS: DesignDimension[] = [
   },
   {
     name: "装饰与形状",
-    specField: "chip（徽标/标签）/ divider（分割线）/ card 描边圆角 / background 色块与 scrim / 风格档 decor 页眉装饰 / generate_image 图标素材",
+    specField:
+      "chip（徽标/标签）/ divider（分割线）/ card 描边圆角 / background 色块与 scrim / 风格档 decor 页眉装饰 / generate_image 图标素材",
     handles: [
       "装饰是页面性格的来源：斜向色带（card 旋转叠压）、chip 串（标签组）、几何色块、金色点缀线都是可用的装饰语言",
       "chip 串：一排小徽标（关键词/标签/状态），比 bullets 更轻的密度表达",
@@ -93,7 +95,8 @@ export const DESIGN_DIMENSIONS: DesignDimension[] = [
   },
   {
     name: "动效",
-    specField: "deck 级 transition（fade / push / wipe / none）+ 页级 animations（target / effect / trigger / delayMs / durationMs）",
+    specField:
+      "deck 级 transition（fade / push / wipe / none）+ 页级 animations（target / effect / trigger / delayMs / durationMs）",
     handles: [
       "风格档自带动效性格（未编排时编译器按风格缺省生成）——方案中说明选用的动效气质即可",
       "封面与章节幕可用强动效，内容页与数据页克制；动效服务叙事，多则喧宾夺主",

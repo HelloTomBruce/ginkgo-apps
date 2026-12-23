@@ -82,7 +82,6 @@ function queryId(sourceId: string, kind: "sql" | "tool", payload: string): strin
   return `q_${fnv1aHex(`${sourceId}\u0000${kind}\u0000${payload}`)}`;
 }
 
-
 interface QueryCandidate {
   id: string;
   sourceId: string;
@@ -98,10 +97,7 @@ interface QueryCandidate {
  * - `<源>_execute_sql` 且 args.sql 为非空字符串 → kind=sql，payload=SQL 文本
  * - 其余 → kind=tool，payload={tool,args} 的 JSON 串
  */
-function buildQueryCandidates(
-  toolCalls: CapturedToolCall[],
-  sources: CaptureSourceInfo[]
-): QueryCandidate[] {
+function buildQueryCandidates(toolCalls: CapturedToolCall[], sources: CaptureSourceInfo[]): QueryCandidate[] {
   const sourceIds = new Set(sources.map((s) => s.id));
   const candidates: QueryCandidate[] = [];
   for (const call of toolCalls) {
@@ -184,11 +180,7 @@ function collectComponentNodes(root: unknown): ComponentNode[] {
       const statementId = typeof node.statementId === "string" ? node.statementId : undefined;
       if (prop && statementId && isPlainObject(node.props)) {
         const raw = node.props[prop];
-        if (
-          Array.isArray(raw) &&
-          raw.length > 0 &&
-          raw.every(isPlainObject)
-        ) {
+        if (Array.isArray(raw) && raw.length > 0 && raw.every(isPlainObject)) {
           const explicitQueryId =
             typeof node.props.queryId === "string"
               ? (node.props.queryId as string)
@@ -256,7 +248,7 @@ function rowKeys(rows: Record<string, unknown>[]): Set<string> | null {
 function isDirectMatch(
   compRows: Record<string, unknown>[],
   compKeys: Set<string>,
-  queryRows: Record<string, unknown>[]
+  queryRows: Record<string, unknown>[],
 ): boolean {
   if (compRows.length > queryRows.length) return false;
   if (compRows.length < 2 && queryRows.length !== 1) return false;
@@ -279,7 +271,7 @@ function isDirectMatch(
 export function captureDashboardQueries(
   dsl: string,
   toolCalls: CapturedToolCall[],
-  sources: CaptureSourceInfo[]
+  sources: CaptureSourceInfo[],
 ): CaptureResult {
   try {
     const candidates = buildQueryCandidates(toolCalls, sources);
@@ -300,7 +292,7 @@ export function captureDashboardQueries(
           (c) =>
             c.id === comp.explicitQueryId ||
             c.id.endsWith(comp.explicitQueryId!) ||
-            comp.explicitQueryId!.endsWith(c.id)
+            comp.explicitQueryId!.endsWith(c.id),
         );
         if (matched) {
           bindings[comp.statementId] = matched.id;

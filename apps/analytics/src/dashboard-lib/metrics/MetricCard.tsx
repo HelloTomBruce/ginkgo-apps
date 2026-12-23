@@ -35,10 +35,7 @@ export const MetricCard: React.FC<MetricCardProps> = ({
   sparkline,
 }) => {
   const gradId = useId();
-  const displayValue =
-    typeof value === "object" || value === null || value === undefined
-      ? "-"
-      : value;
+  const displayValue = typeof value === "object" || value === null || value === undefined ? "-" : value;
   const strValue = String(displayValue);
 
   // 解析并清洗 sparkline 数据
@@ -70,8 +67,8 @@ export const MetricCard: React.FC<MetricCardProps> = ({
       trend === "up"
         ? "var(--success-solid, #10b981)"
         : trend === "down"
-        ? "var(--danger-solid, #ef4444)"
-        : "var(--chart-1, #3b82f6)";
+          ? "var(--danger-solid, #ef4444)"
+          : "var(--chart-1, #3b82f6)";
 
     return (
       <div className="w-full h-7 mt-2 overflow-hidden" data-testid="metric-sparkline">
@@ -86,7 +83,11 @@ export const MetricCard: React.FC<MetricCardProps> = ({
               <stop offset="100%" stopColor={strokeColor} stopOpacity={0.0} />
             </linearGradient>
           </defs>
-          <path d={areaPath} fill={`url(#${gradId})`} className="transition-opacity duration-panel ease-out" />
+          <path
+            d={areaPath}
+            fill={`url(#${gradId})`}
+            className="transition-opacity duration-panel ease-out"
+          />
           <path
             d={linePath}
             fill="none"
@@ -114,7 +115,7 @@ export const MetricCard: React.FC<MetricCardProps> = ({
         <div className="mt-2.5 flex flex-wrap items-baseline justify-between gap-x-2 gap-y-1.5 min-w-0">
           <div
             className={`font-bold tracking-tight text-foreground tabular-nums break-all leading-tight ${getValueSizeClass(
-              strValue.length
+              strValue.length,
             )}`}
           >
             {displayValue}
@@ -125,8 +126,8 @@ export const MetricCard: React.FC<MetricCardProps> = ({
                 trend === "up"
                   ? "bg-success-soft text-success-fg-strong border-success-border/70"
                   : trend === "down"
-                  ? "bg-danger-soft text-danger-fg-strong border-danger-border/70"
-                  : "bg-surface-sunken text-foreground-subtle border-border"
+                    ? "bg-danger-soft text-danger-fg-strong border-danger-border/70"
+                    : "bg-surface-sunken text-foreground-subtle border-border"
               }`}
             >
               {trend === "up" && <TrendingUp className="w-3 h-3 shrink-0" />}
@@ -143,9 +144,7 @@ export const MetricCard: React.FC<MetricCardProps> = ({
 
       {/* 底部区域：补充说明文案（自然折行，完整交代计算口径或归因背景） */}
       {subtext && (
-        <div className="mt-2.5 text-xs text-muted-foreground break-words leading-relaxed">
-          {subtext}
-        </div>
+        <div className="mt-2.5 text-xs text-muted-foreground break-words leading-relaxed">{subtext}</div>
       )}
     </div>
   );
@@ -160,7 +159,8 @@ export const MetricCardDef = defineComponent({
     const title = String(props?.title ?? "核心指标");
     const value = props?.value !== undefined ? (props.value as string | number) : "-";
     const change = props?.change ? String(props.change) : undefined;
-    const trend = (["up", "down", "neutral"].includes(String(props?.trend)) ? props.trend : "neutral") as "up" | "down" | "neutral";
+    const trend = (["up", "down", "neutral"].includes(String(props?.trend)) ? props.trend : "neutral") as
+      "up" | "down" | "neutral";
     const subtext = props?.subtext ? String(props.subtext) : undefined;
     const sparkline = props?.sparkline ? parseArrayProp(props.sparkline).map(Number) : undefined;
 

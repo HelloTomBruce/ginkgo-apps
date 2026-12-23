@@ -23,8 +23,7 @@ import { formatRelativeTime, useAnalyticsT } from "./i18n";
 
 /** 预览内刷新结果：成功附刷新后的完整记录与 stale 组件列表（由父层接线 get+refresh） */
 export type PreviewRefreshResult =
-  | { ok: true; record: DashboardRecord; stale: string[] }
-  | { ok: false; error: string };
+  { ok: true; record: DashboardRecord; stale: string[] } | { ok: false; error: string };
 
 export interface DashboardPreviewDialogProps {
   /** 待预览的完整收藏记录；null 不渲染 */
@@ -86,7 +85,7 @@ export function DashboardPreviewDialog({
           res.stale.length > 0
             ? t("dashboards.preview.toastRefreshedStale", { count: res.stale.length })
             : t("dashboards.preview.toastRefreshed"),
-          res.stale.length > 0 ? "info" : "success"
+          res.stale.length > 0 ? "info" : "success",
         );
       } else {
         setStaleIds([]);
@@ -222,9 +221,7 @@ export function DashboardPreviewDialog({
               </span>
             )}
             {dashboard.sourceNames && dashboard.sourceNames.length > 0 && (
-              <span className="px-1.5 py-0.5 rounded bg-muted">
-                {dashboard.sourceNames.join(" / ")}
-              </span>
+              <span className="px-1.5 py-0.5 rounded bg-muted">{dashboard.sourceNames.join(" / ")}</span>
             )}
             {dashboard.prompt && (
               <span className="truncate max-w-md" title={dashboard.prompt}>
@@ -237,9 +234,7 @@ export function DashboardPreviewDialog({
         <div className="flex items-center gap-1.5 shrink-0">
           <Hint
             label={
-              canRefresh
-                ? t("dashboards.preview.refreshHint")
-                : t("dashboards.preview.refreshHintStatic")
+              canRefresh ? t("dashboards.preview.refreshHint") : t("dashboards.preview.refreshHintStatic")
             }
           >
             <button
@@ -251,9 +246,7 @@ export function DashboardPreviewDialog({
             >
               <RefreshCw className={`w-3.5 h-3.5 ${refreshing ? "animate-spin" : ""}`} />
               <span>
-                {refreshing
-                  ? t("dashboards.preview.refreshing")
-                  : t("dashboards.preview.refreshData")}
+                {refreshing ? t("dashboards.preview.refreshing") : t("dashboards.preview.refreshData")}
               </span>
             </button>
           </Hint>

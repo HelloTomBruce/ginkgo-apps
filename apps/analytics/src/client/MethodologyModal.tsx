@@ -104,7 +104,8 @@ export function MethodologyModal({ open, onClose }: MethodologyModalProps) {
             <div className="text-11 text-foreground-faint shrink-0 text-right leading-relaxed">
               {t("methodology.counts.builtin", { builtin: data.counts.builtin })}
               {data.counts.user > 0 && t("methodology.counts.user", { user: data.counts.user })}
-              {data.counts.overridden > 0 && t("methodology.counts.overridden", { overridden: data.counts.overridden })}
+              {data.counts.overridden > 0 &&
+                t("methodology.counts.overridden", { overridden: data.counts.overridden })}
             </div>
           )}
         </div>
@@ -137,9 +138,7 @@ export function MethodologyModal({ open, onClose }: MethodologyModalProps) {
               {data.skipped.length > 0 && (
                 <div className="flex items-start gap-2 p-3 rounded-lg bg-warning-soft text-11 text-warning-fg-strong leading-relaxed">
                   <AlertTriangle className="w-3.5 h-3.5 shrink-0 mt-0.5" />
-                  <span>
-                    {t("methodology.skipped", { count: data.skipped.length })}
-                  </span>
+                  <span>{t("methodology.skipped", { count: data.skipped.length })}</span>
                 </div>
               )}
             </div>

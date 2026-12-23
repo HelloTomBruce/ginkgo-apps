@@ -62,7 +62,16 @@ export const ReactiveSimulator: React.FC<ReactiveSimulatorProps> = ({
     downloadCsv(
       `simulation_${channelName}_budget_${budget}.csv`,
       toCsvContent(
-        ["渠道", "模拟预算 ($)", "预估 CAC ($)", "转化率 (%)", "预期线索数", "预期成交数", "预期营收 ($)", "预估 ROI"],
+        [
+          "渠道",
+          "模拟预算 ($)",
+          "预估 CAC ($)",
+          "转化率 (%)",
+          "预期线索数",
+          "预期成交数",
+          "预期营收 ($)",
+          "预估 ROI",
+        ],
         [
           [
             channelName,
@@ -74,8 +83,8 @@ export const ReactiveSimulator: React.FC<ReactiveSimulatorProps> = ({
             estimatedRevenue,
             estimatedRoi,
           ],
-        ]
-      )
+        ],
+      ),
     );
   };
 
@@ -83,7 +92,7 @@ export const ReactiveSimulator: React.FC<ReactiveSimulatorProps> = ({
     if (validationError) return;
     if (triggerAction) {
       triggerAction(
-        `【响应式试算回传】我针对渠道「${channelName}」在预算 $${budget.toLocaleString()}、目标 CAC $${targetCac}、成交转化率 ${customCvr}% 条件下进行了测算，预计产出 ${estimatedLeads.toLocaleString()} 条线索与 $${estimatedRevenue.toLocaleString()} 营收 (ROI: ${estimatedRoi})。请对此方案进行专业风险评估与归因分析。`
+        `【响应式试算回传】我针对渠道「${channelName}」在预算 $${budget.toLocaleString()}、目标 CAC $${targetCac}、成交转化率 ${customCvr}% 条件下进行了测算，预计产出 ${estimatedLeads.toLocaleString()} 条线索与 $${estimatedRevenue.toLocaleString()} 营收 (ROI: ${estimatedRoi})。请对此方案进行专业风险评估与归因分析。`,
       );
     }
   };
@@ -110,9 +119,7 @@ export const ReactiveSimulator: React.FC<ReactiveSimulatorProps> = ({
         <div>
           <div className="flex justify-between font-medium mb-1">
             <span className="text-foreground-subtle">模拟投放预算</span>
-            <span className="font-mono text-brand-fg font-bold">
-              ${budget.toLocaleString()}
-            </span>
+            <span className="font-mono text-brand-fg font-bold">${budget.toLocaleString()}</span>
           </div>
           <input
             type="range"
@@ -128,9 +135,7 @@ export const ReactiveSimulator: React.FC<ReactiveSimulatorProps> = ({
         <div>
           <div className="flex justify-between font-medium mb-1">
             <span className="text-foreground-subtle">目标获客成本 (CAC)</span>
-            <span className="font-mono text-success-fg font-bold">
-              ${targetCac.toFixed(2)}
-            </span>
+            <span className="font-mono text-success-fg font-bold">${targetCac.toFixed(2)}</span>
           </div>
           <input
             type="range"
@@ -146,9 +151,7 @@ export const ReactiveSimulator: React.FC<ReactiveSimulatorProps> = ({
         <div>
           <div className="flex justify-between font-medium mb-1">
             <span className="text-foreground-subtle">预估成交转化率 (CVR)</span>
-            <span className="font-mono text-violet-fg font-bold">
-              {customCvr}%
-            </span>
+            <span className="font-mono text-violet-fg font-bold">{customCvr}%</span>
           </div>
           <input
             type="range"
@@ -195,9 +198,7 @@ export const ReactiveSimulator: React.FC<ReactiveSimulatorProps> = ({
 
         <div className="bg-surface-sunken p-3 rounded-lg border border-border/60">
           <div className="text-11 text-foreground-faint">预估投产比 (ROI)</div>
-          <div className="text-lg font-bold text-violet-fg font-mono mt-0.5">
-            {estimatedRoi}x
-          </div>
+          <div className="text-lg font-bold text-violet-fg font-mono mt-0.5">{estimatedRoi}x</div>
         </div>
       </div>
 
@@ -234,9 +235,15 @@ export const ReactiveSimulatorDef = defineComponent({
       <ComponentSafeWrapper name="ReactiveSimulator">
         <ReactiveSimulator
           title={props?.title ? String(props.title) : undefined}
-          defaultBudget={typeof props?.defaultBudget === "number" ? props.defaultBudget : Number(props?.defaultBudget) || 50000}
+          defaultBudget={
+            typeof props?.defaultBudget === "number"
+              ? props.defaultBudget
+              : Number(props?.defaultBudget) || 50000
+          }
           channelName={props?.channelName ? String(props.channelName) : "TikTok Ads"}
-          currentCac={typeof props?.currentCac === "number" ? props.currentCac : Number(props?.currentCac) || 20}
+          currentCac={
+            typeof props?.currentCac === "number" ? props.currentCac : Number(props?.currentCac) || 20
+          }
           cvrRate={typeof props?.cvrRate === "number" ? props.cvrRate : Number(props?.cvrRate) || 0.1}
         />
       </ComponentSafeWrapper>

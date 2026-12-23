@@ -1,10 +1,4 @@
-import type {
-  SlideAnimation,
-  SlideLayout,
-  SlideSpec,
-  SlideStyle,
-  SlideTransitionKind,
-} from "../pptSpec";
+import type { SlideAnimation, SlideLayout, SlideSpec, SlideStyle, SlideTransitionKind } from "../pptSpec";
 import { DARK_TECH_MONO_FONT, EDITORIAL_SERIF_FONT, STYLE_PREVIEW_FONTS } from "../compose/renderHtml";
 import { BASE_PALETTES, type StyleColorSet } from "../compose/stylePresets";
 

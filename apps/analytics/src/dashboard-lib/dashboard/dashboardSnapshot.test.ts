@@ -16,15 +16,11 @@ afterEach(() => {
 
 describe("snapshotFilename", () => {
   it("正常标题拼接扩展名（空白归一为下划线，跨平台安全）", () => {
-    expect(snapshotFilename("Bug 收敛漏斗")).toBe(
-      `Bug_收敛漏斗${SNAPSHOT_EXTENSION}`
-    );
+    expect(snapshotFilename("Bug 收敛漏斗")).toBe(`Bug_收敛漏斗${SNAPSHOT_EXTENSION}`);
   });
 
   it("非法字符与空白清洗为下划线；空标题兜底", () => {
-    expect(snapshotFilename("月报/2026:Q1 *重点?")).toBe(
-      `月报_2026_Q1_重点${SNAPSHOT_EXTENSION}`
-    );
+    expect(snapshotFilename("月报/2026:Q1 *重点?")).toBe(`月报_2026_Q1_重点${SNAPSHOT_EXTENSION}`);
     expect(snapshotFilename("")).toBe(`未命名看板${SNAPSHOT_EXTENSION}`);
     expect(snapshotFilename("   ")).toBe(`未命名看板${SNAPSHOT_EXTENSION}`);
   });
@@ -42,7 +38,7 @@ describe("parseDashboardSnapshot", () => {
         origin: { messageId: "m1" },
         createdAt: 1,
         updatedAt: 2,
-      })
+      }),
     );
     expect(verdict).toEqual({
       ok: true,
@@ -59,9 +55,7 @@ describe("parseDashboardSnapshot", () => {
     expect(parseDashboardSnapshot("{not json").ok).toBe(false);
     expect(parseDashboardSnapshot("[1,2]").ok).toBe(false);
     expect(parseDashboardSnapshot('"string"').ok).toBe(false);
-    expect(parseDashboardSnapshot(JSON.stringify({ title: "x" })).ok).toBe(
-      false
-    );
+    expect(parseDashboardSnapshot(JSON.stringify({ title: "x" })).ok).toBe(false);
     expect(parseDashboardSnapshot(JSON.stringify({ dsl: "  " })).ok).toBe(false);
 
     const bad = parseDashboardSnapshot("{oops");
@@ -69,9 +63,7 @@ describe("parseDashboardSnapshot", () => {
   });
 
   it("缺省可选字段不产生空串/空数组字段", () => {
-    const verdict = parseDashboardSnapshot(
-      JSON.stringify({ dsl: "root = Root([])" })
-    );
+    const verdict = parseDashboardSnapshot(JSON.stringify({ dsl: "root = Root([])" }));
     expect(verdict).toEqual({ ok: true, value: { dsl: "root = Root([])" } });
   });
 
@@ -100,16 +92,14 @@ describe("parseDashboardSnapshot", () => {
   });
 
   it("活看板快照往返：queries/bindings 透传保活，垃圾形态字段剔除", () => {
-    const queries = [
-      { id: "q_00af5f39", sourceId: "pg1", kind: "sql", payload: "SELECT 1" },
-    ];
+    const queries = [{ id: "q_00af5f39", sourceId: "pg1", kind: "sql", payload: "SELECT 1" }];
     const verdict = parseDashboardSnapshot(
       JSON.stringify({
         dsl: "root = Root([chart])",
         queries,
         bindings: { chart: "q_00af5f39" },
         dataUpdatedAt: 1761811200000,
-      })
+      }),
     );
     expect(verdict).toEqual({
       ok: true,
@@ -126,7 +116,7 @@ describe("parseDashboardSnapshot", () => {
         dsl: "x",
         queries: [queries[0], "garbage", null],
         bindings: { a: "q_00af5f39", b: 123 },
-      })
+      }),
     );
     expect(dirty.ok && dirty.value.queries).toEqual(queries);
     expect(dirty.ok && dirty.value.bindings).toEqual({ a: "q_00af5f39" });
@@ -159,12 +149,12 @@ describe("downloadDashboardSnapshot", () => {
 
     let capturedDownload = "";
     let capturedHref = "";
-    const clickSpy = vi
-      .spyOn(HTMLAnchorElement.prototype, "click")
-      .mockImplementation(function (this: HTMLAnchorElement) {
-        capturedDownload = this.download;
-        capturedHref = this.href;
-      });
+    const clickSpy = vi.spyOn(HTMLAnchorElement.prototype, "click").mockImplementation(function (
+      this: HTMLAnchorElement,
+    ) {
+      capturedDownload = this.download;
+      capturedHref = this.href;
+    });
 
     await downloadDashboardSnapshot(RECORD);
 

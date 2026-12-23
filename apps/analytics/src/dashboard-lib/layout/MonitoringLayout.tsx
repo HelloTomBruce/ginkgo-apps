@@ -73,9 +73,7 @@ export const MonitoringLayout: React.FC<MonitoringLayoutProps> = ({
                 <span className="truncate">{title}</span>
               </h2>
             )}
-            {subtitle && (
-              <p className="text-xs text-muted-foreground mt-0.5">{subtitle}</p>
-            )}
+            {subtitle && <p className="text-xs text-muted-foreground mt-0.5">{subtitle}</p>}
           </div>
 
           <div
@@ -125,9 +123,7 @@ export const MonitoringLayoutDef = defineComponent({
       "MonitoringLayout",
       (zone) => {
         const validStatus = (
-          ["normal", "warning", "critical"].includes(String(props?.status))
-            ? props?.status
-            : "normal"
+          ["normal", "warning", "critical"].includes(String(props?.status)) ? props?.status : "normal"
         ) as "normal" | "warning" | "critical";
 
         return (
@@ -143,6 +139,6 @@ export const MonitoringLayoutDef = defineComponent({
           />
         );
       },
-      renderNode
+      renderNode,
     ),
 });

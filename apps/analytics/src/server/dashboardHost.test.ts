@@ -31,10 +31,7 @@ vi.mock("./dashboardStore", async (importOriginal) => {
 
 describe("看板 REST 实现面存活（v2 归账：应用自持）", () => {
   it("server 必须实现 httpHandlers（看板 REST 面自持）", () => {
-    expect(
-      analyticsInstallPackage.server?.httpHandlers,
-      "未实现看板 REST（应用自持面缺失）",
-    ).toBeDefined();
+    expect(analyticsInstallPackage.server?.httpHandlers, "未实现看板 REST（应用自持面缺失）").toBeDefined();
   });
 
   it("GET dashboards 进程内自检：路由存在且非 404（实现面存活）", async () => {

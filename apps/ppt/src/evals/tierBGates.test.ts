@@ -1,10 +1,5 @@
 import { describe, it, expect } from "vitest";
-import {
-  evaluatePptRun,
-  failureQuotaOf,
-  type PptFixtureMetric,
-  type PptBaselineState,
-} from "./tierBGates";
+import { evaluatePptRun, failureQuotaOf, type PptFixtureMetric, type PptBaselineState } from "./tierBGates";
 
 const fx = (style: string, passed: boolean, steps: number): PptFixtureMetric => ({
   style,

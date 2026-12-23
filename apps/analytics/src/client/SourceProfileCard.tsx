@@ -31,8 +31,14 @@ export function SourceProfileCard({ table, planSuggestion }: SourceProfileCardPr
           style={{ lineHeight: 1.5 }}
           data-testid="source-profile-card"
         >
-          <div className="font-medium text-foreground-subtle mb-0.5">{t("profile.title", { table: table.table })}</div>
-          <div>{t("profile.rowCount", { count: typeof table.rowCount === "number" ? table.rowCount.toLocaleString() : "—" })}</div>
+          <div className="font-medium text-foreground-subtle mb-0.5">
+            {t("profile.title", { table: table.table })}
+          </div>
+          <div>
+            {t("profile.rowCount", {
+              count: typeof table.rowCount === "number" ? table.rowCount.toLocaleString() : "—",
+            })}
+          </div>
           {table.timeRange && (
             <div className="truncate">
               {table.timeRange.field}: {table.timeRange.min} ~ {table.timeRange.max}
@@ -55,7 +61,9 @@ export function SourceProfileCard({ table, planSuggestion }: SourceProfileCardPr
           style={{ lineHeight: 1.5 }}
           data-testid="plan-suggestion"
         >
-          {t("profile.suggestionPrefix")}{planSuggestion}{t("profile.suggestionSuffix")}
+          {t("profile.suggestionPrefix")}
+          {planSuggestion}
+          {t("profile.suggestionSuffix")}
         </div>
       )}
     </>

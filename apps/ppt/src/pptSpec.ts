@@ -322,12 +322,7 @@ export interface ComposeKpiStrip extends ComposeBase {
 }
 
 export type ComposeElement =
-  | ComposeText
-  | ComposeDivider
-  | ComposeImage
-  | ComposeChip
-  | ComposeCard
-  | ComposeKpiStrip;
+  ComposeText | ComposeDivider | ComposeImage | ComposeChip | ComposeCard | ComposeKpiStrip;
 
 /** compose 画布常量（双端统一坐标基准） */
 export const COMPOSE_CANVAS = { width: 1280, height: 720 } as const;

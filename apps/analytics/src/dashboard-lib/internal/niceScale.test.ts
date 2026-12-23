@@ -1,9 +1,5 @@
 import { describe, it, expect } from "vitest";
-import {
-  getNiceStep,
-  calculateNiceScale,
-  calculateDualNiceScales,
-} from "./niceScale";
+import { getNiceStep, calculateNiceScale, calculateDualNiceScales } from "./niceScale";
 
 describe("niceScale 双 Y 轴刻度对齐算法", () => {
   it("getNiceStep: 计算贴近人眼习惯的步长 (1, 2, 2.5, 5, 10)", () => {

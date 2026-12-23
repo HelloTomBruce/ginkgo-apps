@@ -25,9 +25,7 @@ function PreviewDslToolbar({ raw }: { raw: string }) {
   const t = usePptT();
   return (
     <div className="flex items-center gap-2 px-3 py-1.5 border-x border-b border-border bg-muted/30 rounded-b-lg">
-      <span className="text-2xs text-muted-foreground truncate">
-        {t("fence.dslHint")}
-      </span>
+      <span className="text-2xs text-muted-foreground truncate">{t("fence.dslHint")}</span>
       <span className="flex-1" />
       <CopyButton text={raw} label={t("fence.copyDsl")} variant="compact" />
     </div>

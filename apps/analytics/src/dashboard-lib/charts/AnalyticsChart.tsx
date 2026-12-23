@@ -89,21 +89,15 @@ const AnalyticsChartClassic: React.FC<AnalyticsChartProps> = ({
   // 系列解析 + 数值字段自动提取（共享 helper，见 chartShared）
   const safeSeries: SeriesConfig[] = useMemo(
     () => resolveSeries(series, displayData, xAxisKey),
-    [series, displayData, xAxisKey]
+    [series, displayData, xAxisKey],
   );
 
   return (
     <div className="bg-card border border-border rounded-xl p-5 shadow-xs min-w-0">
       {title && (
         <div className="mb-4">
-          <h3 className="text-sm font-semibold text-foreground">
-            {title}
-          </h3>
-          {description && (
-            <p className="text-xs text-muted-foreground mt-0.5">
-              {description}
-            </p>
-          )}
+          <h3 className="text-sm font-semibold text-foreground">{title}</h3>
+          {description && <p className="text-xs text-muted-foreground mt-0.5">{description}</p>}
         </div>
       )}
 
@@ -211,10 +205,7 @@ const AnalyticsChartClassic: React.FC<AnalyticsChartProps> = ({
                   label
                 >
                   {displayData.map((_: unknown, index: number) => (
-                    <Cell
-                      key={`pie-cell-${index}`}
-                      fill={CHART_COLORS[index % CHART_COLORS.length]}
-                    />
+                    <Cell key={`pie-cell-${index}`} fill={CHART_COLORS[index % CHART_COLORS.length]} />
                   ))}
                 </Pie>
               </PieChart>

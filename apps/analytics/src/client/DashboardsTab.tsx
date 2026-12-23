@@ -26,7 +26,10 @@ import { Hint } from "@ginkgolab/components/ui/hint";
 import type { AppSidebarTabProps, RendererAction } from "@ginkgolab/app-sdk";
 import { analyticsManifest } from "../manifestMeta";
 import { useDashboardLibrary } from "../dashboard-lib/dashboard/useDashboardLibrary";
-import { downloadDashboardSnapshot, parseDashboardSnapshot } from "../dashboard-lib/dashboard/dashboardSnapshot";
+import {
+  downloadDashboardSnapshot,
+  parseDashboardSnapshot,
+} from "../dashboard-lib/dashboard/dashboardSnapshot";
 import type { DashboardRecord, DashboardSummary } from "../dashboard-lib/dashboard/dashboardTypes";
 import { DashboardPreviewDialog, type PreviewRefreshResult } from "./DashboardPreviewDialog";
 import { formatRelativeTime, useAnalyticsT } from "./i18n";
@@ -50,23 +53,15 @@ export function DashboardsTab({ appId, onSelectPrompt, request, notify }: AppSid
   const stableRequest = useCallback(
     (path: string, init?: RequestInit) =>
       requestRef.current ? requestRef.current(path, init) : fetch(path, init),
-    []
+    [],
   );
 
-  const {
-    summaries,
-    get,
-    favorite,
-    rename,
-    remove,
-    refreshOne,
-    toggleTemplate,
-    createFromTemplate,
-  } = useDashboardLibrary({
-    baseUrl: `/api/apps/${analyticsManifest.id}/dashboards`,
-    appId,
-    request: stableRequest,
-  });
+  const { summaries, get, favorite, rename, remove, refreshOne, toggleTemplate, createFromTemplate } =
+    useDashboardLibrary({
+      baseUrl: `/api/apps/${analyticsManifest.id}/dashboards`,
+      appId,
+      request: stableRequest,
+    });
 
   // 只读预览：点击查看时拉取完整记录（含 dsl）
   const [preview, setPreview] = useState<DashboardRecord | null>(null);
@@ -82,7 +77,7 @@ export function DashboardsTab({ appId, onSelectPrompt, request, notify }: AppSid
         notifyFn(t("dashboards.toast.notFound"), "error");
       }
     },
-    [get, notifyFn, t]
+    [get, notifyFn, t],
   );
 
   const handleRename = useCallback(
@@ -98,16 +93,19 @@ export function DashboardsTab({ appId, onSelectPrompt, request, notify }: AppSid
       }
       return ok;
     },
-    [rename, notifyFn, t]
+    [rename, notifyFn, t],
   );
 
   const handleDelete = useCallback(
     async (id: string) => {
       const ok = await remove(id);
-      notifyFn(ok ? t("dashboards.toast.deleted") : t("dashboards.toast.deleteFailed"), ok ? "success" : "error");
+      notifyFn(
+        ok ? t("dashboards.toast.deleted") : t("dashboards.toast.deleteFailed"),
+        ok ? "success" : "error",
+      );
       if (ok) setPreview(null);
     },
-    [remove, notifyFn, t]
+    [remove, notifyFn, t],
   );
 
   const handleExport = useCallback(
@@ -124,7 +122,7 @@ export function DashboardsTab({ appId, onSelectPrompt, request, notify }: AppSid
         notifyFn(t("dashboards.toast.exportFailed"), "error");
       }
     },
-    [get, notifyFn, t]
+    [get, notifyFn, t],
   );
 
   // 导入快照：客户端解析校验（JSON 可解析 + dsl 非空）→ 落库（origin 置空，视为手动导入）
@@ -147,18 +145,20 @@ export function DashboardsTab({ appId, onSelectPrompt, request, notify }: AppSid
         notifyFn(res.error || t("dashboards.toast.importFailed"), "error");
       }
     },
-    [favorite, notifyFn, t]
+    [favorite, notifyFn, t],
   );
 
   const handleToggleTemplate = useCallback(
     async (id: string) => {
       const result = await toggleTemplate(id);
       notifyFn(
-        result.ok ? t("dashboards.toast.templateUpdated") : result.error ?? t("dashboards.toast.operationFailed"),
-        result.ok ? "success" : "error"
+        result.ok
+          ? t("dashboards.toast.templateUpdated")
+          : (result.error ?? t("dashboards.toast.operationFailed")),
+        result.ok ? "success" : "error",
       );
     },
-    [toggleTemplate, notifyFn, t]
+    [toggleTemplate, notifyFn, t],
   );
 
   // 用模板新建（M3-4）：换源选择（多源时序号输入，与旧基座交互对齐）→ from-template 派生
@@ -170,7 +170,9 @@ export function DashboardsTab({ appId, onSelectPrompt, request, notify }: AppSid
         if (res.ok) {
           const body = (await res.json().catch(() => null)) as { sources?: unknown } | null;
           enabled = Array.isArray(body?.sources)
-            ? (body!.sources as SourceView[]).filter((s) => s && typeof s.id === "string" && s.enabled !== false)
+            ? (body!.sources as SourceView[]).filter(
+                (s) => s && typeof s.id === "string" && s.enabled !== false,
+              )
             : [];
         }
       } catch {
@@ -186,11 +188,10 @@ export function DashboardsTab({ appId, onSelectPrompt, request, notify }: AppSid
           : window.prompt(
               `${t("dashboards.toast.pickSource")}\n${enabled
                 .map((s, i) => `${i + 1}. ${s.name} (${s.id})`)
-                .join("\n")}`
+                .join("\n")}`,
             );
       if (!picked) return;
-      const targetSourceId =
-        enabled.length === 1 ? enabled[0].id : enabled[Number(picked) - 1]?.id;
+      const targetSourceId = enabled.length === 1 ? enabled[0].id : enabled[Number(picked) - 1]?.id;
       if (!targetSourceId) {
         notifyFn(t("dashboards.toast.invalidSource"), "error");
         return;
@@ -203,7 +204,7 @@ export function DashboardsTab({ appId, onSelectPrompt, request, notify }: AppSid
       notifyFn(t("dashboards.toast.createdFromTemplate"), "success");
       if (result.newId) void handlePreview(result.newId);
     },
-    [stableRequest, createFromTemplate, handlePreview, notifyFn, t]
+    [stableRequest, createFromTemplate, handlePreview, notifyFn, t],
   );
 
   // 活看板数据刷新：重放 queries（零 LLM）→ 重新拉取完整记录回写预览
@@ -218,7 +219,7 @@ export function DashboardsTab({ appId, onSelectPrompt, request, notify }: AppSid
       setPreview(record);
       return { ok: true as const, record, stale: res.stale };
     },
-    [refreshOne, get, t]
+    [refreshOne, get, t],
   );
 
   // 预览内交互组件动作：注入输入框（不自动发送），并关闭预览让用户看到输入区
@@ -227,7 +228,7 @@ export function DashboardsTab({ appId, onSelectPrompt, request, notify }: AppSid
       onSelectPrompt?.(action.prompt);
       setPreview(null);
     },
-    [onSelectPrompt]
+    [onSelectPrompt],
   );
 
   return (
@@ -413,10 +414,7 @@ function DashboardListItem({
             </div>
             {/* 第 3 行：时间信息（收藏时间 + 数据时间，中点分隔） */}
             <div className="mt-0.5 flex items-center gap-1.5 text-2xs text-foreground-faint">
-              <span
-                className="shrink-0"
-                title={new Date(dashboard.updatedAt).toLocaleString()}
-              >
+              <span className="shrink-0" title={new Date(dashboard.updatedAt).toLocaleString()}>
                 {formatRelativeTime(dashboard.updatedAt, t)}
               </span>
               {dashboard.dataUpdatedAt !== undefined && (

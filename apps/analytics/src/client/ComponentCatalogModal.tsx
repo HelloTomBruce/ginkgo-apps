@@ -68,9 +68,7 @@ export function ComponentCatalogModal({ open, onClose }: ComponentCatalogModalPr
           </div>
           <div className="min-w-0 flex-1">
             <h2 className="font-semibold text-sm">{t("catalog.title")}</h2>
-            <p className="text-11 text-foreground-faint">
-              {t("catalog.desc")}
-            </p>
+            <p className="text-11 text-foreground-faint">{t("catalog.desc")}</p>
           </div>
           <div className="text-11 text-foreground-faint shrink-0 text-right leading-relaxed">
             {t("catalog.counts", { groups: componentCatalog.length, total })}

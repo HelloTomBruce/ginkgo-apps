@@ -77,7 +77,10 @@ export function usePptWorkspaceData(
   const [htmlContent, setHtmlContent] = useState("");
   const [htmlLoading, setHtmlLoading] = useState(false);
   const [downloadingPptx, setDownloadingPptx] = useState(false);
-  const [downloadError, setDownloadError] = useState<{ key: string; vars?: Record<string, string | number> } | null>(null);
+  const [downloadError, setDownloadError] = useState<{
+    key: string;
+    vars?: Record<string, string | number>;
+  } | null>(null);
 
   // 会话/应用切换边界守卫：确保慢请求回包不会污染新会话状态
   const sessionKey = `${appId}::${sessionId}`;
@@ -205,7 +208,10 @@ export function usePptWorkspaceData(
         `/api/workspace?appId=${encodeURIComponent(appId)}&sessionId=${encodeURIComponent(sessionId)}&filePath=${encodeURIComponent(pptxPath)}&raw=true`,
       );
       if (!res.ok) {
-        throw Object.assign(new Error(`HTTP ${res.status}`), { i18nKey: "workspace.downloadFailedHttp", i18nVars: { status: res.status } });
+        throw Object.assign(new Error(`HTTP ${res.status}`), {
+          i18nKey: "workspace.downloadFailedHttp",
+          i18nVars: { status: res.status },
+        });
       }
       const blob = await res.blob();
       const url = URL.createObjectURL(blob);
@@ -218,7 +224,8 @@ export function usePptWorkspaceData(
       window.setTimeout(() => URL.revokeObjectURL(url), 10_000);
     } catch (err) {
       if (sessionKeyRef.current === keyAtStart) {
-        const tagged = err as (Error & { i18nKey?: string; i18nVars?: Record<string, string | number> }) | undefined;
+        const tagged = err as
+          (Error & { i18nKey?: string; i18nVars?: Record<string, string | number> }) | undefined;
         if (tagged instanceof Error && tagged.i18nKey) {
           setDownloadError({ key: tagged.i18nKey, vars: tagged.i18nVars });
         } else {

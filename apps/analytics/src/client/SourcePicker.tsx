@@ -156,9 +156,7 @@ export function SourcePicker({
             </div>
           )}
           {enabled.length === 0 && (
-            <div className="text-11 text-foreground-faint px-2 py-1.5">
-              {t("picker.empty")}
-            </div>
+            <div className="text-11 text-foreground-faint px-2 py-1.5">{t("picker.empty")}</div>
           )}
           {enabled.map((s) => (
             <label

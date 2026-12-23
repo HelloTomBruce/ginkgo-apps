@@ -11,8 +11,7 @@ export const ANALYTICS_ACTIONS = {
 } as const;
 
 /** 动作网关支持的合法动作名联合 */
-export type AnalyticsAction =
-  (typeof ANALYTICS_ACTIONS)[keyof typeof ANALYTICS_ACTIONS];
+export type AnalyticsAction = (typeof ANALYTICS_ACTIONS)[keyof typeof ANALYTICS_ACTIONS];
 
 /** 运行期守卫：未知动作名（网关 default 分支抛错前的类型面判断） */
 export function isAnalyticsAction(action: string): action is AnalyticsAction {

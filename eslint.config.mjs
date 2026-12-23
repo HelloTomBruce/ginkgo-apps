@@ -176,6 +176,18 @@ export default [
   // 参考实现 apps/analytics：dashboard-lib ↔ server/dsl 的分界）。
   {
     files: ["apps/*/src/*-lib/**"],
-    rules: { "no-restricted-imports": ["error", { patterns: [{ group: ["node:*", "node:"], message: "领域组件库必须保持 client 纯净：node: 内建属于 server 域（src/server/**）" }] }] },
+    rules: {
+      "no-restricted-imports": [
+        "error",
+        {
+          patterns: [
+            {
+              group: ["node:*", "node:"],
+              message: "领域组件库必须保持 client 纯净：node: 内建属于 server 域（src/server/**）",
+            },
+          ],
+        },
+      ],
+    },
   },
 ];

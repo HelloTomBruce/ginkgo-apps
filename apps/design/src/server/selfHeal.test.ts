@@ -2,12 +2,7 @@ import { describe, it, expect } from "vitest";
 import { join } from "node:path";
 import { mkdtempSync } from "node:fs";
 import { tmpdir } from "node:os";
-import {
-  SELF_HEAL_RETRY_LIMIT,
-  selfHealPromptSection,
-  recordCheckOutcome,
-  getHealStats,
-} from "./selfHeal";
+import { SELF_HEAL_RETRY_LIMIT, selfHealPromptSection, recordCheckOutcome, getHealStats } from "./selfHeal";
 import { buildDesignPrompt } from "../prompt";
 import type { AppServerContext } from "@ginkgolab/app-sdk";
 
@@ -40,7 +35,12 @@ describe("selfHeal 遥测计数（只记次数不记内容）", () => {
   it("首次 check 红 = 0 自愈重试；随后修复再验累加", () => {
     const dir = mkdtempSync(join(tmpdir(), "selfheal-seq-"));
     recordCheckOutcome(dir, 2); // 初始校验红
-    expect(getHealStats(dir)).toMatchObject({ checkCalls: 1, failedChecks: 1, healRetries: 0, overLimit: false });
+    expect(getHealStats(dir)).toMatchObject({
+      checkCalls: 1,
+      failedChecks: 1,
+      healRetries: 0,
+      overLimit: false,
+    });
     recordCheckOutcome(dir, 1); // 修复后再验仍红
     expect(getHealStats(dir)).toMatchObject({ checkCalls: 2, healRetries: 1, overLimit: false });
     recordCheckOutcome(dir, 0); // 自愈成功：超限复位，failedChecks 保留累计红次数

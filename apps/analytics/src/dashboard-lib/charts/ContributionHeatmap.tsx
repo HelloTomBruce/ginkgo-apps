@@ -4,7 +4,6 @@ import React, { useState } from "react";
 import { Flame } from "lucide-react";
 import { parseArrayProp } from "../internal/parseProp";
 
-
 export interface HeatmapDataPoint {
   date?: string;
   day?: string;
@@ -40,23 +39,24 @@ export const ContributionHeatmap: React.FC<ContributionHeatmapProps> = ({
     4: "bg-success-scale-4",
   };
 
-  const colorThemes = {
-    green: defaultTheme,
-    blue: {
-      0: "bg-muted",
-      1: "bg-brand-scale-1",
-      2: "bg-brand-scale-2",
-      3: "bg-brand-scale-3",
-      4: "bg-brand-scale-4",
-    },
-    purple: {
-      0: "bg-muted",
-      1: "bg-brand-scale-1",
-      2: "bg-brand-scale-2",
-      3: "bg-brand-scale-3",
-      4: "bg-brand-scale-4",
-    },
-  }[color] || defaultTheme;
+  const colorThemes =
+    {
+      green: defaultTheme,
+      blue: {
+        0: "bg-muted",
+        1: "bg-brand-scale-1",
+        2: "bg-brand-scale-2",
+        3: "bg-brand-scale-3",
+        4: "bg-brand-scale-4",
+      },
+      purple: {
+        0: "bg-muted",
+        1: "bg-brand-scale-1",
+        2: "bg-brand-scale-2",
+        3: "bg-brand-scale-3",
+        4: "bg-brand-scale-4",
+      },
+    }[color] || defaultTheme;
 
   const getLevel = (count: number) => {
     if (count <= 0) return 0;
@@ -83,11 +83,7 @@ export const ContributionHeatmap: React.FC<ContributionHeatmapProps> = ({
             <Flame className="w-4 h-4 text-success-fg" />
             <span>{title}</span>
           </h3>
-          {description && (
-            <p className="text-xs text-muted-foreground mt-0.5">
-              {description}
-            </p>
-          )}
+          {description && <p className="text-xs text-muted-foreground mt-0.5">{description}</p>}
         </div>
         <span className="text-2xs bg-success-soft text-success-fg px-2.5 py-0.5 rounded-full font-semibold">
           累计 {totalCount} 次
@@ -96,9 +92,7 @@ export const ContributionHeatmap: React.FC<ContributionHeatmapProps> = ({
 
       <div className="overflow-x-auto pb-2">
         {safeData.length === 0 ? (
-          <div className="text-xs text-foreground-faint text-center py-4">
-            暂无热力图数据
-          </div>
+          <div className="text-xs text-foreground-faint text-center py-4">暂无热力图数据</div>
         ) : (
           <div className="space-y-2">
             <div className="flex flex-wrap gap-1.5 items-center">
@@ -117,7 +111,8 @@ export const ContributionHeatmap: React.FC<ContributionHeatmapProps> = ({
                         y: rect.top,
                         text: (
                           <>
-                            {item.date || item.day || item.label || `#${idx + 1}`}: <span className="font-bold">{item.count}</span>
+                            {item.date || item.day || item.label || `#${idx + 1}`}:{" "}
+                            <span className="font-bold">{item.count}</span>
                           </>
                         ),
                       });

@@ -18,16 +18,14 @@ const server = serverLibrary as unknown as Lib;
 
 describe("组件双面一致性（React 面 vs Schema 面）", () => {
   it("两面组件名集合完全相同", () => {
-    expect(Object.keys(server.components).sort()).toEqual(
-      Object.keys(client.components).sort()
-    );
+    expect(Object.keys(server.components).sort()).toEqual(Object.keys(client.components).sort());
   });
 
   it("同一组件的 props 是同一个对象引用（同源，非同构复制）", () => {
     for (const [name, def] of Object.entries(server.components)) {
       expect(
         (client.components[name]?.props as object) === (def.props as object),
-        `${name} 的 props 未共用同一引用——两面已分叉`
+        `${name} 的 props 未共用同一引用——两面已分叉`,
       ).toBe(true);
     }
   });
@@ -46,8 +44,7 @@ describe("组件双面一致性（React 面 vs Schema 面）", () => {
   });
 
   it("已知漂移字段已修复（DataTable.pageSize 两面都有）", () => {
-    const shape = (server.components.DataTable.props as { shape: Record<string, unknown> })
-      .shape;
+    const shape = (server.components.DataTable.props as { shape: Record<string, unknown> }).shape;
     expect(Object.keys(shape)).toContain("pageSize");
   });
 });

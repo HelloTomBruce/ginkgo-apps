@@ -5,11 +5,7 @@ import { describe, it, expect, beforeEach, afterEach } from "vitest";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
-import {
-  listDeckTemplates,
-  removeDeckTemplate,
-  saveDeckTemplate,
-} from "./deckTemplateStore";
+import { listDeckTemplates, removeDeckTemplate, saveDeckTemplate } from "./deckTemplateStore";
 
 const layout = (id: string, name: string) => ({ id, name, compose: [] });
 const ENTRY_A = {
@@ -59,7 +55,9 @@ describe("模板库全局存储（P4 修订：应用级资产）", () => {
     await expect(
       saveDeckTemplate({ ...ENTRY_A, layouts: Array.from({ length: 9 }, () => layout("x", "x")) }),
     ).rejects.toThrow(/1-8/);
-    await expect(saveDeckTemplate({ ...ENTRY_A, layouts: ["not-object"] as never })).rejects.toThrow(/版式对象/);
+    await expect(saveDeckTemplate({ ...ENTRY_A, layouts: ["not-object"] as never })).rejects.toThrow(
+      /版式对象/,
+    );
     expect(await listDeckTemplates()).toHaveLength(0);
   });
 

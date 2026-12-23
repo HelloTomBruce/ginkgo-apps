@@ -39,11 +39,7 @@ export function getNiceStep(range: number, targetSegments = 5): number {
 /**
  * 为单一范围生成指定段数的 Nice Scale
  */
-export function calculateNiceScale(
-  rawMin: number,
-  rawMax: number,
-  segments = 5
-): NiceScaleResult {
+export function calculateNiceScale(rawMin: number, rawMax: number, segments = 5): NiceScaleResult {
   if (rawMin === rawMax) {
     const base = rawMin === 0 ? 0 : rawMin > 0 ? 0 : rawMin * 1.2;
     const top = rawMin === 0 ? segments : rawMin > 0 ? rawMin * 1.2 : 0;
@@ -62,9 +58,7 @@ export function calculateNiceScale(
   const step = getNiceStep(range, segments);
 
   const niceMin = Math.floor(min / step) * step;
-  const niceMax = niceMin + step * segments >= max
-    ? niceMin + step * segments
-    : Math.ceil(max / step) * step;
+  const niceMax = niceMin + step * segments >= max ? niceMin + step * segments : Math.ceil(max / step) * step;
 
   // 重新计算实际段数对应的 step
   const actualSegments = Math.max(1, Math.round((niceMax - niceMin) / step));
@@ -87,7 +81,7 @@ export function calculateNiceScale(
 export function calculateDualNiceScales(
   leftValues: number[],
   rightValues: number[],
-  targetSegments = 5
+  targetSegments = 5,
 ): {
   left: NiceScaleResult;
   right: NiceScaleResult | null;

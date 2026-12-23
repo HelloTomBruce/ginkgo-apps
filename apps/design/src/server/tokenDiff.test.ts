@@ -65,11 +65,26 @@ describe("diffTokens 四类变更分类", () => {
 
   it("值变更伴随 usage 变更：语义信息随条目携带不吞（O5）", () => {
     const both = diffTokens(
-      { color: { themes: [], tokens: [{ name: "primary", value: "#111", usage: "旧用法" }] }, spacing: { tokens: [] }, radius: { tokens: [] } },
-      { color: { themes: [], tokens: [{ name: "primary", value: "#222", usage: "新用法" }] }, spacing: { tokens: [] }, radius: { tokens: [] } },
+      {
+        color: { themes: [], tokens: [{ name: "primary", value: "#111", usage: "旧用法" }] },
+        spacing: { tokens: [] },
+        radius: { tokens: [] },
+      },
+      {
+        color: { themes: [], tokens: [{ name: "primary", value: "#222", usage: "新用法" }] },
+        spacing: { tokens: [] },
+        radius: { tokens: [] },
+      },
     );
     expect(both.valueChanged).toEqual([
-      { category: "color", name: "primary", from: "#111", to: "#222", usageFrom: "旧用法", usageTo: "新用法" },
+      {
+        category: "color",
+        name: "primary",
+        from: "#111",
+        to: "#222",
+        usageFrom: "旧用法",
+        usageTo: "新用法",
+      },
     ]);
     expect(both.semanticChanged).toHaveLength(0);
     const md = buildChangelog(both);
@@ -77,8 +92,16 @@ describe("diffTokens 四类变更分类", () => {
   });
 
   it("主题对象 value 键序不同不误报 diff（稳定规范化）", () => {
-    const a = { color: { themes: [], tokens: [{ name: "surface", value: { light: "#fff", dark: "#111" } }] }, spacing: { tokens: [] }, radius: { tokens: [] } };
-    const b = { color: { themes: [], tokens: [{ name: "surface", value: { dark: "#111", light: "#fff" } }] }, spacing: { tokens: [] }, radius: { tokens: [] } };
+    const a = {
+      color: { themes: [], tokens: [{ name: "surface", value: { light: "#fff", dark: "#111" } }] },
+      spacing: { tokens: [] },
+      radius: { tokens: [] },
+    };
+    const b = {
+      color: { themes: [], tokens: [{ name: "surface", value: { dark: "#111", light: "#fff" } }] },
+      spacing: { tokens: [] },
+      radius: { tokens: [] },
+    };
     const d = diffTokens(a, b);
     expect(d.valueChanged).toHaveLength(0);
     expect(d.semanticChanged).toHaveLength(0);
@@ -129,7 +152,12 @@ describe("buildChangelog markdown 生成", () => {
   });
 
   it("仅新增时影响面为安全采用提示", () => {
-    const only = { added: [{ category: "color" as const, name: "x", value: "#111" }], removed: [], valueChanged: [], semanticChanged: [] };
+    const only = {
+      added: [{ category: "color" as const, name: "x", value: "#111" }],
+      removed: [],
+      valueChanged: [],
+      semanticChanged: [],
+    };
     const md = buildChangelog(only);
     expect(md).toContain("仅新增 token，可安全采用");
   });

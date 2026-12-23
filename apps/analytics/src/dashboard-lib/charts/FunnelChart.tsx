@@ -4,7 +4,6 @@ import React from "react";
 import { Filter, ArrowDown } from "lucide-react";
 import { parseArrayProp } from "../internal/parseProp";
 
-
 export interface FunnelStage {
   name: string;
   value: number;
@@ -30,12 +29,7 @@ const STAGE_COLORS = [
   "var(--chart-6)",
 ];
 
-export const FunnelChart: React.FC<FunnelChartProps> = ({
-  title,
-  description,
-  stages = [],
-  unit = "",
-}) => {
+export const FunnelChart: React.FC<FunnelChartProps> = ({ title, description, stages = [], unit = "" }) => {
   // 安全容错：确保 stages 始终为有效数组
   const safeStages: FunnelStage[] = parseArrayProp(stages).map((s) => ({
     name: String(s.name || s.label || s.stage || "阶段"),
@@ -64,11 +58,7 @@ export const FunnelChart: React.FC<FunnelChartProps> = ({
               <span>{title}</span>
             </h3>
           )}
-          {description && (
-            <p className="text-xs text-muted-foreground mt-0.5">
-              {description}
-            </p>
-          )}
+          {description && <p className="text-xs text-muted-foreground mt-0.5">{description}</p>}
         </div>
       )}
 
@@ -90,9 +80,7 @@ export const FunnelChart: React.FC<FunnelChartProps> = ({
                   <span className="w-5 h-5 rounded-full bg-muted text-foreground-subtle flex items-center justify-center font-mono font-semibold text-2xs">
                     {idx + 1}
                   </span>
-                  <span className="font-medium text-foreground-strong">
-                    {stage.name}
-                  </span>
+                  <span className="font-medium text-foreground-strong">{stage.name}</span>
                 </div>
                 <div className="flex items-center gap-2">
                   <span className="font-semibold text-foreground font-mono">

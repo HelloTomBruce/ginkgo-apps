@@ -11,9 +11,7 @@ vi.mock("recharts", async (importOriginal) => {
   return {
     ...mod,
     ResponsiveContainer: (props: { children?: React.ReactElement }) =>
-      props.children
-        ? React.cloneElement(props.children, { width: 600, height: 300 } as never)
-        : null,
+      props.children ? React.cloneElement(props.children, { width: 600, height: 300 } as never) : null,
   };
 });
 
@@ -40,7 +38,7 @@ describe("ComboChart 双轴复合图", () => {
           { key: "sales", label: "销售额", type: "bar", yAxis: "left" },
           { key: "conversion", label: "转化率", type: "line", yAxis: "right", unit: "%" },
         ]}
-      />
+      />,
     );
 
     expect(screen.getByText("月度销售额与转化率")).toBeInTheDocument();
@@ -53,9 +51,7 @@ describe("ComboChart 双轴复合图", () => {
   });
 
   it("当未显式指定 series 时能自动从数据键推断", () => {
-    const { container } = render(
-      <ComboChart data={testData} xAxisKey="month" series={[]} />
-    );
+    const { container } = render(<ComboChart data={testData} xAxisKey="month" series={[]} />);
     expect(container.querySelector(".recharts-surface")).toBeInTheDocument();
   });
 
@@ -70,7 +66,7 @@ describe("ComboChart 双轴复合图", () => {
         ]}
         leftAxisUnit="万"
         rightAxisUnit="%"
-      />
+      />,
     );
     expect(container.querySelector(".recharts-cartesian-grid")).toBeInTheDocument();
   });
@@ -80,10 +76,8 @@ describe("ComboChart 双轴复合图", () => {
       <ComboChart
         data={testData}
         xAxisKey="month"
-        series={[
-          { key: "sales", label: "销售额", type: "bar", yAxis: "left" },
-        ]}
-      />
+        series={[{ key: "sales", label: "销售额", type: "bar", yAxis: "left" }]}
+      />,
     );
     expect(container.querySelector(".recharts-surface")).toBeInTheDocument();
 

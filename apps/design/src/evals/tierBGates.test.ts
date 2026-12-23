@@ -51,9 +51,7 @@ describe("assertPassRateWithinTolerance L2 合规率闸门", () => {
   });
 
   it("小幅下降（容差内）放行", () => {
-    expect(() =>
-      assertPassRateWithinTolerance(0.96, { passRate: 1, bestPassRate: 1 }),
-    ).not.toThrow();
+    expect(() => assertPassRateWithinTolerance(0.96, { passRate: 1, bestPassRate: 1 })).not.toThrow();
   });
 
   it("恰好压在容差边界不因 FP 抖动误红", () => {
@@ -81,18 +79,21 @@ describe("findTrajectoryViolation L3 轨迹闸门", () => {
   });
 
   it("步数超基线 2× 即红", () => {
-    expect(
-      findTrajectoryViolation({ ...base, steps: 21 }, { ...base, steps: 10 }),
-    ).toMatch(/步数尖峰/);
-    expect(
-      findTrajectoryViolation({ ...base, steps: 20 }, { ...base, steps: 10 }),
-    ).toBeNull();
+    expect(findTrajectoryViolation({ ...base, steps: 21 }, { ...base, steps: 10 })).toMatch(/步数尖峰/);
+    expect(findTrajectoryViolation({ ...base, steps: 20 }, { ...base, steps: 10 })).toBeNull();
   });
 
   it("token 总量超基线 2× 即红", () => {
     const prev = { ...base, steps: 5, totalPromptTokens: 1000, totalCompletionTokens: 1000 };
-    expect(findTrajectoryViolation({ ...base, steps: 5, totalPromptTokens: 4100, totalCompletionTokens: 100 }, prev)).toMatch(/token 尖峰/);
-    expect(findTrajectoryViolation({ ...base, steps: 5, totalPromptTokens: 4000, totalCompletionTokens: 0 }, prev)).toBeNull();
+    expect(
+      findTrajectoryViolation(
+        { ...base, steps: 5, totalPromptTokens: 4100, totalCompletionTokens: 100 },
+        prev,
+      ),
+    ).toMatch(/token 尖峰/);
+    expect(
+      findTrajectoryViolation({ ...base, steps: 5, totalPromptTokens: 4000, totalCompletionTokens: 0 }, prev),
+    ).toBeNull();
   });
 
   it("自愈重试超基线 2× 即红", () => {

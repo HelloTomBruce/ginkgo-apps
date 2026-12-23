@@ -69,7 +69,7 @@ const DeclarativeFilterBar: React.FC<{
         const values = Array.isArray(body.values) ? body.values : [];
         if (values.length === 0 || body.truncated) {
           setFetchNote(
-            body.note ?? (body.truncated ? "选项过多，请在输入框直接输入筛选值" : "该字段暂无可用选项")
+            body.note ?? (body.truncated ? "选项过多，请在输入框直接输入筛选值" : "该字段暂无可用选项"),
           );
         }
         setFetchedOptions(values.map((v) => ({ label: v, value: v })));
@@ -210,9 +210,7 @@ const DemoFilterBar: React.FC<Omit<AnalyticsFilterBarProps, "filterField" | "fil
     <div className="bg-surface-sunken dark:bg-surface-inverse/80 border border-border rounded-xl p-4 shadow-xs">
       <div className="flex items-center gap-2 mb-3">
         <Filter className="w-4 h-4 text-brand-fg" />
-        <h4 className="text-xs font-semibold text-foreground-strong">
-          {title}
-        </h4>
+        <h4 className="text-xs font-semibold text-foreground-strong">{title}</h4>
         <span className="text-2xs bg-brand-soft-strong text-brand-fg px-2 py-0.5 rounded-full font-medium ms-auto">
           Interactive Form
         </span>
@@ -221,9 +219,7 @@ const DemoFilterBar: React.FC<Omit<AnalyticsFilterBarProps, "filterField" | "fil
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
         {/* 渠道筛选 */}
         <div>
-          <label className="block text-muted-foreground mb-1 font-medium">
-            聚焦推广渠道
-          </label>
+          <label className="block text-muted-foreground mb-1 font-medium">聚焦推广渠道</label>
           <select
             value={selectedChannel}
             onChange={(e) => handleChannelChange(e.target.value)}
@@ -239,9 +235,7 @@ const DemoFilterBar: React.FC<Omit<AnalyticsFilterBarProps, "filterField" | "fil
 
         {/* 核心指标筛选 */}
         <div>
-          <label className="block text-muted-foreground mb-1 font-medium">
-            主分析维度
-          </label>
+          <label className="block text-muted-foreground mb-1 font-medium">主分析维度</label>
           <select
             value={selectedMetric}
             onChange={(e) => handleMetricChange(e.target.value)}
@@ -257,9 +251,7 @@ const DemoFilterBar: React.FC<Omit<AnalyticsFilterBarProps, "filterField" | "fil
 
         {/* 预算调整模拟 */}
         <div>
-          <label className="block text-muted-foreground mb-1 font-medium">
-            模拟总预算 ($)
-          </label>
+          <label className="block text-muted-foreground mb-1 font-medium">模拟总预算 ($)</label>
           <input
             type="number"
             value={targetBudget}
@@ -312,11 +304,7 @@ export const AnalyticsFilterBar: React.FC<AnalyticsFilterBarProps> = (props) => 
   const { filterField, filterName, ...demoProps } = props;
   if (filterField && typeof filterField.sourceId === "string" && typeof filterField.field === "string") {
     return (
-      <DeclarativeFilterBar
-        title={props.title ?? "筛选"}
-        filterField={filterField}
-        filterName={filterName}
-      />
+      <DeclarativeFilterBar title={props.title ?? "筛选"} filterField={filterField} filterName={filterName} />
     );
   }
   return <DemoFilterBar {...demoProps} />;

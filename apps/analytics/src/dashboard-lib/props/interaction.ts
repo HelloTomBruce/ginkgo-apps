@@ -26,7 +26,7 @@ export const analyticsFilterBarProps = z.object({
     .optional()
     .describe("声明模式开关：提供后渲染数据驱动下拉并与 SpecChart 联动"),
   filterName: z.string().optional().describe("$filter.<name> 写入键名（缺省 = filterField.field）"),
-  });
+});
 
 /** ActionButton：组件描述（进 Prompt 组件文档） */
 export const actionButtonDescription =
@@ -35,11 +35,14 @@ export const actionButtonDescription =
 /** ActionButton：props（声明顺序 = DSL 位置参数顺序） */
 export const actionButtonProps = z.object({
   label: z.string().describe("按钮文案"),
-  variant: z.enum(["primary", "secondary", "outline", "success", "danger"]).optional().describe("按钮样式主题"),
+  variant: z
+    .enum(["primary", "secondary", "outline", "success", "danger"])
+    .optional()
+    .describe("按钮样式主题"),
   icon: z.enum(["play", "download", "copy", "link", "zap"]).optional().describe("图标类型"),
   prompt: z.string().optional().describe("点击后向 AI 发送的分析提问"),
   action: z.any().optional().describe("结构化动作流配置"),
-  });
+});
 
 /** ReactiveSimulator：组件描述（进 Prompt 组件文档） */
 export const reactiveSimulatorDescription =
@@ -52,7 +55,7 @@ export const reactiveSimulatorProps = z.object({
   channelName: z.string().optional().describe("聚焦分析渠道"),
   currentCac: z.number().optional().describe("基准获客成本 CAC"),
   cvrRate: z.number().optional().describe("预估转化率"),
-  });
+});
 
 /** PlanReviewCard：组件描述（进 Prompt 组件文档） */
 export const planReviewCardDescription =
@@ -68,8 +71,11 @@ export const planReviewCardProps = z.object({
       z.object({
         title: z.string().describe("步骤标题"),
         detail: z.string().optional().describe("步骤说明"),
-        chart: z.string().optional().describe("该步骤计划使用的可视化组件，如 FunnelChart / ReportLayout + MetricCard"),
-      })
+        chart: z
+          .string()
+          .optional()
+          .describe("该步骤计划使用的可视化组件，如 FunnelChart / ReportLayout + MetricCard"),
+      }),
     )
     .min(1)
     .describe("有序分析步骤"),
@@ -79,7 +85,7 @@ export const planReviewCardProps = z.object({
         question: z.string().describe("澄清问题"),
         options: z.array(z.string()).optional().describe("可选答案，渲染为可点选 chips"),
         default: z.string().optional().describe("默认假设：用户未选择时按此执行"),
-      })
+      }),
     )
     .optional()
     .describe("不明确的点；每题必须带 options 或 default"),
@@ -87,5 +93,7 @@ export const planReviewCardProps = z.object({
   methods: z
     .array(z.string())
     .optional()
-    .describe("本规划采用的方法卡 id 列表（如 ['pareto','trend']，1-2 个）；服务端据此注入方法详情，必须与标题/步骤中出现的方法一致"),
-  });
+    .describe(
+      "本规划采用的方法卡 id 列表（如 ['pareto','trend']，1-2 个）；服务端据此注入方法详情，必须与标题/步骤中出现的方法一致",
+    ),
+});

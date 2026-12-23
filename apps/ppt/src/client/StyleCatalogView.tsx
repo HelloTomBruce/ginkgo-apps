@@ -10,11 +10,7 @@ import type { AppQuickActionModalProps } from "@ginkgolab/app-sdk";
 import { StyleDetailDialog } from "./StyleDetailDialog";
 import { StylePreviewCard } from "./StylePreviewCard";
 import { usePptT } from "./i18n";
-import {
-  STYLE_PRESET_CATEGORIES,
-  STYLE_PROMPT_PREFIX,
-  type StyleItem,
-} from "./styleLibrary";
+import { STYLE_PRESET_CATEGORIES, STYLE_PROMPT_PREFIX, type StyleItem } from "./styleLibrary";
 
 interface StyleCatalogViewProps {
   styles: StyleItem[];

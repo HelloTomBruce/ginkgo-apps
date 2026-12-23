@@ -8,13 +8,7 @@ afterEach(cleanup);
 describe("MetricCard 指标卡", () => {
   it("正常渲染标题、数值、变化率及补充说明", () => {
     render(
-      <MetricCard
-        title="总线索数"
-        value="12,480"
-        change="+18.2%"
-        trend="up"
-        subtext="环比 Q2 显著提升"
-      />
+      <MetricCard title="总线索数" value="12,480" change="+18.2%" trend="up" subtext="环比 Q2 显著提升" />,
     );
     expect(screen.getByText("总线索数")).toBeInTheDocument();
     expect(screen.getByText("12,480")).toBeInTheDocument();
@@ -31,7 +25,7 @@ describe("MetricCard 指标卡", () => {
         change="+126.8% YoY"
         trend="up"
         subtext="包含 24 家超大客户合同总额，较去年同期翻倍"
-      />
+      />,
     );
 
     const valueEl = screen.getByText(longValue);
@@ -54,14 +48,7 @@ describe("MetricCard 指标卡", () => {
 
   it("变化率徽章与主数值采用 flex-wrap 弹性换行，空间紧凑时自动换行而不挤压数值", () => {
     const longChange = "+45.8% 环比增长（超额达成）";
-    const { container } = render(
-      <MetricCard
-        title="转化率"
-        value="38.5%"
-        change={longChange}
-        trend="up"
-      />
-    );
+    const { container } = render(<MetricCard title="转化率" value="38.5%" change={longChange} trend="up" />);
 
     const changeEl = screen.getByText(longChange);
     expect(changeEl).toBeInTheDocument();
@@ -73,9 +60,7 @@ describe("MetricCard 指标卡", () => {
   });
 
   it("容器根节点具备 min-w-0 和 h-full，保障栅格卡片高度对齐且不撑破父级", () => {
-    const { container } = render(
-      <MetricCard title="指标" value="100" />
-    );
+    const { container } = render(<MetricCard title="指标" value="100" />);
     const cardRoot = container.firstChild as HTMLElement;
     expect(cardRoot.className).toContain("min-w-0");
     expect(cardRoot.className).toContain("h-full");
@@ -89,12 +74,7 @@ describe("MetricCard 指标卡", () => {
 
   it("当提供 sparkline 数组时，渲染迷你走势图 svg", () => {
     render(
-      <MetricCard
-        title="日活走势"
-        value="88,200"
-        sparkline={[10, 25, 18, 30, 45, 40, 55]}
-        trend="up"
-      />
+      <MetricCard title="日活走势" value="88,200" sparkline={[10, 25, 18, 30, 45, 40, 55]} trend="up" />,
     );
     const sparkline = screen.getByTestId("metric-sparkline");
     expect(sparkline).toBeInTheDocument();
@@ -102,13 +82,7 @@ describe("MetricCard 指标卡", () => {
   });
 
   it("当 sparkline 长度不足 2 或无效时，不渲染走势图", () => {
-    render(
-      <MetricCard
-        title="无走势"
-        value="100"
-        sparkline={[10]}
-      />
-    );
+    render(<MetricCard title="无走势" value="100" sparkline={[10]} />);
     expect(screen.queryByTestId("metric-sparkline")).toBeNull();
   });
 });

@@ -11,15 +11,13 @@ function renderDemo(dsl: string) {
   return render(
     <ErrorBoundary name="componentDemos.test">
       <Renderer library={analyticsLibrary} response={dsl} isStreaming={false} />
-    </ErrorBoundary>
+    </ErrorBoundary>,
   );
 }
 
 describe("componentDemos 组件演示样例", () => {
   it("每个演示 key 都对应目录中的组件名（防拼写漂移）", () => {
-    const catalogNames = new Set(
-      componentCatalog.flatMap((g) => g.components.map((c) => c.name))
-    );
+    const catalogNames = new Set(componentCatalog.flatMap((g) => g.components.map((c) => c.name)));
     for (const key of Object.keys(componentDemos)) {
       expect(catalogNames.has(key)).toBe(true);
     }

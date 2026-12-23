@@ -47,10 +47,7 @@ describe("client i18n 防回归门（P4）", () => {
       const code = stripComments(fs.readFileSync(file, "utf-8"));
       if (CJK.test(code)) violations.push(path.relative(CLIENT_DIR, file));
     }
-    expect(
-      violations,
-      `以下文件存在未接入 i18n 的中文文案：${violations.join(", ")}`,
-    ).toEqual([]);
+    expect(violations, `以下文件存在未接入 i18n 的中文文案：${violations.join(", ")}`).toEqual([]);
   });
 
   it("zh/en 字典键集合一致（防漏译）", () => {

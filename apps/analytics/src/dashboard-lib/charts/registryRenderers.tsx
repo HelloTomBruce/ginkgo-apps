@@ -31,10 +31,7 @@ import {
   ScatterChart,
   Scatter,
 } from "recharts";
-import {
-  type ChartType,
-  type MeasureFormat,
-} from "@ginkgolab/chart-spec";
+import { type ChartType, type MeasureFormat } from "@ginkgolab/chart-spec";
 import {
   CHART_COLORS,
   thresholdCellFill,
@@ -109,12 +106,7 @@ function CartesianFrame({
       <ComposedChart data={rows}>
         <CartesianGrid strokeDasharray="3 3" opacity={0.15} />
         <XAxis dataKey={dimField} tick={{ fontSize: 12 }} tickLine={false} />
-        <YAxis
-          yAxisId="left"
-          tick={{ fontSize: 12 }}
-          tickLine={false}
-          axisLine={false}
-        />
+        <YAxis yAxisId="left" tick={{ fontSize: 12 }} tickLine={false} axisLine={false} />
         {dualAxis && (
           <YAxis
             yAxisId="right"
@@ -133,11 +125,7 @@ function CartesianFrame({
             y={rl.value}
             stroke={SEMANTIC_SOLID[rl.color ?? "info"]}
             strokeDasharray="4 4"
-            label={
-              rl.label
-                ? { value: rl.label, position: "insideTopRight", fontSize: 11 }
-                : undefined
-            }
+            label={rl.label ? { value: rl.label, position: "insideTopRight", fontSize: 11 } : undefined}
           />
         ))}
         {children}
@@ -162,12 +150,10 @@ function EmptyChart({ height }: { height: number }) {
 function thresholdCells(
   rows: Array<Record<string, unknown>>,
   thresholds: readonly ThresholdRule[] | undefined,
-  base: string
+  base: string,
 ) {
   return thresholds?.length
-    ? rows.map((row, i) => (
-        <Cell key={`th-cell-${i}`} fill={thresholdCellFill(row, thresholds) ?? base} />
-      ))
+    ? rows.map((row, i) => <Cell key={`th-cell-${i}`} fill={thresholdCellFill(row, thresholds) ?? base} />)
     : null;
 }
 
@@ -175,13 +161,7 @@ function thresholdCells(
 // ===== 渲染器 =====
 
 /** 柱状图：多指标并列分组柱（阈值规则按行覆盖柱色） */
-const BarRenderer: React.FC<RegistryRenderProps> = ({
-  rows,
-  dimField,
-  measures,
-  height = 280,
-  style,
-}) => {
+const BarRenderer: React.FC<RegistryRenderProps> = ({ rows, dimField, measures, height = 280, style }) => {
   if (rows.length === 0) return <EmptyChart height={height} />;
   const showLegend = style?.showLegend !== false;
   return (
@@ -254,13 +234,7 @@ const StackedBarRenderer: React.FC<RegistryRenderProps> = ({
 };
 
 /** 折线图：多指标单调平滑折线（辅助线沿用框架） */
-const LineRenderer: React.FC<RegistryRenderProps> = ({
-  rows,
-  dimField,
-  measures,
-  height = 280,
-  style,
-}) => {
+const LineRenderer: React.FC<RegistryRenderProps> = ({ rows, dimField, measures, height = 280, style }) => {
   if (rows.length === 0) return <EmptyChart height={height} />;
   const showLegend = style?.showLegend !== false;
   return (
@@ -292,13 +266,7 @@ const LineRenderer: React.FC<RegistryRenderProps> = ({
 };
 
 /** 面积图：多指标半透明面积（与既有 AnalyticsChart area 同构：无 stackId 叠加） */
-const AreaRenderer: React.FC<RegistryRenderProps> = ({
-  rows,
-  dimField,
-  measures,
-  height = 280,
-  style,
-}) => {
+const AreaRenderer: React.FC<RegistryRenderProps> = ({ rows, dimField, measures, height = 280, style }) => {
   if (rows.length === 0) return <EmptyChart height={height} />;
   const showLegend = style?.showLegend !== false;
   return (
@@ -334,13 +302,7 @@ const AreaRenderer: React.FC<RegistryRenderProps> = ({
  * 柱线组合图（双量纲）：约定最后一个指标为折线（右轴），其余为柱（左轴）。
  * 单指标时退化为纯柱状图。典型：频次柱 + 累计占比线（帕累托）。
  */
-const ComboRenderer: React.FC<RegistryRenderProps> = ({
-  rows,
-  dimField,
-  measures,
-  height = 280,
-  style,
-}) => {
+const ComboRenderer: React.FC<RegistryRenderProps> = ({ rows, dimField, measures, height = 280, style }) => {
   if (rows.length === 0) return <EmptyChart height={height} />;
   const showLegend = style?.showLegend !== false;
   const lineMeasure = measures.length > 1 ? measures[measures.length - 1] : null;
@@ -390,13 +352,7 @@ const ComboRenderer: React.FC<RegistryRenderProps> = ({
 };
 
 /** 饼图：单指标占比（实心饼 = Pie 无内径），颜色按行取 CHART_COLORS */
-const PieRenderer: React.FC<RegistryRenderProps> = ({
-  rows,
-  dimField,
-  measures,
-  height = 280,
-  style,
-}) => {
+const PieRenderer: React.FC<RegistryRenderProps> = ({ rows, dimField, measures, height = 280, style }) => {
   if (rows.length === 0) return <EmptyChart height={height} />;
   const dataKey = measures[0]?.key || "value";
   const showLabel = style?.showLabel !== false;
@@ -425,13 +381,7 @@ const PieRenderer: React.FC<RegistryRenderProps> = ({
 };
 
 /** 环形图：单指标占比（Donut = Pie innerRadius），颜色按行取 CHART_COLORS */
-const DonutRenderer: React.FC<RegistryRenderProps> = ({
-  rows,
-  dimField,
-  measures,
-  height = 280,
-  style,
-}) => {
+const DonutRenderer: React.FC<RegistryRenderProps> = ({ rows, dimField, measures, height = 280, style }) => {
   if (rows.length === 0) return <EmptyChart height={height} />;
   const dataKey = measures[0]?.key || "value";
   const showLabel = style?.showLabel !== false;
@@ -465,13 +415,7 @@ const DonutRenderer: React.FC<RegistryRenderProps> = ({
  * 指标单元格按 meas[].format 渲染（Intl.NumberFormat，见 chartShared）；
  * 阈值着色按行对象身份映射回原始行判定（格式化串无法回解数值）。
  */
-const TableRenderer: React.FC<RegistryRenderProps> = ({
-  rows,
-  dimField,
-  dimFields,
-  measures,
-  style,
-}) => {
+const TableRenderer: React.FC<RegistryRenderProps> = ({ rows, dimField, dimFields, measures, style }) => {
   const dims = dimFields.length > 0 ? dimFields : [{ key: dimField }];
   const displayRows = rows.map((row) => {
     const display: Record<string, unknown> = { ...row };
@@ -496,10 +440,7 @@ const TableRenderer: React.FC<RegistryRenderProps> = ({
       columns={columns}
       interactiveFilter={false}
       cellStyle={(row) => {
-        const fill = thresholdCellFill(
-          rawRowByDisplay.get(row) ?? row,
-          style?.thresholds
-        );
+        const fill = thresholdCellFill(rawRowByDisplay.get(row) ?? row, style?.thresholds);
         return fill ? { backgroundColor: fill, color: "var(--info-on-solid)" } : undefined;
       }}
     />
@@ -507,12 +448,7 @@ const TableRenderer: React.FC<RegistryRenderProps> = ({
 };
 
 /** 散点图：X=第一指标、Y=第二指标（契约限定恰好 2 指标） */
-const ScatterRenderer: React.FC<RegistryRenderProps> = ({
-  rows,
-  measures,
-  height = 280,
-  style,
-}) => {
+const ScatterRenderer: React.FC<RegistryRenderProps> = ({ rows, measures, height = 280, style }) => {
   if (rows.length === 0) return <EmptyChart height={height} />;
   const x = measures[0];
   const y = measures[1] ?? measures[0];
@@ -554,11 +490,7 @@ const ScatterRenderer: React.FC<RegistryRenderProps> = ({
  * height 暂不透传：GaugeProgress 无尺寸入参（SVG 半径固定），属既有组件
  * 契约限制，留待后续为其补尺寸支持时接入。
  */
-const GaugeRenderer: React.FC<RegistryRenderProps> = ({
-  rows,
-  measures,
-  style,
-}) => {
+const GaugeRenderer: React.FC<RegistryRenderProps> = ({ rows, measures, style }) => {
   const first = rows[0];
   const current = first ? Number(first[measures[0]?.key ?? ""]) : NaN;
   const target = style?.referenceLines?.[0]?.value ?? current;
@@ -577,11 +509,7 @@ const GaugeRenderer: React.FC<RegistryRenderProps> = ({
 };
 
 /** 热力图：dimField→date 槽位、首指标→count（复用 ContributionHeatmap） */
-const HeatmapRenderer: React.FC<RegistryRenderProps> = ({
-  rows,
-  dimField,
-  measures,
-}) => {
+const HeatmapRenderer: React.FC<RegistryRenderProps> = ({ rows, dimField, measures }) => {
   if (rows.length === 0) return <EmptyChart height={220} />;
   const countKey = measures[0]?.key ?? "count";
   const data = rows.map((row) => ({
@@ -592,15 +520,15 @@ const HeatmapRenderer: React.FC<RegistryRenderProps> = ({
 };
 
 export {
-BarRenderer,
-StackedBarRenderer,
-LineRenderer,
-AreaRenderer,
-ComboRenderer,
-PieRenderer,
-DonutRenderer,
-TableRenderer,
-ScatterRenderer,
-GaugeRenderer,
-HeatmapRenderer,
+  BarRenderer,
+  StackedBarRenderer,
+  LineRenderer,
+  AreaRenderer,
+  ComboRenderer,
+  PieRenderer,
+  DonutRenderer,
+  TableRenderer,
+  ScatterRenderer,
+  GaugeRenderer,
+  HeatmapRenderer,
 };

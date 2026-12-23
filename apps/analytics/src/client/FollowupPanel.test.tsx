@@ -26,11 +26,7 @@ describe("FollowupPanel 追问面板（M4 W2.1 筛选上下文）", () => {
   it("有筛选：展示筛选标签 + 模板 chip；发送带 DATA-only 尾注", () => {
     const onAction = vi.fn();
     render(
-      <FollowupPanel
-        {...base}
-        onAction={onAction}
-        activeFilters={{ channel: "TikTok", period: "近30天" }}
-      />,
+      <FollowupPanel {...base} onAction={onAction} activeFilters={{ channel: "TikTok", period: "近30天" }} />,
     );
     expect(screen.getByLabelText("当前筛选：")).toBeInTheDocument();
     expect(screen.getByText("channel=TikTok")).toBeInTheDocument();
@@ -48,9 +44,7 @@ describe("FollowupPanel 追问面板（M4 W2.1 筛选上下文）", () => {
 
   it("手动输入也自动附筛选尾注；筛选截断至 8 条", () => {
     const onAction = vi.fn();
-    const filters = Object.fromEntries(
-      Array.from({ length: 12 }, (_, i) => [`f${i}`, `v${i}`]),
-    );
+    const filters = Object.fromEntries(Array.from({ length: 12 }, (_, i) => [`f${i}`, `v${i}`]));
     render(<FollowupPanel {...base} onAction={onAction} activeFilters={filters} />);
     fireEvent.change(screen.getByLabelText("追问输入"), { target: { value: "下钻" } });
     fireEvent.click(screen.getByRole("button", { name: "发送追问" }));

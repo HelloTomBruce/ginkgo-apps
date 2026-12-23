@@ -46,10 +46,7 @@ describe("specTolerance", () => {
       const normalized = normalizeLooseSpec({
         dims: ["region", "category"],
       });
-      expect(normalized.dims).toEqual([
-        { field: "region" },
-        { field: "category" },
-      ]);
+      expect(normalized.dims).toEqual([{ field: "region" }, { field: "category" }]);
     });
 
     it("meas 缺失 agg 时自动兜底为 sum", () => {

@@ -267,7 +267,9 @@ export function CrossSourceSettings({ request }: AppSettingsSectionProps) {
         )}
       </div>
 
-      {loading && <div className="py-8 text-center text-11 text-foreground-faint">{t("crossSource.loading")}</div>}
+      {loading && (
+        <div className="py-8 text-center text-11 text-foreground-faint">{t("crossSource.loading")}</div>
+      )}
 
       {!loading && loadError && (
         <div className="py-8 text-center space-y-3">
@@ -524,7 +526,9 @@ function MappingSide({
         <span className="px-1.5 py-0.5 rounded bg-muted font-mono text-foreground-subtle truncate">
           {sourceId}
         </span>
-        {source && !source.enabled && <span className="shrink-0 text-warning-fg-strong">{t("crossSource.disabled")}</span>}
+        {source && !source.enabled && (
+          <span className="shrink-0 text-warning-fg-strong">{t("crossSource.disabled")}</span>
+        )}
       </div>
       <div className="font-mono text-foreground truncate">{primary}</div>
       {secondary && <div className="text-11 text-muted-foreground truncate">{secondary}</div>}

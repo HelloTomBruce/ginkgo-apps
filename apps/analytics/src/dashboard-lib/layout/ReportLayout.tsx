@@ -47,11 +47,7 @@ export const ReportLayout: React.FC<ReportLayoutProps> = ({
                 <span className="truncate">{title}</span>
               </h2>
             )}
-            {subtitle && (
-              <p className="text-xs text-muted-foreground mt-0.5">
-                {subtitle}
-              </p>
-            )}
+            {subtitle && <p className="text-xs text-muted-foreground mt-0.5">{subtitle}</p>}
           </div>
           <span className="text-2xs bg-brand-soft text-brand-fg px-2.5 py-1 rounded-full font-semibold border border-brand-border shrink-0">
             BI Report
@@ -110,6 +106,6 @@ export const ReportLayoutDef = defineComponent({
           insights={zone(props?.insights, "结论洞察")}
         />
       ),
-      renderNode
+      renderNode,
     ),
 });

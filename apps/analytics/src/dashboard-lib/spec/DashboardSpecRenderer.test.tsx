@@ -69,9 +69,7 @@ describe("DashboardSpecRenderer 声明式看板容器测试", () => {
   };
 
   it("正常渲染看板元数据与数据注入组件", () => {
-    render(
-      <DashboardSpecRenderer spec={baseSpec} dataStore={sampleDataStore} />
-    );
+    render(<DashboardSpecRenderer spec={baseSpec} dataStore={sampleDataStore} />);
 
     expect(screen.getByText("季度营销与转化全景")).toBeInTheDocument();
     expect(screen.getByText("跨渠道获客效率深度复盘")).toBeInTheDocument();
@@ -90,15 +88,11 @@ describe("DashboardSpecRenderer 声明式看板容器测试", () => {
 
     expect(patchResult.success).toBe(true);
 
-    const { rerender } = render(
-      <DashboardSpecRenderer spec={baseSpec} dataStore={sampleDataStore} />
-    );
+    const { rerender } = render(<DashboardSpecRenderer spec={baseSpec} dataStore={sampleDataStore} />);
     expect(screen.getByText("季度营销与转化全景")).toBeInTheDocument();
 
     // 内存应用 Patch 重绘
-    rerender(
-      <DashboardSpecRenderer spec={patchResult.doc} dataStore={sampleDataStore} />
-    );
+    rerender(<DashboardSpecRenderer spec={patchResult.doc} dataStore={sampleDataStore} />);
 
     expect(screen.getByText("Q3 终极复盘新标题")).toBeInTheDocument();
     expect(screen.getByText("更新后的核心线索指标")).toBeInTheDocument();
@@ -150,9 +144,7 @@ describe("DashboardSpecRenderer 声明式看板容器测试", () => {
     const { container } = render(<DashboardSpecRenderer spec={spec} />);
     const gridEl = container.querySelector('[style*="grid-template-columns"]');
     expect(gridEl).not.toBeNull();
-    expect((gridEl as HTMLElement).style.gridTemplateColumns).toBe(
-      "repeat(24, minmax(0, 1fr))"
-    );
+    expect((gridEl as HTMLElement).style.gridTemplateColumns).toBe("repeat(24, minmax(0, 1fr))");
     const spanEl = container.querySelector('[style*="grid-column"]');
     expect((spanEl as HTMLElement).style.gridColumn).toBe("span 16 / span 16");
   });
@@ -170,7 +162,7 @@ class ResizeObserverStub implements ResizeObserver {
   observe(): void {
     this.callback(
       [{ contentRect: { width: ResizeObserverStub.width, height: 0 } } as ResizeObserverEntry],
-      this as unknown as ResizeObserver
+      this as unknown as ResizeObserver,
     );
   }
   unobserve(): void {}
@@ -179,7 +171,15 @@ class ResizeObserverStub implements ResizeObserver {
 
 describe("DashboardSpecRenderer Grid 降级（P1）", () => {
   const originalRO = globalThis.ResizeObserver;
-  const sevenCols = [{ key: "a" }, { key: "b" }, { key: "c" }, { key: "d" }, { key: "e" }, { key: "f" }, { key: "g" }];
+  const sevenCols = [
+    { key: "a" },
+    { key: "b" },
+    { key: "c" },
+    { key: "d" },
+    { key: "e" },
+    { key: "f" },
+    { key: "g" },
+  ];
 
   const planSpec: DashboardSpec = {
     version: "2.0",
@@ -188,7 +188,15 @@ describe("DashboardSpecRenderer Grid 降级（P1）", () => {
     layout: {
       columns: 12,
       gap: 4,
-      rows: [{ id: "r1", widgets: [{ id: "w_kpi", colSpan: 6 }, { id: "w_table", colSpan: 6 }] }],
+      rows: [
+        {
+          id: "r1",
+          widgets: [
+            { id: "w_kpi", colSpan: 6 },
+            { id: "w_table", colSpan: 6 },
+          ],
+        },
+      ],
     },
     widgets: {
       w_kpi: { type: "MetricCard", title: "总线索量", staticData: [{ total_leads: "12,480" }] },

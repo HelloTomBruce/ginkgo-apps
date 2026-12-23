@@ -125,9 +125,7 @@ export interface ComposeGrid {
  * （沿用既有像素坐标行为，含缺省降级）。双端共享——内核与 deckPptx 均经
  * 本函数解析，保证 HTML/PPTX 同位。
  */
-export function resolveComposeElement<T extends ComposeElement>(
-  el: T,
-): T & { x: number; y: number } {
+export function resolveComposeElement<T extends ComposeElement>(el: T): T & { x: number; y: number } {
   const grid = (el as { grid?: ComposeGrid }).grid;
   const col = Number(grid?.col),
     row = Number(grid?.row);

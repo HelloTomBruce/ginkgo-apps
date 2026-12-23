@@ -112,12 +112,7 @@ const CATALOG_GROUPS = [
   },
   {
     category: "交互控件",
-    defs: [
-      AnalyticsFilterBarDef,
-      ActionButtonDef,
-      ReactiveSimulatorDef,
-      PlanReviewCardDef,
-    ],
+    defs: [AnalyticsFilterBarDef, ActionButtonDef, ReactiveSimulatorDef, PlanReviewCardDef],
   },
 ] as const;
 
@@ -202,9 +197,7 @@ export interface ComponentCatalogGroup {
 }
 
 /** 最小投影：只取目录展示所需字段（Def 的 name/description 是唯一事实来源） */
-function toCatalogEntry(
-  def: { name: string; description?: string }
-): ComponentCatalogEntry {
+function toCatalogEntry(def: { name: string; description?: string }): ComponentCatalogEntry {
   const variants = ENTRY_VARIANTS[def.name];
   return { name: def.name, description: def.description, ...(variants ? { variants } : {}) };
 }
@@ -213,24 +206,16 @@ function toCatalogEntry(
  * 组件目录：由 CATALOG_GROUPS 派生（与 analyticsLibrary 同一份注册数据），
  * 新增组件只需在 CATALOG_GROUPS 登记一次，目录与渲染清单自动同步。
  */
-export const componentCatalog: readonly ComponentCatalogGroup[] =
-  CATALOG_GROUPS.map((group) => ({
-    category: group.category,
-    components: group.defs.map((def) => toCatalogEntry(def)),
-  }));
+export const componentCatalog: readonly ComponentCatalogGroup[] = CATALOG_GROUPS.map((group) => ({
+  category: group.category,
+  components: group.defs.map((def) => toCatalogEntry(def)),
+}));
 
 // 组件演示样例（可视化组件查看弹窗的条目实况预览；无演示的组件仅展示信息）
 export { componentDemos } from "./componentDemos";
 
 // DashboardSpec 2.0 声明式渲染容器 (Data-View Separation)
-export {
-  DashboardSpecRenderer,
-  type DashboardSpecRendererProps,
-} from "./spec/DashboardSpecRenderer";
-
+export { DashboardSpecRenderer, type DashboardSpecRendererProps } from "./spec/DashboardSpecRenderer";
 
 // ===== 服务端导出已迁出（Phase 3 / T3.1）：serverLibrary / 解析器 / 文档生成器 /
 // DSL 校验器现居 src/server/dsl——本库回归纯 client 组件库（见库头注释）=====
-
-
-

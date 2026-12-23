@@ -8,9 +8,11 @@ export const en_US_common: Record<string, string> = {
   "followup.send": "Send",
   "followup.cancel": "Cancel",
   "badge.failedText": "Data not updated",
-  "badge.failedTip": "Last refresh failed: query replay failed, dashboard data kept as-is; consider re-analyzing from the original prompt",
+  "badge.failedTip":
+    "Last refresh failed: query replay failed, dashboard data kept as-is; consider re-analyzing from the original prompt",
   "badge.partialText": "Some components not updated",
-  "badge.partialTip": "Some components weren't refreshed (source error or stale query); remaining data was updated",
+  "badge.partialTip":
+    "Some components weren't refreshed (source error or stale query); remaining data was updated",
   "modeSuggestion.largeData": "has large data volume ({rows} rows)",
   "modeSuggestion.manyTables": "contains {tables} tables",
   "time.justNow": "just now",

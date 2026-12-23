@@ -60,15 +60,8 @@ function asNumber(v: unknown): number | null {
  * 受限四则表达式求值（递归下降，无 eval）。
  * 词法：标识符（查行字段）、数字、+ - * / ( )；非法输入返回 null。
  */
-export function evalExpr(
-  expr: string,
-  row: Record<string, unknown>
-): number | null {
-  if (
-    expr.length > TRANSFORM_EXPR_MAX ||
-    !EXPR_SAFE_RE.test(expr) ||
-    EXPR_FUNC_CALL_RE.test(expr)
-  ) {
+export function evalExpr(expr: string, row: Record<string, unknown>): number | null {
+  if (expr.length > TRANSFORM_EXPR_MAX || !EXPR_SAFE_RE.test(expr) || EXPR_FUNC_CALL_RE.test(expr)) {
     return null;
   }
   let pos = 0;
@@ -162,11 +155,7 @@ export function isValidTransformSpec(raw: unknown): raw is TransformSpec {
   ) {
     return false;
   }
-  if (
-    typeof spec.metrics !== "object" ||
-    spec.metrics === null ||
-    Array.isArray(spec.metrics)
-  ) {
+  if (typeof spec.metrics !== "object" || spec.metrics === null || Array.isArray(spec.metrics)) {
     return false;
   }
   const metricEntries = Object.entries(spec.metrics as Record<string, unknown>);
@@ -174,8 +163,7 @@ export function isValidTransformSpec(raw: unknown): raw is TransformSpec {
     metricEntries.length < 1 ||
     metricEntries.length > TRANSFORM_METRICS_MAX ||
     !metricEntries.every(
-      ([k, v]) =>
-        k.length > 0 && k.length <= 64 && AGGREGATE_FNS.includes(v as AggregateFn)
+      ([k, v]) => k.length > 0 && k.length <= 64 && AGGREGATE_FNS.includes(v as AggregateFn),
     )
   ) {
     return false;
@@ -194,7 +182,7 @@ export function isValidTransformSpec(raw: unknown): raw is TransformSpec {
           (c as ComputeField).expr.length > 0 &&
           (c as ComputeField).expr.length <= TRANSFORM_EXPR_MAX &&
           EXPR_SAFE_RE.test((c as ComputeField).expr) &&
-          !EXPR_FUNC_CALL_RE.test((c as ComputeField).expr)
+          !EXPR_FUNC_CALL_RE.test((c as ComputeField).expr),
       )
     ) {
       return false;
@@ -227,7 +215,7 @@ export function isValidTransformSpec(raw: unknown): raw is TransformSpec {
 /** 确定性重放：rows → 聚合 → 派生列 → 排序 → 截断（纯函数，输入不被修改） */
 export function applyTransform(
   rows: Record<string, unknown>[],
-  spec: TransformSpec
+  spec: TransformSpec,
 ): Record<string, unknown>[] {
   // 1) 分组聚合
   const groups = new Map<string, Record<string, unknown>[]>();
@@ -243,16 +231,13 @@ export function applyTransform(
     const outRow: Record<string, unknown> = {};
     for (const k of spec.groupBy) outRow[k] = bucket[0][k];
     for (const [field, fn] of Object.entries(spec.metrics)) {
-      const nums = bucket
-        .map((r) => asNumber(r[field]))
-        .filter((n): n is number => n !== null);
+      const nums = bucket.map((r) => asNumber(r[field])).filter((n): n is number => n !== null);
       switch (fn) {
         case "sum":
           outRow[field] = nums.reduce((a, b) => a + b, 0);
           break;
         case "avg":
-          outRow[field] =
-            nums.length > 0 ? nums.reduce((a, b) => a + b, 0) / nums.length : null;
+          outRow[field] = nums.length > 0 ? nums.reduce((a, b) => a + b, 0) / nums.length : null;
           break;
         case "count":
           outRow[field] = bucket.filter((r) => r[field] !== undefined && r[field] !== null).length;
@@ -291,11 +276,7 @@ export function applyTransform(
 }
 
 /** 排序（数值感知；混型时字符串字典序兜底，稳定） */
-function sortRows(
-  rows: Record<string, unknown>[],
-  key: string,
-  desc: boolean
-): Record<string, unknown>[] {
+function sortRows(rows: Record<string, unknown>[], key: string, desc: boolean): Record<string, unknown>[] {
   const dir = desc ? -1 : 1;
   return [...rows].sort((a, b) => {
     const na = asNumber(a[key]);
@@ -315,8 +296,7 @@ export function valuesClose(a: unknown, b: unknown): boolean {
   const nb = asNumber(b);
   if (na !== null && nb !== null) {
     return (
-      Math.abs(na - nb) <=
-      Math.max(VERIFY_ABS_TOL, VERIFY_REL_TOL * Math.max(Math.abs(na), Math.abs(nb)))
+      Math.abs(na - nb) <= Math.max(VERIFY_ABS_TOL, VERIFY_REL_TOL * Math.max(Math.abs(na), Math.abs(nb)))
     );
   }
   return false;
@@ -331,7 +311,7 @@ export function verifyTransform(
   queryRows: Record<string, unknown>[],
   spec: TransformSpec,
   compRows: Record<string, unknown>[],
-  compKeys: Set<string>
+  compKeys: Set<string>,
 ): boolean {
   const out = applyTransform(queryRows, spec);
   if (out.length !== compRows.length) return false;
@@ -370,7 +350,7 @@ const INFER_MAX_EXPR_FIELD_PAIRS = 8;
 export function inferTransform(
   queryRows: Record<string, unknown>[],
   compRows: Record<string, unknown>[],
-  compKeys: Set<string>
+  compKeys: Set<string>,
 ): TransformSpec | null {
   if (queryRows.length === 0 || compRows.length === 0) return null;
   if (compRows.length >= queryRows.length) return null; // 聚合必然收敛行数
@@ -385,22 +365,16 @@ export function inferTransform(
   const stringKeys = sharedKeys
     .filter((k) => queryRows.every((r) => typeof r[k] === "string"))
     .slice(0, INFER_MAX_GROUP_KEYS);
-  const numericShared = sharedKeys.filter((k) =>
-    queryRows.some((r) => asNumber(r[k]) !== null)
-  );
+  const numericShared = sharedKeys.filter((k) => queryRows.some((r) => asNumber(r[k]) !== null));
   if (stringKeys.length === 0 || numericShared.length === 0) return null;
 
   // 分组键候选：单键 → 双键（不追三键，收益递减且爆炸）
   const groupCandidates: string[][] = [
     ...stringKeys.map((k) => [k]),
-    ...stringKeys.flatMap((a, i) =>
-      stringKeys.slice(i + 1).map((b) => [a, b])
-    ),
+    ...stringKeys.flatMap((a, i) => stringKeys.slice(i + 1).map((b) => [a, b])),
   ];
 
-  const missingCompKeys = [...compKeys].filter(
-    (k) => !queryKeys.has(k)
-  );
+  const missingCompKeys = [...compKeys].filter((k) => !queryKeys.has(k));
 
   for (const groupBy of groupCandidates) {
     const metrics: Record<string, AggregateFn> = {};
@@ -444,7 +418,7 @@ function searchExpr(
   frame: Record<string, unknown>[],
   compRows: Record<string, unknown>[],
   missing: string,
-  fields: string[]
+  fields: string[],
 ): string | null {
   const pairs: [string, string][] = [];
   outer: for (let i = 0; i < fields.length; i++) {
@@ -489,7 +463,7 @@ function searchExpr(
 function inferSortLimit(
   frame: Record<string, unknown>[],
   compRows: Record<string, unknown>[],
-  compKeys: Set<string>
+  compKeys: Set<string>,
 ): Pick<TransformSpec, "sort" | "limit"> {
   const out: Pick<TransformSpec, "sort" | "limit"> = {};
 

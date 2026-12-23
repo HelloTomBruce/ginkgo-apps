@@ -18,6 +18,6 @@ export function parseArrayProp(value: unknown): Array<Record<string, unknown>> {
   }
   return raw.filter(
     (item): item is Record<string, unknown> =>
-      item != null && typeof item === "object" && !Array.isArray(item)
+      item != null && typeof item === "object" && !Array.isArray(item),
   );
 }

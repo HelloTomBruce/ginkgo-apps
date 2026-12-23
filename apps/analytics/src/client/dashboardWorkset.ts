@@ -40,12 +40,7 @@ export async function listWorkset(
   if (!res.ok) return [];
   const body = (await res.json().catch(() => null)) as { files?: WorkbenchFileItem[] } | null;
   const items = (body?.files ?? [])
-    .filter(
-      (f) =>
-        f.type === "file" &&
-        f.path.startsWith(`${DASH_DIR}/`) &&
-        f.path.endsWith(DASH_EXT),
-    )
+    .filter((f) => f.type === "file" && f.path.startsWith(`${DASH_DIR}/`) && f.path.endsWith(DASH_EXT))
     .map((f) => ({
       id: f.name.slice(0, -DASH_EXT.length),
       path: f.path,
@@ -77,4 +72,3 @@ export async function readWorksetDashboard(
     return null;
   }
 }
-

@@ -14,9 +14,7 @@ vi.mock("recharts", async (importOriginal) => {
   return {
     ...mod,
     ResponsiveContainer: (props: { children?: React.ReactElement }) =>
-      props.children
-        ? React.cloneElement(props.children, { width: 600, height: 280 } as never)
-        : null,
+      props.children ? React.cloneElement(props.children, { width: 600, height: 280 } as never) : null,
   };
 });
 
@@ -46,9 +44,7 @@ describe("SpecChart", () => {
 
   it("bar/line/area/pie 统一经注册表渲染（单卡片，无双层嵌套）", () => {
     for (const chartType of ["bar", "line", "area", "pie"] as const) {
-      const { container, unmount } = render(
-        <SpecChart spec={{ ...spec, chartType }} data={rows} />
-      );
+      const { container, unmount } = render(<SpecChart spec={{ ...spec, chartType }} data={rows} />);
       expect(container.querySelector(".recharts-surface")).toBeInTheDocument();
       // 卡片 chrome 仅壳层一层：AnalyticsChart 的 bg-card 卡片不再嵌套出现
       expect(container.querySelectorAll(".bg-card")).toHaveLength(1);
@@ -67,15 +63,14 @@ describe("SpecChart", () => {
   });
 
   it("spec 为 JSON 字符串时容错解析", () => {
-    const { container } = render(
-      <SpecChart spec={JSON.stringify(spec)} data={rows} />
-    );
+    const { container } = render(<SpecChart spec={JSON.stringify(spec)} data={rows} />);
     expect(container.querySelector(".recharts-surface")).toBeInTheDocument();
   });
 
   it("spec 为截断的未闭合 JSON 字符串时自动抢救并渲染", () => {
     // 模拟大模型生成到一半由于中断或 token 截断未闭合
-    const truncated = '{"chartType":"bar","dims":[{"field":"province"}],"meas":[{"field":"capacity","agg":"sum"}],"data":[{"province":"广东","capacity":10';
+    const truncated =
+      '{"chartType":"bar","dims":[{"field":"province"}],"meas":[{"field":"capacity","agg":"sum"}],"data":[{"province":"广东","capacity":10';
     const { container } = render(<SpecChart spec={truncated} />);
     expect(container.querySelector(".recharts-surface")).toBeInTheDocument();
   });
@@ -128,12 +123,11 @@ describe("SpecChart 筛选联动（M2-4）", () => {
         if (typeof url === "string" && url.includes("preview-query")) {
           capture.body = JSON.parse(init?.body ?? "{}");
           return Promise.resolve({
-            json: () =>
-              Promise.resolve({ rows: [{ province: "广东", capacity: 42 }] }),
+            json: () => Promise.resolve({ rows: [{ province: "广东", capacity: 42 }] }),
           });
         }
         return Promise.resolve({ json: () => Promise.resolve({}) });
-      }) as unknown as typeof fetch
+      }) as unknown as typeof fetch,
     );
   }
 
@@ -163,7 +157,7 @@ describe("SpecChart 筛选联动（M2-4）", () => {
     expect(screen.getByText("1")).toBeInTheDocument();
   });
 
-  it("「全部」（value=\"\"）清除该字段筛选：不再回填 eq 条件，重物化回退原数据", async () => {
+  it('「全部」（value=""）清除该字段筛选：不再回填 eq 条件，重物化回退原数据', async () => {
     const bodies: Array<{ sourceId: string; table: string; spec: ChartSpec }> = [];
     vi.stubGlobal(
       "fetch",
@@ -181,19 +175,15 @@ describe("SpecChart 筛选联动（M2-4）", () => {
           return Promise.resolve({ json: () => Promise.resolve({ rows: rowsResp }) });
         }
         return Promise.resolve({ json: () => Promise.resolve({}) });
-      }) as unknown as typeof fetch
+      }) as unknown as typeof fetch,
     );
-    render(
-      <SpecChart spec={spec} table="power_stats" data={[{ province: "广东", capacity: 1 }]} />
-    );
+    render(<SpecChart spec={spec} table="power_stats" data={[{ province: "广东", capacity: 1 }]} />);
 
     emitFilterChange({ field: "province", value: "江苏" });
     await waitFor(() => {
       expect(screen.getByText("42")).toBeInTheDocument();
     });
-    expect(bodies[0].spec.filters).toEqual([
-      { field: "province", op: "eq", value: "江苏" },
-    ]);
+    expect(bodies[0].spec.filters).toEqual([{ field: "province", op: "eq", value: "江苏" }]);
 
     // 选择「全部」→ 移除该字段筛选，按剩余声明重物化
     emitFilterChange({ field: "province", value: "" });
@@ -210,9 +200,7 @@ describe("SpecChart 筛选联动（M2-4）", () => {
     const captured: { body?: unknown } = {};
     stubFetch(captured);
     const initial = [{ province: "广东", capacity: 1 }];
-    const { rerender } = render(
-      <SpecChart spec={spec} table="power_stats" data={initial} />
-    );
+    const { rerender } = render(<SpecChart spec={spec} table="power_stats" data={initial} />);
 
     // 筛选后展示回填的筛选行（42）
     emitFilterChange({ field: "province", value: "江苏" });
@@ -269,8 +257,10 @@ describe("SpecChart 筛选联动端点未注入（回归防线）", () => {
       "fetch",
       vi.fn((url: string) => {
         urls.push(String(url));
-        return Promise.resolve({ json: () => Promise.resolve({ rows: [{ province: "江苏", capacity: 7 }] }) });
-      }) as unknown as typeof fetch
+        return Promise.resolve({
+          json: () => Promise.resolve({ rows: [{ province: "江苏", capacity: 7 }] }),
+        });
+      }) as unknown as typeof fetch,
     );
     render(
       <SpecChart
@@ -278,7 +268,7 @@ describe("SpecChart 筛选联动端点未注入（回归防线）", () => {
         table="power_stats"
         data={[{ province: "广东", capacity: 1 }]}
         materializeUrl="/custom/preview"
-      />
+      />,
     );
     emitFilterChange({ field: "province", value: "江苏" });
     await waitFor(() => expect(screen.getByText("7")).toBeInTheDocument());

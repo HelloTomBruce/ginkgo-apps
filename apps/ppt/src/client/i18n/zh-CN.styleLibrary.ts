@@ -42,14 +42,19 @@ export const zh_CN_styleLibrary: Record<string, string> = {
   "styleLibrary.searchAria": "筛选风格",
   "styleLibrary.emptyState": "没有匹配的风格模板，试试切换分类或清空筛选词",
   "styleLibrary.tipsLabel": "提示：",
-  "styleLibrary.tipApply": "点击「应用风格」会把精炼风格提示词追加到左侧输入框（保留你已写的主题），也支持在输入框直接粘贴外部风格描述。",
+  "styleLibrary.tipApply":
+    "点击「应用风格」会把精炼风格提示词追加到左侧输入框（保留你已写的主题），也支持在输入框直接粘贴外部风格描述。",
   "styleLibrary.tipCopyOnly": "点击「复制」获取风格提示词后，可直接粘贴到左侧对话输入框使用。",
   "styleLibrary.previewAria": "预览风格 {label}",
   "styleLibrary.copyTitle": "复制风格提示词，可自由粘贴或修改",
-  "styleLibrary.applyStyle": "应用风格",  "styleLibrary.sourceDesigned": "设计",
+  "styleLibrary.applyStyle": "应用风格",
+  "styleLibrary.sourceDesigned": "设计",
   "styleLibrary.sourceExtracted": "抽取",
   "styleLibrary.designTemplateAction": "+ 设计模板",
-  "styleLibrary.designTemplatePrompt": "帮我设计一套可复用的演示模板（走模板设计流程）：先告诉我风格气质与适用品类，然后设计 3-5 个版式的 layouts 版式库 + palette/typeScale，用 SlideThumbnails 围栏渲染全部版式给我确认；我确认后把模板写入模板库（deck-templates.d/），之后我用【版式模板：名】引用它。",  "styleLibrary.tabStyles": "风格库",
+  "styleLibrary.designTemplatePrompt":
+    "帮我设计一套可复用的演示模板（走模板设计流程）：先告诉我风格气质与适用品类，然后设计 3-5 个版式的 layouts 版式库 + palette/typeScale，用 SlideThumbnails 围栏渲染全部版式给我确认；我确认后把模板写入模板库（deck-templates.d/），之后我用【版式模板：名】引用它。",
+  "styleLibrary.tabStyles": "风格库",
   "styleLibrary.tabTemplates": "模板库",
-  "styleLibrary.templatesDesignHint": "模板库收录两类条目：从交付 deck 抽取（原有）与对话内设计的模板。想直接设计一套模板？点右上角「+ 设计模板」，或直接在对话中描述你想要的版式组合与风格。",
+  "styleLibrary.templatesDesignHint":
+    "模板库收录两类条目：从交付 deck 抽取（原有）与对话内设计的模板。想直接设计一套模板？点右上角「+ 设计模板」，或直接在对话中描述你想要的版式组合与风格。",
 };

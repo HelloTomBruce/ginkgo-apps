@@ -12,10 +12,7 @@ import { DataTable } from "../data/DataTable";
 import { RankingList } from "../data/RankingList";
 import { InsightBox } from "../insight/InsightBox";
 import { ComponentSafeWrapper } from "../internal/ComponentSafeWrapper";
-import {
-  computeEffectiveRows,
-  type EffectiveLine,
-} from "./gridLayout";
+import { computeEffectiveRows, type EffectiveLine } from "./gridLayout";
 
 export interface DashboardSpecRendererProps {
   spec: DashboardSpec;
@@ -27,20 +24,15 @@ export interface DashboardSpecRendererProps {
 /**
  * 单个声明式部件（Widget）渲染分发器
  */
-function RenderWidget({
-  widget,
-  rows,
-}: {
-  widget: WidgetSpec;
-  rows: Array<Record<string, unknown>>;
-}) {
+function RenderWidget({ widget, rows }: { widget: WidgetSpec; rows: Array<Record<string, unknown>> }) {
   const config = widget.chartConfig || {};
 
   switch (widget.type) {
     case "MetricCard": {
       const firstRow = rows[0] || {};
       const metricKey = widget.queryBinding?.metricFields?.[0] || Object.keys(firstRow)[0] || "value";
-      const val = firstRow[metricKey] !== undefined ? String(firstRow[metricKey]) : String(config.value ?? "0");
+      const val =
+        firstRow[metricKey] !== undefined ? String(firstRow[metricKey]) : String(config.value ?? "0");
 
       return (
         <MetricCard
@@ -88,7 +80,8 @@ function RenderWidget({
     }
 
     case "DataTable": {
-      const columns = (config.columns as Array<{ key: string; header: string }>) ||
+      const columns =
+        (config.columns as Array<{ key: string; header: string }>) ||
         (rows.length > 0
           ? Object.keys(rows[0] as Record<string, unknown>).map((k) => ({
               key: k,
@@ -121,8 +114,7 @@ function RenderWidget({
       // 优先级：显式 config.current > 查询结果首行首列 > 0
       // （?? 与 ?: 混用需显式括号，否则 config.current 有值时会被错误忽略）
       const current = Number(
-        config.current ??
-          (rows[0] ? Object.values(rows[0] as Record<string, unknown>)[0] : 0)
+        config.current ?? (rows[0] ? Object.values(rows[0] as Record<string, unknown>)[0] : 0),
       );
       const target = Number(config.target ?? 100);
 
@@ -145,7 +137,9 @@ function RenderWidget({
           subtitle={widget.description}
           items={rows as unknown as Array<{ label: string; value: number }>}
           maxDisplay={config.maxDisplay as number | undefined}
-          valueFormat={config.valueFormat as "number" | "currency" | "percent" | "duration" | "text" | undefined}
+          valueFormat={
+            config.valueFormat as "number" | "currency" | "percent" | "duration" | "text" | undefined
+          }
         />
       );
     }
@@ -188,11 +182,7 @@ function RenderWidget({
  * - 彻底将数据流 (Data Pipelines) 与视图 (Views) 解耦
  * - 消费轻量 JSON 状态树，与 JSON Patch 增量编辑天然咬合
  */
-export function DashboardSpecRenderer({
-  spec,
-  dataStore = {},
-  className = "",
-}: DashboardSpecRendererProps) {
+export function DashboardSpecRenderer({ spec, dataStore = {}, className = "" }: DashboardSpecRendererProps) {
   const { metadata, layout, widgets } = spec;
 
   // ===== Grid 降级测量（P1）：useLayoutEffect + ResizeObserver 保证**首帧绘制前**
@@ -215,7 +205,7 @@ export function DashboardSpecRenderer({
   // 降级计算（纯函数）：规则 0–4（min footprint 注册表 + colSpan 意图 → 有效行）
   const effective = useMemo(
     () => computeEffectiveRows(layout, widgets, containerPx),
-    [layout, widgets, containerPx]
+    [layout, widgets, containerPx],
   );
 
   // 根据 themeTokens 构造 CSS 变量内联样式（支持企业品牌定制）
@@ -238,13 +228,9 @@ export function DashboardSpecRenderer({
     >
       {/* 头部标题与描述 */}
       <div className="border-b border-border pb-4 pt-1">
-        <h1 className="text-xl font-bold tracking-tight text-foreground">
-          {metadata.title}
-        </h1>
+        <h1 className="text-xl font-bold tracking-tight text-foreground">{metadata.title}</h1>
         {metadata.description && (
-          <p className="mt-1 text-xs text-foreground-subtle">
-            {metadata.description}
-          </p>
+          <p className="mt-1 text-xs text-foreground-subtle">{metadata.description}</p>
         )}
       </div>
 
@@ -267,16 +253,15 @@ export function DashboardSpecRenderer({
 
               // 解析数据：优先匹配 queryBinding 的数据，回退至 staticData，再次回退至 []
               const qId = widget.queryBinding?.queryId;
-              const rows = ((qId && dataStore[qId]) || widget.staticData || []) as Array<Record<string, unknown>>;
+              const rows = ((qId && dataStore[qId]) || widget.staticData || []) as Array<
+                Record<string, unknown>
+              >;
 
               return (
                 <div
                   key={entry.id}
                   style={{
-                    gridColumn:
-                      entry.fullRow
-                        ? "1 / -1"
-                        : `span ${entry.span} / span ${entry.span}`,
+                    gridColumn: entry.fullRow ? "1 / -1" : `span ${entry.span} / span ${entry.span}`,
                   }}
                   className="min-w-0"
                 >

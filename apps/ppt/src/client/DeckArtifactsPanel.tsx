@@ -48,7 +48,9 @@ export const DeckArtifactsPanel: React.FC<DeckArtifactsPanelProps> = ({
         </div>
         <div className="flex-1 overflow-y-auto p-1.5 space-y-1">
           {decks.length === 0 ? (
-            <div className="text-center py-8 text-xs text-foreground-subtle px-2">{t("artifacts.emptyDecks")}</div>
+            <div className="text-center py-8 text-xs text-foreground-subtle px-2">
+              {t("artifacts.emptyDecks")}
+            </div>
           ) : (
             decks.map((deck) => {
               const isSelected = deck.deckId === selectedDeckId;
@@ -116,9 +118,7 @@ export const DeckArtifactsPanel: React.FC<DeckArtifactsPanelProps> = ({
               {selectedDeck.pptx && (
                 <div className="flex items-center gap-2 shrink-0">
                   {downloadError && (
-                    <span className="text-11 text-danger-fg">
-                      {t(downloadError.key, downloadError.vars)}
-                    </span>
+                    <span className="text-11 text-danger-fg">{t(downloadError.key, downloadError.vars)}</span>
                   )}
                   <button
                     type="button"
@@ -153,9 +153,7 @@ export const DeckArtifactsPanel: React.FC<DeckArtifactsPanelProps> = ({
               )}
             </div>
             <div className="px-4 py-1.5 border-t border-border bg-muted/10 text-11 text-foreground-faint">
-              {isLayoutsPreview
-                ? t("artifacts.layoutsPreviewHint")
-                : t("artifacts.readonlyHint")}
+              {isLayoutsPreview ? t("artifacts.layoutsPreviewHint") : t("artifacts.readonlyHint")}
             </div>
           </div>
         ) : (
@@ -166,16 +164,12 @@ export const DeckArtifactsPanel: React.FC<DeckArtifactsPanelProps> = ({
                 <p className="text-sm font-medium text-foreground mb-1">
                   {t("artifacts.specReadyNotCompiled", { deckId: selectedDeck.deckId })}
                 </p>
-                <p className="text-xs max-w-sm text-foreground-subtle">
-                  {t("artifacts.compileHint")}
-                </p>
+                <p className="text-xs max-w-sm text-foreground-subtle">{t("artifacts.compileHint")}</p>
               </>
             ) : (
               <>
                 <p className="text-sm font-medium text-foreground mb-1">{t("artifacts.readyTitle")}</p>
-                <p className="text-xs max-w-sm text-foreground-subtle">
-                  {t("artifacts.readyDesc")}
-                </p>
+                <p className="text-xs max-w-sm text-foreground-subtle">{t("artifacts.readyDesc")}</p>
               </>
             )}
           </div>

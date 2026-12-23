@@ -13,7 +13,7 @@ describe("MetricGrid 指标卡栅格", () => {
         <div>卡一</div>
         <div>卡二</div>
         <div>卡三</div>
-      </MetricGrid>
+      </MetricGrid>,
     );
     const inner = screen.getByText("卡一").parentElement!;
     const wrapper = inner.parentElement!;
@@ -38,7 +38,7 @@ describe("MetricGrid 指标卡栅格", () => {
     const { unmount } = render(
       <MetricGrid columns={2}>
         <div>a</div>
-      </MetricGrid>
+      </MetricGrid>,
     );
     let inner = screen.getByText("a").parentElement!;
     expect(inner.className.split(/\s+/)).toContain("@sm:grid-cols-2");
@@ -48,7 +48,7 @@ describe("MetricGrid 指标卡栅格", () => {
     render(
       <MetricGrid columns={4}>
         <div>b</div>
-      </MetricGrid>
+      </MetricGrid>,
     );
     inner = screen.getByText("b").parentElement!;
     expect(inner.className.split(/\s+/)).toContain("@lg:grid-cols-4");

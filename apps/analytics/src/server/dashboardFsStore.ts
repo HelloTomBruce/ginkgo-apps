@@ -1,11 +1,7 @@
 import crypto from "node:crypto";
 import fs from "node:fs/promises";
 import path from "node:path";
-import type {
-  DashboardOrigin,
-  DashboardRecord,
-  DashboardSummary,
-} from "@ginkgolab/app-analytics/isomorphic";
+import type { DashboardOrigin, DashboardRecord, DashboardSummary } from "@ginkgolab/app-analytics/isomorphic";
 import {
   DEFAULT_DASHBOARD_APP_ID,
   ID_RE,

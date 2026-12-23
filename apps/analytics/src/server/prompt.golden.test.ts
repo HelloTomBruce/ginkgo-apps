@@ -118,10 +118,9 @@ describe("prompt 黄金基线（Phase 0 T0.1c）", () => {
       return;
     }
 
-    expect(
-      fs.existsSync(GOLDEN_PATH),
-      `基线文件缺失，先执行 UPDATE_GOLDEN=1 生成: ${GOLDEN_PATH}`,
-    ).toBe(true);
+    expect(fs.existsSync(GOLDEN_PATH), `基线文件缺失，先执行 UPDATE_GOLDEN=1 生成: ${GOLDEN_PATH}`).toBe(
+      true,
+    );
     const golden = fs.readFileSync(GOLDEN_PATH, "utf-8");
     expect(rendered).toBe(golden);
   });

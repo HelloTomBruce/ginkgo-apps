@@ -11,7 +11,8 @@ export const ContributionHeatmapDef = defineComponent({
   description: contributionHeatmapDescription,
   props: contributionHeatmapProps,
   component: ({ props }: { props: Record<string, unknown> }) => {
-    const color = (["green", "blue", "purple"].includes(String(props?.color)) ? props.color : "green") as "green" | "blue" | "purple";
+    const color = (["green", "blue", "purple"].includes(String(props?.color)) ? props.color : "green") as
+      "green" | "blue" | "purple";
     return (
       <ComponentSafeWrapper name="ContributionHeatmap">
         <ContributionHeatmap

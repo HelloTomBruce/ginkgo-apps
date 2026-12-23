@@ -2,7 +2,8 @@
 export const en_US_styleLibrary: Record<string, string> = {
   "styleLibrary.title": "Slide style presets",
   "styleLibrary.titleWithCount": "Slide style presets ({count})",
-  "styleLibrary.subtitle": "Pick a preset to apply to the input box in one click, or copy the prompt, tweak it, and paste it in.",
+  "styleLibrary.subtitle":
+    "Pick a preset to apply to the input box in one click, or copy the prompt, tweak it, and paste it in.",
   "styleLibrary.brandSection": "Brand customization",
   "styleLibrary.brandBaseAria": "Brand base style preset",
   "styleLibrary.baseOption": "{label} (base)",
@@ -42,14 +43,20 @@ export const en_US_styleLibrary: Record<string, string> = {
   "styleLibrary.searchAria": "Filter styles",
   "styleLibrary.emptyState": "No matching style presets. Try another category or clear the filter.",
   "styleLibrary.tipsLabel": "Tips:",
-  "styleLibrary.tipApply": "Clicking \"Apply style\" appends the refined style prompt to the input box on the left (keeping your topic); you can also paste an external style description directly into the input box.",
-  "styleLibrary.tipCopyOnly": "Click \"Copy\" to grab the style prompt, then paste it straight into the chat input box on the left.",
+  "styleLibrary.tipApply":
+    'Clicking "Apply style" appends the refined style prompt to the input box on the left (keeping your topic); you can also paste an external style description directly into the input box.',
+  "styleLibrary.tipCopyOnly":
+    'Click "Copy" to grab the style prompt, then paste it straight into the chat input box on the left.',
   "styleLibrary.previewAria": "Preview style {label}",
   "styleLibrary.copyTitle": "Copy the style prompt to paste or edit freely",
-  "styleLibrary.applyStyle": "Apply style",  "styleLibrary.sourceDesigned": "designed",
+  "styleLibrary.applyStyle": "Apply style",
+  "styleLibrary.sourceDesigned": "designed",
   "styleLibrary.sourceExtracted": "extracted",
   "styleLibrary.designTemplateAction": "+ Design template",
-  "styleLibrary.designTemplatePrompt": "Design a reusable presentation template for me (template design flow): first ask about the style mood and target category, then design a 3-5 layout library + palette/typeScale, render all layouts with a SlideThumbnails fence for my confirmation; once confirmed, save the template to the template library (ppt-templates/) via the save_template tool so I can reference it via [Layout template: name].",  "styleLibrary.tabStyles": "Styles",
+  "styleLibrary.designTemplatePrompt":
+    "Design a reusable presentation template for me (template design flow): first ask about the style mood and target category, then design a 3-5 layout library + palette/typeScale, render all layouts with a SlideThumbnails fence for my confirmation; once confirmed, save the template to the template library (ppt-templates/) via the save_template tool so I can reference it via [Layout template: name].",
+  "styleLibrary.tabStyles": "Styles",
   "styleLibrary.tabTemplates": "Templates",
-  "styleLibrary.templatesDesignHint": "The template library holds two kinds of entries: extracted from delivered decks (legacy) and designed in chat. Want to design one from scratch? Click “+ Design template” above, or describe your layout composition and style in the chat.",
+  "styleLibrary.templatesDesignHint":
+    "The template library holds two kinds of entries: extracted from delivered decks (legacy) and designed in chat. Want to design one from scratch? Click “+ Design template” above, or describe your layout composition and style in the chat.",
 };

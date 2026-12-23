@@ -14,7 +14,7 @@ import {
 
 function layoutOf(
   rows: Array<Array<{ id: string; colSpan: number; minPxOverride?: number }>>,
-  opts?: Partial<Pick<DashboardLayout, "columns" | "gap">>
+  opts?: Partial<Pick<DashboardLayout, "columns" | "gap">>,
 ): DashboardLayout {
   return {
     columns: opts?.columns ?? 12,
@@ -27,14 +27,9 @@ function layoutOf(
 }
 
 function widgetsOf(
-  defs: Record<string, Partial<WidgetSpec> & { type: WidgetSpec["type"] }>
+  defs: Record<string, Partial<WidgetSpec> & { type: WidgetSpec["type"] }>,
 ): Record<string, WidgetSpec> {
-  return Object.fromEntries(
-    Object.entries(defs).map(([id, w]) => [
-      id,
-      { title: id, ...w } as WidgetSpec,
-    ])
-  );
+  return Object.fromEntries(Object.entries(defs).map(([id, w]) => [id, { title: id, ...w } as WidgetSpec]));
 }
 
 describe("resolveMinPx（规则 5 + 注册表）", () => {
@@ -110,7 +105,12 @@ describe("computeEffectiveRows（规则 0–4）", () => {
   it("规则 2：min 侵犯 → 独占整行，同行后续顺延换行", () => {
     // 7 列 DataTable(derive 630) 放 span 3（预估 ~289 < 630）→ 整行升级；
     // 同行的 MetricCard（span 9，预估 ~868 ≥160）在后继行排布
-    const layout = layoutOf([[{ id: "t7", colSpan: 3 }, { id: "k1", colSpan: 9 }]]);
+    const layout = layoutOf([
+      [
+        { id: "t7", colSpan: 3 },
+        { id: "k1", colSpan: 9 },
+      ],
+    ]);
     const eff = computeEffectiveRows(layout, widgets, 1200);
     expect(eff.degraded).toBe(true);
     expect(eff.lines).toHaveLength(2);
@@ -120,7 +120,12 @@ describe("computeEffectiveRows（规则 0–4）", () => {
   });
 
   it("规则 3：行内累计 span 溢出 → 顺延换行", () => {
-    const layout = layoutOf([[{ id: "c1", colSpan: 8 }, { id: "k1", colSpan: 8 }]]);
+    const layout = layoutOf([
+      [
+        { id: "c1", colSpan: 8 },
+        { id: "k1", colSpan: 8 },
+      ],
+    ]);
     const eff = computeEffectiveRows(layout, widgets, 1200);
     // c1 span8 留在首行；k1 wanted 8 > 剩余 4 → 换行
     expect(eff.lines).toHaveLength(2);
@@ -130,7 +135,12 @@ describe("computeEffectiveRows（规则 0–4）", () => {
   });
 
   it("规则 4：多件同时 min 侵犯 → 各自独占整行堆叠（单列保底）", () => {
-    const layout = layoutOf([[{ id: "t7", colSpan: 6 }, { id: "t7b", colSpan: 6 }]]);
+    const layout = layoutOf([
+      [
+        { id: "t7", colSpan: 6 },
+        { id: "t7b", colSpan: 6 },
+      ],
+    ]);
     const w7 = widgetsOf({
       t7b: { type: "DataTable", chartConfig: { columns: [{}, {}, {}, {}, {}, {}, {}] } },
     });
@@ -144,7 +154,12 @@ describe("computeEffectiveRows（规则 0–4）", () => {
   });
 
   it("缺失 widget 引用的 item 被跳过（校验面另行告警）", () => {
-    const layout = layoutOf([[{ id: "ghost", colSpan: 6 }, { id: "k1", colSpan: 6 }]]);
+    const layout = layoutOf([
+      [
+        { id: "ghost", colSpan: 6 },
+        { id: "k1", colSpan: 6 },
+      ],
+    ]);
     const eff = computeEffectiveRows(layout, widgets, 1200);
     expect(eff.lines).toHaveLength(1);
     expect(eff.lines[0].items.map((i) => i.id)).toEqual(["k1"]);
@@ -168,19 +183,14 @@ describe("computeLayoutWarnings（校验面）", () => {
 
   it("colSpan 超列数 → 溢出警告；缺失引用 → 引用警告；干净布局 → 空数组", () => {
     const widgets = widgetsOf({ k1: { type: "MetricCard" } });
-    const layout = layoutOf([
-      [{ id: "k1", colSpan: 15 }],
-      [{ id: "ghost", colSpan: 4 }],
-    ]);
+    const layout = layoutOf([[{ id: "k1", colSpan: 15 }], [{ id: "ghost", colSpan: 4 }]]);
     const warnings = computeLayoutWarnings(layout, widgets, { containerPx: 1200 });
     expect(warnings.some((w) => w.reason.includes("超出栅格列数"))).toBe(true);
     expect(warnings.some((w) => w.reason.includes("不存在的部件 id"))).toBe(true);
 
-    const clean = computeLayoutWarnings(
-      layoutOf([[{ id: "k1", colSpan: 12 }]]),
-      widgets,
-      { containerPx: 1200 }
-    );
+    const clean = computeLayoutWarnings(layoutOf([[{ id: "k1", colSpan: 12 }]]), widgets, {
+      containerPx: 1200,
+    });
     expect(clean).toEqual([]);
   });
 });

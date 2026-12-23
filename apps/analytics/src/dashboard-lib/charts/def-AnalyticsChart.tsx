@@ -11,7 +11,8 @@ export const AnalyticsChartDef = defineComponent({
   description: analyticsChartDescription,
   props: analyticsChartProps,
   component: ({ props }: { props: Record<string, unknown> }) => {
-    const type = (["line", "bar", "area", "pie"].includes(String(props?.type)) ? props.type : "bar") as "line" | "bar" | "area" | "pie";
+    const type = (["line", "bar", "area", "pie"].includes(String(props?.type)) ? props.type : "bar") as
+      "line" | "bar" | "area" | "pie";
     const title = props?.title ? String(props.title) : undefined;
     const description = props?.description ? String(props.description) : undefined;
     const xAxisKey = props?.xAxisKey ? String(props.xAxisKey) : "name";

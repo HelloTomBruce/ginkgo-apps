@@ -19,11 +19,7 @@
  */
 import { useCallback, useEffect, useSyncExternalStore } from "react";
 import { setPreviewQueryUrl } from "../charts/chartServices";
-import type {
-  DashboardQuery,
-  DashboardRecord,
-  DashboardSummary,
-} from "./dashboardTypes";
+import type { DashboardQuery, DashboardRecord, DashboardSummary } from "./dashboardTypes";
 import type { TransformSpec } from "./transforms";
 
 export interface FavoriteDashboardInput {
@@ -45,8 +41,7 @@ export type FavoriteResult = { ok: true } | { ok: false; error: string };
 
 /** 活看板刷新结果：成功附最新摘要与 stale 组件列表；失败附归一文案 */
 export type DashboardRefreshResult =
-  | { ok: true; summary: DashboardSummary; stale: string[] }
-  | { ok: false, error: string };
+  { ok: true; summary: DashboardSummary; stale: string[] } | { ok: false; error: string };
 
 export interface DashboardLibraryDeps {
   /** 看板 REST 宿主基址；null = 看板功能整体不可用（全部请求短路） */
@@ -133,16 +128,13 @@ function emitBucket(b: LibraryBucket): void {
 }
 
 function dispatchOf(b: LibraryBucket): (url: string, init?: RequestInit) => Promise<Response> {
-  return (
-    b.dispatch ??
-    ((url, init) => fetch(url, init))
-  );
+  return b.dispatch ?? ((url, init) => fetch(url, init));
 }
 
 /** 拉取收藏列表（可按归属应用过滤）；失败返回 null（调用方静默降级） */
 async function bucketFetchSummaries(
   b: LibraryBucket,
-  callAppId?: string
+  callAppId?: string,
 ): Promise<DashboardSummary[] | null> {
   if (!b.baseUrl) return null;
   try {
@@ -199,10 +191,7 @@ async function bucketGet(b: LibraryBucket, id: string): Promise<DashboardRecord 
 }
 
 /** 收藏/覆盖收藏；成功后自动刷新列表 */
-async function bucketFavorite(
-  b: LibraryBucket,
-  input: FavoriteDashboardInput
-): Promise<FavoriteResult> {
+async function bucketFavorite(b: LibraryBucket, input: FavoriteDashboardInput): Promise<FavoriteResult> {
   try {
     if (!b.baseUrl) return { ok: false, error: "看板功能不可用" };
     const res = await dispatchOf(b)(b.baseUrl, {
@@ -292,10 +281,7 @@ async function bucketRefreshOne(b: LibraryBucket, id: string): Promise<Dashboard
  * 存为模板 / 取消模板（M3-4）：save-as-template 切 template；取消走 update kind=favorite。
  * 成功后原位替换摘要（含 kind/templateMeta）。
  */
-async function bucketToggleTemplate(
-  b: LibraryBucket,
-  id: string
-): Promise<{ ok: boolean; error?: string }> {
+async function bucketToggleTemplate(b: LibraryBucket, id: string): Promise<{ ok: boolean; error?: string }> {
   if (!b.baseUrl) return { ok: false, error: "看板功能不可用" };
   const current = b.summaries.find((s) => s.id === id);
   try {
@@ -329,7 +315,7 @@ async function bucketToggleTemplate(
 async function bucketCreateFromTemplate(
   b: LibraryBucket,
   templateId: string,
-  targetSourceId: string
+  targetSourceId: string,
 ): Promise<{ ok: boolean; error?: string; newId?: string }> {
   if (!b.baseUrl) return { ok: false, error: "看板功能不可用" };
   try {
@@ -358,12 +344,7 @@ export function resetDashboardLibraryForTesting(): void {
   buckets.clear();
 }
 
-export function useDashboardLibrary({
-  baseUrl,
-  appId,
-  authHeaders,
-  request,
-}: DashboardLibraryDeps) {
+export function useDashboardLibrary({ baseUrl, appId, authHeaders, request }: DashboardLibraryDeps) {
   const bucket = getBucket(baseUrl, appId);
 
   /** 统一请求出口：宿主 request 优先（自带鉴权），否则裸 fetch + authHeaders */
@@ -377,7 +358,7 @@ export function useDashboardLibrary({
       }
       return fetch(url, { ...init, headers });
     },
-    [request, authHeaders]
+    [request, authHeaders],
   );
 
   // 注入请求出口（configure 先于 load effect 执行——effect 按声明顺序跑）
@@ -399,7 +380,7 @@ export function useDashboardLibrary({
   const snapshot = useSyncExternalStore(
     bucket.subscribe,
     () => bucket.snapshot,
-    () => bucket.snapshot
+    () => bucket.snapshot,
   );
 
   return {

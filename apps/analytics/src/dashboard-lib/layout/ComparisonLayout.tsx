@@ -49,11 +49,7 @@ export const ComparisonLayout: React.FC<ComparisonLayoutProps> = ({
                 <span className="truncate">{title}</span>
               </h2>
             )}
-            {subtitle && (
-              <p className="text-xs text-muted-foreground mt-0.5">
-                {subtitle}
-              </p>
-            )}
+            {subtitle && <p className="text-xs text-muted-foreground mt-0.5">{subtitle}</p>}
           </div>
           <span className="text-2xs bg-brand-soft text-brand-fg px-2.5 py-1 rounded-full font-semibold border border-brand-border shrink-0">
             A/B Compare
@@ -70,9 +66,7 @@ export const ComparisonLayout: React.FC<ComparisonLayoutProps> = ({
           {/* 左栏：蓝色系 */}
           <section className="bg-card border border-border rounded-xl shadow-xs overflow-hidden">
             <header className="px-4 py-2.5 bg-brand-soft border-b border-brand-border">
-              <h3 className="text-sm font-semibold text-brand-fg-strong truncate">
-                {leftLabel || "左"}
-              </h3>
+              <h3 className="text-sm font-semibold text-brand-fg-strong truncate">{leftLabel || "左"}</h3>
             </header>
             <div className="p-4 space-y-4">{left}</div>
           </section>
@@ -80,9 +74,7 @@ export const ComparisonLayout: React.FC<ComparisonLayoutProps> = ({
           {/* 右栏：紫色系 */}
           <section className="bg-card border border-border rounded-xl shadow-xs overflow-hidden">
             <header className="px-4 py-2.5 bg-violet-soft border-b border-violet-border">
-              <h3 className="text-sm font-semibold text-violet-fg-strong truncate">
-                {rightLabel || "右"}
-              </h3>
+              <h3 className="text-sm font-semibold text-violet-fg-strong truncate">{rightLabel || "右"}</h3>
             </header>
             <div className="p-4 space-y-4">{right}</div>
           </section>
@@ -121,6 +113,6 @@ export const ComparisonLayoutDef = defineComponent({
           verdict={zone(props?.verdict, "对比结论")}
         />
       ),
-      renderNode
+      renderNode,
     ),
 });

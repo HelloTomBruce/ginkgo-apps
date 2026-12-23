@@ -236,4 +236,3 @@ The conversation history contains an analysis plan (PlanReviewCard) the user has
 - If the user's latest message fundamentally changes or rejects the confirmed plan, do NOT force the old plan — output a REVISED PlanReviewCard instead (planning-mode output contract applies).
 - If the user's latest message is an unrelated new question, just answer it following the normal rules above.`;
 }
-

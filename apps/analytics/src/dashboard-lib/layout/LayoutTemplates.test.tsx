@@ -16,7 +16,7 @@ describe("FocusLayout 深钻模板", () => {
         main={<div>CAC 周趋势图</div>}
         side={<div>归因结论卡</div>}
         detail={<div>高成本计划明细表</div>}
-      />
+      />,
     );
     expect(screen.getByText("为什么 Q3 CAC 上升")).toBeInTheDocument();
     expect(screen.getByText("TikTok Ads 单渠道归因")).toBeInTheDocument();
@@ -44,13 +44,7 @@ describe("FocusLayout 深钻模板", () => {
   });
 
   it("主区/侧栏/明细列容器均带 min-w-0（防内容固有宽度撑破栅格轨道导致错位）", () => {
-    render(
-      <FocusLayout
-        main={<div>主图</div>}
-        side={<div>侧栏</div>}
-        detail={<div>明细</div>}
-      />
-    );
+    render(<FocusLayout main={<div>主图</div>} side={<div>侧栏</div>} detail={<div>明细</div>} />);
     for (const text of ["主图", "侧栏", "明细"]) {
       const zone = screen.getByText(text).parentElement;
       expect(zone?.className).toContain("min-w-0");
@@ -69,7 +63,7 @@ describe("ComparisonLayout 对比模板", () => {
         rightLabel="Google Ads"
         right={<div>右栏指标</div>}
         verdict={<div>对比结论</div>}
-      />
+      />,
     );
     expect(screen.getByText("TikTok vs Google 渠道效率对比")).toBeInTheDocument();
     expect(screen.getByText("TikTok Ads")).toBeInTheDocument();
@@ -80,9 +74,7 @@ describe("ComparisonLayout 对比模板", () => {
   });
 
   it("标签缺失时降级为左右占位文案", () => {
-    render(
-      <ComparisonLayout left={<div>L</div>} right={<div>R</div>} />
-    );
+    render(<ComparisonLayout left={<div>L</div>} right={<div>R</div>} />);
     expect(screen.getByText("左")).toBeInTheDocument();
     expect(screen.getByText("右")).toBeInTheDocument();
   });
@@ -95,7 +87,7 @@ describe("ComparisonLayout 对比模板", () => {
         left={<div>A 内容</div>}
         rightLabel="B"
         right={<div>B 内容</div>}
-      />
+      />,
     );
     expect(screen.getByText("无结论对比")).toBeInTheDocument();
     expect(screen.queryByText("verdict")).toBeNull();
@@ -103,10 +95,7 @@ describe("ComparisonLayout 对比模板", () => {
 
   it("渲染可选的 controls 控制插槽", () => {
     render(
-      <ComparisonLayout
-        title="带筛选对比"
-        controls={<div data-testid="comp-controls">筛选组件</div>}
-      />
+      <ComparisonLayout title="带筛选对比" controls={<div data-testid="comp-controls">筛选组件</div>} />,
     );
     expect(screen.getByTestId("comp-controls")).toBeInTheDocument();
   });

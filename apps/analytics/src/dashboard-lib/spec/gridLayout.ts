@@ -49,11 +49,12 @@ export const componentMinFootprint: Record<WidgetTypeName, MinFootprintEntry> = 
       const config = (widget.chartConfig ?? {}) as {
         columns?: Array<unknown>;
       };
-      const columns = Array.isArray(config.columns) && config.columns.length > 0
-        ? config.columns.length
-        : Array.isArray(widget.staticData) && widget.staticData[0]
-          ? Object.keys(widget.staticData[0] as Record<string, unknown>).length
-          : DEFAULT_TABLE_COLUMNS;
+      const columns =
+        Array.isArray(config.columns) && config.columns.length > 0
+          ? config.columns.length
+          : Array.isArray(widget.staticData) && widget.staticData[0]
+            ? Object.keys(widget.staticData[0] as Record<string, unknown>).length
+            : DEFAULT_TABLE_COLUMNS;
       return Math.max(320, columns * TABLE_COLUMN_PX);
     },
   },
@@ -64,10 +65,7 @@ export const componentMinFootprint: Record<WidgetTypeName, MinFootprintEntry> = 
 };
 
 /** 有效最小宽：derive（或静态 minPx）与 minPxOverride 取大后再压可读极限保底 */
-export function resolveMinPx(
-  widget: WidgetSpec,
-  item: Pick<LayoutGridItem, "minPxOverride">
-): number {
+export function resolveMinPx(widget: WidgetSpec, item: Pick<LayoutGridItem, "minPxOverride">): number {
   const entry = componentMinFootprint[widget.type] ?? { minPx: DEFAULT_MIN_PX };
   const derived = entry.derive ? entry.derive(widget) : entry.minPx;
   return Math.max(item.minPxOverride ?? derived, MIN_ABSOLUTE_PX);
@@ -101,7 +99,7 @@ export interface EffectiveLayout {
 export function computeEffectiveRows(
   layout: DashboardLayout,
   widgets: Record<string, WidgetSpec>,
-  containerPx: number | null
+  containerPx: number | null,
 ): EffectiveLayout {
   const columns = layout.columns;
   const lines: EffectiveLine[] = [];
@@ -194,7 +192,7 @@ export const LAYOUT_REFERENCE_PX = 1200;
 export function computeLayoutWarnings(
   layout: DashboardLayout,
   widgets: Record<string, WidgetSpec>,
-  opts?: { containerPx?: number }
+  opts?: { containerPx?: number },
 ): LayoutWarning[] {
   const containerPx = opts?.containerPx ?? LAYOUT_REFERENCE_PX;
   const warnings: LayoutWarning[] = [];

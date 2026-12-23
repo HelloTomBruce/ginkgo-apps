@@ -111,7 +111,14 @@ describe("StyleLibraryModal 左侧栏风格模板预览与带入", () => {
 
     // 我的模板分区在「模板库」tab 内（P4 tab 改版）：切 tab 后再查询
     fireEvent.click(await screen.findByRole("tab", { name: "模板库" }));
-    console.log("TABS DOM:", document.querySelectorAll('[role="tab"]').length, "sections:", document.querySelectorAll('[data-testid="my-templates-section"]').length, "body snippet:", document.body.innerHTML.slice(0, 400));
+    console.log(
+      "TABS DOM:",
+      document.querySelectorAll('[role="tab"]').length,
+      "sections:",
+      document.querySelectorAll('[data-testid="my-templates-section"]').length,
+      "body snippet:",
+      document.body.innerHTML.slice(0, 400),
+    );
     expect(await screen.findByTestId("my-templates-section")).toBeTruthy();
     expect(screen.getByText("季度经营汇报版式")).toBeTruthy();
     // 新结构：category 为独立 chip、版式数独立 span
@@ -130,7 +137,7 @@ describe("StyleLibraryModal 左侧栏风格模板预览与带入", () => {
 
     // 抽取表单已下线（P4 双流程改版）：模板设计走「+ 设计模板」引导（流程 B）
     fireEvent.click(screen.getByRole("tab", { name: "模板库" }));
-        const tplSection2 = screen.getByTestId("my-templates-section");
+    const tplSection2 = screen.getByTestId("my-templates-section");
     expect(tplSection2.textContent).toContain("设计模板"); // 引导行/按钮（分区作用域内）
   });
 

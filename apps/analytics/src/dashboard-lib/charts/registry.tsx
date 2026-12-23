@@ -46,10 +46,9 @@ const entries: ChartRendererEntry[] = [
 ];
 
 /** 注册表（type → entry，全枚举闭合覆盖 CHART_TYPES；未注册类型防御性为 null） */
-export const chartRegistry: Readonly<Record<ChartType, ChartRendererEntry | null>> =
-  Object.fromEntries(
-    CHART_TYPES.map((t) => [t, entries.find((e) => e.type === t) ?? null])
-  ) as Readonly<Record<ChartType, ChartRendererEntry | null>>;
+export const chartRegistry: Readonly<Record<ChartType, ChartRendererEntry | null>> = Object.fromEntries(
+  CHART_TYPES.map((t) => [t, entries.find((e) => e.type === t) ?? null]),
+) as Readonly<Record<ChartType, ChartRendererEntry | null>>;
 
 export function getChartRenderer(type: ChartType): ChartRendererEntry | null {
   return chartRegistry[type] ?? null;

@@ -3,12 +3,7 @@ import { describe, it, expect, beforeEach, afterEach } from "vitest";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
-import {
-  artifactIdOf,
-  parseArtifactId,
-  listArtifacts,
-  refreshArtifact,
-} from "./artifactProtocol";
+import { artifactIdOf, parseArtifactId, listArtifacts, refreshArtifact } from "./artifactProtocol";
 import {
   registerSessionWorkspace,
   resolveSessionWorkspace,
@@ -29,10 +24,7 @@ let sandboxDir: string;
 beforeEach(() => {
   sandboxDir = fs.mkdtempSync(path.join(os.tmpdir(), "ppt-artifact-"));
   fs.mkdirSync(path.join(sandboxDir, "decks"), { recursive: true });
-  fs.writeFileSync(
-    path.join(sandboxDir, "decks", "probe-deck.spec.json"),
-    JSON.stringify(SPEC),
-  );
+  fs.writeFileSync(path.join(sandboxDir, "decks", "probe-deck.spec.json"), JSON.stringify(SPEC));
   resetSessionWorkspaces();
 });
 afterEach(() => {

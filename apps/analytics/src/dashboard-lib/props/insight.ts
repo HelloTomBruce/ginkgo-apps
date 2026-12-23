@@ -8,15 +8,14 @@
 import { z } from "zod";
 
 /** InsightBox：组件描述（进 Prompt 组件文档） */
-export const insightBoxDescription =
-  "高亮展示关键分析结论、行动建议或异常警报";
+export const insightBoxDescription = "高亮展示关键分析结论、行动建议或异常警报";
 
 /** InsightBox：props（声明顺序 = DSL 位置参数顺序） */
 export const insightBoxProps = z.object({
   type: z.enum(["tip", "info", "warning", "success"]).optional().describe("提示框类型"),
   title: z.string().optional().describe("提示标题"),
   content: z.string().describe("提示详细内容与分析洞察"),
-  });
+});
 
 /** ActionPlanCard：组件描述（进 Prompt 组件文档） */
 export const actionPlanCardDescription =
@@ -26,16 +25,21 @@ export const actionPlanCardDescription =
 export const actionPlanCardProps = z.object({
   title: z.string().optional().describe("行动建议清单标题"),
   description: z.string().optional().describe("行动清单背景说明"),
-  actions: z.array(
-    z.object({
-      title: z.string().describe("具体执行措施描述"),
-      priority: z.enum(["high", "medium", "low"]).optional().describe("优先级：high 高优, medium 中优, low 日常"),
-      impact: z.string().optional().describe("预期收益"),
-      owner: z.string().optional().describe("建议责任人"),
-      status: z.enum(["todo", "in_progress", "done"]).optional().describe("状态"),
-    })
-  ).describe("行动建议项列表"),
-  });
+  actions: z
+    .array(
+      z.object({
+        title: z.string().describe("具体执行措施描述"),
+        priority: z
+          .enum(["high", "medium", "low"])
+          .optional()
+          .describe("优先级：high 高优, medium 中优, low 日常"),
+        impact: z.string().optional().describe("预期收益"),
+        owner: z.string().optional().describe("建议责任人"),
+        status: z.enum(["todo", "in_progress", "done"]).optional().describe("状态"),
+      }),
+    )
+    .describe("行动建议项列表"),
+});
 
 /** ActivityTimeline：组件描述（进 Prompt 组件文档） */
 export const activityTimelineDescription =
@@ -45,14 +49,16 @@ export const activityTimelineDescription =
 export const activityTimelineProps = z.object({
   title: z.string().optional().describe("时间线标题"),
   description: z.string().optional().describe("说明描述"),
-  items: z.array(
-    z.object({
-      time: z.string().describe("发生时间或日期"),
-      title: z.string().describe("事件主标题"),
-      desc: z.string().optional().describe("详细描述"),
-      status: z.enum(["success", "warning", "error", "info"]).optional().describe("节点状态"),
-      author: z.string().optional().describe("关联人员或作者"),
-      tag: z.string().optional().describe("分支或版本标签"),
-    })
-  ).describe("时间线事件列表"),
-  });
+  items: z
+    .array(
+      z.object({
+        time: z.string().describe("发生时间或日期"),
+        title: z.string().describe("事件主标题"),
+        desc: z.string().optional().describe("详细描述"),
+        status: z.enum(["success", "warning", "error", "info"]).optional().describe("节点状态"),
+        author: z.string().optional().describe("关联人员或作者"),
+        tag: z.string().optional().describe("分支或版本标签"),
+      }),
+    )
+    .describe("时间线事件列表"),
+});

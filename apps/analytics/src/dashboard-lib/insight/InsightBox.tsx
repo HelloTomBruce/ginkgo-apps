@@ -4,7 +4,6 @@ import { defineComponent } from "@openuidev/react-lang";
 import { ComponentSafeWrapper } from "../internal/ComponentSafeWrapper";
 import { insightBoxProps, insightBoxDescription } from "../props/insight";
 
-
 export interface InsightBoxProps {
   type?: "tip" | "info" | "warning" | "success";
   title?: string;
@@ -12,12 +11,7 @@ export interface InsightBoxProps {
   content?: string;
 }
 
-export const InsightBox: React.FC<InsightBoxProps> = ({
-  type = "info",
-  title,
-  children,
-  content,
-}) => {
+export const InsightBox: React.FC<InsightBoxProps> = ({ type = "info", title, children, content }) => {
   const defaultStyle = {
     bg: "bg-brand-soft",
     border: "border-brand-border",
@@ -25,39 +19,36 @@ export const InsightBox: React.FC<InsightBoxProps> = ({
     icon: <Info className="w-4 h-4 text-brand-fg" />,
   };
 
-  const styles = {
-    tip: {
-      bg: "bg-warning-soft",
-      border: "border-warning-border",
-      text: "text-warning-fg-strong",
-      icon: <Lightbulb className="w-4 h-4 text-warning-fg" />,
-    },
-    info: defaultStyle,
-    warning: {
-      bg: "bg-danger-soft",
-      border: "border-danger-border",
-      text: "text-danger-fg-strong",
-      icon: <AlertTriangle className="w-4 h-4 text-danger-fg" />,
-    },
-    success: {
-      bg: "bg-success-soft",
-      border: "border-success-border",
-      text: "text-success-fg-strong",
-      icon: <CheckCircle2 className="w-4 h-4 text-success-fg" />,
-    },
-  }[type] || defaultStyle;
+  const styles =
+    {
+      tip: {
+        bg: "bg-warning-soft",
+        border: "border-warning-border",
+        text: "text-warning-fg-strong",
+        icon: <Lightbulb className="w-4 h-4 text-warning-fg" />,
+      },
+      info: defaultStyle,
+      warning: {
+        bg: "bg-danger-soft",
+        border: "border-danger-border",
+        text: "text-danger-fg-strong",
+        icon: <AlertTriangle className="w-4 h-4 text-danger-fg" />,
+      },
+      success: {
+        bg: "bg-success-soft",
+        border: "border-success-border",
+        text: "text-success-fg-strong",
+        icon: <CheckCircle2 className="w-4 h-4 text-success-fg" />,
+      },
+    }[type] || defaultStyle;
 
   return (
     <div className={`rounded-xl border p-4 ${styles.bg} ${styles.border}`}>
       <div className="flex gap-2.5 items-start">
         <div className="shrink-0 mt-0.5">{styles.icon}</div>
         <div className="space-y-1 text-xs">
-          {title && (
-            <h5 className={`font-semibold tracking-tight ${styles.text}`}>{title}</h5>
-          )}
-          <div className="text-foreground-strong leading-relaxed">
-            {children || content}
-          </div>
+          {title && <h5 className={`font-semibold tracking-tight ${styles.text}`}>{title}</h5>}
+          <div className="text-foreground-strong leading-relaxed">{children || content}</div>
         </div>
       </div>
     </div>
@@ -70,7 +61,9 @@ export const InsightBoxDef = defineComponent({
   description: insightBoxDescription,
   props: insightBoxProps,
   component: ({ props }: { props: Record<string, unknown> }) => {
-    const type = (["tip", "info", "warning", "success"].includes(String(props?.type)) ? props.type : "info") as "tip" | "info" | "warning" | "success";
+    const type = (
+      ["tip", "info", "warning", "success"].includes(String(props?.type)) ? props.type : "info"
+    ) as "tip" | "info" | "warning" | "success";
     let title = props?.title ? String(props.title) : undefined;
     let content = props?.content ? String(props.content) : "";
 

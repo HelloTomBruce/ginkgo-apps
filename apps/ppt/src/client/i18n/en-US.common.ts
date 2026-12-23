@@ -8,5 +8,5 @@ export const en_US_common: Record<string, string> = {
   "common.layoutPreview": "Layout preview",
   "common.layoutPreviewN": "Layout preview {n}",
   "fence.dslHint": "Layout DSL — copy to reference or edit in the chat",
-  "fence.copyDsl": "Copy preview DSL"
+  "fence.copyDsl": "Copy preview DSL",
 };

@@ -40,7 +40,6 @@ interface SavedDeckTemplateEntry {
   source?: "extracted" | "designed";
 }
 
-
 /** action 网关调用（同源；网关做鉴权与沙箱归一化） */
 async function postAction(
   action: string,
@@ -118,7 +117,7 @@ export const StyleLibraryModal: React.FC<AppQuickActionModalProps> = (props) => 
           setTemplatesLoaded(true);
         }
       });
-    
+
     return () => {
       cancelled = true;
     };
@@ -135,14 +134,14 @@ export const StyleLibraryModal: React.FC<AppQuickActionModalProps> = (props) => 
     postAction("brand-style-save", {
       sessionId,
       payload: {
-      name: derivedBrand.name,
-      baseKey: derivedBrand.baseKey,
-      baseStyle: derivedBrand.baseStyle,
-      brand: derivedBrand.paletteLight.brand,
-      accent: derivedBrand.paletteLight.gold,
-      paletteLight: derivedBrand.paletteLight,
-      paletteDark: derivedBrand.paletteDark,
-      promptSnippet: derivedBrand.promptSnippet,
+        name: derivedBrand.name,
+        baseKey: derivedBrand.baseKey,
+        baseStyle: derivedBrand.baseStyle,
+        brand: derivedBrand.paletteLight.brand,
+        accent: derivedBrand.paletteLight.gold,
+        paletteLight: derivedBrand.paletteLight,
+        paletteDark: derivedBrand.paletteDark,
+        promptSnippet: derivedBrand.promptSnippet,
       },
     })
       .then(() => postAction("brand-style-list", { sessionId }))
@@ -200,9 +199,7 @@ export const StyleLibraryModal: React.FC<AppQuickActionModalProps> = (props) => 
             <h2 className="text-sm font-semibold text-foreground truncate">
               {t("styleLibrary.titleWithCount", { count: STYLE_PRESETS.length })}
             </h2>
-            <p className="text-11 text-foreground-faint truncate">
-              {t("styleLibrary.subtitle")}
-            </p>
+            <p className="text-11 text-foreground-faint truncate">{t("styleLibrary.subtitle")}</p>
           </div>
         </div>
         <button
@@ -222,215 +219,218 @@ export const StyleLibraryModal: React.FC<AppQuickActionModalProps> = (props) => 
         className="mx-5 mt-3 shrink-0"
         tabs={[
           { value: "styles", label: t("styleLibrary.tabStyles") },
-          { value: "templates", label: t("styleLibrary.tabTemplates"), badge: savedTemplates.length || undefined },
+          {
+            value: "templates",
+            label: t("styleLibrary.tabTemplates"),
+            badge: savedTemplates.length || undefined,
+          },
         ]}
       />
 
       <div className="flex-1 min-h-0 overflow-y-auto">
-      {tab === "templates" && (
-        <>
-      {/* T3 品牌定制区：主/辅色 → 从所选基底派生调色板，规范消息一键带入 */}
-      <div
-        className="border-b border-border px-5 py-3.5 space-y-2.5 shrink-0"
-        data-testid="brand-custom-section"
-      >
-        <div className="flex items-center justify-between">
-          <span className="text-11 font-medium uppercase tracking-[0.08em] text-foreground-faint">
-            {t("styleLibrary.brandSection")}
-          </span>
-          {derivedBrand && (
-            <button
-              type="button"
-              onClick={saveDerived}
-              className="text-11 text-foreground-subtle hover:text-foreground hover:underline cursor-pointer"
-            >
-              {t("styleLibrary.saveAsBrand")}
-            </button>
-          )}
-        </div>
-        <div className="flex items-center gap-2 flex-wrap text-11">
-          <Select
-            value={brandBaseKey}
-            onChange={setBrandBaseKey}
-            ariaLabel={t("styleLibrary.brandBaseAria")}
-            className="w-44"
-            options={STYLE_PRESETS.map((p) => ({
-              value: p.key,
-              label: t("styleLibrary.baseOption", { label: p.label }),
-            }))}
-          />
-          <label className="flex items-center gap-1 text-foreground-subtle">
-            {t("styleLibrary.primaryColor")}
-            <input
-              type="color"
-              value={brandColor}
-              onChange={(e) => setBrandColor(e.target.value)}
-              aria-label={t("styleLibrary.brandPrimaryAria")}
-              className="w-7 h-7 rounded border border-border cursor-pointer bg-transparent"
-            />
-          </label>
-          <label className="flex items-center gap-1 text-foreground-subtle">
-            {t("styleLibrary.accentColorOptional")}
-            <input
-              type="color"
-              value={accentColor || derivedBrand?.paletteLight.gold || "#c9a227"}
-              onChange={(e) => setAccentColor(e.target.value)}
-              aria-label={t("styleLibrary.brandAccentAria")}
-              className="w-7 h-7 rounded border border-border cursor-pointer bg-transparent"
-            />
-          </label>
-          {derivedBrand && (
-            <button
-              type="button"
-              onClick={applyBrandStyle}
-              className="h-7 px-3 text-11 font-medium rounded-lg bg-brand-soft text-brand-fg border border-brand-border hover:bg-muted transition-colors cursor-pointer"
-            >
-              {t("styleLibrary.applyBrand")}
-            </button>
-          )}
-        </div>
-        {derivedBrand && (
-          <div
-            className="flex items-center gap-1"
-            data-testid="brand-palette-strip"
-            aria-label={t("styleLibrary.palettePreviewAria")}
-          >
-            {(["bg", "card", "fg", "brand", "gold", "muted"] as const).map((slot) => (
-              <span
-                key={slot}
-                title={`${slot} ${derivedBrand.paletteLight[slot]}`}
-                className="w-6 h-6 rounded border border-border"
-                style={{ background: derivedBrand.paletteLight[slot] }}
-              />
-            ))}
-            <span className="text-2xs text-foreground-faint ml-1">{t("styleLibrary.derivedPreview")}</span>
-          </div>
-        )}
-      </div>
-
-      {/* 已存派生档（savedLoaded 门控：网关未达时不渲染空态避免闪烁） */}
-      {savedLoaded && savedStyles.length > 0 && (
-        <div
-          className="border-b border-border px-5 py-3 space-y-1.5 shrink-0"
-          data-testid="saved-brand-styles"
-        >
-          <div className="text-xs font-medium text-foreground">{t("styleLibrary.savedBrandTitle")}</div>
-          {savedStyles.map((s) => (
+        {tab === "templates" && (
+          <>
+            {/* T3 品牌定制区：主/辅色 → 从所选基底派生调色板，规范消息一键带入 */}
             <div
-              key={s.id}
-              className="flex items-center gap-2 text-11 rounded-lg px-1.5 -mx-1.5 py-1 hover:bg-muted/60 transition-colors"
+              className="border-b border-border px-5 py-3.5 space-y-2.5 shrink-0"
+              data-testid="brand-custom-section"
             >
-              <button
-                type="button"
-                onClick={() => applySaved(s.promptSnippet)}
-                className="truncate text-foreground-subtle hover:text-foreground hover:underline cursor-pointer"
-              >
-                {s.name}
-              </button>
-              <span className="ml-auto shrink-0" />
-              <span className="flex shrink-0 gap-0.5">
-                {(["brand", "gold", "bg"] as const).map((slot) => (
-                  <span
-                    key={slot}
-                    className="w-2.5 h-2.5 rounded-sm ring-1 ring-inset ring-border"
-                    style={{ background: s.paletteLight[slot] }}
+              <div className="flex items-center justify-between">
+                <span className="text-11 font-medium uppercase tracking-[0.08em] text-foreground-faint">
+                  {t("styleLibrary.brandSection")}
+                </span>
+                {derivedBrand && (
+                  <button
+                    type="button"
+                    onClick={saveDerived}
+                    className="text-11 text-foreground-subtle hover:text-foreground hover:underline cursor-pointer"
+                  >
+                    {t("styleLibrary.saveAsBrand")}
+                  </button>
+                )}
+              </div>
+              <div className="flex items-center gap-2 flex-wrap text-11">
+                <Select
+                  value={brandBaseKey}
+                  onChange={setBrandBaseKey}
+                  ariaLabel={t("styleLibrary.brandBaseAria")}
+                  className="w-44"
+                  options={STYLE_PRESETS.map((p) => ({
+                    value: p.key,
+                    label: t("styleLibrary.baseOption", { label: p.label }),
+                  }))}
+                />
+                <label className="flex items-center gap-1 text-foreground-subtle">
+                  {t("styleLibrary.primaryColor")}
+                  <input
+                    type="color"
+                    value={brandColor}
+                    onChange={(e) => setBrandColor(e.target.value)}
+                    aria-label={t("styleLibrary.brandPrimaryAria")}
+                    className="w-7 h-7 rounded border border-border cursor-pointer bg-transparent"
                   />
+                </label>
+                <label className="flex items-center gap-1 text-foreground-subtle">
+                  {t("styleLibrary.accentColorOptional")}
+                  <input
+                    type="color"
+                    value={accentColor || derivedBrand?.paletteLight.gold || "#c9a227"}
+                    onChange={(e) => setAccentColor(e.target.value)}
+                    aria-label={t("styleLibrary.brandAccentAria")}
+                    className="w-7 h-7 rounded border border-border cursor-pointer bg-transparent"
+                  />
+                </label>
+                {derivedBrand && (
+                  <button
+                    type="button"
+                    onClick={applyBrandStyle}
+                    className="h-7 px-3 text-11 font-medium rounded-lg bg-brand-soft text-brand-fg border border-brand-border hover:bg-muted transition-colors cursor-pointer"
+                  >
+                    {t("styleLibrary.applyBrand")}
+                  </button>
+                )}
+              </div>
+              {derivedBrand && (
+                <div
+                  className="flex items-center gap-1"
+                  data-testid="brand-palette-strip"
+                  aria-label={t("styleLibrary.palettePreviewAria")}
+                >
+                  {(["bg", "card", "fg", "brand", "gold", "muted"] as const).map((slot) => (
+                    <span
+                      key={slot}
+                      title={`${slot} ${derivedBrand.paletteLight[slot]}`}
+                      className="w-6 h-6 rounded border border-border"
+                      style={{ background: derivedBrand.paletteLight[slot] }}
+                    />
+                  ))}
+                  <span className="text-2xs text-foreground-faint ml-1">
+                    {t("styleLibrary.derivedPreview")}
+                  </span>
+                </div>
+              )}
+            </div>
+
+            {/* 已存派生档（savedLoaded 门控：网关未达时不渲染空态避免闪烁） */}
+            {savedLoaded && savedStyles.length > 0 && (
+              <div
+                className="border-b border-border px-5 py-3 space-y-1.5 shrink-0"
+                data-testid="saved-brand-styles"
+              >
+                <div className="text-xs font-medium text-foreground">{t("styleLibrary.savedBrandTitle")}</div>
+                {savedStyles.map((s) => (
+                  <div
+                    key={s.id}
+                    className="flex items-center gap-2 text-11 rounded-lg px-1.5 -mx-1.5 py-1 hover:bg-muted/60 transition-colors"
+                  >
+                    <button
+                      type="button"
+                      onClick={() => applySaved(s.promptSnippet)}
+                      className="truncate text-foreground-subtle hover:text-foreground hover:underline cursor-pointer"
+                    >
+                      {s.name}
+                    </button>
+                    <span className="ml-auto shrink-0" />
+                    <span className="flex shrink-0 gap-0.5">
+                      {(["brand", "gold", "bg"] as const).map((slot) => (
+                        <span
+                          key={slot}
+                          className="w-2.5 h-2.5 rounded-sm ring-1 ring-inset ring-border"
+                          style={{ background: s.paletteLight[slot] }}
+                        />
+                      ))}
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() => removeSaved(s.id)}
+                      aria-label={t("styleLibrary.deleteNamed", { name: s.name })}
+                      className="text-foreground-faint hover:text-foreground cursor-pointer"
+                    >
+                      {t("common.delete")}
+                    </button>
+                  </div>
                 ))}
-              </span>
-              <button
-                type="button"
-                onClick={() => removeSaved(s.id)}
-                aria-label={t("styleLibrary.deleteNamed", { name: s.name })}
-                className="text-foreground-faint hover:text-foreground cursor-pointer"
-              >
-                {t("common.delete")}
-              </button>
-            </div>
-          ))}
-        </div>
-      )}
+              </div>
+            )}
 
-      {/* T5 我的模板：与 12 预设并存展示；抽取来源限已落盘 spec 的 deck */}
-      {templatesLoaded && (
-        <div
-          className="border-b border-border px-5 py-3 space-y-1.5 shrink-0"
-          data-testid="my-templates-section"
-        >
-          <div className="flex items-center justify-between">
-          <span className="text-11 font-medium uppercase tracking-[0.08em] text-foreground-faint">
-            {t("styleLibrary.myTemplatesTitle", { count: savedTemplates.length })}
-          </span>
-          <button
-            type="button"
-            onClick={() => {
-              if (!onSelectPrompt) return;
-              onSelectPrompt(t("styleLibrary.designTemplatePrompt"));
-              onClose();
-            }}
-            className="text-11 text-brand-fg hover:text-foreground hover:underline cursor-pointer"
-          >
-            {t("styleLibrary.designTemplateAction")}
-          </button>
-        </div>
-        <div
-          className="flex items-start gap-2 text-11 rounded-lg border border-dashed border-border px-3 py-2.5 text-muted-foreground"
-        >
-          <span className="leading-relaxed">{t("styleLibrary.templatesDesignHint")}</span>
-        </div>
-          {savedTemplates.map((tpl) => (
-            <div
-              key={tpl.id}
-              className="flex items-center gap-2 text-11 rounded-lg px-1.5 -mx-1.5 py-1 hover:bg-muted/60 transition-colors"
-            >
-              <button
-                type="button"
-                onClick={() => applyTemplate(tpl)}
-                className="truncate text-foreground-subtle hover:text-foreground hover:underline cursor-pointer"
+            {/* T5 我的模板：与 12 预设并存展示；抽取来源限已落盘 spec 的 deck */}
+            {templatesLoaded && (
+              <div
+                className="border-b border-border px-5 py-3 space-y-1.5 shrink-0"
+                data-testid="my-templates-section"
               >
-                {tpl.name}
-              </button>
-              <span className="ml-auto shrink-0" />
-              <span className="text-2xs px-1.5 py-0.5 rounded bg-muted text-foreground-subtle shrink-0">
-                {tpl.category}
-              </span>
-              <span
-                className={`text-2xs px-1.5 py-0.5 rounded shrink-0 ${
-                  tpl.source === "designed"
-                    ? "bg-brand-soft text-brand-fg"
-                    : "bg-muted text-foreground-faint"
-                }`}
-              >
-                {tpl.source === "designed"
-                  ? t("styleLibrary.sourceDesigned")
-                  : t("styleLibrary.sourceExtracted")}
-              </span>
-              <span className="text-foreground-faint shrink-0">
-                {t("styleLibrary.layoutCount", { count: tpl.layouts.length })}
-              </span>
-              <button
-                type="button"
-                onClick={() => removeTemplate(tpl.id)}
-                aria-label={t("styleLibrary.deleteTemplateNamed", { name: tpl.name })}
-                className="text-foreground-faint hover:text-foreground cursor-pointer"
-              >
-                {t("common.delete")}
-              </button>
-            </div>
-          ))}
-        </div>
-      )}
+                <div className="flex items-center justify-between">
+                  <span className="text-11 font-medium uppercase tracking-[0.08em] text-foreground-faint">
+                    {t("styleLibrary.myTemplatesTitle", { count: savedTemplates.length })}
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      if (!onSelectPrompt) return;
+                      onSelectPrompt(t("styleLibrary.designTemplatePrompt"));
+                      onClose();
+                    }}
+                    className="text-11 text-brand-fg hover:text-foreground hover:underline cursor-pointer"
+                  >
+                    {t("styleLibrary.designTemplateAction")}
+                  </button>
+                </div>
+                <div className="flex items-start gap-2 text-11 rounded-lg border border-dashed border-border px-3 py-2.5 text-muted-foreground">
+                  <span className="leading-relaxed">{t("styleLibrary.templatesDesignHint")}</span>
+                </div>
+                {savedTemplates.map((tpl) => (
+                  <div
+                    key={tpl.id}
+                    className="flex items-center gap-2 text-11 rounded-lg px-1.5 -mx-1.5 py-1 hover:bg-muted/60 transition-colors"
+                  >
+                    <button
+                      type="button"
+                      onClick={() => applyTemplate(tpl)}
+                      className="truncate text-foreground-subtle hover:text-foreground hover:underline cursor-pointer"
+                    >
+                      {tpl.name}
+                    </button>
+                    <span className="ml-auto shrink-0" />
+                    <span className="text-2xs px-1.5 py-0.5 rounded bg-muted text-foreground-subtle shrink-0">
+                      {tpl.category}
+                    </span>
+                    <span
+                      className={`text-2xs px-1.5 py-0.5 rounded shrink-0 ${
+                        tpl.source === "designed"
+                          ? "bg-brand-soft text-brand-fg"
+                          : "bg-muted text-foreground-faint"
+                      }`}
+                    >
+                      {tpl.source === "designed"
+                        ? t("styleLibrary.sourceDesigned")
+                        : t("styleLibrary.sourceExtracted")}
+                    </span>
+                    <span className="text-foreground-faint shrink-0">
+                      {t("styleLibrary.layoutCount", { count: tpl.layouts.length })}
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() => removeTemplate(tpl.id)}
+                      aria-label={t("styleLibrary.deleteTemplateNamed", { name: tpl.name })}
+                      className="text-foreground-faint hover:text-foreground cursor-pointer"
+                    >
+                      {t("common.delete")}
+                    </button>
+                  </div>
+                ))}
+              </div>
+            )}
+          </>
+        )}
 
-      </>
-      )}
-
-      {tab === "styles" && (
-      <StyleCatalogView
-        styles={STYLE_PRESETS}
-        onSelectPrompt={onSelectPrompt}
-        onApplied={onClose}
-        columns={3}
-      />
-      )}
+        {tab === "styles" && (
+          <StyleCatalogView
+            styles={STYLE_PRESETS}
+            onSelectPrompt={onSelectPrompt}
+            onApplied={onClose}
+            columns={3}
+          />
+        )}
       </div>
     </PlainDialog>
   );

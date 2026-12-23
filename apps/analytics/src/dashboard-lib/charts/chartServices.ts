@@ -32,7 +32,7 @@ export function resolvePreviewQueryUrl(): string | null {
     warnedNotConfigured = true;
     console.warn(
       "[charts] 未注入筛选联动物化端点（setPreviewQueryUrl）——筛选联动已禁用；" +
-        "宿主/应用 client-runtime 应在启动时注入。"
+        "宿主/应用 client-runtime 应在启动时注入。",
     );
   }
   return null;

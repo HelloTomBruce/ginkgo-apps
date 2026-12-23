@@ -31,8 +31,8 @@ describe("AnalyticsFilterBar 声明模式（M2-3）", () => {
       vi.fn(() =>
         Promise.resolve({
           json: () => Promise.resolve({ values, ...extra }),
-        })
-      ) as unknown as typeof fetch
+        }),
+      ) as unknown as typeof fetch,
     );
   }
 
@@ -42,9 +42,7 @@ describe("AnalyticsFilterBar 声明模式（M2-3）", () => {
     await waitFor(() => screen.getByText("TikTok Ads"));
     expect(screen.getByText("Google Ads")).toBeInTheDocument();
     const fetchMock = fetch as unknown as ReturnType<typeof vi.fn>;
-    expect(fetchMock.mock.calls[0][0]).toContain(
-      "/api/datasources/pg1/distinct?field=channel&table=deals"
-    );
+    expect(fetchMock.mock.calls[0][0]).toContain("/api/datasources/pg1/distinct?field=channel&table=deals");
   });
 
   it("选择后广播 filterBus + 写入 $filter.<field>", async () => {

@@ -100,10 +100,7 @@ export function FollowupPanel({
           {Object.entries(activeFilters ?? {})
             .slice(0, 6)
             .map(([k, v]) => (
-              <span
-                key={k}
-                className="text-2xs px-1.5 py-0.5 rounded bg-muted text-foreground-subtle"
-              >
+              <span key={k} className="text-2xs px-1.5 py-0.5 rounded bg-muted text-foreground-subtle">
                 {sanitizeFilterValue(k)}={sanitizeFilterValue(v)}
               </span>
             ))}

@@ -19,7 +19,7 @@ export const metricCardProps = z.object({
   trend: z.enum(["up", "down", "neutral"]).optional().describe("趋势方向"),
   subtext: z.string().optional().describe("补充说明文本"),
   sparkline: z.array(z.number()).optional().describe("迷你走势图数值数组，如近7天数据"),
-  });
+});
 
 /** GaugeProgress：组件描述（进 Prompt 组件文档） */
 export const gaugeProgressDescription =
@@ -33,4 +33,4 @@ export const gaugeProgressProps = z.object({
   target: z.union([z.number(), z.string()]).describe("预定目标数值"),
   unit: z.string().optional().describe("指标单位"),
   subtext: z.string().optional().describe("底部辅助说明"),
-  });
+});

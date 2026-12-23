@@ -41,17 +41,7 @@ export const AGGREGATE_FNS = ["sum", "avg", "count", "min", "max"] as const;
 export type AggregateFn = (typeof AGGREGATE_FNS)[number];
 
 /** 过滤算子：封闭词汇表，物化侧逐 op 映射为参数化 SQL / 工具参数 */
-export const FILTER_OPS = [
-  "eq",
-  "ne",
-  "in",
-  "gt",
-  "gte",
-  "lt",
-  "lte",
-  "between",
-  "contains",
-] as const;
+export const FILTER_OPS = ["eq", "ne", "in", "gt", "gte", "lt", "lte", "between", "contains"] as const;
 export type FilterOp = (typeof FILTER_OPS)[number];
 
 /** 条件样式/辅助线可用色：语义色名 → 主题契约 token（styles/theme.css），禁止裸色值 */
@@ -59,13 +49,7 @@ export const SEMANTIC_COLORS = ["success", "warning", "danger", "info"] as const
 export type SemanticColor = (typeof SEMANTIC_COLORS)[number];
 
 /** 时间维度截断粒度 */
-export const TIME_GRANULARITIES = [
-  "day",
-  "week",
-  "month",
-  "quarter",
-  "year",
-] as const;
+export const TIME_GRANULARITIES = ["day", "week", "month", "quarter", "year"] as const;
 export type TimeGranularity = (typeof TIME_GRANULARITIES)[number];
 
 /** 指标数值格式 */
@@ -98,9 +82,7 @@ export const FIELD_RE = /^[A-Za-z_$][\w$]{0,63}$/;
 /** 数据源 id：与 dashboardStore QUERY_SOURCE_ID_RE 同源 */
 export const SOURCE_ID_RE = /^[a-z][a-z0-9-]{0,31}$/;
 
-const fieldSchema = z
-  .string()
-  .regex(FIELD_RE, "字段名须为标识符（字母/_/$ 开头，≤64 位字母数字_/$）");
+const fieldSchema = z.string().regex(FIELD_RE, "字段名须为标识符（字母/_/$ 开头，≤64 位字母数字_/$）");
 
 // ===== 子结构 =====
 
@@ -143,7 +125,7 @@ const styleSchema = z.object({
           value: z.number(),
         }),
         color: z.enum(SEMANTIC_COLORS),
-      })
+      }),
     )
     .max(CHART_SPEC_LIMITS.thresholdsMax)
     .optional(),
@@ -154,7 +136,7 @@ const styleSchema = z.object({
         value: z.number(),
         label: z.string().max(20).optional(),
         color: z.enum(SEMANTIC_COLORS).optional(),
-      })
+      }),
     )
     .max(CHART_SPEC_LIMITS.referenceLinesMax)
     .optional(),
@@ -168,20 +150,12 @@ export const ChartSpecSchema = z
   .object({
     title: z.string().max(CHART_SPEC_LIMITS.labelMax).optional(),
     /** 维度桶：对应 DataEase「类别轴/钻取维度」＝ TransformSpec.groupBy */
-    dims: z
-      .array(dimensionSchema)
-      .min(1)
-      .max(CHART_SPEC_LIMITS.dimsMax),
+    dims: z.array(dimensionSchema).min(1).max(CHART_SPEC_LIMITS.dimsMax),
     /** 指标桶：对应「值轴/指标(聚合方式)」 */
-    meas: z
-      .array(measureSchema)
-      .min(1)
-      .max(CHART_SPEC_LIMITS.measMax),
+    meas: z.array(measureSchema).min(1).max(CHART_SPEC_LIMITS.measMax),
     /** 静态过滤声明（交互筛选在 M2 经 preview-query 合并后同构） */
     filters: z.array(filterSchema).max(CHART_SPEC_LIMITS.filtersMax).optional(),
-    sort: z
-      .object({ key: fieldSchema, desc: z.boolean().optional() })
-      .optional(),
+    sort: z.object({ key: fieldSchema, desc: z.boolean().optional() }).optional(),
     /** 结果展示条数上限（物化时与引擎封顶取 min，缺省由物化侧决定） */
     limit: z.number().int().positive().max(CHART_SPEC_LIMITS.limitMax).optional(),
     /** 图形类型 = 可换渲染器 */
@@ -236,11 +210,7 @@ export const ChartSpecSchema = z
         return;
       }
       if (f.op === "in") {
-        if (
-          !Array.isArray(f.value) ||
-          f.value.length === 0 ||
-          !f.value.every((v) => typeof v === "string")
-        ) {
+        if (!Array.isArray(f.value) || f.value.length === 0 || !f.value.every((v) => typeof v === "string")) {
           ctx.addIssue({
             code: z.ZodIssueCode.custom,
             path,

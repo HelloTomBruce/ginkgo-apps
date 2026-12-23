@@ -54,7 +54,7 @@ describe("isValidTransformSpec 形态校验", () => {
       isValidTransformSpec({
         ...good,
         compute: [{ field: "x", expr: "alert(1)" }],
-      })
+      }),
     ).toBe(false);
     expect(isValidTransformSpec({ ...good, limit: 0 })).toBe(false);
     expect(isValidTransformSpec("nope")).toBe(false);
@@ -132,9 +132,7 @@ describe("verifyTransform 一致性验证", () => {
       { channel: "Google", spend: 2800, leads: 100, cac: 28 },
     ];
     expect(verifyTransform(DETAIL_ROWS, spec, tampered, keys)).toBe(false);
-    expect(
-      verifyTransform(DETAIL_ROWS, spec, [compRows[0]], keys)
-    ).toBe(false);
+    expect(verifyTransform(DETAIL_ROWS, spec, [compRows[0]], keys)).toBe(false);
   });
 });
 
@@ -155,9 +153,7 @@ describe("inferTransform 推测（第二通道）", () => {
   });
 
   it("组件是子集（top N 截断）：推测出 limit", () => {
-    const compRows: Row[] = [
-      { channel: "Google", spend: 2800, leads: 100 },
-    ];
+    const compRows: Row[] = [{ channel: "Google", spend: 2800, leads: 100 }];
     const keys = new Set(["channel", "spend", "leads"]);
     const spec = inferTransform(DETAIL_ROWS, compRows, keys);
     expect(spec).not.toBeNull();
@@ -167,17 +163,18 @@ describe("inferTransform 推测（第二通道）", () => {
   it("无字符串分组键/行数未收敛 → null（不强行绑定）", () => {
     const keys = new Set(["spend", "leads"]);
     // 组件行数 >= 查询行数，无法是聚合
-    expect(
-      inferTransform(DETAIL_ROWS.slice(0, 2), DETAIL_ROWS, keys)
-    ).toBeNull();
+    expect(inferTransform(DETAIL_ROWS.slice(0, 2), DETAIL_ROWS, keys)).toBeNull();
     // 无共有字符串键
     const noGroup: Row[] = [{ spend: 5, leads: 1 }];
     expect(
       inferTransform(
-        [{ spend: 1, leads: 1 }, { spend: 4, leads: 0 }],
+        [
+          { spend: 1, leads: 1 },
+          { spend: 4, leads: 0 },
+        ],
         noGroup,
-        keys
-      )
+        keys,
+      ),
     ).toBeNull();
   });
 

@@ -81,7 +81,7 @@ export function tryRepairTruncatedJson(input: string): string | null {
   // 检查尾部是否残留在 `:` 或 `,`，例如 `{"key":` 或 `{"a": 1,`
   // 这种情况下移除未完成的 key 或尾部逗号
   candidate = candidate.replace(/,\s*$/, "");
-  candidate = candidate.replace(/:\s*$/, ': null');
+  candidate = candidate.replace(/:\s*$/, ": null");
 
   // 补全所有未闭合的括号
   const closing: string[] = [];
@@ -120,7 +120,10 @@ export function tryRepairTruncatedJson(input: string): string | null {
           }
         }
       }
-      const subClosing = subStack.reverse().map((ch) => (ch === "{" ? "}" : "]")).join("");
+      const subClosing = subStack
+        .reverse()
+        .map((ch) => (ch === "{" ? "}" : "]"))
+        .join("");
       const secondAttempt = cutCandidate + subClosing;
       try {
         JSON.parse(secondAttempt);
@@ -154,7 +157,8 @@ export function normalizeLooseSpec(raw: Record<string, unknown>): Record<string,
         }
         if (item && typeof item === "object") {
           const rec = item as Record<string, unknown>;
-          const field = typeof rec.field === "string" ? rec.field : typeof rec.name === "string" ? rec.name : undefined;
+          const field =
+            typeof rec.field === "string" ? rec.field : typeof rec.name === "string" ? rec.name : undefined;
           if (field) {
             return { ...rec, field };
           }
@@ -173,7 +177,8 @@ export function normalizeLooseSpec(raw: Record<string, unknown>): Record<string,
         }
         if (item && typeof item === "object") {
           const rec = item as Record<string, unknown>;
-          const field = typeof rec.field === "string" ? rec.field : typeof rec.name === "string" ? rec.name : undefined;
+          const field =
+            typeof rec.field === "string" ? rec.field : typeof rec.name === "string" ? rec.name : undefined;
           if (field) {
             const agg = typeof rec.agg === "string" ? rec.agg.toLowerCase() : "sum";
             return { ...rec, field, agg };

@@ -36,7 +36,7 @@ export { DashboardBlockExtension as MessageBlockExtension } from "./client/Dashb
  * clientContract（安装定义投影），宿主按 key 合并后 localize 覆盖层仍生效。
  */
 export const sidebarTabs = (analyticsClientData.sidebarTabs ?? []).map((tab) =>
-  tab.key === "dashboards" ? { ...tab, Component: DashboardsTab } : tab
+  tab.key === "dashboards" ? { ...tab, Component: DashboardsTab } : tab,
 );
 
 /**

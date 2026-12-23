@@ -49,7 +49,7 @@ describe("PlanReviewCard 规划确认卡", () => {
         sources={["postgres: marketing.leads", "采样验证: status 枚举"]}
         steps={STEPS}
         clarifications={CLARIFICATIONS}
-      />
+      />,
     );
 
     expect(screen.getByText("渠道 CAC 分析思路确认")).toBeInTheDocument();
@@ -97,12 +97,7 @@ describe("PlanReviewCard 规划确认卡", () => {
 
   it("steps 传 JSON 字符串（LLM 输出容错）也能渲染步骤清单", () => {
     setupTrigger();
-    render(
-      <PlanReviewCard
-        title="规划"
-        steps={JSON.stringify(STEPS) as unknown as typeof STEPS}
-      />
-    );
+    render(<PlanReviewCard title="规划" steps={JSON.stringify(STEPS) as unknown as typeof STEPS} />);
     expect(screen.getByText("计算 CAC 与转化率")).toBeInTheDocument();
   });
 
@@ -117,12 +112,7 @@ describe("PlanReviewCard 规划确认卡", () => {
       },
     ];
 
-    render(
-      <PlanReviewCard
-        steps={STEPS}
-        clarifications={clarificationsWithFormat}
-      />
-    );
+    render(<PlanReviewCard steps={STEPS} clarifications={clarificationsWithFormat} />);
 
     fireEvent.click(screen.getByText("仅核心结论摘要", { selector: "button" }));
     fireEvent.click(screen.getByRole("button", { name: /按此思路开始分析/ }));
@@ -143,13 +133,7 @@ describe("PlanReviewCard 规划确认卡", () => {
 
   it("确认时把方法 id 与澄清答复作为结构化载荷下发（服务端不再靠正则回捞）", async () => {
     const triggerAction = setupTrigger();
-    render(
-      <PlanReviewCard
-        steps={STEPS}
-        clarifications={CLARIFICATIONS}
-        methods={["pareto", "trend"]}
-      />
-    );
+    render(<PlanReviewCard steps={STEPS} clarifications={CLARIFICATIONS} methods={["pareto", "trend"]} />);
 
     fireEvent.click(screen.getByText("近 90 天", { selector: "button" }));
     fireEvent.click(screen.getByRole("button", { name: /按此思路开始分析/ }));
@@ -170,7 +154,7 @@ describe("PlanReviewCard 规划确认卡", () => {
         { question: "交付形式偏好", sel: "仅核心结论摘要" },
         { question: "时间范围", sel: "近30天" },
       ],
-      1
+      1,
     );
     expect(prompt).toContain("请按上述已确认的分析思路开始执行。");
     expect(prompt).not.toContain("产出完整的分析报告与看板");

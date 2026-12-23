@@ -186,9 +186,7 @@ export class DesignService {
   static async tokenDiff(workspaceDir: string, baseline: Record<string, unknown>) {
     let current: unknown;
     try {
-      current = JSON.parse(
-        await fs.readFile(path.join(workspaceDir, "project", "tokens.json"), "utf-8"),
-      );
+      current = JSON.parse(await fs.readFile(path.join(workspaceDir, "project", "tokens.json"), "utf-8"));
     } catch {
       throw new Error("当前工作区不存在可解析的 project/tokens.json，无法对比");
     }

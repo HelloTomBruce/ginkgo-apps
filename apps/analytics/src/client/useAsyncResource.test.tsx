@@ -33,9 +33,7 @@ describe("useAsyncResource（Phase 4 / T4.1）", () => {
   });
 
   it("applyData 外部更新：跳过重取直接刷新", async () => {
-    const { result } = renderHook(() =>
-      useAsyncResource(async () => ({ ok: true as const, data: 1 })),
-    );
+    const { result } = renderHook(() => useAsyncResource(async () => ({ ok: true as const, data: 1 })));
     await waitFor(() => expect(result.current.data).toBe(1));
     act(() => result.current.applyData(42));
     expect(result.current.data).toBe(42);

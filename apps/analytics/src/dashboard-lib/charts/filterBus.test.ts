@@ -1,9 +1,5 @@
 import { describe, it, expect, beforeEach, vi } from "vitest";
-import {
-  emitFilterChange,
-  onFilterChange,
-  resetFilterBus,
-} from "./filterBus";
+import { emitFilterChange, onFilterChange, resetFilterBus } from "./filterBus";
 
 describe("filterBus 筛选事件总线", () => {
   beforeEach(() => {

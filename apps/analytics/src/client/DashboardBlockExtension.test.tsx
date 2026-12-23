@@ -39,9 +39,7 @@ function lastPostBody(fn: ReturnType<typeof createRequest>): Record<string, unkn
 
 type ExtensionProps = Parameters<typeof DashboardBlockExtension>[0];
 
-function renderExtension(
-  overrides: Partial<ExtensionProps> & { __favorites?: unknown[] } = {}
-) {
+function renderExtension(overrides: Partial<ExtensionProps> & { __favorites?: unknown[] } = {}) {
   const { __favorites, ...rest } = overrides;
   const request = createRequest(__favorites);
   const notify = vi.fn();
@@ -86,7 +84,7 @@ describe("DashboardBlockExtension 消息内容块扩展", () => {
         messageId="m1"
         isStreaming={false}
         request={createRequest() as unknown as (path: string, init?: RequestInit) => Promise<Response>}
-      />
+      />,
     );
     expect(container).toBeEmptyDOMElement();
 
@@ -99,7 +97,7 @@ describe("DashboardBlockExtension 消息内容块扩展", () => {
         messageId="m1"
         isStreaming={false}
         request={createRequest() as unknown as (path: string, init?: RequestInit) => Promise<Response>}
-      />
+      />,
     );
     expect(container2).toBeEmptyDOMElement();
   });
@@ -115,9 +113,7 @@ describe("DashboardBlockExtension 消息内容块扩展", () => {
       expect(notify).toHaveBeenCalledWith("已收藏到看板库", "success");
     });
 
-    const post = request.mock.calls.find(
-      ([, init]) => (init as RequestInit | undefined)?.method === "POST"
-    );
+    const post = request.mock.calls.find(([, init]) => (init as RequestInit | undefined)?.method === "POST");
     expect(post).toBeDefined();
     expect(post![0]).toBe("/api/apps/analytics/dashboards");
     const body = JSON.parse(String((post![1] as RequestInit).body)) as Record<string, unknown>;
@@ -184,7 +180,7 @@ describe("DashboardBlockExtension 消息内容块扩展", () => {
         isStreaming={false}
         request={failing as unknown as (path: string, init?: RequestInit) => Promise<Response>}
         notify={notify}
-      />
+      />,
     );
     const favoriteBtn = await screen.findByRole("button", { name: "收藏看板（消息 m1）" });
     fireEvent.click(favoriteBtn);

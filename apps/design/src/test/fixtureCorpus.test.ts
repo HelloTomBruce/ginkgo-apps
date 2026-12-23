@@ -94,9 +94,7 @@ describe("校验器坏例夹具语料（回归基线）", () => {
   });
 
   afterEach(async () => {
-    await Promise.all(
-      tmpDirs.map((d) => fs.rm(d, { recursive: true, force: true }).catch(() => {})),
-    );
+    await Promise.all(tmpDirs.map((d) => fs.rm(d, { recursive: true, force: true }).catch(() => {})));
   });
 
   describe("designSystemInit 本地校验（无需 CLI，任何环境执行）", () => {
@@ -147,7 +145,10 @@ describe("校验器坏例夹具语料（回归基线）", () => {
         const result = await CliBridge.checkCanvas(tmp);
         expect(result.problems).toBeGreaterThan(0);
         const hit = issuesOf(result).find((i) => i.file === bad.file);
-        expect(hit, `期望 ${bad.file} 上有报错，实际 issues: ${JSON.stringify(issuesOf(result))}`).toBeDefined();
+        expect(
+          hit,
+          `期望 ${bad.file} 上有报错，实际 issues: ${JSON.stringify(issuesOf(result))}`,
+        ).toBeDefined();
         expect(hit?.message).toContain(bad.messageIncludes);
       });
     }
@@ -171,7 +172,10 @@ describe("校验器坏例夹具语料（回归基线）", () => {
         const result = await CliBridge.checkDesignSystem(tmp);
         expect(result.problems).toBeGreaterThan(0);
         const hit = issuesOf(result).find((i) => i.file === bad.file);
-        expect(hit, `期望 ${bad.file} 上有报错，实际 issues: ${JSON.stringify(issuesOf(result))}`).toBeDefined();
+        expect(
+          hit,
+          `期望 ${bad.file} 上有报错，实际 issues: ${JSON.stringify(issuesOf(result))}`,
+        ).toBeDefined();
         expect(hit?.message).toContain(bad.messageIncludes);
       });
     }

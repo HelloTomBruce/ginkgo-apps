@@ -268,10 +268,7 @@ ${PREVIEW_PARAMS_TABLE}
   },
   {
     id: "templateDesign",
-    body: (permission) =>
-      permission === "readonly"
-        ? TEMPLATE_DESIGN_READONLY
-        : TEMPLATE_DESIGN_FULL,
+    body: (permission) => (permission === "readonly" ? TEMPLATE_DESIGN_READONLY : TEMPLATE_DESIGN_FULL),
   },
   {
     id: "revision",

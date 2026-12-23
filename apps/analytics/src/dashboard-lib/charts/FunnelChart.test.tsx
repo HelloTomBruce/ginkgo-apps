@@ -15,7 +15,7 @@ describe("FunnelChart 流失率标注", () => {
           { name: "点击", value: 80 },
           { name: "转化", value: 40 },
         ]}
-      />
+      />,
     );
     // 100→80 流失 20%，80→40 流失 50%
     expect(screen.getByText("流失率: ~20%")).toBeInTheDocument();
@@ -29,7 +29,7 @@ describe("FunnelChart 流失率标注", () => {
           { name: "曝光", value: 100 },
           { name: "转化", value: 50 },
         ]}
-      />
+      />,
     );
     // 两个阶段之间只应有一条连接线（限定叶子 span，避免父容器 textContent 重复命中）
     expect(screen.getAllByText("流失率: ~50%", { selector: "span" })).toHaveLength(1);
@@ -42,7 +42,7 @@ describe("FunnelChart 流失率标注", () => {
           { name: "曝光", value: 0 },
           { name: "转化", value: 50 },
         ]}
-      />
+      />,
     );
     expect(screen.getByText("流失率: ~0%")).toBeInTheDocument();
     expect(screen.queryByText(/NaN|Infinity/)).not.toBeInTheDocument();

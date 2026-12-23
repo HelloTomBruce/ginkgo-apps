@@ -1,8 +1,5 @@
 import { describe, it, expect } from "vitest";
-import {
-  captureDashboardQueries,
-  type CapturedToolCall,
-} from "./dashboardCapture";
+import { captureDashboardQueries, type CapturedToolCall } from "./dashboardCapture";
 
 /**
  * 活看板生成期捕获测试：直取数组件绑定、derived（计算列/合并/聚合）不绑定、
@@ -21,7 +18,7 @@ function sqlCall(
   sourceId: string,
   sql: string,
   rows: Record<string, unknown>[] = CHANNEL_ROWS,
-  extra: Partial<CapturedToolCall> = {}
+  extra: Partial<CapturedToolCall> = {},
 ): CapturedToolCall {
   return {
     toolCallId: "c1",
@@ -36,7 +33,7 @@ function sqlCall(
 describe("captureDashboardQueries 直取数绑定", () => {
   it("列投影的直取数图表与全列表格绑定同一查询（q_ 前缀 id，sql payload 原文）", () => {
     const dsl = [
-      'root = Root([chart, table])',
+      "root = Root([chart, table])",
       'chart = AnalyticsChart("bar", "渠道成交", "副题", "channel", [{"channel":"TikTok Ads","deals":186},{"channel":"Google Ads","deals":152},{"channel":"线下展会","deals":118}], [{"key":"deals","label":"成交数"}])',
       'table = DataTable("渠道明细", [{"key":"channel","header":"渠道"},{"key":"deals","header":"成交数"}], [{"channel":"TikTok Ads","deals":186,"leads":4200},{"channel":"Google Ads","deals":152,"leads":3800},{"channel":"线下展会","deals":118,"leads":1100}])',
     ].join("\n");
@@ -57,7 +54,7 @@ describe("captureDashboardQueries 直取数绑定", () => {
   it("计算列组件（结果中不存在的字段键）判 derived 不进 bindings，也不产生查询", () => {
     // cac = leads/deals 是 LLM 计算列，查询结果没有该键
     const dsl = [
-      'root = Root([derived])',
+      "root = Root([derived])",
       'derived = AnalyticsChart("bar", "CAC", "副题", "channel", [{"channel":"TikTok Ads","cac":16.2},{"channel":"Google Ads","cac":19.5},{"channel":"线下展会","cac":28.4}], [])',
     ].join("\n");
 
@@ -76,14 +73,14 @@ describe("captureDashboardQueries 直取数绑定", () => {
       { channel: "D", deals: 4 },
     ];
     const dsl = [
-      'root = Root([merged])',
+      "root = Root([merged])",
       'merged = AnalyticsChart("bar", "合并", "s", "channel", [{"channel":"A","deals":1},{"channel":"B","deals":2},{"channel":"C","deals":3}], [])',
     ].join("\n");
 
     const res = captureDashboardQueries(
       dsl,
       [sqlCall("pg1", "q-a", rowsA), sqlCall("pg1", "q-b", rowsB)],
-      SOURCES
+      SOURCES,
     );
     expect(res.bindings).toEqual({});
     expect(res.queries).toEqual([]);
@@ -92,7 +89,7 @@ describe("captureDashboardQueries 直取数绑定", () => {
   it("单行组件对多行结果（LLM 聚合加工）判 derived；单行结果时绑定", () => {
     const single = [{ total: 42 }];
     const dsl = [
-      'root = Root([one])',
+      "root = Root([one])",
       'one = DataTable("汇总", [{"key":"total","header":"合计"}], [{"total":42}])',
     ].join("\n");
 
@@ -104,7 +101,7 @@ describe("captureDashboardQueries 直取数绑定", () => {
     const singleRes = captureDashboardQueries(
       dsl,
       [sqlCall("pg1", "SELECT sum(x) AS total FROM t", single)],
-      SOURCES
+      SOURCES,
     );
     expect(singleRes.bindings.one).toBeDefined();
     expect(singleRes.queries[0].payload).toBe("SELECT sum(x) AS total FROM t");
@@ -112,7 +109,7 @@ describe("captureDashboardQueries 直取数绑定", () => {
 
   it("数值容忍数字字符串（DSL 字符串化的数字仍算直取数）；值不同的行不绑定", () => {
     const dsl = [
-      'root = Root([chart])',
+      "root = Root([chart])",
       'chart = AnalyticsChart("bar", "t", "s", "channel", [{"channel":"TikTok Ads","deals":"186"},{"channel":"Google Ads","deals":152}], [])',
     ].join("\n");
 
@@ -120,7 +117,7 @@ describe("captureDashboardQueries 直取数绑定", () => {
     expect(ok.bindings.chart).toBeDefined();
 
     const drifted = [
-      'root = Root([chart])',
+      "root = Root([chart])",
       'chart = AnalyticsChart("bar", "t", "s", "channel", [{"channel":"TikTok Ads","deals":999},{"channel":"Google Ads","deals":152}], [])',
     ].join("\n");
     const bad = captureDashboardQueries(drifted, [sqlCall("pg1", "SELECT 1")], SOURCES);
@@ -129,13 +126,13 @@ describe("captureDashboardQueries 直取数绑定", () => {
 
   it("同一查询重复调用不产生歧义（按 id 去重），仍正确绑定", () => {
     const dsl = [
-      'root = Root([chart])',
+      "root = Root([chart])",
       'chart = AnalyticsChart("bar", "t", "s", "channel", [{"channel":"TikTok Ads","deals":186},{"channel":"Google Ads","deals":152}], [])',
     ].join("\n");
     const res = captureDashboardQueries(
       dsl,
       [sqlCall("pg1", "SELECT 1"), sqlCall("pg1", "SELECT 1", CHANNEL_ROWS, { toolCallId: "c2" })],
-      SOURCES
+      SOURCES,
     );
     expect(res.queries).toHaveLength(1);
     expect(res.bindings.chart).toBe(res.queries[0].id);
@@ -143,20 +140,20 @@ describe("captureDashboardQueries 直取数绑定", () => {
 
   it("两个不同查询结果完全一致 → 歧义不绑定（宁缺勿错）", () => {
     const dsl = [
-      'root = Root([chart])',
+      "root = Root([chart])",
       'chart = AnalyticsChart("bar", "t", "s", "channel", [{"channel":"TikTok Ads","deals":186},{"channel":"Google Ads","deals":152}], [])',
     ].join("\n");
     const res = captureDashboardQueries(
       dsl,
       [sqlCall("pg1", "SELECT a"), sqlCall("gl1", "SELECT b", CHANNEL_ROWS)],
-      SOURCES
+      SOURCES,
     );
     expect(res.bindings).toEqual({});
   });
 
   it("行序打乱的直取数子集仍绑定（每行都能在结果中找到）", () => {
     const dsl = [
-      'root = Root([chart])',
+      "root = Root([chart])",
       'chart = AnalyticsChart("bar", "t", "s", "channel", [{"channel":"线下展会","deals":118},{"channel":"TikTok Ads","deals":186}], [])',
     ].join("\n");
     const res = captureDashboardQueries(dsl, [sqlCall("pg1", "SELECT 1")], SOURCES);
@@ -183,7 +180,7 @@ describe("captureDashboardQueries transform 推测（第二通道）", () => {
     const res = captureDashboardQueries(
       dsl,
       [sqlCall("pg1", "SELECT channel, month, spend, leads FROM ads", DETAIL_ROWS)],
-      SOURCES
+      SOURCES,
     );
 
     expect(res.bindings.cac_chart).toBeDefined();
@@ -202,11 +199,7 @@ describe("captureDashboardQueries transform 推测（第二通道）", () => {
       'fake = AnalyticsChart("bar", "假汇总", "副题", "channel", [{"channel":"TikTok","spend":999,"leads":110},{"channel":"Google","spend":888,"leads":100}], [])',
     ].join("\n");
 
-    const res = captureDashboardQueries(
-      dsl,
-      [sqlCall("pg1", "SELECT ...", DETAIL_ROWS)],
-      SOURCES
-    );
+    const res = captureDashboardQueries(dsl, [sqlCall("pg1", "SELECT ...", DETAIL_ROWS)], SOURCES);
     expect(res.bindings).toEqual({});
     expect(res.transforms).toBeUndefined();
     expect(res.queries).toEqual([]);
@@ -226,7 +219,7 @@ describe("captureDashboardQueries transform 推测（第二通道）", () => {
 
 describe("captureDashboardQueries 查询候选提取", () => {
   const DSL_ONE_ROW = [
-    'root = Root([table])',
+    "root = Root([table])",
     'table = DataTable("t", [{"key":"name","header":"名"}], [{"name":"r1"}])',
   ].join("\n");
 
@@ -241,7 +234,7 @@ describe("captureDashboardQueries 查询候选提取", () => {
           result: [{ name: "r1" }],
         },
       ],
-      SOURCES
+      SOURCES,
     );
     expect(res.queries).toHaveLength(1);
     const q = res.queries[0];
@@ -258,7 +251,7 @@ describe("captureDashboardQueries 查询候选提取", () => {
         { state: "result", toolName: "gl1_a", args: {}, result: [{ name: "r1" }] },
         { state: "result", toolName: "gl1_b", args: {}, result: { items: [{ name: "r1" }] } },
       ],
-      SOURCES
+      SOURCES,
     );
     // 两个不同 payload 的候选，但组件对两者构成并列歧义 → 不绑定（候选提取本身已生效）
     expect(res.bindings).toEqual({});
@@ -268,11 +261,21 @@ describe("captureDashboardQueries 查询候选提取", () => {
     const res = captureDashboardQueries(
       DSL_ONE_ROW,
       [
-        { state: "result", toolName: "cross_source_link", args: { zentao_project_id: "42" }, result: { confidence: "none" } },
+        {
+          state: "result",
+          toolName: "cross_source_link",
+          args: { zentao_project_id: "42" },
+          result: { confidence: "none" },
+        },
         { state: "call", toolName: "pg1_execute_sql", args: { sql: "SELECT 1" } },
-        { state: "result", toolName: "other_execute_sql", args: { sql: "SELECT 2" }, result: { rows: [{ name: "r1" }] } },
+        {
+          state: "result",
+          toolName: "other_execute_sql",
+          args: { sql: "SELECT 2" },
+          result: { rows: [{ name: "r1" }] },
+        },
       ],
-      SOURCES
+      SOURCES,
     );
     expect(res.queries).toEqual([]);
     expect(res.bindings).toEqual({});
@@ -284,9 +287,14 @@ describe("captureDashboardQueries 查询候选提取", () => {
       [
         { state: "result", toolName: "pg1_list_tables", args: {}, result: [{ table: "t1" }] },
         { state: "result", toolName: "pg1_execute_sql", args: {}, result: { rows: [{ name: "r1" }] } },
-        { state: "result", toolName: "pg1_execute_sql", args: { sql: "   " }, result: { rows: [{ name: "r1" }] } },
+        {
+          state: "result",
+          toolName: "pg1_execute_sql",
+          args: { sql: "   " },
+          result: { rows: [{ name: "r1" }] },
+        },
       ],
-      SOURCES
+      SOURCES,
     );
     expect(res.queries).toEqual([]);
     expect(res.bindings).toEqual({});
@@ -307,7 +315,7 @@ describe("captureDashboardQueries 兼容与幂等", () => {
 
   it("同输入幂等（重复收藏不产生 id 漂移）；不同 payload 产生不同 id", () => {
     const dsl = [
-      'root = Root([chart])',
+      "root = Root([chart])",
       'chart = AnalyticsChart("bar", "t", "s", "channel", [{"channel":"TikTok Ads","deals":186},{"channel":"Google Ads","deals":152}], [])',
     ].join("\n");
     const a = captureDashboardQueries(dsl, [sqlCall("pg1", "SELECT x")], SOURCES);
@@ -320,7 +328,7 @@ describe("captureDashboardQueries 兼容与幂等", () => {
 
   it("内联组件（无 statementId）与布局容器不参与绑定；嵌套在布局内的具名组件参与", () => {
     const dsl = [
-      'root = Root([report])',
+      "root = Root([report])",
       'report = ReportLayout("标题", "副题", [], [chart], [], [])',
       'chart = AnalyticsChart("bar", "t", "s", "channel", [{"channel":"TikTok Ads","deals":186},{"channel":"Google Ads","deals":152}], [])',
     ].join("\n");
@@ -338,7 +346,7 @@ describe("captureDashboardQueries 兼容与幂等", () => {
     };
     // 先获取该调用的候选 ID
     const dummyDsl = [
-      'root = Root([chart])',
+      "root = Root([chart])",
       'chart = AnalyticsChart("bar", "标题", "副题", "channel", [{"something_else":999}], [])',
     ].join("\n");
     const pre = captureDashboardQueries(dummyDsl, [candidateCall], SOURCES);
@@ -347,7 +355,7 @@ describe("captureDashboardQueries 兼容与幂等", () => {
 
     // 当使用显式 queryId 时，即便组件的数据行被重命名或派生，依然直接确定性绑定
     const explicitDsl = [
-      'root = Root([chart])',
+      "root = Root([chart])",
       `chart = AnalyticsChart("bar", "标题", "副题", "channel", [{"channel":"A","completely_different":1}], [], 280, "${targetQueryId}")`,
     ].join("\n");
     const res = captureDashboardQueries(explicitDsl, [candidateCall], SOURCES);
@@ -366,17 +374,16 @@ describe("captureDashboardQueries 兼容与幂等", () => {
     const cand = captureDashboardQueries(
       'root = Root([c])\nc = DataTable("t", [], [{"channel":"TikTok","deals":10}])',
       [candidateCall],
-      SOURCES
+      SOURCES,
     );
     const targetQueryId = cand.queries[0].id;
 
     // 当数据行即使被计算/改动，只要携带 __originQueryId，即可绑定
     const dsl = [
-      'root = Root([c])',
+      "root = Root([c])",
       `c = DataTable("t", [], [{"channel":"TikTok","custom_metric":999,"__originQueryId":"${targetQueryId}"}])`,
     ].join("\n");
     const res = captureDashboardQueries(dsl, [candidateCall], SOURCES);
     expect(res.bindings.c).toBe(targetQueryId);
   });
 });
-

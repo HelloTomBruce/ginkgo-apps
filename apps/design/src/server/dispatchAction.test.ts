@@ -55,12 +55,12 @@ describe("dispatchDesignAction", () => {
   describe("token_diff（演进治理动作）", () => {
     it("缺 baseline / baseline 传路径或数组一律抛错（防路径注入，负例）", async () => {
       await expect(dispatchDesignAction("token_diff", {}, ctx)).rejects.toThrow("baseline");
-      await expect(
-        dispatchDesignAction("token_diff", { baseline: "/etc/passwd" }, ctx),
-      ).rejects.toThrow("baseline");
-      await expect(
-        dispatchDesignAction("token_diff", { baseline: ["/etc/passwd"] }, ctx),
-      ).rejects.toThrow("baseline");
+      await expect(dispatchDesignAction("token_diff", { baseline: "/etc/passwd" }, ctx)).rejects.toThrow(
+        "baseline",
+      );
+      await expect(dispatchDesignAction("token_diff", { baseline: ["/etc/passwd"] }, ctx)).rejects.toThrow(
+        "baseline",
+      );
     });
   });
 });

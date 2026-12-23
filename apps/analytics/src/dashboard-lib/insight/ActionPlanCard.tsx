@@ -8,7 +8,6 @@ import { defineComponent } from "@openuidev/react-lang";
 import { ComponentSafeWrapper } from "../internal/ComponentSafeWrapper";
 import { actionPlanCardProps, actionPlanCardDescription } from "../props/insight";
 
-
 export interface ActionItem {
   title: string;
   priority?: "high" | "medium" | "low";
@@ -32,15 +31,21 @@ export const ActionPlanCard: React.FC<ActionPlanCardProps> = ({
 
   const safeActions: ActionItem[] = parseArrayProp(actions).map((a) => ({
     title: String(a.title || a.name || a.desc || "待办事项"),
-    priority: (["high", "medium", "low"].includes(String(a.priority)) ? a.priority : "medium") as ActionItem["priority"],
+    priority: (["high", "medium", "low"].includes(String(a.priority))
+      ? a.priority
+      : "medium") as ActionItem["priority"],
     impact: a.impact ? String(a.impact) : undefined,
     owner: a.owner ? String(a.owner) : undefined,
-    status: (["todo", "in_progress", "done"].includes(String(a.status)) ? a.status : "todo") as ActionItem["status"],
+    status: (["todo", "in_progress", "done"].includes(String(a.status))
+      ? a.status
+      : "todo") as ActionItem["status"],
   }));
 
   const handleExecuteAction = (item: ActionItem) => {
     if (triggerAction) {
-      triggerAction(`【执行行动项】请针对「${item.title}」进行进一步深入分析，给出具体实施方案及预期收益测算。`);
+      triggerAction(
+        `【执行行动项】请针对「${item.title}」进行进一步深入分析，给出具体实施方案及预期收益测算。`,
+      );
     }
   };
 
@@ -64,11 +69,7 @@ export const ActionPlanCard: React.FC<ActionPlanCardProps> = ({
             <Zap className="w-4 h-4 text-warning-fg" />
             <span>{title}</span>
           </h3>
-          {description && (
-            <p className="text-xs text-muted-foreground mt-0.5">
-              {description}
-            </p>
-          )}
+          {description && <p className="text-xs text-muted-foreground mt-0.5">{description}</p>}
         </div>
         <span className="text-2xs bg-muted text-foreground-subtle px-2 py-0.5 rounded-full font-medium">
           共 {safeActions.length} 项措施
@@ -77,9 +78,7 @@ export const ActionPlanCard: React.FC<ActionPlanCardProps> = ({
 
       <div className="space-y-2.5">
         {safeActions.length === 0 ? (
-          <div className="text-xs text-foreground-faint text-center py-4">
-            暂无行动项建议
-          </div>
+          <div className="text-xs text-foreground-faint text-center py-4">暂无行动项建议</div>
         ) : (
           safeActions.map((action, idx) => {
             const priority = action.priority || "medium";
@@ -95,9 +94,7 @@ export const ActionPlanCard: React.FC<ActionPlanCardProps> = ({
                     >
                       {priorityLabels[priority]}
                     </span>
-                    <h4 className="text-xs font-semibold text-foreground-strong">
-                      {action.title}
-                    </h4>
+                    <h4 className="text-xs font-semibold text-foreground-strong">{action.title}</h4>
                   </div>
                   {action.impact && (
                     <p className="text-11 text-muted-foreground flex items-center gap-1">

@@ -12,7 +12,7 @@ const FAIL_RAW = [
   "  第 3 行: 硬编码 rgb(255, 0, 0) → background: rgb(255, 0, 0);",
   "",
   "src/helpers.ts",
-  "  第 1 行: 硬编码 #00ff00 → const c = \"#00ff00\";",
+  '  第 1 行: 硬编码 #00ff00 → const c = "#00ff00";',
   "",
   "--------------------------------------------------",
   "Token 使用率: 0.0% (0 处引用 Token / 3 处硬编码)",
@@ -31,7 +31,9 @@ describe("AuditPanel 审计面板", () => {
     expect(screen.getByTestId("gk-ds-audit-usage").textContent).toContain("0.0%");
     // 高危置顶：违规多的文件先出现
     const table = screen.getByTestId("gk-ds-audit-table");
-    expect(table.textContent.indexOf("src/App.tsx")).toBeLessThan(table.textContent.indexOf("src/helpers.ts"));
+    expect(table.textContent.indexOf("src/App.tsx")).toBeLessThan(
+      table.textContent.indexOf("src/helpers.ts"),
+    );
     expect(screen.getByText("#ff0000")).toBeDefined();
     expect(screen.getByText(/var\(--primary\)/)).toBeDefined();
     expect(screen.queryByText(/正在扫描目录/)).toBeNull(); // 原文折叠

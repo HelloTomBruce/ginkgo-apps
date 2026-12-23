@@ -13,7 +13,7 @@ export interface LayoutZoneHelper {
  */
 export function createSafeZone(
   renderNode?: (node?: unknown) => React.ReactNode,
-  layoutName = "Layout"
+  layoutName = "Layout",
 ): (v: unknown, slotName?: string) => React.ReactNode {
   return (v: unknown, slotName?: string): React.ReactNode => {
     if (v == null || !renderNode) return null;
@@ -41,7 +41,7 @@ export function createSafeZone(
 export function renderSafeLayout(
   name: string,
   fn: (zone: (v: unknown, slotName?: string) => React.ReactNode) => React.ReactNode,
-  renderNode?: (node?: unknown) => React.ReactNode
+  renderNode?: (node?: unknown) => React.ReactNode,
 ): React.ReactNode {
   try {
     const zone = createSafeZone(renderNode, name);

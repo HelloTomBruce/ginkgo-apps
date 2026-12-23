@@ -20,10 +20,7 @@ async function unwrapActionResponse(res: Response): Promise<unknown> {
  * 故对 handler 的 Response 做解包适配（错误语义进 payload.error，不抛宿主 500）。
  */
 export function buildActionGateway(deps: CompositionDeps) {
-  return async function dispatchAction(
-    action: string,
-    payload: Record<string, unknown>,
-  ): Promise<unknown> {
+  return async function dispatchAction(action: string, payload: Record<string, unknown>): Promise<unknown> {
     const request = new Request("http://analytics.local/action", {
       method: "POST",
       headers: { "content-type": "application/json" },

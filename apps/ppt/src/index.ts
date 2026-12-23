@@ -3,14 +3,8 @@ import { pptManifest, pptClient } from "./manifest";
 import { pptDeliverable } from "./deliverable";
 import { buildPptSystemPrompt } from "./prompt";
 import { getPptTools } from "./server";
-import {
-  listArtifacts,
-  refreshArtifact,
-} from "./server/artifactProtocol";
-import {
-  registerSessionWorkspace,
-  dropSessionWorkspace,
-} from "./server/sessionWorkspaces";
+import { listArtifacts, refreshArtifact } from "./server/artifactProtocol";
+import { registerSessionWorkspace, dropSessionWorkspace } from "./server/sessionWorkspaces";
 
 // 注意：server.getTools 的运行时实现（含 Node 内置模块与 pptxgenjs 编译器）在
 // ./server 入口，由宿主组合根（runtimeServers.ts）注入——主入口必须保持

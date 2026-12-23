@@ -33,7 +33,9 @@ const DICTS: Record<string, Record<string, string>> = {
 };
 
 type RuntimeI18n = {
-  useT?: (dicts: Record<string, Record<string, string>>) => (key: string, vars?: Record<string, string | number>) => string;
+  useT?: (
+    dicts: Record<string, Record<string, string>>,
+  ) => (key: string, vars?: Record<string, string | number>) => string;
 };
 
 function fallbackT(key: string, vars?: Record<string, string | number>): string {
@@ -51,7 +53,10 @@ function fallbackT(key: string, vars?: Record<string, string | number>): string 
  * 旧宿主/测试环境回落中文静态字典。返回的 t 支持 {name} 变量替换。
  */
 export function usePptT(): (key: string, vars?: Record<string, string | number>) => string {
-  const runtime = typeof window !== "undefined" ? (window as unknown as { __GINKGO_RUNTIME__?: RuntimeI18n }).__GINKGO_RUNTIME__ : undefined;
+  const runtime =
+    typeof window !== "undefined"
+      ? (window as unknown as { __GINKGO_RUNTIME__?: RuntimeI18n }).__GINKGO_RUNTIME__
+      : undefined;
   if (typeof runtime?.useT === "function") {
     const raw = runtime.useT(DICTS);
     return (key, vars) => {

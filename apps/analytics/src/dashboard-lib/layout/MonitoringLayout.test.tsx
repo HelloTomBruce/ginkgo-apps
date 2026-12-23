@@ -17,7 +17,7 @@ describe("MonitoringLayout 监控巡检模板", () => {
         anomalies={<div>异动指标</div>}
         details={<div>异常明细</div>}
         actions={<div>应急措施</div>}
-      />
+      />,
     );
 
     expect(screen.getByText("支付网关稳定性巡检")).toBeInTheDocument();

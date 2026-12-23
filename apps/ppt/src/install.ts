@@ -4,14 +4,8 @@ import { pptClientData } from "./clientContract";
 import { pptDeliverable } from "./deliverable";
 import { buildPptSystemPrompt } from "./prompt";
 import { getPptTools, dispatchPptAction, checkPptHealth } from "./server";
-import {
-  listArtifacts,
-  refreshArtifact,
-} from "./server/artifactProtocol";
-import {
-  registerSessionWorkspace,
-  dropSessionWorkspace,
-} from "./server/sessionWorkspaces";
+import { listArtifacts, refreshArtifact } from "./server/artifactProtocol";
+import { registerSessionWorkspace, dropSessionWorkspace } from "./server/sessionWorkspaces";
 
 /**
  * npm 安装入口（发布形态根出口 "." → dist/install.js）。

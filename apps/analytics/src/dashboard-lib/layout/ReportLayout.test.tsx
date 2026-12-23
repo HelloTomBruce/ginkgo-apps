@@ -16,7 +16,7 @@ describe("ReportLayout 报表模板", () => {
         charts={<div>漏斗图</div>}
         detail={<div>明细表</div>}
         insights={<div>结论建议</div>}
-      />
+      />,
     );
     expect(screen.getByText("Q3 获客渠道复盘")).toBeInTheDocument();
     expect(screen.getByText("2026 Q3 · 全渠道")).toBeInTheDocument();
@@ -42,10 +42,7 @@ describe("ReportLayout 报表模板", () => {
 
   it("渲染可选的 controls 控制插槽", () => {
     render(
-      <ReportLayout
-        title="带筛选的报表"
-        controls={<div data-testid="report-controls">筛选组件</div>}
-      />
+      <ReportLayout title="带筛选的报表" controls={<div data-testid="report-controls">筛选组件</div>} />,
     );
     expect(screen.getByTestId("report-controls")).toBeInTheDocument();
   });
@@ -65,7 +62,7 @@ describe("ReportLayout 报表模板", () => {
             kpis: ["broken-node"],
           }}
           renderNode={throwingRenderNode}
-        />
+        />,
       );
     }).not.toThrow();
 

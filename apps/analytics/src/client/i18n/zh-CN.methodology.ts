@@ -23,7 +23,8 @@ export const zh_CN_methodology: Record<string, string> = {
   "catalog.counts": "{groups} 个分类 · {total} 个组件",
   "catalog.variants": "{count} 种图表类型",
   "catalog.noPreview": "DSL 根容器：仅作为页面顶层布局，无独立预览",
-  "catalog.footer": "预览为组件实况渲染（真实主题配色，亮暗自适应）。目录与渲染库同源维护：新增组件注册进 {pkg} 后自动出现在此处。",
+  "catalog.footer":
+    "预览为组件实况渲染（真实主题配色，亮暗自适应）。目录与渲染库同源维护：新增组件注册进 {pkg} 后自动出现在此处。",
   "profile.title": "画像 · {table}",
   "profile.rowCount": "行数 {count}",
   "profile.suggestionPrefix": "该源",

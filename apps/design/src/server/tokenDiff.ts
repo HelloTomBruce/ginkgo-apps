@@ -127,9 +127,7 @@ export function diffTokens(oldRaw: unknown, newRaw: unknown): TokenDiffResult {
         name: newRow.name,
         from: oldRow.value,
         to: newRow.value,
-        ...(oldRow.usage !== newRow.usage
-          ? { usageFrom: oldRow.usage, usageTo: newRow.usage }
-          : {}),
+        ...(oldRow.usage !== newRow.usage ? { usageFrom: oldRow.usage, usageTo: newRow.usage } : {}),
       });
       continue;
     }
@@ -178,22 +176,28 @@ export function buildChangelog(
 ): string {
   const lines: string[] = [`# ${title} 变更记录`, ""];
 
-  const total = diff.added.length + diff.removed.length + diff.valueChanged.length + diff.semanticChanged.length;
+  const total =
+    diff.added.length + diff.removed.length + diff.valueChanged.length + diff.semanticChanged.length;
   if (total === 0) {
     lines.push("本次对比未发现 Token 变更。", "");
     return lines.join("\n");
   }
 
-  lines.push(`共 ${total} 处变更：新增 ${diff.added.length}、删除 ${diff.removed.length}、值变更 ${diff.valueChanged.length}、语义变更 ${diff.semanticChanged.length}。`, "");
+  lines.push(
+    `共 ${total} 处变更：新增 ${diff.added.length}、删除 ${diff.removed.length}、值变更 ${diff.valueChanged.length}、语义变更 ${diff.semanticChanged.length}。`,
+    "",
+  );
 
   if (diff.added.length > 0) {
     lines.push("## 新增", "");
-    for (const a of diff.added) lines.push(`- \`${CATEGORY_LABELS[a.category]}\` \`${a.name}\` = \`${a.value}\``);
+    for (const a of diff.added)
+      lines.push(`- \`${CATEGORY_LABELS[a.category]}\` \`${a.name}\` = \`${a.value}\``);
     lines.push("");
   }
   if (diff.removed.length > 0) {
     lines.push("## 删除", "");
-    for (const r of diff.removed) lines.push(`- \`${CATEGORY_LABELS[r.category]}\` \`${r.name}\`（原值 \`${r.value}\`）`);
+    for (const r of diff.removed)
+      lines.push(`- \`${CATEGORY_LABELS[r.category]}\` \`${r.name}\`（原值 \`${r.value}\`）`);
     lines.push("");
   }
   if (diff.valueChanged.length > 0) {
@@ -203,7 +207,9 @@ export function buildChangelog(
         c.usageFrom !== undefined || c.usageTo !== undefined
           ? `（usage 同步变更：\`${c.usageFrom ?? "（空）"}\` → \`${c.usageTo ?? "（空）"}\`）`
           : "";
-      lines.push(`- \`${CATEGORY_LABELS[c.category]}\` \`${c.name}\`：\`${c.from}\` → \`${c.to}\`${usageNote}`);
+      lines.push(
+        `- \`${CATEGORY_LABELS[c.category]}\` \`${c.name}\`：\`${c.from}\` → \`${c.to}\`${usageNote}`,
+      );
     }
     lines.push("");
   }
@@ -211,8 +217,10 @@ export function buildChangelog(
     lines.push("## 语义变更（值不变）", "");
     for (const s of diff.semanticChanged) {
       const parts: string[] = [];
-      if (s.usageFrom !== s.usageTo) parts.push(`usage：\`${s.usageFrom ?? "（空）"}\` → \`${s.usageTo ?? "（空）"}\``);
-      if (s.themeFrom !== s.themeTo) parts.push(`theme：\`${s.themeFrom ?? "（空）"}\` → \`${s.themeTo ?? "（空）"}\``);
+      if (s.usageFrom !== s.usageTo)
+        parts.push(`usage：\`${s.usageFrom ?? "（空）"}\` → \`${s.usageTo ?? "（空）"}\``);
+      if (s.themeFrom !== s.themeTo)
+        parts.push(`theme：\`${s.themeFrom ?? "（空）"}\` → \`${s.themeTo ?? "（空）"}\``);
       lines.push(`- \`${CATEGORY_LABELS[s.category]}\` \`${s.name}\`（\`${s.value}\`）：${parts.join("；")}`);
     }
     lines.push("");
@@ -229,7 +237,9 @@ export function buildChangelog(
     lines.push(`以下画板引用了变更 token，请同步检查：${impact.boards.map((b) => `\`${b}\``).join("、")}。`);
   }
   if (changedNames.length > 0) {
-    lines.push(`变更 token（${changedNames.length} 个）：${changedNames.map((n) => `\`${n}\``).join("、")}——删除与值变更会影响所有引用它们的组件规格与画板。`);
+    lines.push(
+      `变更 token（${changedNames.length} 个）：${changedNames.map((n) => `\`${n}\``).join("、")}——删除与值变更会影响所有引用它们的组件规格与画板。`,
+    );
   }
   if (impact?.extraNotes?.length) {
     for (const note of impact.extraNotes) lines.push(`- ${note}`);

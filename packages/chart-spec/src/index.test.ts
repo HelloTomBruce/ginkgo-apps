@@ -75,9 +75,9 @@ describe("ChartSpecSchema 合法输入", () => {
 describe("ChartSpecSchema 非法输入", () => {
   it("字段名非法（非标识符/超长）拒绝", () => {
     expect(ChartSpecSchema.safeParse({ ...validSpec, dims: [{ field: "1abc" }] }).success).toBe(false);
-    expect(
-      ChartSpecSchema.safeParse({ ...validSpec, dims: [{ field: "a".repeat(65) }] }).success
-    ).toBe(false);
+    expect(ChartSpecSchema.safeParse({ ...validSpec, dims: [{ field: "a".repeat(65) }] }).success).toBe(
+      false,
+    );
   });
 
   it("维度/指标越界拒绝", () => {
@@ -85,53 +85,58 @@ describe("ChartSpecSchema 非法输入", () => {
       ChartSpecSchema.safeParse({
         ...validSpec,
         dims: [{ field: "a" }, { field: "b" }, { field: "c" }, { field: "d" }],
-      }).success
+      }).success,
     ).toBe(false);
     expect(
       ChartSpecSchema.safeParse({
         ...validSpec,
         meas: Array.from({ length: 13 }, (_, i) => ({ field: `m${i}`, agg: "sum" })),
-      }).success
+      }).success,
     ).toBe(false);
   });
 
   it("非法聚合方式/过滤算子/语义色拒绝（封闭词汇表）", () => {
-    expect(
-      ChartSpecSchema.safeParse({ ...validSpec, meas: [{ field: "m", agg: "median" }] }).success
-    ).toBe(false);
+    expect(ChartSpecSchema.safeParse({ ...validSpec, meas: [{ field: "m", agg: "median" }] }).success).toBe(
+      false,
+    );
     expect(
       ChartSpecSchema.safeParse({
         ...validSpec,
         filters: [{ field: "f", op: "regex", value: "x" }],
-      }).success
+      }).success,
     ).toBe(false);
     expect(
       ChartSpecSchema.safeParse({
         ...validSpec,
         style: { thresholds: [{ when: { field: "m", op: "gt", value: 1 }, color: "#ff0000" }] },
-      }).success
+      }).success,
     ).toBe(false);
   });
 
   it("pie/donut 多指标拒绝", () => {
     const two = {
       ...validSpec,
-      meas: [{ field: "a", agg: "sum" }, { field: "b", agg: "sum" }],
+      meas: [
+        { field: "a", agg: "sum" },
+        { field: "b", agg: "sum" },
+      ],
     };
     expect(ChartSpecSchema.safeParse({ ...two, chartType: "pie" }).success).toBe(false);
     expect(ChartSpecSchema.safeParse({ ...two, chartType: "donut" }).success).toBe(false);
   });
 
   it("scatter 指标数 ≠ 2 拒绝", () => {
-    expect(
-      ChartSpecSchema.safeParse({ ...validSpec, chartType: "scatter" }).success
-    ).toBe(false);
+    expect(ChartSpecSchema.safeParse({ ...validSpec, chartType: "scatter" }).success).toBe(false);
     expect(
       ChartSpecSchema.safeParse({
         ...validSpec,
         chartType: "scatter",
-        meas: [{ field: "x", agg: "sum" }, { field: "y", agg: "sum" }, { field: "z", agg: "sum" }],
-      }).success
+        meas: [
+          { field: "x", agg: "sum" },
+          { field: "y", agg: "sum" },
+          { field: "z", agg: "sum" },
+        ],
+      }).success,
     ).toBe(false);
   });
 
@@ -140,32 +145,32 @@ describe("ChartSpecSchema 非法输入", () => {
       ChartSpecSchema.safeParse({
         ...validSpec,
         filters: [{ field: "f", op: "between", value: 100 }],
-      }).success
+      }).success,
     ).toBe(false);
     expect(
       ChartSpecSchema.safeParse({
         ...validSpec,
         filters: [{ field: "f", op: "in", value: [] }],
-      }).success
+      }).success,
     ).toBe(false);
     expect(
       ChartSpecSchema.safeParse({
         ...validSpec,
         filters: [{ field: "f", op: "in", value: "single" }],
-      }).success
+      }).success,
     ).toBe(false);
     expect(
       ChartSpecSchema.safeParse({
         ...validSpec,
         filters: [{ field: "f", op: "eq", value: ["a", "b"] }],
-      }).success
+      }).success,
     ).toBe(false);
   });
 
   it("limit 越过上限 / sourceId 不合规则拒绝", () => {
-    expect(
-      ChartSpecSchema.safeParse({ ...validSpec, limit: CHART_SPEC_LIMITS.limitMax + 1 }).success
-    ).toBe(false);
+    expect(ChartSpecSchema.safeParse({ ...validSpec, limit: CHART_SPEC_LIMITS.limitMax + 1 }).success).toBe(
+      false,
+    );
     expect(ChartSpecSchema.safeParse({ ...validSpec, sourceId: "Bad_Source" }).success).toBe(false);
   });
 });
@@ -183,7 +188,10 @@ describe("specToGroupByAndMetrics", () => {
     const { groupBy, metrics } = specToGroupByAndMetrics({
       ...validSpec,
       dims: [{ field: "province" }, { field: "city" }],
-      meas: [{ field: "capacity", agg: "sum" }, { field: "count", agg: "count" }],
+      meas: [
+        { field: "capacity", agg: "sum" },
+        { field: "count", agg: "count" },
+      ],
     } as never);
     expect(groupBy).toEqual(["province", "city"]);
     expect(metrics).toEqual({ capacity: "sum", count: "count" });

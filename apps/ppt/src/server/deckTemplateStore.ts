@@ -59,8 +59,12 @@ function normalizeEntry(raw: Record<string, unknown>, fallbackId: string): DeckT
     category: (CATEGORIES.includes(rawCategory) ? rawCategory : CATEGORIES[0]) as StylePresetCategory,
     description: typeof raw.description === "string" ? raw.description : undefined,
     layouts: layouts as DeckLayoutTemplate[],
-    ...(raw.palette && typeof raw.palette === "object" ? { palette: raw.palette as DeckTemplate["palette"] } : {}),
-    ...(raw.typeScale && typeof raw.typeScale === "object" ? { typeScale: raw.typeScale as DeckTemplate["typeScale"] } : {}),
+    ...(raw.palette && typeof raw.palette === "object"
+      ? { palette: raw.palette as DeckTemplate["palette"] }
+      : {}),
+    ...(raw.typeScale && typeof raw.typeScale === "object"
+      ? { typeScale: raw.typeScale as DeckTemplate["typeScale"] }
+      : {}),
     savedAt: typeof raw.savedAt === "number" ? raw.savedAt : 0,
     source: "designed",
   } as DeckTemplate;
@@ -113,9 +117,7 @@ export interface SaveDeckTemplateInput {
 }
 
 /** 保存（同 id 覆盖；id 省略自动生成；原子写 tmp+rename）；形态不合法抛错 */
-export async function saveDeckTemplate(
-  entry: SaveDeckTemplateInput,
-): Promise<DeckTemplate> {
+export async function saveDeckTemplate(entry: SaveDeckTemplateInput): Promise<DeckTemplate> {
   if (!entry.name?.trim()) throw new Error("name 不能为空");
   if (!Array.isArray(entry.layouts) || entry.layouts.length < 1 || entry.layouts.length > MAX_LAYOUTS) {
     throw new Error(`layouts 必须为 1-${MAX_LAYOUTS} 个版式的数组`);

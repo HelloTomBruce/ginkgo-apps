@@ -97,10 +97,7 @@ export const SpecChart: React.FC<SpecChartProps> = ({
   // ===== 筛选联动（M2-4）：订阅 filterBus，字段命中时自行重物化回填 =====
   // filterState: 记录用户筛选后的物化行与对应 baseData 引用及 specKey。
   // 基于引用比对做纯函数式派生，彻底消除 render 期调用 setState 的坏味道与重渲染死循环隐患。
-  const specKey = React.useMemo(
-    () => (parsedSpec ? JSON.stringify(parsedSpec) : ""),
-    [parsedSpec]
-  );
+  const specKey = React.useMemo(() => (parsedSpec ? JSON.stringify(parsedSpec) : ""), [parsedSpec]);
   const [filterState, setFilterState] = React.useState<{
     baseData: Array<Record<string, unknown>>;
     specKey: string;
@@ -130,10 +127,7 @@ export const SpecChart: React.FC<SpecChartProps> = ({
       // 「全部」（value = ""）= 清除该字段筛选：不回填 eq 条件，按剩余声明重物化
       const merged: ChartSpec = {
         ...parsedSpec,
-        filters:
-          event.value === ""
-            ? rest
-            : [...rest, { field: event.field, op: "eq", value: event.value }],
+        filters: event.value === "" ? rest : [...rest, { field: event.field, op: "eq", value: event.value }],
       };
       const mySeq = ++seq;
       fetch(effectiveMaterializeUrl, {

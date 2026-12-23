@@ -9,10 +9,16 @@ const spec = (layouts: string[]): Pick<SlideSpec, "pages"> => ({
 
 describe("版式分布多样性度量（P5 闭环）", () => {
   it("均匀多样 deck：熵接近 1、种类满、零违规", () => {
-    const r = layoutVariety(spec(["title", "bullets", "chart", "compose", "big-number", "quote", "closing", "image"]));
+    const r = layoutVariety(
+      spec(["title", "bullets", "chart", "compose", "big-number", "quote", "closing", "image"]),
+    );
     expect(r.distinct).toBe(8);
     expect(r.entropy).toBeGreaterThan(VARIETY_MIN_ENTROPY);
-    expect(varietyViolations(spec(["title", "bullets", "chart", "compose", "big-number", "quote", "closing", "image"]))).toEqual([]);
+    expect(
+      varietyViolations(
+        spec(["title", "bullets", "chart", "compose", "big-number", "quote", "closing", "image"]),
+      ),
+    ).toEqual([]);
   });
 
   it("单调 deck：全 bullets → 熵 0、maxRun=总页数、违规齐全", () => {

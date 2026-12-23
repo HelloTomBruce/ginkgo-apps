@@ -17,12 +17,7 @@ describe("RankingList 排行榜组件", () => {
 
   it("正常渲染标题与前 5 项排行", () => {
     render(
-      <RankingList
-        title="获客渠道 Top 排行"
-        subtitle="2026年Q3数据"
-        items={testItems}
-        maxDisplay={5}
-      />
+      <RankingList title="获客渠道 Top 排行" subtitle="2026年Q3数据" items={testItems} maxDisplay={5} />,
     );
 
     expect(screen.getByText("获客渠道 Top 排行")).toBeInTheDocument();
@@ -47,12 +42,7 @@ describe("RankingList 排行榜组件", () => {
   });
 
   it("支持货币与百分比格式化", () => {
-    render(
-      <RankingList
-        items={[{ label: "转化率最高", value: 0.385 }]}
-        valueFormat="percent"
-      />
-    );
+    render(<RankingList items={[{ label: "转化率最高", value: 0.385 }]} valueFormat="percent" />);
     expect(screen.getByText("38.5%")).toBeInTheDocument();
   });
 

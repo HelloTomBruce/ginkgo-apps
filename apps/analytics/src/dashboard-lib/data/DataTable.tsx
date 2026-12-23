@@ -9,7 +9,6 @@ import { ComponentSafeWrapper } from "../internal/ComponentSafeWrapper";
 import { onFilterChange, useDashboardScope, getFilterState } from "../charts/filterBus";
 import { dataTableProps, dataTableDescription } from "../props/data";
 
-
 export interface ColumnConfig {
   key: string;
   header: string;
@@ -27,10 +26,7 @@ export interface DataTableProps {
   /** 是否启用 filterBus 响应式联动切片（默认 true；嵌入 SpecChart 等由父级接管筛选的场景传 false 避免双重过滤） */
   interactiveFilter?: boolean;
   /** 单元格样式钩子（如阈值条件着色）；返回 undefined 用默认样式 */
-  cellStyle?: (
-    row: Record<string, unknown>,
-    col: ColumnConfig
-  ) => React.CSSProperties | undefined;
+  cellStyle?: (row: Record<string, unknown>, col: ColumnConfig) => React.CSSProperties | undefined;
 }
 
 export const DataTable: React.FC<DataTableProps> = ({
@@ -51,9 +47,7 @@ export const DataTable: React.FC<DataTableProps> = ({
   const safeData: Array<Record<string, unknown>> = useMemo(() => parseArrayProp(data), [data]);
 
   const safeColumns: ColumnConfig[] = useMemo(() => {
-    let cols = parseArrayProp(columns).filter(
-      (c) => typeof c.key === "string"
-    ) as unknown as ColumnConfig[];
+    let cols = parseArrayProp(columns).filter((c) => typeof c.key === "string") as unknown as ColumnConfig[];
 
     // 若未指定 columns，自动根据数据行推断表头
     if (cols.length === 0 && safeData.length > 0 && safeData[0] && typeof safeData[0] === "object") {
@@ -68,7 +62,7 @@ export const DataTable: React.FC<DataTableProps> = ({
   const scopeId = useDashboardScope();
   // 响应式筛选联动（全量响应 filterBus 广播并同步初始 scope 状态）
   const [filterValues, setFilterValues] = useState<Record<string, string>>(() =>
-    interactiveFilter ? getFilterState(scopeId) : {}
+    interactiveFilter ? getFilterState(scopeId) : {},
   );
   const [prevFilterValues, setPrevFilterValues] = useState(filterValues);
   const [prevSearchTerm, setPrevSearchTerm] = useState(searchTerm);
@@ -110,8 +104,8 @@ export const DataTable: React.FC<DataTableProps> = ({
       }
       // 内部前端搜索词过滤
       if (!searchTerm) return true;
-      return Object.values(row).some((val) =>
-        val != null && String(val).toLowerCase().includes(searchTerm.toLowerCase())
+      return Object.values(row).some(
+        (val) => val != null && String(val).toLowerCase().includes(searchTerm.toLowerCase()),
       );
     });
   }, [safeData, filterValues, searchTerm]);
@@ -132,7 +126,7 @@ export const DataTable: React.FC<DataTableProps> = ({
         const bStr = String(bVal);
         return sortAsc ? aStr.localeCompare(bStr) : bStr.localeCompare(aStr);
       }),
-    [filteredData, sortKey, sortAsc]
+    [filteredData, sortKey, sortAsc],
   );
 
   const totalPages = pageSize > 0 ? Math.max(1, Math.ceil(sortedData.length / pageSize)) : 1;
@@ -161,11 +155,7 @@ export const DataTable: React.FC<DataTableProps> = ({
     <div className="bg-card border border-border rounded-xl overflow-hidden shadow-xs">
       {(title || searchable) && (
         <div className="p-4 border-b border-border flex flex-wrap items-center justify-between gap-3">
-          {title && (
-            <h4 className="text-sm font-semibold text-foreground">
-              {title}
-            </h4>
-          )}
+          {title && <h4 className="text-sm font-semibold text-foreground">{title}</h4>}
           <div className="flex items-center gap-2 ms-auto">
             {searchable && (
               <div className="relative">
@@ -202,14 +192,12 @@ export const DataTable: React.FC<DataTableProps> = ({
                     col.align === "right"
                       ? "text-right"
                       : col.align === "center"
-                      ? "text-center"
-                      : "text-left"
+                        ? "text-center"
+                        : "text-left"
                   }`}
                 >
                   <div
-                    className={`inline-flex items-center gap-1 ${
-                      col.align === "right" ? "justify-end" : ""
-                    }`}
+                    className={`inline-flex items-center gap-1 ${col.align === "right" ? "justify-end" : ""}`}
                   >
                     <span>{col.header}</span>
                     <ArrowUpDown className="w-3 h-3 text-foreground-faint" />
@@ -221,16 +209,16 @@ export const DataTable: React.FC<DataTableProps> = ({
           <tbody className="divide-y divide-border-subtle text-foreground-subtle">
             {paginatedData.length === 0 ? (
               <tr>
-                <td colSpan={Math.max(safeColumns.length, 1)} className="p-4 text-center text-foreground-faint">
+                <td
+                  colSpan={Math.max(safeColumns.length, 1)}
+                  className="p-4 text-center text-foreground-faint"
+                >
                   暂无匹配数据
                 </td>
               </tr>
             ) : (
               paginatedData.map((row, idx) => (
-                <tr
-                  key={idx}
-                  className="hover:bg-surface-sunken/80 transition-colors"
-                >
+                <tr key={idx} className="hover:bg-surface-sunken/80 transition-colors">
                   {safeColumns.map((col) => (
                     <td
                       key={col.key}
@@ -239,8 +227,8 @@ export const DataTable: React.FC<DataTableProps> = ({
                         col.align === "right"
                           ? "text-right font-mono"
                           : col.align === "center"
-                          ? "text-center"
-                          : "text-left"
+                            ? "text-center"
+                            : "text-left"
                       }`}
                     >
                       {row[col.key] != null ? String(row[col.key]) : "-"}
@@ -299,7 +287,11 @@ export const DataTableDef = defineComponent({
 
     // 容错：如果用户写成 DataTable("标题", data)，2nd 参数为数组时自动处理
     if (Array.isArray(columns) && (!data || !Array.isArray(data))) {
-      if (columns.length > 0 && typeof columns[0] === "object" && !("header" in columns[0] && "key" in columns[0])) {
+      if (
+        columns.length > 0 &&
+        typeof columns[0] === "object" &&
+        !("header" in columns[0] && "key" in columns[0])
+      ) {
         data = columns;
         columns = undefined;
       }

@@ -26,7 +26,7 @@ describe("DataTable 数据表格", () => {
           { key: "deals", header: "成交数" },
         ]}
         data={testData}
-      />
+      />,
     );
     expect(screen.getByText("明细数据表")).toBeInTheDocument();
     expect(screen.getByText("TikTok")).toBeInTheDocument();
@@ -42,7 +42,7 @@ describe("DataTable 数据表格", () => {
           { key: "deals", header: "成交数" },
         ]}
         data={testData}
-      />
+      />,
     );
     expect(screen.getByText("TikTok")).toBeInTheDocument();
     expect(screen.getByText("Google")).toBeInTheDocument();
@@ -81,7 +81,7 @@ describe("DataTable 数据表格", () => {
           { key: "deals", header: "成交数" },
         ]}
         data={manyRows}
-      />
+      />,
     );
 
     // 第一页显示前 10 条
@@ -105,7 +105,7 @@ describe("DataTable 数据表格", () => {
           { key: "deals", header: "成交数" },
         ]}
         data={testData}
-      />
+      />,
     );
 
     // 此时挂载的 DataTable 应直接依据初始状态过滤

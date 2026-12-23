@@ -22,10 +22,7 @@ export interface RankingListProps {
   valueFormat?: "number" | "currency" | "percent" | "duration" | "text";
 }
 
-function formatRankingValue(
-  val: number | string,
-  format?: RankingListProps["valueFormat"]
-): string {
+function formatRankingValue(val: number | string, format?: RankingListProps["valueFormat"]): string {
   if (typeof val === "string") return val;
   if (!Number.isFinite(val)) return "-";
 
@@ -87,9 +84,7 @@ export const RankingList: React.FC<RankingListProps> = ({
                 <span className="truncate">{title}</span>
               </h3>
             )}
-            {subtitle && (
-              <p className="text-xs text-muted-foreground mt-0.5">{subtitle}</p>
-            )}
+            {subtitle && <p className="text-xs text-muted-foreground mt-0.5">{subtitle}</p>}
           </div>
         )}
 
@@ -105,26 +100,26 @@ export const RankingList: React.FC<RankingListProps> = ({
                 item.ratio !== undefined
                   ? Math.round(item.ratio * 100)
                   : Number.isFinite(numVal)
-                  ? Math.min(100, Math.round((numVal / maxValue) * 100))
-                  : 0;
+                    ? Math.min(100, Math.round((numVal / maxValue) * 100))
+                    : 0;
 
               const rankBadgeClass =
                 rank === 1
                   ? "bg-rank-1-soft text-rank-1-fg border border-rank-1-border shadow-glow-gold"
                   : rank === 2
-                  ? "bg-rank-2-soft text-rank-2-fg border border-rank-2-border"
-                  : rank === 3
-                  ? "bg-rank-3-soft text-rank-3-fg border border-rank-3-border"
-                  : "bg-surface-sunken text-foreground-subtle border border-border";
+                    ? "bg-rank-2-soft text-rank-2-fg border border-rank-2-border"
+                    : rank === 3
+                      ? "bg-rank-3-soft text-rank-3-fg border border-rank-3-border"
+                      : "bg-surface-sunken text-foreground-subtle border border-border";
 
               const rankBarClass =
                 rank === 1
                   ? "bg-rank-1-solid"
                   : rank === 2
-                  ? "bg-rank-2-solid"
-                  : rank === 3
-                  ? "bg-rank-3-solid"
-                  : "bg-brand-solid";
+                    ? "bg-rank-2-solid"
+                    : rank === 3
+                      ? "bg-rank-3-solid"
+                      : "bg-brand-solid";
 
               return (
                 <div
@@ -148,9 +143,7 @@ export const RankingList: React.FC<RankingListProps> = ({
                         {formatRankingValue(item.value, valueFormat)}
                       </span>
                       {item.secondary && (
-                        <span className="text-11 text-muted-foreground">
-                          {item.secondary}
-                        </span>
+                        <span className="text-11 text-muted-foreground">{item.secondary}</span>
                       )}
                     </div>
                   </div>

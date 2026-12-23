@@ -49,7 +49,7 @@ export const en_US_styleLibrary: Record<string, string> = {
   "styleLibrary.applyStyle": "Apply style",  "styleLibrary.sourceDesigned": "designed",
   "styleLibrary.sourceExtracted": "extracted",
   "styleLibrary.designTemplateAction": "+ Design template",
-  "styleLibrary.designTemplatePrompt": "Design a reusable presentation template for me (template design flow): first ask about the style mood and target category, then design a 3-5 layout library + palette/typeScale, render all layouts with a SlideThumbnails fence for my confirmation; once confirmed, save the template to the template library (deck-templates.d/) so I can reference it via [Layout template: name].",  "styleLibrary.tabStyles": "Styles",
+  "styleLibrary.designTemplatePrompt": "Design a reusable presentation template for me (template design flow): first ask about the style mood and target category, then design a 3-5 layout library + palette/typeScale, render all layouts with a SlideThumbnails fence for my confirmation; once confirmed, save the template to the template library (ppt-templates/) via the save_template tool so I can reference it via [Layout template: name].",  "styleLibrary.tabStyles": "Styles",
   "styleLibrary.tabTemplates": "Templates",
   "styleLibrary.templatesDesignHint": "The template library holds two kinds of entries: extracted from delivered decks (legacy) and designed in chat. Want to design one from scratch? Click “+ Design template” above, or describe your layout composition and style in the chat.",
 };

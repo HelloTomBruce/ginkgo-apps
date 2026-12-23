@@ -108,7 +108,15 @@ export async function dispatchPptAction(
   }
 
   // T5：个人模板库——已交付 deck 的 layouts + palette/typeScale 沉淀为可复用条目
-  // （沙箱会话域 deck-templates.json；跨会话持久化见 OQ1 随基座）
+  // （应用级全局模板库；条目来自抽取留存与模板设计流程）
+  // 双写通道语义（评审 R3 裁决）：save_template（模型通道）直写
+  // ppt-templates/ 库目录（写面经基座原语限定在该目录，形态由 list 侧
+  // normalizeEntry 宽进跳过兜底）；deck-template-designed-save（UI 通道）
+  // 带严格形态校验。两通道落同一全局库，语义互补不矛盾。
+  // 双写通道语义（评审 R3 裁决）：save_template（模型通道）直写
+  // ppt-templates/ 库目录（写面经基座原语限定在该目录，形态由 list 侧
+  // normalizeEntry 宽进跳过兜底）；deck-template-designed-save（UI 通道）
+  // 带严格形态校验。两通道落同一全局库，语义互补不矛盾。
   if (action === PPT_ACTIONS.deckTemplateDesignedSave) {
     // 模板设计流程落盘（P4 双流程）：模型产 JSON 围栏 → 用户点击保存 →
     // 应用级全局库（跨会话/跨工作区复用；写入经应用通道，模型不直接写存储）

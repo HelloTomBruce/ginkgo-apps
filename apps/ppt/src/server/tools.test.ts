@@ -10,6 +10,7 @@ import { getPptTools } from "./index";
 
 /** plan 档基线只读面：只读沙箱三件套 + 流程工具（恒在） */
 const PLAN_BASELINE = [
+  "get_template",
   "deck_status",
   "list_dir",
   "read_file",
@@ -19,7 +20,7 @@ const PLAN_BASELINE = [
 
 /** diagram 只读面（核心校验/规范链路零 Python，恒在）；diagram_import 依赖 python3 探测（可选） */
 const PLAN_DIAGRAM_READONLY = ["diagram_check", "diagram_get_spec", "diagram_list_types"] as const;
-const PLAN_ALLOWED = new Set<string>([...PLAN_BASELINE, ...PLAN_DIAGRAM_READONLY, "diagram_import"]);
+const PLAN_ALLOWED = new Set<string>([...PLAN_BASELINE, ...PLAN_DIAGRAM_READONLY, "diagram_import", "get_template"]);
 
 function ctxOf(mode: AppServerContext["mode"], confirm?: boolean): AppServerContext {
   return {

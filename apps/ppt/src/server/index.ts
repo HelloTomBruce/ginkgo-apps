@@ -8,6 +8,7 @@ import {
   type AppWorkspaceContext,
 } from "@ginkgolab/app-sdk";
 import { createSandboxTools, permissionForMode } from "@ginkgolab/sandbox";
+import { resolvePptDataRoot, templateStoreRoot, TEMPLATE_JSON_SHAPE_DESC } from "./pptDataRoot";
 import { checkDiagramHealth, createDiagramTools, type DiagramToolsPackage } from "@ginkgolab/diagram";
 import { compileDeckInSandbox } from "./compileDeck";
 import { buildGenerateImageTool } from "./imageGen";
@@ -162,6 +163,31 @@ export async function getPptTools(ctx: AppServerContext) {
   }
 
   const tools: Record<string, unknown> = { ...sandboxTools };
+
+  // 模板库工具面（P4·裁决版）：根 = 演示工坊数据区下的 ppt-templates/ 库目录
+  //（基座决定 ~/.ginkgo 等全局根，应用只声明相对目录）——get_template 读
+  // 条目（【版式模板：名】引用链，纯读全档装配）；save_template 写条目
+  //（复用基座 write_file 原语，写面收敛在库目录内，仅 full 档）
+  {
+    const tplSandbox = createSandboxTools({ sandboxDir: templateStoreRoot(), permission });
+    if (tplSandbox.read_file) {
+      tools.get_template = {
+        ...tplSandbox.read_file,
+        description:
+          "读取模板库条目（路径只写 <模板名 slug>.json，本工具已锚定 ppt-templates/ 目录）：返回 { name, category, layouts, palette, typeScale }。" +
+          "用户消息含【版式模板：名】时必用——以其 layouts 为 deck.layouts 基础、palette/typeScale 并入 deck 级覆盖。",
+      };
+    }
+    if (tplSandbox.write_file) {
+      tools.save_template = {
+        ...tplSandbox.write_file,
+        description:
+          "把设计模板 JSON 写入模板库（本工具已锚定 ppt-templates/ 目录，路径只写 <模板名 slug>.json，一模板一文件）。" +
+          TEMPLATE_JSON_SHAPE_DESC + "仅用于模板设计流程（用户确认设计后）。",
+      };
+    }
+  }
+
   // 流程与校验工具：只读、确定性，任意模式装配（plan 档可查阶段/校验草稿）
   tools.deck_status = buildDeckStatusTool(sandboxDir, permission);
   tools.validate_deck = buildValidateDeckTool(sandboxDir);

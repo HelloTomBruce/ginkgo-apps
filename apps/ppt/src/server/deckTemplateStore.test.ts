@@ -72,7 +72,7 @@ describe("模板库全局存储（P4 修订：应用级资产）", () => {
 
   it("坏文件跳过：目录合并语义，好文件保留（不整库清零）", async () => {
     await saveDeckTemplate({ ...ENTRY_A, id: "tpl_x", name: "原名" });
-    const storeDir = path.join(dataRoot, "data", "templates", "deck-templates.d");
+    const storeDir = path.join(dataRoot, "data", "ppt-templates");
     fs.writeFileSync(path.join(storeDir, "broken.json"), "{corrupted");
     const list = await listDeckTemplates();
     expect(list).toHaveLength(1); // 坏文件跳过，好文件（tpl_x）保留

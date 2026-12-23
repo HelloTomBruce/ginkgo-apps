@@ -34,7 +34,8 @@ describe("buildPptSystemPrompt 演示工坊系统提示词", () => {
   it("T5 个人模板库：版式模板消息解析规则入 prompt", () => {
     const prompt = buildPptSystemPrompt(ctxOf("build"));
     expect(prompt).toContain("【版式模板：");
-    expect(prompt).toContain("deck-templates.json");
+    expect(prompt).toContain("get_template");
+    expect(prompt).toContain("ppt-templates/");
     expect(prompt).toContain("不另起炉灶重造版式");
   });
 

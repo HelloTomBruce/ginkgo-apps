@@ -7,7 +7,7 @@ import { templateStoreRoot } from "./pptDataRoot";
 /**
  * 个人模板库存储（P4 修订·裁决版：**根目录由基座决定，应用只声明相对目录**）。
  *
- * 一模板一文件：templates/deck-templates.d/<slug>.json（模板设计流程由 LLM
+ * 一模板一文件：ppt-templates/<slug>.json（模板设计流程由 LLM
  * 经基座 save_template 写原语落盘；弹窗删除/列表经本模块同目录读写）。
  * 目录不存在 = 尚无模板（正常态）；坏文件跳过 + warn（不拖垮列表）。
  * savedAt 倒序；同 id 覆盖；删除幂等（unlink）。

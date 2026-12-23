@@ -1,5 +1,6 @@
 import type { AppHttpHandler } from "@ginkgolab/app-sdk";
 import type { DatasourceManager } from "@ginkgolab/datasources";
+import type { DashboardStore } from "../dashboardFsStore";
 
 /**
  * analytics 领域 REST 路由组的共享件（评审 Required 2 拆分）：
@@ -28,6 +29,8 @@ export type RefreshArtifactFn = (input: {
 export interface AnalyticsHttpRouteDeps {
   datasources: DatasourceManager;
   refreshArtifact: RefreshArtifactFn;
+  /** 看板收藏存储（Phase 1 / T1.4：单例由组合根注入，路由组不感知单例） */
+  dashboardStore: DashboardStore;
 }
 
 export type { AppHttpHandler };

@@ -1,5 +1,6 @@
 import type { AppHttpHandler } from "@ginkgolab/app-sdk";
-import { dashboardStore, toSummary } from "../dashboardStore";
+import { toSummary } from "../dashboardStore";
+import type { DashboardStore } from "../dashboardFsStore";
 import {
   clearRefreshStatus,
   getRefreshStatus,
@@ -16,7 +17,7 @@ import { guard } from "./shared";
  * - upsert（新捕获 = 新数据）重置状态为 ok
  * - remove 清理状态条目（防孤儿无界增长）
  */
-export function buildDashboardCrudRoutes(): AppHttpHandler[] {
+export function buildDashboardCrudRoutes(store: DashboardStore): AppHttpHandler[] {
   return [
     {
       method: "GET",
@@ -26,7 +27,7 @@ export function buildDashboardCrudRoutes(): AppHttpHandler[] {
           const appId = new URL(req.raw.url).searchParams.get("appId") ?? undefined;
           // T2：列表投影合并旁路刷新状态（只增字段；状态读失败静默降级为无状态）
           const statusMap = await getRefreshStatusMap();
-          const dashboards = (await dashboardStore.list(appId ? { appId } : undefined)).map((d) => ({
+          const dashboards = (await store.list(appId ? { appId } : undefined)).map((d) => ({
             ...d,
             refreshStatus: statusMap[d.id],
           }));
@@ -39,7 +40,7 @@ export function buildDashboardCrudRoutes(): AppHttpHandler[] {
       handler: (req) =>
         guard(async () => {
           const body = await req.raw.json().catch(() => null);
-          const verdict = await dashboardStore.upsert(body);
+          const verdict = await store.upsert(body);
           if (!verdict.ok) {
             return Response.json({ errors: verdict.errors }, { status: verdict.status });
           }
@@ -54,7 +55,7 @@ export function buildDashboardCrudRoutes(): AppHttpHandler[] {
       pattern: "dashboards/:id",
       handler: (req) =>
         guard(async () => {
-          const record = await dashboardStore.get(req.params.id);
+          const record = await store.get(req.params.id);
           if (!record) {
             return Response.json({ error: `看板不存在: ${req.params.id}` }, { status: 404 });
           }
@@ -69,7 +70,7 @@ export function buildDashboardCrudRoutes(): AppHttpHandler[] {
       handler: (req) =>
         guard(async () => {
           const body = await req.raw.json().catch(() => null);
-          const verdict = await dashboardStore.update(req.params.id, body);
+          const verdict = await store.update(req.params.id, body);
           if (!verdict.ok) {
             return Response.json({ errors: verdict.errors }, { status: verdict.status });
           }
@@ -81,7 +82,7 @@ export function buildDashboardCrudRoutes(): AppHttpHandler[] {
       pattern: "dashboards/:id",
       handler: (req) =>
         guard(async () => {
-          const removed = await dashboardStore.remove(req.params.id);
+          const removed = await store.remove(req.params.id);
           if (!removed) {
             return Response.json({ error: `看板不存在: ${req.params.id}` }, { status: 404 });
           }

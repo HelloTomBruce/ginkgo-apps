@@ -1,7 +1,7 @@
 import { describe, it, expect } from "vitest";
 import { analyticsLibrary } from "../index";
-import { serverLibrary } from "../serverLibrary";
-import { renderComponentKitDocumentation } from "../docGenerator";
+import { serverLibrary } from "../../server/dsl/serverLibrary";
+import { renderComponentKitDocumentation } from "../../server/dsl/docGenerator";
 
 /**
  * 双面一致性守护：React 面（analyticsLibrary）与 Schema 面（serverLibrary）

@@ -53,7 +53,7 @@ const storeMock = <K extends keyof typeof dashboardStore>(key: K) =>
   vi.mocked(dashboardStore[key] as unknown as ReturnType<typeof vi.fn>);
 
 function makeHandlers(): AppHttpHandler[] {
-  return buildDashboardCrudRoutes();
+  return buildDashboardCrudRoutes(dashboardStore);
 }
 
 function call(

@@ -11,7 +11,7 @@
 import type { DynamicSourceConfig, McpConnection } from "@ginkgolab/datasources";
 import { assertReadOnlySql } from "@ginkgolab/datasources/sqlGuard";
 import { parseMcpToolResult } from "@ginkgolab/datasources/parseToolResult";
-import { createParser, jsonToUiSpec, serverLibrary } from "../dashboard-lib/server";
+import { createParser, jsonToUiSpec, serverLibrary } from "./dsl";
 import { extractQueryRows, rowPropFor } from "@ginkgolab/app-analytics/isomorphic";
 import { materializeSpecRows } from "./specMaterialize";
 import { parseChartSpec, type ChartSpec } from "@ginkgolab/chart-spec";

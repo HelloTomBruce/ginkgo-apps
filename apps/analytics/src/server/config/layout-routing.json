@@ -1,0 +1,14 @@
+[
+  {
+    "id": "report",
+    "keywords": ["复盘", "总结", "报告", "月度", "季度", "年度", "周报", "综述", "全面分析", "综合分析", "review", "report", "summary", "digest", "overview"]
+  },
+  {
+    "id": "focus",
+    "keywords": ["为什么", "归因", "原因", "下降", "上升", "波动", "骤增", "骤降", "异常", "诊断", "why", "root cause", "regression", "anomaly", "drop"]
+  },
+  {
+    "id": "comparison",
+    "keywords": ["对比", "比较", "差异", "哪个更", "谁更", "对照", " vs ", "vs.", "versus", "compare", "comparison"]
+  }
+]

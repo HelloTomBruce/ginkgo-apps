@@ -25,5 +25,9 @@ import { buildInsightRoutes } from "./routes/insightRoutes";
 export type { AnalyticsHttpRouteDeps } from "./routes/shared";
 
 export function buildAnalyticsHttpHandlers(deps: AnalyticsHttpRouteDeps): AppHttpHandler[] {
-  return [...buildDashboardCrudRoutes(), ...buildDashboardOpsRoutes(deps), ...buildInsightRoutes(deps)];
+  return [
+    ...buildDashboardCrudRoutes(deps.dashboardStore),
+    ...buildDashboardOpsRoutes(deps),
+    ...buildInsightRoutes(deps),
+  ];
 }

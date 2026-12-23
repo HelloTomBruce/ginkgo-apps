@@ -1,12 +1,11 @@
 /**
- * analytics 自持服务端安全出口（v2 归账 Slice 1，自基座 components/src/server.ts
- * 权威迁入）：serverLibrary（组件 kit schema 面）、DSL 解析器/序列化、kit 文档
- * 生成器——全部 isomorphic 纯实现，无 "use client"。
+ * analytics DSL 服务面域（Phase 3 / T3.1：自 dashboard-lib 迁入，原
+ * dashboard-lib/server.ts 的出口面逐项保留）——serverLibrary（组件 kit schema
+ * 面）、解析器/序列化、kit 文档生成器、DSL 校验器。全部 isomorphic 纯实现，
+ * 无 "use client"、无 React 运行时、无 node: 内置依赖。
  *
- * 过桥引用（留守 base 的件）：
- *   - `@ginkgolab/components/server`：slideThumbnails primitives（原语留守 base）
- *   - `@ginkgolab/components`：ErrorBoundary（React 面留守 base）
- * UiSpecDslValidator / docGenerator 随本库迁入（相对引用）。
+ * 机制件留守基座（v2 归账 §6）：createServerLibrary/serverRoot/文档生成器原语
+ * 归 @ginkgolab/components/server（ppt 同样消费），此处仅绑定 analytics 域组件。
  */
 export {
   serverLibrary,
@@ -35,12 +34,6 @@ export {
   serverReactiveSimulator,
   serverPlanReviewCard,
 } from "./serverLibrary";
-export { serverSlideThumbnails } from "@ginkgolab/components/server";
-export {
-  slideThumbnailsProps,
-  SLIDE_THUMBNAILS_COMPONENT_NAME,
-  SLIDE_THUMBNAILS_DESCRIPTION,
-} from "@ginkgolab/components/server";
 export {
   createParser,
   createLibrary as createServerLibrary,
@@ -57,4 +50,3 @@ export {
   type ValidationResult as DslValidationResult,
   type StructureValidator as DslStructureValidator,
 } from "./uiSpecDslValidator";
-export { ErrorBoundary } from "@ginkgolab/components";

@@ -15,6 +15,7 @@
 import { describe, it, expect, vi } from "vitest";
 import type { DatasourceManager } from "@ginkgolab/datasources";
 import { buildAnalyticsHttpHandlers } from "./httpRoutes";
+import { dashboardStore } from "./dashboardStore";
 import { analyticsInstallPackage } from "../install";
 
 vi.mock("./dashboardStore", async (importOriginal) => {
@@ -43,6 +44,7 @@ describe("看板 REST 实现面存活（v2 归账：应用自持）", () => {
         connect: vi.fn(),
       } as unknown as DatasourceManager,
       refreshArtifact: async () => ({ ok: false, reason: "unsupported" }),
+      dashboardStore,
     });
     const route = handlers.find((h) => h.method === "GET" && h.pattern === "dashboards");
     expect(route, "GET dashboards 路由缺失——声明者即宿主的实现面断裂").toBeDefined();

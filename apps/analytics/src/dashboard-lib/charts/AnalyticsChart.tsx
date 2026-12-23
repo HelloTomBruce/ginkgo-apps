@@ -20,12 +20,9 @@ import {
 } from "recharts";
 import { parseArrayProp } from "../internal/parseProp";
 import { resolveSeries, CHART_COLORS, type SeriesConfig } from "./chartShared";
-import { defineComponent } from "@openuidev/react-lang";
-import { ComponentSafeWrapper } from "../internal/ComponentSafeWrapper";
 import { onFilterChange, useDashboardScope } from "./filterBus";
 import { SpecChart } from "./SpecChart";
 import type { ChartSpec } from "@ginkgolab/chart-spec";
-import { analyticsChartProps, analyticsChartDescription } from "../props/charts";
 
 // SeriesConfig 类型由 chartShared 统一导出（保持既有 import 路径兼容）
 export type { SeriesConfig };
@@ -243,33 +240,3 @@ export const AnalyticsChart: React.FC<AnalyticsChartProps> = (props) => {
   }
   return <AnalyticsChartClassic {...props} />;
 };
-
-// ===== UiSpec 组件库定义 =====
-export const AnalyticsChartDef = defineComponent({
-  name: "AnalyticsChart",
-  description: analyticsChartDescription,
-  props: analyticsChartProps,
-  component: ({ props }: { props: Record<string, unknown> }) => {
-    const type = (["line", "bar", "area", "pie"].includes(String(props?.type)) ? props.type : "bar") as "line" | "bar" | "area" | "pie";
-    const title = props?.title ? String(props.title) : undefined;
-    const description = props?.description ? String(props.description) : undefined;
-    const xAxisKey = props?.xAxisKey ? String(props.xAxisKey) : "name";
-    const height = typeof props?.height === "number" ? props.height : 280;
-
-    return (
-      <ComponentSafeWrapper name="AnalyticsChart">
-        <AnalyticsChart
-          type={type}
-          title={title}
-          description={description}
-          xAxisKey={xAxisKey}
-          data={props?.data as Array<Record<string, unknown>>}
-          series={props?.series as Array<{ key: string; label?: string; color?: string }>}
-          height={height}
-          spec={props?.spec as AnalyticsChartProps["spec"]}
-          table={props?.table ? String(props.table) : undefined}
-        />
-      </ComponentSafeWrapper>
-    );
-  },
-});

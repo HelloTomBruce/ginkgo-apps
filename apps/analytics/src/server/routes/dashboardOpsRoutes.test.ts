@@ -63,6 +63,7 @@ function makeHandlers(options: {
   >;
 }): AppHttpHandler[] {
   return buildDashboardOpsRoutes({
+    dashboardStore,
     datasources: {
       get: vi.fn(() => undefined),
       connect: vi.fn(),
@@ -231,8 +232,9 @@ describe("刷新状态旁路存储（T2 感知链路）", () => {
     >;
   }): AppHttpHandler[] {
     return [
-      ...buildDashboardCrudRoutes(),
+      ...buildDashboardCrudRoutes(dashboardStore),
       ...buildDashboardOpsRoutes({
+        dashboardStore,
         datasources: {
           get: vi.fn(() => undefined),
           connect: vi.fn(),

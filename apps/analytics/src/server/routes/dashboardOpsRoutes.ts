@@ -2,7 +2,7 @@ import type { AppHttpHandler } from "@ginkgolab/app-sdk";
 import type { DatasourceManager } from "@ginkgolab/datasources";
 import { handleCreateFromTemplate, handlePreviewQuery } from "../dashboardRoutes";
 import { buildExportPayload, EXPORT_IDS_MAX } from "../dashboardExport";
-import { dashboardStore, toSummary } from "../dashboardStore";
+import { toSummary } from "../dashboardStore";
 import { setRefreshStatus } from "../dashboardRefreshState";
 import { guard, type AnalyticsHttpRouteDeps, type RefreshArtifactFn } from "./shared";
 
@@ -12,14 +12,14 @@ import { guard, type AnalyticsHttpRouteDeps, type RefreshArtifactFn } from "./sh
  * （datasources + refreshArtifact），与 server.refreshArtifact 同源。
  */
 export function buildDashboardOpsRoutes(deps: AnalyticsHttpRouteDeps): AppHttpHandler[] {
-  const { datasources, refreshArtifact } = deps;
+  const { refreshArtifact } = deps;
 
   /** POST dashboards/:id/refresh — 活产物数据刷新（原宿主路由逐字迁移） */
   async function refreshDashboardRoute(
     id: string,
     refreshArtifactImpl: RefreshArtifactFn,
   ): Promise<Response> {
-    const record = await dashboardStore.get(id);
+    const record = await deps.dashboardStore.get(id);
     if (!record) {
       return Response.json({ error: `看板不存在: ${id}` }, { status: 404 });
     }
@@ -41,7 +41,7 @@ export function buildDashboardOpsRoutes(deps: AnalyticsHttpRouteDeps): AppHttpHa
     }
     const stale = verdict.stale ?? [];
     const refreshStatus: "ok" | "partial" = stale.length === 0 ? "ok" : "partial";
-    const updated = await dashboardStore.update(id, {
+    const updated = await deps.dashboardStore.update(id, {
       dsl: verdict.payload,
       // 部分组件 stale 时保留旧 dataUpdatedAt（过期徽标按 stale 精确到组件）
       ...(stale.length === 0 ? { dataUpdatedAt: Date.now() } : {}),
@@ -74,8 +74,8 @@ export function buildDashboardOpsRoutes(deps: AnalyticsHttpRouteDeps): AppHttpHa
             return Response.json({ error: "ids 必须为非空字符串数组" }, { status: 400 });
           }
           const unique = [...new Set(ids)].slice(0, EXPORT_IDS_MAX);
-          const records = (await Promise.all(unique.map((id) => dashboardStore.get(id)))).filter(
-            (r): r is NonNullable<Awaited<ReturnType<typeof dashboardStore.get>>> => Boolean(r),
+          const records = (await Promise.all(unique.map((id) => deps.dashboardStore.get(id)))).filter(
+            (r): r is NonNullable<Awaited<ReturnType<typeof deps.dashboardStore.get>>> => Boolean(r),
           );
           return Response.json(buildExportPayload(records, unique));
         }),
@@ -91,7 +91,7 @@ export function buildDashboardOpsRoutes(deps: AnalyticsHttpRouteDeps): AppHttpHa
       handler: (req) =>
         guard(async () => {
           const id = req.params.id;
-          const record = await dashboardStore.get(id);
+          const record = await deps.dashboardStore.get(id);
           if (!record) {
             return Response.json({ error: `看板不存在: ${id}` }, { status: 404 });
           }
@@ -102,7 +102,7 @@ export function buildDashboardOpsRoutes(deps: AnalyticsHttpRouteDeps): AppHttpHa
             typeof body.abstractPrompt === "string" && body.abstractPrompt.trim().length > 0
               ? body.abstractPrompt.trim()
               : (record.prompt ?? record.title);
-          const verdict = await dashboardStore.update(id, {
+          const verdict = await deps.dashboardStore.update(id, {
             kind: "template",
             templateMeta: { abstractPrompt },
           });
@@ -115,12 +115,18 @@ export function buildDashboardOpsRoutes(deps: AnalyticsHttpRouteDeps): AppHttpHa
     {
       method: "POST",
       pattern: "dashboards/preview-query",
-      handler: (req) => guard(() => handlePreviewQuery(req.raw, { datasources })),
+      handler: (req) => guard(() => handlePreviewQuery(req.raw, { datasources: deps.datasources })),
     },
     {
       method: "POST",
       pattern: "dashboards/from-template",
-      handler: (req) => guard(() => handleCreateFromTemplate(req.raw, { datasources, dashboardStore })),
+      handler: (req) =>
+        guard(() =>
+          handleCreateFromTemplate(req.raw, {
+            datasources: deps.datasources,
+            dashboardStore: deps.dashboardStore,
+          }),
+        ),
     },
   ];
 }

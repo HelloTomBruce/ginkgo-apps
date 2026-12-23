@@ -28,7 +28,7 @@ import {
   cohortRetentionLayoutDescription,
   metricGridProps,
   metricGridDescription,
-} from "./props/layout";
+} from "../../dashboard-lib/props/layout";
 import {
   analyticsChartProps,
   analyticsChartDescription,
@@ -42,19 +42,19 @@ import {
   radarChartDescription,
   contributionHeatmapProps,
   contributionHeatmapDescription,
-} from "./props/charts";
+} from "../../dashboard-lib/props/charts";
 import {
   dataTableProps,
   dataTableDescription,
   rankingListProps,
   rankingListDescription,
-} from "./props/data";
+} from "../../dashboard-lib/props/data";
 import {
   metricCardProps,
   metricCardDescription,
   gaugeProgressProps,
   gaugeProgressDescription,
-} from "./props/metrics";
+} from "../../dashboard-lib/props/metrics";
 import {
   insightBoxProps,
   insightBoxDescription,
@@ -62,7 +62,7 @@ import {
   actionPlanCardDescription,
   activityTimelineProps,
   activityTimelineDescription,
-} from "./props/insight";
+} from "../../dashboard-lib/props/insight";
 import {
   analyticsFilterBarProps,
   analyticsFilterBarDescription,
@@ -72,7 +72,7 @@ import {
   reactiveSimulatorDescription,
   planReviewCardProps,
   planReviewCardDescription,
-} from "./props/interaction";
+} from "../../dashboard-lib/props/interaction";
 
 // ===== 各组件 Schema 面（props 引用 ./props/* 单一事实来源）=====
 
@@ -294,4 +294,4 @@ export {
   type LayoutWarning,
   type EffectiveLayout,
   type EffectiveLine,
-} from "./spec/gridLayout";
+} from "../../dashboard-lib/spec/gridLayout";

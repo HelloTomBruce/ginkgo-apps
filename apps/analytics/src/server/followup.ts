@@ -1,4 +1,4 @@
-import { createParser, serverLibrary } from "../dashboard-lib/server";
+import { createParser, serverLibrary } from "./dsl";
 import type { DashboardRecord } from "./dashboardStore";
 
 /**

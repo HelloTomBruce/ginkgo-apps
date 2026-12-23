@@ -26,7 +26,6 @@
  */
 
 import { createLibrary } from "@openuidev/react-lang";
-import { CHART_TYPES } from "@ginkgolab/chart-spec";
 
 // layout
 import { RootComponent } from "./layout/Root";
@@ -40,12 +39,18 @@ import { CohortRetentionLayout, CohortRetentionLayoutDef } from "./layout/Cohort
 import { MetricCard, MetricCardDef } from "./metrics/MetricCard";
 import { GaugeProgress, GaugeProgressDef } from "./metrics/GaugeProgress";
 // charts
-import { AnalyticsChart, AnalyticsChartDef } from "./charts/AnalyticsChart";
-import { SpecChart, SpecChartDef } from "./charts/SpecChart";
-import { ComboChart, ComboChartDef } from "./charts/ComboChart";
-import { FunnelChart, FunnelChartDef } from "./charts/FunnelChart";
-import { RadarChart, RadarChartDef } from "./charts/RadarChart";
-import { ContributionHeatmap, ContributionHeatmapDef } from "./charts/ContributionHeatmap";
+import { AnalyticsChart } from "./charts/AnalyticsChart";
+import { AnalyticsChartDef } from "./charts/def-AnalyticsChart";
+import { SpecChart } from "./charts/SpecChart";
+import { SpecChartDef, SpecChartVariants } from "./charts/def-SpecChart";
+import { ComboChart } from "./charts/ComboChart";
+import { ComboChartDef } from "./charts/def-ComboChart";
+import { FunnelChart } from "./charts/FunnelChart";
+import { FunnelChartDef } from "./charts/def-FunnelChart";
+import { RadarChart } from "./charts/RadarChart";
+import { RadarChartDef } from "./charts/def-RadarChart";
+import { ContributionHeatmap } from "./charts/ContributionHeatmap";
+import { ContributionHeatmapDef } from "./charts/def-ContributionHeatmap";
 // data
 import { DataTable, DataTableDef } from "./data/DataTable";
 import { RankingList, RankingListDef } from "./data/RankingList";
@@ -116,9 +121,13 @@ const CATALOG_GROUPS = [
   },
 ] as const;
 
-/** 组件可选子类型（按组件名声明；SpecChart 支持的图表类型派生自 CHART_TYPES） */
+/**
+ * 组件可选子类型（Phase 3 / T3.4 下沉派生）：variant 集合由各 def 文件自行
+ * 声明（SpecChartVariants 派生自 CHART_TYPES），此处按组件名自动收集——
+ * 新增多 variant 组件只改 def 文件，本清单零改动。
+ */
 const ENTRY_VARIANTS: Record<string, readonly string[]> = {
-  SpecChart: CHART_TYPES,
+  ...(SpecChartVariants ? { SpecChart: SpecChartVariants } : {}),
 };
 
 /**
@@ -162,35 +171,17 @@ export { RootComponent };
 
 // ===== 对外导出：共享基础设施（app 侧 UiSpecRenderer / clientTools 也依赖）=====
 export { ErrorBoundary } from "@ginkgolab/components";
-export { toCsvContent, downloadCsv, escapeCsvCell } from "@ginkgolab/components";
-export { parseArrayProp } from "./internal/parseProp";
+// CSV 工具与 props 解析属 internal 机制：消费方直引
+// @ginkgolab/components 与 ./internal/parseProp——不再过桥公开（Phase 3 / T3.2）
 // 图表注册表（SpecChart 派发与方法卡配对依赖）
-export {
-  chartRegistry,
-  getChartRenderer,
-  type ChartRendererEntry,
-  type RegistryRenderProps,
-  type ChartStyleProps,
-} from "./charts/registry";
-export { CHART_COLORS, resolveSeries, type SeriesConfig } from "./charts/chartShared";
-// 筛选联动总线（FilterBar 广播 → SpecChart 订阅自行物化）
-export {
-  emitFilterChange,
-  onFilterChange,
-  resetFilterBus,
-  useDashboardScope,
-  DashboardScopeProvider,
-  DashboardScopeContext,
-  type FilterChangeEvent,
-} from "./charts/filterBus";
+// 图表注册表与共享基建仅限 charts 域内部消费（深引 ./charts/registry）——
+// 不再经本出口公开（Phase 3 / T3.2 出口收窄）
+// 筛选联动总线仅限 FilterBar/SpecChart/画布壳内部消费（深引 ./charts/filterBus，
+// 作用域约束：外部绕过 DashboardScopeProvider 手动 emit 属封装破坏）——
+// 不再经本出口公开（Phase 3 / T3.2 出口收窄）
 // 图表服务端点注入（组件包不内置宿主路由——由宿主/应用启动时注入，
-// 未注入时筛选联动禁用而非请求死端点）
-export {
-  setPreviewQueryUrl,
-  getPreviewQueryUrl,
-  resolvePreviewQueryUrl,
-  resetChartServicesForTesting,
-} from "./charts/chartServices";
+// 未注入时筛选联动禁用而非请求死端点）：消费方深引 ./charts/chartServices
+// （clientRuntime 既有形态）——不再经本出口公开（Phase 3 / T3.2）
 
 // ===== 对外导出：组件目录（供「可视化组件」查看入口展示）=====
 
@@ -238,44 +229,8 @@ export {
 } from "./spec/DashboardSpecRenderer";
 
 
-// 服务端组件 kit（schema 面）：与 analyticsLibrary（React 面）同一组件集的 zod 定义，
-// 供 System Prompt 组装、AST 校验与 DSL 序列化使用
-export {
-  serverLibrary,
-  serverRoot,
-  serverReportLayout,
-  serverFocusLayout,
-  serverComparisonLayout,
-  serverMonitoringLayout,
-  serverCohortRetentionLayout,
-  serverMetricCard,
-  serverAnalyticsChart,
-  serverSpecChart,
-  serverComboChart,
-  serverDataTable,
-  serverRankingList,
-  serverInsightBox,
-  serverMetricGrid,
-  serverAnalyticsFilterBar,
-  serverFunnelChart,
-  serverGaugeProgress,
-  serverActionPlanCard,
-  serverActivityTimeline,
-  serverRadarChart,
-  serverContributionHeatmap,
-  serverActionButton,
-  serverReactiveSimulator,
-  serverPlanReviewCard,
-} from "./serverLibrary";
-// RSC/Node 安全的解析器入口与 DSL 序列化（lang-core 纯实现，无 React 运行时）
-export { createParser, jsonToOpenUI as jsonToUiSpec } from "@openuidev/lang-core";
-
-// 组件 kit 的 System Prompt 文档生成器（机制 + 缺省指引文案）
-export {
-  renderComponentKitDocumentation,
-  extractPropsSignature,
-  DEFAULT_COMPONENT_PROMPT_GUIDES,
-} from "./docGenerator";
+// ===== 服务端导出已迁出（Phase 3 / T3.1）：serverLibrary / 解析器 / 文档生成器 /
+// DSL 校验器现居 src/server/dsl——本库回归纯 client 组件库（见库头注释）=====
 
 
 

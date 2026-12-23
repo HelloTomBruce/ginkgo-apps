@@ -1,6 +1,6 @@
 import { describe, it, expect } from "vitest";
 import { createParser } from "@openuidev/lang-core";
-import { serverLibrary } from "../dashboard-lib/server";
+import { serverLibrary } from "./dsl";
 import {
   promptExample,
   reportLayoutExample,

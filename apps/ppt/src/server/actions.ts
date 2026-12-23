@@ -1,0 +1,29 @@
+/**
+ * ppt 动作名唯一事实源（产物协议 P1，对齐 analytics actions.ts 模式）：
+ * dispatchPptAction 的分发与客户端调用方共用本常量与联合类型——新增动作在
+ * 此登记，两端获得编译期保护，魔法字符串归零。
+ */
+export const PPT_ACTIONS = {
+  /** 三件套分组与「spec 已修改未编译」标记 */
+  deckStatus: "deck_status",
+  /** 派生品牌风格档保存（沙箱会话域） */
+  brandStyleSave: "brand-style-save",
+  brandStyleList: "brand-style-list",
+  brandStyleDelete: "brand-style-delete",
+  /** 个人模板库：已交付 deck 沉淀为可复用条目 */
+  deckTemplateSave: "deck-template-save",
+  deckTemplateList: "deck-template-list",
+  deckTemplateDelete: "deck-template-delete",
+  /** T4 页级重生成（沙箱锁三段式） */
+  pageRegenStart: "page_regen_start",
+  pageRegenVerify: "page_regen_verify",
+  pageRegenCancel: "page_regen_cancel",
+} as const;
+
+/** 合法动作名联合 */
+export type PptAction = (typeof PPT_ACTIONS)[keyof typeof PPT_ACTIONS];
+
+/** 运行期守卫：未知动作名判定 */
+export function isPptAction(action: string): action is PptAction {
+  return Object.values(PPT_ACTIONS).includes(action as PptAction);
+}

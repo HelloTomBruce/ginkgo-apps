@@ -4,6 +4,7 @@ import type { Dirent } from "node:fs";
 import { toolFailure, type AppActionContext } from "@ginkgolab/app-sdk";
 import { assertSafePath } from "@ginkgolab/sandbox";
 import { DECKS_DIR } from "../pptSpec";
+import { PPT_ACTIONS, isPptAction } from "./actions";
 import { hasCompletePaletteSlots, listBrandStyles, removeBrandStyle, saveBrandStyle } from "./brandStyleStore";
 import {
   extractTemplateFromSpec,
@@ -84,7 +85,8 @@ function deckArtifactOf(
   return null;
 }
 
-async function readDeckStatus(workspaceDir: string, relDir = DECKS_DIR): Promise<DeckStatusPayload> {
+/** 三件套分组读取（产物协议 listArtifacts 与 deck_status 动作共用） */
+export async function readDeckStatus(workspaceDir: string, relDir = DECKS_DIR): Promise<DeckStatusPayload> {
   const normalizedDir = relDir.replace(/\/+$/, "") || DECKS_DIR;
   const decksDirAbs = assertSafePath(workspaceDir, normalizedDir);
   let entries: Dirent[] = [];
@@ -155,7 +157,10 @@ export async function dispatchPptAction(
   payload: Record<string, unknown>,
   ctx: AppActionContext,
 ): Promise<unknown> {
-  if (action === "deck_status") {
+  if (!isPptAction(action)) {
+    throw new Error(`Unknown ppt action: ${action}（合法动作见 server/actions.ts）`);
+  }
+  if (action === PPT_ACTIONS.deckStatus) {
     try {
       // payload.dir 允许指定任意沙箱内子目录（缺省 DECKS_DIR），校验后实际生效
       const target = typeof payload.dir === "string" && payload.dir ? payload.dir : DECKS_DIR;
@@ -169,7 +174,7 @@ export async function dispatchPptAction(
 
   // T3 step 2（沙箱内会话域）：派生品牌风格档保存/列表/删除——可复用条目的
   // 持久化面（跨会话持久化见 Open Question 1，随基座能力后置）
-  if (action === "brand-style-save") {
+  if (action === PPT_ACTIONS.brandStyleSave) {
     const body = payload as {
       name?: unknown;
       baseKey?: unknown;
@@ -213,11 +218,11 @@ export async function dispatchPptAction(
     }
   }
 
-  if (action === "brand-style-list") {
+  if (action === PPT_ACTIONS.brandStyleList) {
     return { ok: true, styles: await listBrandStyles(ctx.workspaceDir) };
   }
 
-  if (action === "brand-style-delete") {
+  if (action === PPT_ACTIONS.brandStyleDelete) {
     const id = typeof payload.id === "string" ? payload.id : "";
     if (!id) return toolFailure("brand-style-delete", "缺少 id");
     await removeBrandStyle(ctx.workspaceDir, id);
@@ -226,7 +231,7 @@ export async function dispatchPptAction(
 
   // T5：个人模板库——已交付 deck 的 layouts + palette/typeScale 沉淀为可复用条目
   // （沙箱会话域 deck-templates.json；跨会话持久化见 OQ1 随基座）
-  if (action === "deck-template-save") {
+  if (action === PPT_ACTIONS.deckTemplateSave) {
     const deckId = typeof payload.deckId === "string" ? payload.deckId : "";
     const name = typeof payload.name === "string" ? payload.name : "";
     const categoryRaw = typeof payload.category === "string" ? payload.category : "";
@@ -256,11 +261,11 @@ export async function dispatchPptAction(
     }
   }
 
-  if (action === "deck-template-list") {
+  if (action === PPT_ACTIONS.deckTemplateList) {
     return { ok: true, templates: await listDeckTemplates(ctx.workspaceDir) };
   }
 
-  if (action === "deck-template-delete") {
+  if (action === PPT_ACTIONS.deckTemplateDelete) {
     const id = typeof payload.id === "string" ? payload.id : "";
     if (!id) return toolFailure("deck-template-delete", "缺少 id");
     await removeDeckTemplate(ctx.workspaceDir, id);
@@ -268,7 +273,7 @@ export async function dispatchPptAction(
   }
 
   // T4：单页重生成语义动作（声明目标页 → 编辑 → 不变性校验，违反即红）
-  if (action === "page_regen_start") {
+  if (action === PPT_ACTIONS.pageRegenStart) {
     const deckId = typeof payload.deckId === "string" ? payload.deckId : "";
     const page = Number(payload.page);
     if (!deckId) return toolFailure("page_regen_start", "缺少 deckId");
@@ -296,7 +301,7 @@ export async function dispatchPptAction(
     }
   }
 
-  if (action === "page_regen_verify") {
+  if (action === PPT_ACTIONS.pageRegenVerify) {
     const deckId = typeof payload.deckId === "string" ? payload.deckId : "";
     if (!deckId) return toolFailure("page_regen_verify", "缺少 deckId");
     try {
@@ -308,12 +313,13 @@ export async function dispatchPptAction(
     }
   }
 
-  if (action === "page_regen_cancel") {
+  if (action === PPT_ACTIONS.pageRegenCancel) {
     const deckId = typeof payload.deckId === "string" ? payload.deckId : "";
     if (!deckId) return toolFailure("page_regen_cancel", "缺少 deckId");
     await cancelPageRegen(ctx.workspaceDir, deckId);
     return { ok: true };
   }
 
-  throw new Error(`Unknown ppt action: ${action}`);
+  // 评审 F2 同款：入口类型收窄（未登记动作在此抛错，宿主按未实现语义回包）
+  throw new Error(`Unknown ppt action: ${action}（合法动作见 server/actions.ts）`);
 }

@@ -4,6 +4,14 @@ import { pptClientData } from "./clientContract";
 import { pptDeliverable } from "./deliverable";
 import { buildPptSystemPrompt } from "./prompt";
 import { getPptTools, dispatchPptAction, checkPptHealth } from "./server";
+import {
+  listArtifacts,
+  refreshArtifact,
+} from "./server/artifactProtocol";
+import {
+  registerSessionWorkspace,
+  dropSessionWorkspace,
+} from "./server/sessionWorkspaces";
 
 /**
  * npm 安装入口（发布形态根出口 "." → dist/install.js）。
@@ -29,9 +37,22 @@ export const pptInstallPackage: AppPackageDefinition = defineApp({
     hasWorkspace: true,
   },
   server: {
-    buildSystemPrompt: buildPptSystemPrompt,
-    getTools: getPptTools,
+    // 会话工作区登记（产物协议 P1）：refreshArtifact 无工作区上下文入参，
+    // 沙箱位置在每次携带 ctx 的回调时登记（getTools/buildSystemPrompt 同源）
+    buildSystemPrompt: (ctx) => {
+      registerSessionWorkspace(ctx.sessionId, ctx.workspace?.sandboxDir ?? "");
+      return buildPptSystemPrompt(ctx);
+    },
+    getTools: (ctx) => {
+      registerSessionWorkspace(ctx.sessionId, ctx.workspace?.sandboxDir ?? "");
+      return getPptTools(ctx);
+    },
     dispatchAction: dispatchPptAction,
+    // 产物协议（AppArtifactItem 投影 + compute-only 刷新，deck = spec 真源）
+    listArtifacts,
+    refreshArtifact,
+    // 会话结束：清理工作区注册表（防长驻进程 Map 无界增长）
+    onSessionEnd: async (sessionId) => dropSessionWorkspace(sessionId),
     // diagram 能力就绪度由应用自治探测（python3 / sharp / 资产完整性）
     healthCheck: checkPptHealth,
     deliverable: pptDeliverable,

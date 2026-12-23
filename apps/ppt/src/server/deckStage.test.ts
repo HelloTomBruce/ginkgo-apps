@@ -64,14 +64,24 @@ describe("inspectDeckStage 状态投影", () => {
     expect(s.issues.join("; ")).toContain("JSON");
   });
 
-  it("合法 spec 但校验失败（缺 notes）→ invalid", async () => {
+  it("校验分级（P1）：缺 notes 降 warning → drafting 非 invalid；硬错误仍 invalid", async () => {
+    // 缺 notes：warning 放行（P1 松绑——质量提示不阻断）
     await fs.writeFile(
       path.join(sandbox, "decks", "nonotes.spec.json"),
       specJson({ pages: [{ layout: "title", title: "t" }] }),
       "utf-8",
     );
-    const s = await inspectDeckStage(sandbox, "decks/nonotes.spec.json", "full");
-    expect(s.stage).toBe("invalid");
+    const s1 = await inspectDeckStage(sandbox, "decks/nonotes.spec.json", "full");
+    expect(s1.stage).not.toBe("invalid");
+
+    // 非法布局：机器必需错误 → invalid
+    await fs.writeFile(
+      path.join(sandbox, "decks", "badlayout.spec.json"),
+      specJson({ pages: [{ layout: "mind-map", title: "x", notes: "n" }] }),
+      "utf-8",
+    );
+    const s2 = await inspectDeckStage(sandbox, "decks/badlayout.spec.json", "full");
+    expect(s2.stage).toBe("invalid");
   });
 
   it("合法 spec 无 layouts → drafting（含 layouts 建议提示）", async () => {
@@ -216,14 +226,25 @@ describe("validateDeckInSandbox 编辑期校验（编译策略分层）", () => 
     expect(ok.ok).toBe(true);
     expect(ok.ok && ok.previewDsl).toBeUndefined();
 
+    // P1：缺 notes 降 warning → validate 放行且带 warnings
     await fs.writeFile(
       path.join(sandbox, "decks", "vd3.spec.json"),
       specJson({ pages: [{ layout: "title", title: "t" }] }),
       "utf-8",
     );
-    const bad = await validateDeckInSandbox(sandbox, "decks/vd3.spec.json");
+    const soft = await validateDeckInSandbox(sandbox, "decks/vd3.spec.json");
+    expect(soft.ok).toBe(true);
+    if (soft.ok) expect(soft.warnings?.join("; ")).toContain("演讲者备注");
+
+    // 硬错误面：非法布局仍阻断
+    await fs.writeFile(
+      path.join(sandbox, "decks", "vd4.spec.json"),
+      specJson({ pages: [{ layout: "mind-map", title: "x", notes: "n" }] }),
+      "utf-8",
+    );
+    const bad = await validateDeckInSandbox(sandbox, "decks/vd4.spec.json");
     expect(bad.ok).toBe(false);
-    if (!bad.ok) expect(bad.errors.join("; ")).toContain("notes");
+    if (!bad.ok) expect(bad.errors.join("; ")).toContain("layout 非法");
   });
 
   it("非法 JSON 抛出可读错误", async () => {

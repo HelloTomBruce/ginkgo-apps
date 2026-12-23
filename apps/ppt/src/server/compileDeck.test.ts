@@ -349,7 +349,7 @@ describe("compileDeck 确定性编译器", () => {
     }
   });
 
-  it("spec 校验失败抛出含错误清单的异常（缺 notes / 非法布局 / 图表不等长）", () => {
+  it("校验分级（P1 松绑）：notes/bullets 降 warning 放行；非法布局/图表不等长仍阻断", () => {
     const bad = {
       version: 1,
       meta: { title: "坏 spec" },
@@ -368,13 +368,18 @@ describe("compileDeck 确定性编译器", () => {
     const verdict = validateSlideSpec(bad);
     expect(verdict.ok).toBe(false);
     if (!verdict.ok) {
-      expect(verdict.errors.join("; ")).toContain("bullets");
-      expect(verdict.errors.join("; ")).toContain("notes");
+      // 硬错误：机器必需（布局枚举 + 渲染计算约束）
+      expect(verdict.errors.join("; ")).toContain("mind-map");
+      expect(verdict.errors.join("; ")).toContain("chart");
+      // 降级面：notes/bullets 不再阻断（P1 松绑）
+      expect(verdict.errors.join("; ")).not.toContain("缺演讲者备注");
+      expect(verdict.errors.join("; ")).not.toContain("缺非空 bullets 字符串数组");
       expect(verdict.errors.join("; ")).toContain("等长");
       expect(verdict.errors.join("; ")).toContain("layout 非法");
     }
 
-    const broken = { ...fullSpec, pages: [{ layout: "title", notes: "缺标题的页" }] };
+    // P1 松绑：缺 title 已降 warning（放行）——阻断面改用硬错误（非法布局）
+    const broken = { ...fullSpec, pages: [{ layout: "mind-map", title: "未知布局", notes: "x" }] };
     return expect(
       (async () => {
         await fs.mkdir(path.join(sandboxDir, "decks"), { recursive: true });

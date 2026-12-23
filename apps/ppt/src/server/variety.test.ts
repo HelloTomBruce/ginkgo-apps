@@ -99,8 +99,9 @@ describe("风格档与新布局（多样性优化）", () => {
         },
       ],
     });
-    expect(badStats.ok).toBe(false);
-    if (!badStats.ok) expect(badStats.errors.join("; ")).toContain("2-4 项");
+    // P1 松绑：数量约束降 warning（放行 + 提示，创作自由交给模型）
+    expect(badStats.ok).toBe(true);
+    if (badStats.ok) expect(badStats.warnings?.join("; ")).toContain("2-4 项");
   });
 
   it("PPTX：布局感知缺省动效 + 新布局 + 风格几何", async () => {
@@ -387,7 +388,8 @@ describe("compose 构图层（重设计一期）", () => {
 
   it("compose 校验：越界/非法字阶/非法色/空数组全部拒绝", () => {
     const mk = (pages: unknown) => validateSlideSpec({ ...composeSpec, pages } as SlideSpec);
-    expect(mk([{ layout: "compose", notes: "n" }]).ok).toBe(false); // 空数组
+    // P1 松绑：空 compose 降 warning（渲染出空画布，预览立即可见）
+    expect(mk([{ layout: "compose", notes: "n" }]).ok).toBe(true);
     expect(
       mk([
         {
@@ -522,12 +524,16 @@ describe("版式库与两阶段工作流（TASK-022）", () => {
       ...tplSpec,
       pages: [{ layout: "template", template: "nope", params: {}, notes: "n" }],
     } as SlideSpec);
-    expect(badRef.ok).toBe(false);
+    // P1 松绑：模板引用缺失/槽位缺参降 warning（页渲染为空槽位，预览立即可见，
+    // 用户自会要求补内容——创作自由，质量提示不阻断）
+    expect(badRef.ok).toBe(true);
+    if (badRef.ok) expect(badRef.warnings?.join("; ")).toContain("引用的版式");
     const missingSlot = validateSlideSpec({
       ...tplSpec,
       pages: [{ layout: "template", template: "cover", params: { hero: "x" }, notes: "n" }],
     } as SlideSpec);
-    expect(missingSlot.ok).toBe(false);
+    expect(missingSlot.ok).toBe(true);
+    if (missingSlot.ok) expect(missingSlot.warnings?.join("; ")).toContain("缺槽位参数");
   });
 
   it("编译链路：模板页展开后 compose 渲染生效（含槽位值）", async () => {

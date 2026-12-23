@@ -649,7 +649,7 @@ export function validateSlideSpec(value: unknown): SlideSpecValidation {
         errors.push(`${at}.animations 必须为数组`);
       } else {
         if (animations.length > MAX_PAGE_ANIMATIONS) {
-          errors.push(`${at}.animations 每页最多 ${MAX_PAGE_ANIMATIONS} 条（当前 ${animations.length}）`);
+          warnings.push(`${at}.animations 每页最多 ${MAX_PAGE_ANIMATIONS} 条（当前 ${animations.length}）`);
         }
         const layout = p.layout as SlideLayout | undefined;
         animations.forEach((a, ai) => {
@@ -687,11 +687,11 @@ export function validateSlideSpec(value: unknown): SlideSpecValidation {
           }
           const delay = anim.delayMs;
           if (delay !== undefined && (typeof delay !== "number" || delay < 0 || delay > 2000)) {
-            errors.push(`${aAt}.delayMs 需在 0-2000 之间`);
+            warnings.push(`${aAt}.delayMs 需在 0-2000 之间`);
           }
           const dur = anim.durationMs;
           if (dur !== undefined && (typeof dur !== "number" || dur < 100 || dur > 3000)) {
-            errors.push(`${aAt}.durationMs 需在 100-3000 之间`);
+            warnings.push(`${aAt}.durationMs 需在 100-3000 之间`);
           }
         });
       }
@@ -717,16 +717,16 @@ export function validateSlideSpec(value: unknown): SlideSpecValidation {
             typeof (it as unknown as SlideStat).label === "string" &&
             !!(it as unknown as SlideStat).label.trim(),
         );
-      if (!okStats) errors.push(`${at}（stat-grid）需 2-4 项 { value, label } 指标`);
+      if (!okStats) warnings.push(`${at}（stat-grid）需 2-4 项 { value, label } 指标`);
     }
     if (layout === "closing" && !Array.isArray(p.cta)) {
-      errors.push(`${at}（closing）建议提供 cta 行数组（联系/行动号召）`);
+      warnings.push(`${at}（closing）建议提供 cta 行数组（联系/行动号召）`);
     }
     // compose 构图层护栏
     if (layout === "compose") {
       const els = p.compose as Array<Record<string, unknown>> | undefined;
       if (!Array.isArray(els) || els.length === 0) {
-        errors.push(`${at}（compose）需提供非空 compose 元素数组`);
+        warnings.push(`${at}（compose）需提供非空 compose 元素数组`);
       } else {
         validateComposeElementList(els, `${at}.compose`, errors, warnings);
       }
@@ -737,15 +737,15 @@ export function validateSlideSpec(value: unknown): SlideSpecValidation {
       const layouts = spec.layouts as Array<Record<string, unknown>> | undefined;
       const tplId = p.template as string;
       if (typeof tplId !== "string" || !tplId.trim()) {
-        errors.push(`${at}（template）缺 template 引用`);
+        warnings.push(`${at}（template）缺 template 引用`);
       } else if (!Array.isArray(layouts) || layouts.length === 0) {
-        errors.push(`${at}（template）deck 未声明 layouts 版式库`);
+        warnings.push(`${at}（template）deck 未声明 layouts 版式库`);
       } else {
         const tpl = layouts.find((t) => (t as Record<string, unknown>).id === tplId) as
           Record<string, unknown> | undefined;
         if (!tpl) {
           const avail = layouts.map((t) => (t as Record<string, unknown>).id).join(" / ");
-          errors.push(`${at}（template）引用的版式 "${tplId}" 不存在；可用：${avail}`);
+          warnings.push(`${at}（template）引用的版式 "${tplId}" 不存在；可用：${avail}`);
         } else {
           const params = (p.params ?? {}) as Record<string, string>;
           const slots = ((tpl.compose as Array<Record<string, unknown>>) ?? [])
@@ -753,7 +753,7 @@ export function validateSlideSpec(value: unknown): SlideSpecValidation {
             .filter(Boolean);
           const missing = slots.filter((sl) => !(sl in params));
           if (missing.length > 0) {
-            errors.push(`${at}（template "${tplId}"）缺槽位参数：${missing.join(" / ")}`);
+            warnings.push(`${at}（template "${tplId}"）缺槽位参数：${missing.join(" / ")}`);
           }
         }
       }
@@ -798,7 +798,7 @@ export function validateSlideSpec(value: unknown): SlideSpecValidation {
       }
     }
     if (needTitle && (typeof p.title !== "string" || !p.title.trim())) {
-      errors.push(`${at}（${layout}）缺 title`);
+      warnings.push(`${at}（${layout}）缺 title`);
     }
     if (layout === "bullets" || layout === "two-col") {
       const hasBullets =
@@ -815,22 +815,22 @@ export function validateSlideSpec(value: unknown): SlideSpecValidation {
             (Array.isArray((c as SlideColumn).bullets) || typeof (c as SlideColumn).heading === "string"),
         );
       if (layout === "bullets" && !hasBullets) {
-        errors.push(`${at}（bullets）缺非空 bullets 字符串数组`);
+        warnings.push(`${at}（bullets）缺非空 bullets 字符串数组`);
       }
       if (layout === "two-col" && !hasColumns) {
-        errors.push(`${at}（two-col）缺合法 columns 双栏`);
+        warnings.push(`${at}（two-col）缺合法 columns 双栏`);
       }
     }
     if (layout === "quote" && (typeof p.quote !== "string" || !p.quote.trim())) {
-      errors.push(`${at}（quote）缺 quote 文本`);
+      warnings.push(`${at}（quote）缺 quote 文本`);
     }
     if (layout === "big-number" && (typeof p.number !== "string" || !p.number.trim())) {
-      errors.push(`${at}（big-number）缺 number 大字数据`);
+      warnings.push(`${at}（big-number）缺 number 大字数据`);
     }
     if (layout === "chart") {
       const chart = p.chart as SlideChartSpec | undefined;
       if (typeof chart !== "object" || chart === null) {
-        errors.push(`${at}（chart）缺 chart 描述`);
+        warnings.push(`${at}（chart）缺 chart 描述`);
       } else {
         validateSlideChart(chart, at, errors);
       }
@@ -856,7 +856,7 @@ export function validateSlideSpec(value: unknown): SlideSpecValidation {
       }
     }
     if (typeof p.notes !== "string" || !p.notes.trim()) {
-      errors.push(`${at} 缺演讲者备注 notes（每页必配）`);
+      warnings.push(`${at} 缺演讲者备注 notes（每页必配）`);
     }
   });
 

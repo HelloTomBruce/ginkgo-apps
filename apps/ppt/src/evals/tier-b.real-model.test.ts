@@ -36,6 +36,11 @@ import { buildPptSystemPrompt } from "../prompt";
 import { pptDeliverable } from "../deliverable";
 import { getPptTools } from "../server";
 import { STYLE_PRESETS } from "../compose/stylePresets";
+import {
+  evaluatePptRun,
+  type PptFixtureMetric,
+  type PptBaselineState,
+} from "./tierBGates";
 import { DEFAULT_SPEC_PATH, validateSlideSpec } from "../pptSpec";
 import type { HarnessEvent, TelemetrySink } from "@ginkgolab/harness-core";
 
@@ -92,6 +97,9 @@ function countFiles(dir: string, ext: string): number {
 
 describe.skipIf(!hasApiKey)("Tier B build 档工程搭建评测（需 OPENAI_API_KEY）", () => {
   let dataRoot = "";
+  // 聚合闸门（P2）：夹具指标跨 it 收集，afterAll 统一判 L2/L3
+  const fixtureMetrics: PptFixtureMetric[] = [];
+  let baselineState: PptBaselineState = {};
 
   beforeAll(() => {
     // 写盘重定向：沙箱工作区/遥测全部隔离到临时目录（测试零污染）
@@ -100,6 +108,25 @@ describe.skipIf(!hasApiKey)("Tier B build 档工程搭建评测（需 OPENAI_API
   });
 
   afterAll(() => {
+    // 聚合闸门（P2）：L2 合规率棘轮 + L3 轨迹尖峰——纯函数判定，红即整组红
+    if (fixtureMetrics.length === 0) return; // 全 skip（无 Key）时无事可判
+    const baselinePath = path.join(baselineDir, `${safeModel}.json`);
+    let fileState: Record<string, unknown> = {};
+    try {
+      fileState = JSON.parse(fs.readFileSync(baselinePath, "utf8")) as Record<string, unknown>;
+    } catch {
+      /* 基线文件缺失 = 首轮，无锚点不红 */
+    }
+    const evaluation = evaluatePptRun(fixtureMetrics, baselineState);
+    const merged = { ...fileState, ...evaluation.nextBaseline } as Record<string, unknown>;
+    fs.writeFileSync(baselinePath, JSON.stringify(merged, null, 2));
+    for (const v of evaluation.violations) {
+      expect.fail(`闸门违规（${v.code}）：${v.detail}`);
+    }
+    console.log(
+      `[tier-b 闸门] 通过率 ${evaluation.passRate.toFixed(3)}（锚点 ${evaluation.nextBaseline.bestPassRate?.toFixed(3) ?? "首轮"}）；违规 ${evaluation.violations.length}`,
+    );
+
     delete process.env.GINKGO_DATA_DIR;
     fs.rmSync(dataRoot, { recursive: true, force: true });
   });
@@ -215,8 +242,12 @@ describe.skipIf(!hasApiKey)("Tier B build 档工程搭建评测（需 OPENAI_API
       let baseline: BuildBaseline = {};
       if (fs.existsSync(baselinePath)) {
         baseline = JSON.parse(fs.readFileSync(baselinePath, "utf8")) as BuildBaseline;
+        // 闸门状态字段与新 runs 环共存于同文件（P2 扩展，向后兼容旧文件缺省）
+        const state = baseline as unknown as PptBaselineState;
+        baselineState = { bestPassRate: state.bestPassRate, perStyle: state.perStyle };
       }
       baseline.runs = baseline.runs ?? [];
+      fixtureMetrics.push({ style: preset.key, passed, steps: metric.steps });
       const prev = [...baseline.runs].reverse().find((r) => r.style === preset.key);
       if (prev) {
         console.log(

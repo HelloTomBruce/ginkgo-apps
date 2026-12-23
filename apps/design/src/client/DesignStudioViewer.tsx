@@ -30,6 +30,7 @@ import { getDesignFileIcon, type FileTreeNode, type DesignStudioTab } from "./de
 import { useDesignWorkspace } from "./useDesignWorkspace";
 import { TokenVisualization } from "./TokenVisualization";
 import { AuditPanel } from "./AuditPanel";
+import { useDesignT } from "./i18n";
 
 export type { DesignStudioTab, FileTreeNode };
 export { isDesignArtifact, buildFileTree } from "./designArtifacts";
@@ -138,6 +139,7 @@ export function DesignStudioViewer({
   isExpanded,
   onToggleExpand,
 }: DesignStudioViewerProps) {
+  const t = useDesignT();
   // ===== UI 本地状态（纯视图，不涉取数） =====
   const [activeTab, setActiveTab] = useState<DesignStudioTab>("canvas");
   const [viewportWidth, setViewportWidth] = useState<string>("100%");
@@ -201,7 +203,7 @@ export function DesignStudioViewer({
   return (
     <aside
       role="complementary"
-      aria-label="设计工作坊"
+      aria-label={t("common.workshopLabel")}
       className={`flex flex-col bg-card border-l border-border h-full ${
         isExpanded ? "w-full" : "w-full max-w-full"
       }`}
@@ -215,10 +217,12 @@ export function DesignStudioViewer({
           </div>
           <div className="flex flex-col min-w-0">
             <div className="flex items-center gap-1.5">
-              <span className="gk-ds-name font-semibold text-xs text-foreground truncate">{canvasTitle}</span>
+              <span className="gk-ds-name font-semibold text-xs text-foreground truncate">
+                {canvasTitle || t("common.tabCanvas")}
+              </span>
               {hasCanvas && (
                 <span className="hidden xl:inline-flex px-1.5 py-0.5 text-2xs font-medium rounded-full bg-success-soft text-success-fg shrink-0">
-                  {boardCount} 个画板
+                  {t("common.boardCountBadge", { n: boardCount })}
                 </span>
               )}
             </div>
@@ -228,13 +232,13 @@ export function DesignStudioViewer({
 
         {/* 顶部 L1 产物大类 Tab 切换器：响应式紧凑模式（大屏展示 2 字标签，窄屏纯 Icon，消除挤压） */}
         <nav
-          aria-label="产物类别切换"
+          aria-label={t("common.categoryNav")}
           className="flex items-center bg-muted/60 p-0.5 rounded-lg border border-border shrink-0"
         >
           <button
             onClick={() => setActiveTab("canvas")}
-            title={`视觉画板${boardCount > 0 ? ` (${boardCount})` : ""}`}
-            aria-label="视觉画板"
+            title={t("canvas.tabTitle") + (boardCount > 0 ? ` (${boardCount})` : "")}
+            aria-label={t("common.tabCanvasAria")}
             className={`flex items-center justify-center gap-1.5 px-2 sm:px-2.5 py-1.5 rounded-md text-xs font-medium transition-all ${
               activeTab === "canvas"
                 ? "bg-card text-foreground shadow-xs"
@@ -242,7 +246,7 @@ export function DesignStudioViewer({
             }`}
           >
             <Layers className="w-3.5 h-3.5 shrink-0" />
-            <span className="hidden sm:inline">画板</span>
+            <span className="hidden sm:inline">{t("common.tabCanvas")}</span>
             {boardCount > 0 && (
               <span className="px-1 rounded-full text-2xs font-mono bg-surface-sunken text-foreground-subtle leading-tight">
                 {boardCount}
@@ -252,8 +256,8 @@ export function DesignStudioViewer({
 
           <button
             onClick={() => setActiveTab("data")}
-            title={`数据看板 (Claude Data)${dashboards.length > 0 ? ` (${dashboards.length})` : ""}`}
-            aria-label="数据看板"
+            title={t("common.tabDataAria") + (dashboards.length > 0 ? ` (${dashboards.length})` : "")}
+            aria-label={t("common.tabDataAria")}
             className={`flex items-center justify-center gap-1.5 px-2 sm:px-2.5 py-1.5 rounded-md text-xs font-medium transition-all ${
               activeTab === "data"
                 ? "bg-card text-foreground shadow-xs"
@@ -261,7 +265,7 @@ export function DesignStudioViewer({
             }`}
           >
             <BarChart3 className="w-3.5 h-3.5 shrink-0" />
-            <span className="hidden sm:inline">数据</span>
+            <span className="hidden sm:inline">{t("common.tabData")}</span>
             {dashboards.length > 0 && (
               <span className="px-1 rounded-full text-2xs font-mono bg-primary/10 text-brand-fg font-medium leading-tight">
                 {dashboards.length}
@@ -271,8 +275,8 @@ export function DesignStudioViewer({
 
           <button
             onClick={() => setActiveTab("system")}
-            title="设计系统 (Tokens 与体检)"
-            aria-label="设计系统"
+            title={t("system.tabTitle")}
+            aria-label={t("common.tabSystemAria")}
             className={`flex items-center justify-center gap-1.5 px-2 sm:px-2.5 py-1.5 rounded-md text-xs font-medium transition-all ${
               activeTab === "system"
                 ? "bg-card text-foreground shadow-xs"
@@ -280,13 +284,13 @@ export function DesignStudioViewer({
             }`}
           >
             <ShieldCheck className="w-3.5 h-3.5 shrink-0" />
-            <span className="hidden sm:inline">规范</span>
+            <span className="hidden sm:inline">{t("common.tabSystem")}</span>
           </button>
 
           <button
             onClick={() => setActiveTab("files")}
-            title={`源码与文件 (${files.length})`}
-            aria-label="源码与文件"
+            title={t("files.tabTitle", { n: files.length })}
+            aria-label={t("common.tabFilesAria")}
             className={`flex items-center justify-center gap-1.5 px-2 sm:px-2.5 py-1.5 rounded-md text-xs font-medium transition-all ${
               activeTab === "files"
                 ? "bg-card text-foreground shadow-xs"
@@ -294,7 +298,7 @@ export function DesignStudioViewer({
             }`}
           >
             <FileCode className="w-3.5 h-3.5 shrink-0" />
-            <span className="hidden sm:inline">文件</span>
+            <span className="hidden sm:inline">{t("common.tabFiles")}</span>
           </button>
         </nav>
 
@@ -306,7 +310,7 @@ export function DesignStudioViewer({
             }}
             disabled={isLoading}
             className="p-1.5 text-foreground-subtle hover:text-foreground hover:bg-muted rounded-md transition-colors"
-            title="刷新工作区产物状态"
+            title={t("common.refreshWorkspace")}
           >
             <RotateCw className={`w-3.5 h-3.5 ${isLoading ? "animate-spin" : ""}`} />
           </button>
@@ -314,7 +318,7 @@ export function DesignStudioViewer({
             <button
               onClick={onToggleExpand}
               className="p-1.5 text-foreground-subtle hover:text-foreground hover:bg-muted rounded-md transition-colors"
-              title={isExpanded ? "还原宽度" : "全屏沉浸"}
+              title={isExpanded ? t("common.collapse") : t("common.expand")}
             >
               {isExpanded ? <Minimize2 className="w-3.5 h-3.5" /> : <Maximize2 className="w-3.5 h-3.5" />}
             </button>
@@ -323,7 +327,7 @@ export function DesignStudioViewer({
             <button
               onClick={onClose}
               className="p-1.5 text-foreground-subtle hover:text-foreground hover:bg-muted rounded-md transition-colors"
-              title="关闭工作台"
+              title={t("common.closeWorkspace")}
             >
               <X className="w-3.5 h-3.5" />
             </button>
@@ -345,7 +349,7 @@ export function DesignStudioViewer({
             <button
               type="button"
               onClick={clearActionError}
-              aria-label="关闭错误提示"
+              aria-label={t("common.dismissError")}
               className="p-0.5 rounded hover:bg-danger-soft-hover shrink-0"
             >
               <X className="w-3.5 h-3.5" />
@@ -360,7 +364,9 @@ export function DesignStudioViewer({
               {/* 画板多实例选择条 */}
               {boardsDetail.length > 0 && (
                 <div className="flex items-center gap-1 px-3 py-1.5 border-b border-border-subtle overflow-x-auto select-none">
-                  <span className="text-11 text-foreground-subtle mr-1 shrink-0">画板切换:</span>
+                  <span className="text-11 text-foreground-subtle mr-1 shrink-0">
+                    {t("canvas.switchLabel")}
+                  </span>
                   <button
                     onClick={() => setSelectedBoardKey(null)}
                     className={`flex items-center gap-1 px-2.5 py-1 rounded-md text-11 font-medium transition-colors shrink-0 ${
@@ -370,7 +376,7 @@ export function DesignStudioViewer({
                     }`}
                   >
                     <Layers className="w-3 h-3" />
-                    <span>全景画布 ({boardCount})</span>
+                    <span>{t("canvas.panorama", { n: boardCount })}</span>
                   </button>
                   {boardsDetail.map((board) => {
                     const isSelected = selectedBoardKey === board.key;
@@ -399,7 +405,7 @@ export function DesignStudioViewer({
               {/* 视口与服务操作条 */}
               <div className="flex items-center justify-between px-3 py-1.5">
                 <div className="flex items-center gap-1">
-                  <span className="text-11 text-foreground-subtle mr-1">设备视口:</span>
+                  <span className="text-11 text-foreground-subtle mr-1">{t("canvas.viewportLabel")}</span>
                   <button
                     onClick={() => setViewportWidth("100%")}
                     className={`flex items-center gap-1 px-2 py-0.5 rounded text-11 font-medium transition-colors ${
@@ -407,10 +413,10 @@ export function DesignStudioViewer({
                         ? "bg-card text-foreground shadow-xs border border-border"
                         : "text-foreground-subtle hover:text-foreground"
                     }`}
-                    title="自适应桌面视口 (100%)"
+                    title={t("canvas.viewportDesktopTitle")}
                   >
                     <Laptop className="w-3 h-3" />
-                    <span>桌面 (100%)</span>
+                    <span>{t("canvas.viewportDesktop")}</span>
                   </button>
                   <button
                     onClick={() => setViewportWidth("768px")}
@@ -419,10 +425,10 @@ export function DesignStudioViewer({
                         ? "bg-card text-foreground shadow-xs border border-border"
                         : "text-foreground-subtle hover:text-foreground"
                     }`}
-                    title="平板设备视口 (768px)"
+                    title={t("canvas.viewportTabletTitle")}
                   >
                     <Tablet className="w-3 h-3" />
-                    <span>平板 (768)</span>
+                    <span>{t("canvas.viewportTablet")}</span>
                   </button>
                   <button
                     onClick={() => setViewportWidth("390px")}
@@ -431,10 +437,10 @@ export function DesignStudioViewer({
                         ? "bg-card text-foreground shadow-xs border border-border"
                         : "text-foreground-subtle hover:text-foreground"
                     }`}
-                    title="移动设备视口 (390px)"
+                    title={t("canvas.viewportMobileTitle")}
                   >
                     <Smartphone className="w-3 h-3" />
-                    <span>手机 (390)</span>
+                    <span>{t("canvas.viewportMobile")}</span>
                   </button>
                 </div>
 
@@ -444,28 +450,28 @@ export function DesignStudioViewer({
                       <button
                         onClick={loadDesignStatus}
                         className="flex items-center gap-1 px-2 py-0.5 text-11 rounded text-foreground-subtle hover:text-foreground hover:bg-muted"
-                        title="刷新画板服务"
+                        title={t("canvas.refreshServe")}
                       >
                         <RotateCw className="w-3 h-3" />
-                        <span>刷新</span>
+                        <span>{t("common.refresh")}</span>
                       </button>
                       <a
                         href={effectivePreviewUrl || previewUrl}
                         target="_blank"
                         rel="noreferrer"
                         className="flex items-center gap-1 px-2 py-0.5 text-11 rounded text-brand-fg hover:bg-brand-soft"
-                        title="在外部全屏浏览器标签页打开"
+                        title={t("common.openExternal")}
                       >
                         <ExternalLink className="w-3 h-3" />
-                        <span>新标签打开</span>
+                        <span>{t("common.newTabOpen")}</span>
                       </a>
                       <button
                         onClick={handleStopServe}
                         className="flex items-center gap-1 px-2 py-0.5 text-11 rounded text-danger-fg hover:bg-danger-soft"
-                        title="停止画板服务"
+                        title={t("canvas.stopServe")}
                       >
                         <Square className="w-3 h-3" />
-                        <span>停止</span>
+                        <span>{t("common.stop")}</span>
                       </button>
                     </>
                   ) : (
@@ -475,7 +481,7 @@ export function DesignStudioViewer({
                       className="flex items-center gap-1 px-2.5 py-0.5 text-11 font-medium rounded bg-primary text-primary-foreground hover:opacity-90 transition-opacity"
                     >
                       <Play className="w-3 h-3 fill-current" />
-                      <span>启动预览服务</span>
+                      <span>{t("canvas.startServe")}</span>
                     </button>
                   )}
                 </div>
@@ -495,10 +501,10 @@ export function DesignStudioViewer({
                       <div className="flex items-center gap-1.5 font-medium text-foreground">
                         <Eye className="w-3.5 h-3.5 text-brand-fg" />
                         <span>
-                          聚焦画板：{currentBoard.title} ({currentBoard.key})
+                          {t("canvas.focusBoard", { title: currentBoard.title, key: currentBoard.key })}
                         </span>
                         <span className="text-2xs text-foreground-subtle">
-                          设计规格: {currentBoard.width}×{currentBoard.height}px
+                          {t("canvas.boardSpec", { w: currentBoard.width, h: currentBoard.height })}px
                         </span>
                       </div>
                       <button
@@ -509,7 +515,7 @@ export function DesignStudioViewer({
                         className="flex items-center gap-1 text-2xs text-brand-fg hover:underline"
                       >
                         <Code2 className="w-3 h-3" />
-                        <span>查看画板代码</span>
+                        <span>{t("canvas.viewBoardCode")}</span>
                       </button>
                     </div>
                   )}
@@ -530,12 +536,10 @@ export function DesignStudioViewer({
                     <Sparkles className="w-6 h-6" />
                   </div>
                   <h3 className="font-semibold text-sm text-foreground mb-1">
-                    {hasCanvas ? "画板结构已就绪，预览服务探活中" : "画板服务未启动"}
+                    {hasCanvas ? t("canvas.structureReady") : t("canvas.serveNotStarted")}
                   </h3>
                   <p className="text-xs text-foreground-subtle leading-relaxed mb-4">
-                    {hasCanvas
-                      ? `已检测到 ${boardCount} 个画板文件。正在后台智能探活预览服务（默认受控标准端口），你也可以点击下方按钮立即唤醒。`
-                      : "在左侧与 Agent 规划设计意图后，方案确认进入构建阶段将自动初始化画板并启动实时预览。"}
+                    {hasCanvas ? t("canvas.detectedBoards", { n: boardCount }) : t("canvas.emptyGuidance")}
                   </p>
                   <div className="flex items-center gap-2">
                     <button
@@ -544,7 +548,7 @@ export function DesignStudioViewer({
                       className="flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium rounded-lg bg-primary text-primary-foreground hover:opacity-90 transition-opacity shadow-xs"
                     >
                       <Play className="w-3.5 h-3.5 fill-current" />
-                      <span>{isLoading ? "正在启动..." : "立即启动画板服务"}</span>
+                      <span>{isLoading ? t("common.starting") : t("canvas.startServeNow")}</span>
                     </button>
                     <button
                       onClick={loadDesignStatus}
@@ -552,7 +556,7 @@ export function DesignStudioViewer({
                       className="flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium rounded-lg bg-muted text-foreground hover:bg-muted/80 transition-colors"
                     >
                       <RotateCw className={`w-3.5 h-3.5 ${isLoading ? "animate-spin" : ""}`} />
-                      <span>探活刷新</span>
+                      <span>{t("canvas.probeRefresh")}</span>
                     </button>
                   </div>
                 </div>
@@ -567,7 +571,7 @@ export function DesignStudioViewer({
             {/* L2 二级控制条：多个数据看板切换胶囊 */}
             <div className="flex items-center justify-between px-3 py-1.5 border-b border-border bg-surface-sunken/40 shrink-0 text-xs">
               <div className="flex items-center gap-1 overflow-x-auto select-none">
-                <span className="text-11 text-foreground-subtle mr-1 shrink-0">看板切换:</span>
+                <span className="text-11 text-foreground-subtle mr-1 shrink-0">{t("data.switchLabel")}</span>
                 {dashboards.length > 0 ? (
                   dashboards.map((dash) => {
                     const isSelected = activeDashboard?.id === dash.id;
@@ -588,7 +592,7 @@ export function DesignStudioViewer({
                     );
                   })
                 ) : (
-                  <span className="text-11 text-foreground-faint">暂无检测到数据看板</span>
+                  <span className="text-11 text-foreground-faint">{t("data.noneDetected")}</span>
                 )}
               </div>
 
@@ -603,10 +607,10 @@ export function DesignStudioViewer({
                       setActiveTab("files");
                     }}
                     className="flex items-center gap-1 px-2 py-0.5 text-11 rounded text-foreground-subtle hover:text-foreground hover:bg-muted"
-                    title="查看看板 HTML 源码"
+                    title={t("data.viewHtmlSource")}
                   >
                     <Code2 className="w-3 h-3" />
-                    <span>查看源码</span>
+                    <span>{t("data.viewSource")}</span>
                   </button>
                 </div>
               )}
@@ -632,12 +636,10 @@ export function DesignStudioViewer({
                     <BarChart3 className="w-6 h-6" />
                   </div>
                   <h3 className="font-semibold text-sm text-foreground mb-1">
-                    {dashboards.length > 0 ? "正在加载看板数据..." : "暂无 Claude Data 看板产物"}
+                    {dashboards.length > 0 ? t("data.loading") : t("data.noneProducts")}
                   </h3>
                   <p className="text-xs text-foreground-subtle leading-relaxed mb-4">
-                    {dashboards.length > 0
-                      ? "正在从沙箱读取看板页面并注入工作台渲染引擎..."
-                      : "在左侧让 Agent 产出业务数据看板（如 `*.dashboard.html` / 图表可视化），工作台将自动感知并提供可交互的多看板切换呈现。"}
+                    {dashboards.length > 0 ? t("data.readingSandbox") : t("data.emptyGuidance")}
                   </p>
                   <button
                     onClick={() => {
@@ -647,7 +649,7 @@ export function DesignStudioViewer({
                     className="flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium rounded-lg bg-muted text-foreground hover:bg-muted/80 transition-colors"
                   >
                     <RotateCw className={`w-3.5 h-3.5 ${isLoading ? "animate-spin" : ""}`} />
-                    <span>重新扫描产物</span>
+                    <span>{t("data.rescan")}</span>
                   </button>
                 </div>
               )}
@@ -672,7 +674,7 @@ export function DesignStudioViewer({
                     }`}
                   >
                     <Eye className="w-3.5 h-3.5" />
-                    <span>交互预览</span>
+                    <span>{t("system.previewMode")}</span>
                   </button>
                   <button
                     onClick={() => setSystemViewMode("audit")}
@@ -683,13 +685,13 @@ export function DesignStudioViewer({
                     }`}
                   >
                     <ShieldCheck className="w-3.5 h-3.5" />
-                    <span>体检与 Tokens</span>
+                    <span>{t("system.auditMode")}</span>
                   </button>
                 </div>
 
                 {systemPreviewUrl && systemViewMode === "preview" && (
                   <div className="hidden md:flex items-center gap-1 pl-2 border-l border-border">
-                    <span className="text-11 text-foreground-subtle mr-1">视口:</span>
+                    <span className="text-11 text-foreground-subtle mr-1">{t("system.viewportLabel")}</span>
                     <button
                       onClick={() => setSystemViewportWidth("100%")}
                       className={`flex items-center gap-1 px-2 py-0.5 rounded text-11 font-medium transition-colors ${
@@ -697,10 +699,10 @@ export function DesignStudioViewer({
                           ? "bg-card text-foreground shadow-xs border border-border"
                           : "text-foreground-subtle hover:text-foreground"
                       }`}
-                      title="自适应桌面视口 (100%)"
+                      title={t("canvas.viewportDesktopTitle")}
                     >
                       <Laptop className="w-3 h-3" />
-                      <span>桌面</span>
+                      <span>{t("system.viewportDesktop")}</span>
                     </button>
                     <button
                       onClick={() => setSystemViewportWidth("768px")}
@@ -709,10 +711,10 @@ export function DesignStudioViewer({
                           ? "bg-card text-foreground shadow-xs border border-border"
                           : "text-foreground-subtle hover:text-foreground"
                       }`}
-                      title="平板设备视口 (768px)"
+                      title={t("canvas.viewportTabletTitle")}
                     >
                       <Tablet className="w-3 h-3" />
-                      <span>平板</span>
+                      <span>{t("system.viewportTablet")}</span>
                     </button>
                   </div>
                 )}
@@ -725,28 +727,28 @@ export function DesignStudioViewer({
                     <button
                       onClick={loadDesignStatus}
                       className="flex items-center gap-1 px-2 py-0.5 text-11 rounded text-foreground-subtle hover:text-foreground hover:bg-muted"
-                      title="刷新设计系统状态"
+                      title={t("system.refreshStatus")}
                     >
                       <RotateCw className="w-3 h-3" />
-                      <span>刷新</span>
+                      <span>{t("common.refresh")}</span>
                     </button>
                     <a
                       href={systemPreviewUrl}
                       target="_blank"
                       rel="noreferrer"
                       className="flex items-center gap-1 px-2 py-0.5 text-11 rounded text-brand-fg hover:bg-brand-soft"
-                      title="在外部全屏浏览器标签页打开设计系统"
+                      title={t("system.openExternal")}
                     >
                       <ExternalLink className="w-3 h-3" />
-                      <span>新标签打开</span>
+                      <span>{t("common.newTabOpen")}</span>
                     </a>
                     <button
                       onClick={handleStopSystemServe}
                       className="flex items-center gap-1 px-2 py-0.5 text-11 rounded text-danger-fg hover:bg-danger-soft"
-                      title="停止设计系统服务"
+                      title={t("system.stopServe")}
                     >
                       <Square className="w-3 h-3" />
-                      <span>停止</span>
+                      <span>{t("common.stop")}</span>
                     </button>
                   </>
                 ) : (
@@ -757,7 +759,7 @@ export function DesignStudioViewer({
                       className="flex items-center gap-1 px-2.5 py-1 text-xs font-medium rounded-lg bg-primary text-primary-foreground hover:opacity-90 transition-opacity shadow-xs"
                     >
                       <Play className="w-3 h-3 fill-current" />
-                      <span>{isLoading ? "正在启动..." : "启动设计系统服务"}</span>
+                      <span>{isLoading ? t("common.starting") : t("system.startServe")}</span>
                     </button>
                   )
                 )}
@@ -785,12 +787,10 @@ export function DesignStudioViewer({
                       <ShieldCheck className="w-6 h-6" />
                     </div>
                     <h3 className="font-semibold text-sm text-foreground mb-1">
-                      {hasDesignSystem ? "设计系统规范已就绪" : "未检测到 design-system.json"}
+                      {hasDesignSystem ? t("system.dsReady") : t("system.noIndexFile")}
                     </h3>
                     <p className="text-xs text-foreground-subtle leading-relaxed mb-4">
-                      {hasDesignSystem
-                        ? "已在 project/ 目录下发现设计系统规范文件。点击下方按钮立即唤醒本地 Design System 编辑器服务，浏览组件库、Tokens 与文档。"
-                        : "在左侧与 Agent 沟通规划设计系统与全局规范，Agent 将在 project/ 目录下自动生成规范并启动交互式预览。"}
+                      {hasDesignSystem ? t("system.indexReadyGuidance") : t("system.emptyGuidance")}
                     </p>
                     {hasDesignSystem && (
                       <button
@@ -799,7 +799,7 @@ export function DesignStudioViewer({
                         className="flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium rounded-lg bg-primary text-primary-foreground hover:opacity-90 transition-opacity shadow-xs"
                       >
                         <Play className="w-3.5 h-3.5 fill-current" />
-                        <span>{isLoading ? "正在启动..." : "立即启动设计系统服务"}</span>
+                        <span>{isLoading ? t("common.starting") : t("system.startServeNow")}</span>
                       </button>
                     )}
                   </div>
@@ -814,28 +814,28 @@ export function DesignStudioViewer({
                     <div>
                       <h4 className="font-semibold text-xs text-foreground flex items-center gap-1.5">
                         <ShieldCheck className="w-4 h-4 text-brand-fg" />
-                        <span>Design Token 合规性体检</span>
+                        <span>{t("system.auditTitle")}</span>
                       </h4>
-                      <p className="text-11 text-foreground-subtle mt-0.5">
-                        扫描工作区代码，确保无硬编码色值，严格遵循 Design Token 语义类。
-                      </p>
+                      <p className="text-11 text-foreground-subtle mt-0.5">{t("system.auditDesc")}</p>
                     </div>
                     <button
                       onClick={handleRunAudit}
                       disabled={isLoading}
                       className="px-3 py-1 text-xs font-medium rounded-lg bg-brand-soft text-brand-fg hover:bg-brand-soft-hover transition-colors"
                     >
-                      {isLoading ? "审查中..." : "重新运行 Audit 审查"}
+                      {isLoading ? t("common.starting") : t("system.rerunAudit")}
                     </button>
                   </div>
 
                   {auditReport ? (
-                    <AuditPanel rawReport={auditReport} structured={auditStructured} passed={Boolean(auditPassed)} />
+                    <AuditPanel
+                      rawReport={auditReport}
+                      structured={auditStructured}
+                      passed={Boolean(auditPassed)}
+                    />
                   ) : (
                     <div className="p-4 text-center rounded-lg border border-dashed border-border bg-surface-sunken/40">
-                      <p className="text-xs text-foreground-subtle">
-                        点击右上角「重新运行 Audit 审查」按钮，将深度扫描工作区是否存在硬编码色值。
-                      </p>
+                      <p className="text-xs text-foreground-subtle">{t("system.auditEmptyHint")}</p>
                     </div>
                   )}
                 </div>
@@ -845,19 +845,19 @@ export function DesignStudioViewer({
                   <div className="flex items-center justify-between">
                     <h4 className="font-semibold text-xs text-foreground flex items-center gap-1.5">
                       <Palette className="w-4 h-4 text-primary" />
-                      <span>Design Tokens 工作台</span>
+                      <span>{t("system.tokensWorkbenchTitle")}</span>
                     </h4>
                     <div className="flex items-center gap-1.5">
                       <button
                         onClick={() => setShowRawTokens((prev) => !prev)}
                         className="px-2 py-0.5 rounded text-2xs font-medium transition-colors bg-muted/60 text-foreground-subtle hover:text-foreground hover:bg-muted"
-                        title={showRawTokens ? "切换回 Token 可视化三视图" : "查看 tokens.json 原文（兜底）"}
+                        title={showRawTokens ? t("system.tokensBackToViz") : t("system.tokensViewRaw")}
                       >
-                        {showRawTokens ? "可视化" : "原文"}
+                        {showRawTokens ? t("system.tokensViewViz") : t("audit.rawView")}
                       </button>
                       {hasDesignSystem && (
                         <span className="text-2xs px-2 py-0.5 rounded-full bg-brand-soft text-brand-fg font-medium">
-                          已加载设计系统
+                          {t("system.dsLoaded")}
                         </span>
                       )}
                     </div>
@@ -866,7 +866,7 @@ export function DesignStudioViewer({
                   {showRawTokens ? (
                     <div className="bg-surface-sunken p-3 rounded-lg border border-border">
                       <span className="text-xs font-medium text-foreground block mb-2">
-                        tokens.json 原文（解析失败时的兜底视图）
+                        {t("system.tokensRawTitle")}
                       </span>
                       <pre className="text-11 font-mono text-foreground-subtle max-h-72 overflow-y-auto">
                         {JSON.stringify(tokensData ?? designSystemData ?? {}, null, 2)}
@@ -889,9 +889,11 @@ export function DesignStudioViewer({
               <div className="px-3 py-2 border-b border-border flex items-center justify-between text-xs font-semibold text-foreground">
                 <span className="flex items-center gap-1.5">
                   <Folder className="w-3.5 h-3.5 text-warning-fg" />
-                  <span>设计产物清单</span>
+                  <span>{t("files.treeTitle")}</span>
                 </span>
-                <span className="text-2xs text-foreground-subtle font-mono">{files.length} 个文件</span>
+                <span className="text-2xs text-foreground-subtle font-mono">
+                  {t("common.filesCountBadge", { n: files.length })}
+                </span>
               </div>
               <div className="flex-1 overflow-y-auto p-1.5 space-y-0.5">
                 {fileTree.length > 0 ? (
@@ -906,7 +908,7 @@ export function DesignStudioViewer({
                     />
                   ))
                 ) : (
-                  <div className="p-4 text-center text-xs text-foreground-subtle">暂无设计文件</div>
+                  <div className="p-4 text-center text-xs text-foreground-subtle">{t("files.emptyTree")}</div>
                 )}
               </div>
             </div>
@@ -916,7 +918,7 @@ export function DesignStudioViewer({
               <div className="px-4 py-2 border-b border-border bg-surface-raised flex items-center justify-between text-xs font-mono text-foreground shrink-0">
                 <div className="flex items-center gap-2 min-w-0">
                   <FileCode className="w-3.5 h-3.5 text-brand-fg shrink-0" />
-                  <span className="truncate">{selectedFile || "未选择文件"}</span>
+                  <span className="truncate">{selectedFile || t("files.unselected")}</span>
                 </div>
                 {selectedFile && (
                   <span className="text-2xs text-foreground-subtle uppercase shrink-0">
@@ -927,11 +929,11 @@ export function DesignStudioViewer({
               <div className="flex-1 overflow-auto p-4 bg-surface-sunken">
                 {selectedFile ? (
                   <pre className="text-xs font-mono text-foreground whitespace-pre-wrap leading-relaxed select-text">
-                    {fileContent || "加载中..."}
+                    {fileContent || t("files.loading")}
                   </pre>
                 ) : (
                   <div className="h-full flex items-center justify-center text-xs text-foreground-subtle">
-                    选择左侧文件树节点查看代码
+                    {t("files.pickHint")}
                   </div>
                 )}
               </div>

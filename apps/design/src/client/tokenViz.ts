@@ -20,6 +20,22 @@ export interface DimensionTokenRow {
   value: string;
 }
 
+/** 解析警告码（i18n：文案在渲染层经 viz.warn.<code> 字典翻译，解析层不带语言） */
+export type TokenVizWarningCode =
+  | "tokens-not-object"
+  | "missing-name"
+  | "missing-value"
+  | "empty-theme-object"
+  | "theme-value-not-string"
+  | "bad-color-string"
+  | "bad-color-theme";
+
+export interface TokenVizWarning {
+  code: TokenVizWarningCode;
+  name?: string;
+  themeId?: string;
+}
+
 export interface ParsedTokens {
   /** 主题 id 列表（light/dark 双档；缺省时回退单档 undefined） */
   themes: Array<{ id: string; name: string }>;
@@ -31,8 +47,8 @@ export interface ParsedTokens {
   radius: DimensionTokenRow[];
   /** 字阶尺（type.groups 里的字号阶梯；空则空集） */
   typeScale: Array<{ name: string; size?: string; weight?: string; family?: string }>;
-  /** 解析是否遇到结构性问题（非致命，只影响完整性） */
-  warnings: string[];
+  /** 解析警告（结构化码 + 定位参数，文案渲染层翻译） */
+  warnings: TokenVizWarning[];
 }
 
 function isRecord(value: unknown): value is Record<string, unknown> {
@@ -50,11 +66,11 @@ export function looksLikeColorValue(value: string): boolean {
 }
 
 export function parseTokens(raw: unknown): ParsedTokens {
-  const warnings: string[] = [];
+  const warnings: TokenVizWarning[] = [];
   const parsed: ParsedTokens = { themes: [], colors: [], spacing: [], radius: [], typeScale: [], warnings };
 
   if (!isRecord(raw)) {
-    warnings.push("tokens.json 不是对象");
+    warnings.push({ code: "tokens-not-object" });
     return parsed;
   }
 
@@ -73,7 +89,7 @@ export function parseTokens(raw: unknown): ParsedTokens {
     for (const row of parseRows(color.tokens)) {
       const { name, value } = row;
       if (typeof name !== "string") {
-        warnings.push("color.tokens 存在缺 name 的行");
+        warnings.push({ code: "missing-name" });
         continue;
       }
       // 主题对象形态（prompt 契约允许 {"light": "#..", "dark": "#.."}，CLI check
@@ -81,27 +97,27 @@ export function parseTokens(raw: unknown): ParsedTokens {
       if (isRecord(value)) {
         const entries = Object.entries(value);
         if (entries.length === 0) {
-          warnings.push(`color token "${name}" 的主题对象 value 为空`);
+          warnings.push({ code: "empty-theme-object", name });
           continue;
         }
         for (const [themeId, themeValue] of entries) {
           if (typeof themeValue !== "string") {
-            warnings.push(`color token "${name}" 主题 ${themeId} 的值不是字符串`);
+            warnings.push({ code: "theme-value-not-string", name, themeId });
             continue;
           }
           if (!looksLikeColorValue(themeValue)) {
-            warnings.push(`color token "${name}" (${themeId}) 的值不是可渲染的颜色形态`);
+            warnings.push({ code: "bad-color-theme", name, themeId });
           }
           parsed.colors.push({ name, value: themeValue, theme: themeId });
         }
         continue;
       }
       if (typeof value !== "string") {
-        warnings.push(`color token "${name}" 缺 value`);
+        warnings.push({ code: "missing-value", name });
         continue;
       }
       if (!looksLikeColorValue(value)) {
-        warnings.push(`color token "${name}" 的值不是可渲染的颜色形态`);
+        warnings.push({ code: "bad-color-string", name });
       }
       parsed.colors.push({
         name,

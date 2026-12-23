@@ -48,6 +48,7 @@
 | `src/client/TokenVisualization.tsx` / `tokenViz.ts` | **Token 可视化三视图**（色板墙/字阶尺/间距刻度）+ 明暗双档切换 + 组件预览引导区（tokens.json 只读驱动，`gk-ds-tok-*` scoped） |
 | `src/client/AuditPanel.tsx` | **审计面板**（指标段 / 违规分布表高危置顶 / 原文兜底切换，`gk-ds-audit-*` scoped） |
 | `src/client/designArtifacts.tsx` / `useDesignWorkspace.ts` | 产物视图与工作台状态 |
+| `src/client/i18n.ts` / `i18n/` | **自持双语字典**（ppt/analytics 同款机制）：`<locale>.<domain>.ts`（zh-CN/en-US × common/canvas/data/system/files）+ `useDesignT`（宿主 `__GINKGO_RUNTIME__.useT` 优先，中文回落）；`i18n.gate.test.ts` 防回归门——生产代码非注释无中文 + zh/en 键集一致 |
 | `src/evals/` | **Tier-B 真模型 eval**（对齐 ppt/analytics：`tierBGates.ts` 纯函数闸门——L2 黄金锚点 / L3 轨迹尖峰无 Key 常跑；`tier-b.real-model.test.ts` 3 设计需求夹具 → check 全绿硬断言，自愈重试进轨迹；基线落 `baselines/<model>.json`，更新流程见文件头注释） |
 | `docs/screenshot-ingest-research.md` | 截图逆向提取预研结论（可行，触发条件记录） |
 

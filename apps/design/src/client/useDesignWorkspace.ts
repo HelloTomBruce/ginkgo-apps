@@ -4,6 +4,7 @@ import { useState, useEffect, useCallback, useMemo, useRef } from "react";
 import type { BoardDetail, DashboardArtifact } from "../server/cliBridge";
 import { isDesignArtifact, buildFileTree, type FileTreeNode } from "./designArtifacts";
 import type { StructuredAuditReport } from "../server/auditReport";
+import { useDesignT } from "./i18n";
 
 /** 设计状态接口数据（网关 action=status 返回） */
 interface DesignStatusData {
@@ -47,9 +48,10 @@ export interface UseDesignWorkspaceOptions {
  * 服务端网关按会话归属解析，客户端不透传任何文件系统路径。
  */
 export function useDesignWorkspace({ sessionId, appId, activeTab }: UseDesignWorkspaceOptions) {
+  const t = useDesignT();
   const [previewUrl, setPreviewUrl] = useState<string | null>(null);
   const [systemPreviewUrl, setSystemPreviewUrl] = useState<string | null>(null);
-  const [canvasTitle, setCanvasTitle] = useState<string>("画板");
+  const [canvasTitle, setCanvasTitle] = useState<string>("");
   const [boardCount, setBoardCount] = useState<number>(0);
   const [boardsDetail, setBoardsDetail] = useState<BoardDetail[]>([]);
   const [dashboards, setDashboards] = useState<DashboardArtifact[]>([]);
@@ -83,7 +85,7 @@ export function useDesignWorkspace({ sessionId, appId, activeTab }: UseDesignWor
   const sendAppAction = useCallback(
     async (action: string, payload: Record<string, unknown> = {}): Promise<Record<string, unknown>> => {
       if (!sessionId) {
-        throw new Error("缺少 sessionId，无法调用应用动作网关");
+        throw new Error(t("hook.noSessionId"));
       }
       const res = await fetch("/api/apps/design/action", {
         method: "POST",
@@ -93,12 +95,12 @@ export function useDesignWorkspace({ sessionId, appId, activeTab }: UseDesignWor
       if (!res.ok) {
         const detail = await res.text().catch(() => "");
         throw new Error(
-          `网关动作 [${action}] 失败 (HTTP ${res.status})${detail ? `: ${detail.slice(0, 200)}` : ""}`,
+          `${t("hook.gatewayFail", { action, status: res.status })}${detail ? `: ${detail.slice(0, 200)}` : ""}`,
         );
       }
       return (await res.json()) as Record<string, unknown>;
     },
-    [sessionId, appId],
+    [sessionId, appId, t],
   );
 
   // 1. 加载设计状态
@@ -348,7 +350,7 @@ export function useDesignWorkspace({ sessionId, appId, activeTab }: UseDesignWor
     try {
       setIsLoading(true);
       const data = await sendAppAction("audit");
-      setAuditReport(typeof data.report === "string" ? data.report : "审查完成，未发现硬编码违规。");
+      setAuditReport(typeof data.report === "string" ? data.report : t("audit.noReportFallback"));
       setAuditPassed(Boolean(data.passed));
       setAuditStructured(
         data.structured && typeof data.structured === "object"
@@ -356,7 +358,7 @@ export function useDesignWorkspace({ sessionId, appId, activeTab }: UseDesignWor
           : null,
       );
     } catch (err) {
-      setAuditReport(`审查失败: ${String(err)}`);
+      setAuditReport(`${t("audit.runFail")}: ${String(err)}`);
       setAuditPassed(false);
       // 清空上一轮结构化结果：失败时面板只显示失败原文，
       // 不让旧审查的违规表/使用率冒充本轮结果
@@ -364,7 +366,7 @@ export function useDesignWorkspace({ sessionId, appId, activeTab }: UseDesignWor
     } finally {
       setIsLoading(false);
     }
-  }, [sendAppAction]);
+  }, [sendAppAction, t]);
 
   return {
     // 数据

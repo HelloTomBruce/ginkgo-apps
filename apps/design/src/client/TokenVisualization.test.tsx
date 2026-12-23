@@ -51,19 +51,19 @@ describe("parseTokens 解析层", () => {
   it("坏例：非对象返回空集 + 警告（不抛错，上层走引导态）", () => {
     const p = parseTokens("not-an-object");
     expect(p.colors).toEqual([]);
-    expect(p.warnings.length).toBeGreaterThan(0);
+    expect(p.warnings).toEqual([{ code: "tokens-not-object" }]);
   });
 
   it("坏例：缺 value 的行进警告不进色板", () => {
     const p = parseTokens({ color: { themes: [], tokens: [{ name: "x" }] } });
     expect(p.colors).toHaveLength(0);
-    expect(p.warnings.join("")).toContain("缺 value");
+    expect(p.warnings).toEqual([{ code: "missing-value", name: "x" }]);
   });
 
   it("坏例：非法颜色值进警告但仍渲染（交给 CSS 兜底）", () => {
     const p = parseTokens({ color: { themes: [], tokens: [{ name: "x", value: "not-a-color" }] } });
     expect(p.colors).toHaveLength(1);
-    expect(p.warnings.join("")).toContain("x");
+    expect(p.warnings).toEqual([{ code: "bad-color-string", name: "x" }]);
   });
 
   it("主题对象 value（prompt 契约允许的形态）按主题展开为每主题一行", () => {
@@ -93,7 +93,7 @@ describe("parseTokens 解析层", () => {
       color: { themes: [], tokens: [{ name: "bad", value: { light: 42 } }] },
     });
     expect(p.colors).toHaveLength(0);
-    expect(p.warnings.join("")).toContain("bad");
+    expect(p.warnings).toEqual([{ code: "theme-value-not-string", name: "bad", themeId: "light" }]);
   });
 });
 

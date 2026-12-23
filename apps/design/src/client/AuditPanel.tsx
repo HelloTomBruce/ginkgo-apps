@@ -3,6 +3,7 @@
 import React, { useState, useEffect } from "react";
 import { CheckCircle2, AlertCircle, FileWarning } from "lucide-react";
 import type { StructuredAuditReport } from "../server/auditReport";
+import { useDesignT } from "./i18n";
 
 /**
  * 审计面板（audit 报告结构化渲染，三段）：
@@ -21,6 +22,7 @@ export interface AuditPanelProps {
 }
 
 export function AuditPanel({ rawReport, structured, passed }: AuditPanelProps) {
+  const t = useDesignT();
   const [showRaw, setShowRaw] = useState(!structured);
 
   // 结构化结果翻转（重复审查成功↔失败）时同步视图态：
@@ -42,14 +44,20 @@ export function AuditPanel({ rawReport, structured, passed }: AuditPanelProps) {
         }`}
         data-testid="gk-ds-audit-summary"
       >
-        {passed ? <CheckCircle2 className="w-4 h-4 shrink-0" /> : <AlertCircle className="w-4 h-4 shrink-0" />}
-        <span className="font-medium">{passed ? "审计通过：无硬编码样式违规" : "发现硬编码样式违规"}</span>
+        {passed ? (
+          <CheckCircle2 className="w-4 h-4 shrink-0" />
+        ) : (
+          <AlertCircle className="w-4 h-4 shrink-0" />
+        )}
+        <span className="font-medium">{passed ? t("audit.passed") : t("audit.violations")}</span>
         {structured && (
           <span className="ml-auto flex items-center gap-2 text-11 font-mono">
-            <span>违规 {structured.totalViolations}</span>
-            <span>文件 {structured.fileCount}</span>
+            <span>{t("audit.violationCount", { n: structured.totalViolations })}</span>
+            <span>{t("audit.fileCount", { n: structured.fileCount })}</span>
             {structured.tokenUsageRate !== null && (
-              <span data-testid="gk-ds-audit-usage">Token 使用率 {(structured.tokenUsageRate * 100).toFixed(1)}%</span>
+              <span data-testid="gk-ds-audit-usage">
+                {t("audit.tokenUsage", { pct: (structured.tokenUsageRate * 100).toFixed(1) })}
+              </span>
             )}
           </span>
         )}
@@ -61,20 +69,27 @@ export function AuditPanel({ rawReport, structured, passed }: AuditPanelProps) {
           <table className="w-full text-11">
             <thead>
               <tr className="bg-surface-sunken text-left text-foreground-subtle">
-                <th className="px-2 py-1 font-medium">文件</th>
-                <th className="px-2 py-1 font-medium">行</th>
-                <th className="px-2 py-1 font-medium">硬编码值</th>
-                <th className="px-2 py-1 font-medium hidden md:table-cell">原文片段</th>
+                <th className="px-2 py-1 font-medium">{t("audit.colFile")}</th>
+                <th className="px-2 py-1 font-medium">{t("audit.colLine")}</th>
+                <th className="px-2 py-1 font-medium">{t("audit.colValue")}</th>
+                <th className="px-2 py-1 font-medium hidden md:table-cell">{t("audit.colSnippet")}</th>
               </tr>
             </thead>
             <tbody>
               {structured.violationsByFile.map((group) =>
                 group.violations.map((v, vi) => (
-                  <tr key={`${group.file}:${v.line}:${vi}`} className="border-t border-border-subtle" data-testid="gk-ds-audit-row">
+                  <tr
+                    key={`${group.file}:${v.line}:${vi}`}
+                    className="border-t border-border-subtle"
+                    data-testid="gk-ds-audit-row"
+                  >
                     {/* rowSpan 已占据同组后续行的第 1 列槽位——文件格必须整格条件渲染，
                         后续行再渲染空 td 会被排到第 2 列造成整行右移 */}
                     {vi === 0 && (
-                      <td className="px-2 py-1 font-mono text-foreground truncate" rowSpan={group.violations.length}>
+                      <td
+                        className="px-2 py-1 font-mono text-foreground truncate"
+                        rowSpan={group.violations.length}
+                      >
                         <span className="inline-flex items-center gap-1">
                           <FileWarning className="w-3 h-3 text-warning-fg shrink-0" />
                           {group.file}
@@ -82,7 +97,9 @@ export function AuditPanel({ rawReport, structured, passed }: AuditPanelProps) {
                       </td>
                     )}
                     <td className="px-2 py-1 font-mono text-foreground-subtle">{v.line}</td>
-                    <td className="gk-ds-audit-value px-2 py-1 font-mono text-warning-fg truncate">{v.value}</td>
+                    <td className="gk-ds-audit-value px-2 py-1 font-mono text-warning-fg truncate">
+                      {v.value}
+                    </td>
                     <td className="gk-ds-audit-snippet px-2 py-1 font-mono text-foreground-faint truncate hidden md:table-cell">
                       {v.snippet}
                     </td>
@@ -105,7 +122,7 @@ export function AuditPanel({ rawReport, structured, passed }: AuditPanelProps) {
           className="ml-auto px-2 py-0.5 rounded text-2xs font-medium bg-muted/60 text-foreground-subtle hover:text-foreground hover:bg-muted transition-colors"
           data-testid="gk-ds-audit-raw-toggle"
         >
-          {showRaw ? "结构化视图" : "原文"}
+          {showRaw ? t("audit.structuredView") : t("audit.rawView")}
         </button>
       </div>
 

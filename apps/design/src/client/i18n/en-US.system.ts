@@ -1,0 +1,68 @@
+/** en-US · system domain copy (design system tab: server control / audit / token visualization) */
+export const en_US_system: Record<string, string> = {
+  "system.tabTitle": "Design system (Tokens & checkup)",
+  "system.previewMode": "Interactive preview",
+  "system.auditMode": "Checkup & Tokens",
+  "system.viewportLabel": "Viewport:",
+  "system.viewportDesktop": "Desktop",
+  "system.viewportTablet": "Tablet",
+  "system.refreshStatus": "Refresh design system status",
+  "system.openExternal": "Open the design system in a full external browser tab",
+  "system.stopServe": "Stop design system server",
+  "system.startServe": "Start design system server",
+  "system.startServeNow": "Start design system server now",
+  "system.dsReady": "Design system spec ready",
+  "system.noIndexFile": "design-system.json not detected",
+  "system.indexReadyGuidance":
+    "A design system spec file was found under project/. Click below to wake the local Design System editor and browse components, Tokens and docs.",
+  "system.emptyGuidance":
+    "Discuss the design system and global specs with the Agent on the left; it will generate the spec under project/ and start the interactive preview.",
+  "system.auditTitle": "Design Token compliance audit",
+  "system.auditDesc":
+    "Scan workspace code to ensure no hardcoded colors and strict Design Token semantic usage.",
+  "system.rerunAudit": "Re-run audit",
+  "system.auditEmptyHint":
+    'Click "Re-run audit" at the top right to deep-scan the workspace for hardcoded colors.',
+  "system.tokensWorkbenchTitle": "Design Tokens workbench",
+  "system.tokensViewViz": "Visual",
+  "system.tokensViewRaw": "View tokens.json raw (fallback)",
+  "system.tokensBackToViz": "Back to Token visualization",
+  "system.dsLoaded": "Design system loaded",
+  "system.tokensRawTitle": "tokens.json raw (fallback view when parsing fails)",
+
+  "viz.themeLabel": "Theme:",
+  "viz.swatchWall": "Swatches ({n})",
+  "viz.typeScale": "Type scale ({n})",
+  "viz.spacingScale": "Spacing scale ({n})",
+  "viz.radiusScale": "Radius ({n})",
+  "viz.noTokens": "(no tokens)",
+  "viz.typeSample": "—— Ginkgo type sample 123",
+  "viz.previews": "Component previews",
+  "viz.previewsGuidance":
+    "Component preview assets not generated yet: ask the Agent to produce components under project/components/ (claude-design-system ecosystem component previews) and they will appear here.",
+  "viz.noTokensFile": "project/tokens.json not detected",
+  "viz.noTokensGuidance":
+    "Ask the Agent to set up the design system via design_system_init and write Tokens; the three views will render read-only here.",
+
+  "viz.warn.tokens-not-object": "tokens.json is not an object",
+  "viz.warn.missing-name": "color.tokens has rows missing name",
+  "viz.warn.missing-value": 'color token "{name}" is missing value',
+  "viz.warn.empty-theme-object": 'color token "{name}" has an empty theme-object value',
+  "viz.warn.theme-value-not-string": 'color token "{name}" theme {themeId} value is not a string',
+  "viz.warn.bad-color-string": 'color token "{name}" value is not a renderable color form',
+  "viz.warn.bad-color-theme": 'color token "{name}" ({themeId}) value is not a renderable color form',
+
+  "audit.passed": "Audit passed: no hardcoded style violations",
+  "audit.violations": "Hardcoded style violations found",
+  "audit.violationCount": "{n} violations",
+  "audit.fileCount": "{n} files",
+  "audit.tokenUsage": "Token usage {pct}%",
+  "audit.colFile": "File",
+  "audit.colLine": "Line",
+  "audit.colValue": "Hardcoded value",
+  "audit.colSnippet": "Snippet",
+  "audit.rawView": "Raw",
+  "audit.structuredView": "Structured view",
+  "audit.noReportFallback": "Audit finished; no hardcoded violations found.",
+  "audit.runFail": "Audit failed",
+};

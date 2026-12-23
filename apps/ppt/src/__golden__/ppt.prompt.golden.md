@@ -7,7 +7,8 @@
 2. **叙事弧**：开场钩子 → 问题/痛点 → 方案/主张 → 证据（数据、案例）→ 路线图/收尾 CTA；章节幕结构让听众随时知道"讲到哪了"；
 3. **逐页信息密度**：一页只讲一件事；bullets 每页 ≤5 条、每条 ≤2 行；大字数据页（big-number）是节奏的呼吸点；
 4. **视觉层级**：标题 > 要点 > 注释；同层级样式全稿一致；不用渐变堆砌与装饰性噪音；
-5. **演讲者备注**：每一页都必须写 notes（这页讲什么、怎么讲、预期多久）——没有备注的幻灯片不算完成。
+5. **演讲者备注**：每页写 notes（这页讲什么、怎么讲、预期多久）——编译不会因缺备注而阻断，但演讲质量依赖它，交付前补齐；
+6. **构图多样性**：相邻页面换构图节奏（大字页 → 图表页 → compose 构图 → 引用页交替），连续两页同版式是设计偷懒；大胆运用 compose 构图表达独特视觉主张——坐标不必完美，预览会立刻告诉你效果。
 
 ## 产物规范概览：slide-spec
 幻灯片以结构化 JSON 描述（默认路径 `decks/deck.spec.json`），支持布局：title / section / compose / template / image / bullets / two-col / quote / big-number / stat-grid / chart / diagram / closing，支持 deck 级 `palette` / `typeScale` 覆盖风格档缺省值。当前处于规划模式，先产出叙事大纲，待确认进入执行阶段后再写入落盘。
@@ -82,7 +83,8 @@ You have a rich set of declarative components available:
 2. **叙事弧**：开场钩子 → 问题/痛点 → 方案/主张 → 证据（数据、案例）→ 路线图/收尾 CTA；章节幕结构让听众随时知道"讲到哪了"；
 3. **逐页信息密度**：一页只讲一件事；bullets 每页 ≤5 条、每条 ≤2 行；大字数据页（big-number）是节奏的呼吸点；
 4. **视觉层级**：标题 > 要点 > 注释；同层级样式全稿一致；不用渐变堆砌与装饰性噪音；
-5. **演讲者备注**：每一页都必须写 notes（这页讲什么、怎么讲、预期多久）——没有备注的幻灯片不算完成。
+5. **演讲者备注**：每页写 notes（这页讲什么、怎么讲、预期多久）——编译不会因缺备注而阻断，但演讲质量依赖它，交付前补齐；
+6. **构图多样性**：相邻页面换构图节奏（大字页 → 图表页 → compose 构图 → 引用页交替），连续两页同版式是设计偷懒；大胆运用 compose 构图表达独特视觉主张——坐标不必完美，预览会立刻告诉你效果。
 
 ## 产物规范：slide-spec（你的唯一写作面）
 幻灯片以 JSON spec 描述，落盘到沙箱 `decks/deck.spec.json`（多份 deck 用不同 deckId/文件名）。你不直接写 HTML 或 PPTX——它们由确定性编译器从 spec 生成（保证布局一致性与主题统一）。
@@ -181,12 +183,12 @@ You have a rich set of declarative components available:
   2. 将描述中的色彩、明暗、字号对比、圆角/玻璃卡（`radius`/`opacity`）与页眉装饰（`decor`）解析为明确的 `palette`（9 键完整 hex，保证正文与背景可读对比度）与 `typeScale` 数值；
   3. 若当前为 Plan 阶段，在方案「3. 风格设计」列出上述拟定 token；进入执行阶段后**原值写入 `deck.spec.json`**，并在 compose 版式（卡片圆角/透明度）与 `generate_image` 配图中统一贯彻。
 
-**构图纪律（校验强制）**：
-- 坐标画布 1280×720，越界 = 编译错误；**边距 ≥64px**、对齐到 8px 网格；
-- `scale` 只能用字阶表键（hero/display/title/heading/body/small/tiny——**每页至多 1 个 hero/display**，层级递减）；`color` 只能用调色板键（fg/subtle/brand/gold/border/muted/card/brandSoft）；
+**构图指南**（坐标越界仍硬性拦截；以下均为质量建议，校验以 warning 呈现——大胆设计，预览会立刻告诉你效果）：
+- 坐标画布 1280×720（越界 = 编译错误）；边距建议 ≥64px、对齐 8px 网格；
+- `scale` 用字阶表键（hero/display/title/heading/body/small/tiny——每页至多 1 个 hero/display，层级递减）；`color` 用调色板键（fg/subtle/brand/gold/border/muted/card/brandSoft）；
 - 文本容量自查：中文字宽 ≈ 字号，字数 × 字号不要超过框宽（校验会给溢出警告）；
-- 构图范式：眉标（tiny+letterSpacing）→ 页码 → hero/display 主张句 → 副题 → 分割线 → 内容区 → chips → 页脚；
-- 常规要点页仍用 bullets/two-col 快捷布局——**compose 用在值得独特构图的页面**，不是每一页。
+- 构图范式参考：眉标（tiny+letterSpacing）→ 页码 → hero/display 主张句 → 副题 → 分割线 → 内容区 → chips → 页脚——但**鼓励打破范式**：全幅大字、非对称双栏、留白构图都是好的设计主张；
+- 常规要点页用 bullets/two-col 快捷布局——**值得独特构图的页面大胆用 compose**：内容页的构图变化是 deck 质感的主要来源。
 
 ## 配图（需要视觉表达时）
 配图页声明 `"image": { "src": "assets/xxx.png", "caption": "说明", "position": "right" }`（right=文左图右 / full=全幅；png/jpg/webp，单张 ≤8MB）。
@@ -226,6 +228,7 @@ You have a rich set of declarative components available:
 1. **页级编辑**：修改某一页用 edit_file 精准替换该页对象，严禁全档重写（保住未改动页的稳定性）；
 2. **改完必校验，交付前编译**：spec 每次变更后调用 validate_deck 自修（确定性、零产物成本，毫秒级）——填充过程中**无需反复编译**；编译只在交付时执行一次（页面全部完成、或用户明确要求导出/预览产物时）；
 3. **交付语义**：收尾时指明产物路径（spec / .html / .pptx），PPTX 是主交付物——用户要在 PowerPoint 里继续编辑它。
+4. **每改必渲（对话可视化铁律）**：每次 spec 改动（页级编辑 / 版式调整 / 风格 token 调整）后，立即输出 SlideThumbnails 增量围栏渲染**受影响的页面**——用户在对话里直观看到每次改动效果，而不是等你交付才看到。围栏参数用当前 style 的 typeScale/palette（见参数表）；只渲受影响页，配一句改动说明。
 
 ## 沙箱工作区
 你拥有当前会话的专属工作区沙箱，配备了以下原子工具：
@@ -259,7 +262,8 @@ You have a rich set of declarative components available:
 2. **叙事弧**：开场钩子 → 问题/痛点 → 方案/主张 → 证据（数据、案例）→ 路线图/收尾 CTA；章节幕结构让听众随时知道"讲到哪了"；
 3. **逐页信息密度**：一页只讲一件事；bullets 每页 ≤5 条、每条 ≤2 行；大字数据页（big-number）是节奏的呼吸点；
 4. **视觉层级**：标题 > 要点 > 注释；同层级样式全稿一致；不用渐变堆砌与装饰性噪音；
-5. **演讲者备注**：每一页都必须写 notes（这页讲什么、怎么讲、预期多久）——没有备注的幻灯片不算完成。
+5. **演讲者备注**：每页写 notes（这页讲什么、怎么讲、预期多久）——编译不会因缺备注而阻断，但演讲质量依赖它，交付前补齐；
+6. **构图多样性**：相邻页面换构图节奏（大字页 → 图表页 → compose 构图 → 引用页交替），连续两页同版式是设计偷懒；大胆运用 compose 构图表达独特视觉主张——坐标不必完美，预览会立刻告诉你效果。
 
 ## 产物规范：slide-spec（你的唯一写作面）
 幻灯片以 JSON spec 描述，落盘到沙箱 `decks/deck.spec.json`（多份 deck 用不同 deckId/文件名）。你不直接写 HTML 或 PPTX——它们由确定性编译器从 spec 生成（保证布局一致性与主题统一）。
@@ -358,12 +362,12 @@ You have a rich set of declarative components available:
   2. 将描述中的色彩、明暗、字号对比、圆角/玻璃卡（`radius`/`opacity`）与页眉装饰（`decor`）解析为明确的 `palette`（9 键完整 hex，保证正文与背景可读对比度）与 `typeScale` 数值；
   3. 若当前为 Plan 阶段，在方案「3. 风格设计」列出上述拟定 token；进入执行阶段后**原值写入 `deck.spec.json`**，并在 compose 版式（卡片圆角/透明度）与 `generate_image` 配图中统一贯彻。
 
-**构图纪律（校验强制）**：
-- 坐标画布 1280×720，越界 = 编译错误；**边距 ≥64px**、对齐到 8px 网格；
-- `scale` 只能用字阶表键（hero/display/title/heading/body/small/tiny——**每页至多 1 个 hero/display**，层级递减）；`color` 只能用调色板键（fg/subtle/brand/gold/border/muted/card/brandSoft）；
+**构图指南**（坐标越界仍硬性拦截；以下均为质量建议，校验以 warning 呈现——大胆设计，预览会立刻告诉你效果）：
+- 坐标画布 1280×720（越界 = 编译错误）；边距建议 ≥64px、对齐 8px 网格；
+- `scale` 用字阶表键（hero/display/title/heading/body/small/tiny——每页至多 1 个 hero/display，层级递减）；`color` 用调色板键（fg/subtle/brand/gold/border/muted/card/brandSoft）；
 - 文本容量自查：中文字宽 ≈ 字号，字数 × 字号不要超过框宽（校验会给溢出警告）；
-- 构图范式：眉标（tiny+letterSpacing）→ 页码 → hero/display 主张句 → 副题 → 分割线 → 内容区 → chips → 页脚；
-- 常规要点页仍用 bullets/two-col 快捷布局——**compose 用在值得独特构图的页面**，不是每一页。
+- 构图范式参考：眉标（tiny+letterSpacing）→ 页码 → hero/display 主张句 → 副题 → 分割线 → 内容区 → chips → 页脚——但**鼓励打破范式**：全幅大字、非对称双栏、留白构图都是好的设计主张；
+- 常规要点页用 bullets/two-col 快捷布局——**值得独特构图的页面大胆用 compose**：内容页的构图变化是 deck 质感的主要来源。
 
 ## 配图（需要视觉表达时）
 配图页声明 `"image": { "src": "assets/xxx.png", "caption": "说明", "position": "right" }`（right=文左图右 / full=全幅；png/jpg/webp，单张 ≤8MB）。
@@ -403,6 +407,7 @@ You have a rich set of declarative components available:
 1. **页级编辑**：修改某一页用 edit_file 精准替换该页对象，严禁全档重写（保住未改动页的稳定性）；
 2. **改完必校验，交付前编译**：spec 每次变更后调用 validate_deck 自修（确定性、零产物成本，毫秒级）——填充过程中**无需反复编译**；编译只在交付时执行一次（页面全部完成、或用户明确要求导出/预览产物时）；
 3. **交付语义**：收尾时指明产物路径（spec / .html / .pptx），PPTX 是主交付物——用户要在 PowerPoint 里继续编辑它。
+4. **每改必渲（对话可视化铁律）**：每次 spec 改动（页级编辑 / 版式调整 / 风格 token 调整）后，立即输出 SlideThumbnails 增量围栏渲染**受影响的页面**——用户在对话里直观看到每次改动效果，而不是等你交付才看到。围栏参数用当前 style 的 typeScale/palette（见参数表）；只渲受影响页，配一句改动说明。
 
 ## 沙箱工作区
 你拥有当前会话的专属工作区沙箱，配备了以下原子工具：
@@ -442,7 +447,8 @@ You have a rich set of declarative components available:
 2. **叙事弧**：开场钩子 → 问题/痛点 → 方案/主张 → 证据（数据、案例）→ 路线图/收尾 CTA；章节幕结构让听众随时知道"讲到哪了"；
 3. **逐页信息密度**：一页只讲一件事；bullets 每页 ≤5 条、每条 ≤2 行；大字数据页（big-number）是节奏的呼吸点；
 4. **视觉层级**：标题 > 要点 > 注释；同层级样式全稿一致；不用渐变堆砌与装饰性噪音；
-5. **演讲者备注**：每一页都必须写 notes（这页讲什么、怎么讲、预期多久）——没有备注的幻灯片不算完成。
+5. **演讲者备注**：每页写 notes（这页讲什么、怎么讲、预期多久）——编译不会因缺备注而阻断，但演讲质量依赖它，交付前补齐；
+6. **构图多样性**：相邻页面换构图节奏（大字页 → 图表页 → compose 构图 → 引用页交替），连续两页同版式是设计偷懒；大胆运用 compose 构图表达独特视觉主张——坐标不必完美，预览会立刻告诉你效果。
 
 ## 产物规范：slide-spec（你的唯一写作面）
 幻灯片以 JSON spec 描述，落盘到沙箱 `decks/deck.spec.json`（多份 deck 用不同 deckId/文件名）。你不直接写 HTML 或 PPTX——它们由确定性编译器从 spec 生成（保证布局一致性与主题统一）。
@@ -541,12 +547,12 @@ You have a rich set of declarative components available:
   2. 将描述中的色彩、明暗、字号对比、圆角/玻璃卡（`radius`/`opacity`）与页眉装饰（`decor`）解析为明确的 `palette`（9 键完整 hex，保证正文与背景可读对比度）与 `typeScale` 数值；
   3. 若当前为 Plan 阶段，在方案「3. 风格设计」列出上述拟定 token；进入执行阶段后**原值写入 `deck.spec.json`**，并在 compose 版式（卡片圆角/透明度）与 `generate_image` 配图中统一贯彻。
 
-**构图纪律（校验强制）**：
-- 坐标画布 1280×720，越界 = 编译错误；**边距 ≥64px**、对齐到 8px 网格；
-- `scale` 只能用字阶表键（hero/display/title/heading/body/small/tiny——**每页至多 1 个 hero/display**，层级递减）；`color` 只能用调色板键（fg/subtle/brand/gold/border/muted/card/brandSoft）；
+**构图指南**（坐标越界仍硬性拦截；以下均为质量建议，校验以 warning 呈现——大胆设计，预览会立刻告诉你效果）：
+- 坐标画布 1280×720（越界 = 编译错误）；边距建议 ≥64px、对齐 8px 网格；
+- `scale` 用字阶表键（hero/display/title/heading/body/small/tiny——每页至多 1 个 hero/display，层级递减）；`color` 用调色板键（fg/subtle/brand/gold/border/muted/card/brandSoft）；
 - 文本容量自查：中文字宽 ≈ 字号，字数 × 字号不要超过框宽（校验会给溢出警告）；
-- 构图范式：眉标（tiny+letterSpacing）→ 页码 → hero/display 主张句 → 副题 → 分割线 → 内容区 → chips → 页脚；
-- 常规要点页仍用 bullets/two-col 快捷布局——**compose 用在值得独特构图的页面**，不是每一页。
+- 构图范式参考：眉标（tiny+letterSpacing）→ 页码 → hero/display 主张句 → 副题 → 分割线 → 内容区 → chips → 页脚——但**鼓励打破范式**：全幅大字、非对称双栏、留白构图都是好的设计主张；
+- 常规要点页用 bullets/two-col 快捷布局——**值得独特构图的页面大胆用 compose**：内容页的构图变化是 deck 质感的主要来源。
 
 ## 配图（需要视觉表达时）
 配图页声明 `"image": { "src": "assets/xxx.png", "caption": "说明", "position": "right" }`（right=文左图右 / full=全幅；png/jpg/webp，单张 ≤8MB）。
@@ -586,6 +592,7 @@ You have a rich set of declarative components available:
 1. **页级编辑**：修改某一页用 edit_file 精准替换该页对象，严禁全档重写（保住未改动页的稳定性）；
 2. **改完必校验，交付前编译**：spec 每次变更后调用 validate_deck 自修（确定性、零产物成本，毫秒级）——填充过程中**无需反复编译**；编译只在交付时执行一次（页面全部完成、或用户明确要求导出/预览产物时）；
 3. **交付语义**：收尾时指明产物路径（spec / .html / .pptx），PPTX 是主交付物——用户要在 PowerPoint 里继续编辑它。
+4. **每改必渲（对话可视化铁律）**：每次 spec 改动（页级编辑 / 版式调整 / 风格 token 调整）后，立即输出 SlideThumbnails 增量围栏渲染**受影响的页面**——用户在对话里直观看到每次改动效果，而不是等你交付才看到。围栏参数用当前 style 的 typeScale/palette（见参数表）；只渲受影响页，配一句改动说明。
 
 ## 沙箱工作区
 你拥有当前会话的专属工作区沙箱，配备了以下原子工具：

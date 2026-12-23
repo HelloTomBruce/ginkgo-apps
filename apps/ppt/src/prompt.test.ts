@@ -54,7 +54,9 @@ describe("buildPptSystemPrompt 演示工坊系统提示词", () => {
     expect(prompt).toContain("页级编辑");
     expect(prompt).toContain("严禁全档重写");
     expect(prompt).toContain("PPTX 是主交付物");
-    expect(prompt).toContain("每一页都必须写 notes");
+    // P1 松绑：notes 降 warning——prompt 基调从禁令改为鼓励
+    expect(prompt).toContain("交付前补齐");
+    expect(prompt).toContain("构图多样性");
   });
 
   it("plan 模式：只读档 + 八要素方案结构，不宣称 compile_deck（同源纪律）", () => {

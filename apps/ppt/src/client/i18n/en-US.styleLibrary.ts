@@ -51,5 +51,8 @@ export const en_US_styleLibrary: Record<string, string> = {
   "styleLibrary.tipCopyOnly": "Click \"Copy\" to grab the style prompt, then paste it straight into the chat input box on the left.",
   "styleLibrary.previewAria": "Preview style {label}",
   "styleLibrary.copyTitle": "Copy the style prompt to paste or edit freely",
-  "styleLibrary.applyStyle": "Apply style",
+  "styleLibrary.applyStyle": "Apply style",  "styleLibrary.sourceDesigned": "designed",
+  "styleLibrary.sourceExtracted": "extracted",
+  "styleLibrary.designTemplateAction": "+ Design template",
+  "styleLibrary.designTemplatePrompt": "Design a reusable presentation template for me (template design flow): first ask about the style mood and target category, then design a 3-5 layout library + palette/typeScale, render all layouts with a SlideThumbnails fence for my confirmation; once confirmed, save the template to the template library (deck-templates.d/) so I can reference it via [Layout template: name].",
 };

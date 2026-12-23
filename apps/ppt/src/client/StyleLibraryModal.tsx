@@ -35,6 +35,8 @@ interface SavedDeckTemplateEntry {
   name: string;
   category: string;
   layouts: unknown[];
+  /** 来源（P4/T-A 双流程） */
+  source?: "extracted" | "designed";
 }
 
 
@@ -357,6 +359,17 @@ export const StyleLibraryModal: React.FC<AppQuickActionModalProps> = ({ open, on
           <span className="text-11 font-medium uppercase tracking-[0.08em] text-foreground-faint">
             {t("styleLibrary.myTemplatesTitle", { count: savedTemplates.length })}
           </span>
+          <button
+            type="button"
+            onClick={() => {
+              if (!onSelectPrompt) return;
+              onSelectPrompt(t("styleLibrary.designTemplatePrompt"));
+              onClose();
+            }}
+            className="text-11 text-brand-fg hover:text-foreground hover:underline cursor-pointer"
+          >
+            {t("styleLibrary.designTemplateAction")}
+          </button>
         </div>
         <div className="flex items-center gap-1.5 text-11">
           <Select
@@ -405,6 +418,17 @@ export const StyleLibraryModal: React.FC<AppQuickActionModalProps> = ({ open, on
               <span className="ml-auto shrink-0" />
               <span className="text-2xs px-1.5 py-0.5 rounded bg-muted text-foreground-subtle shrink-0">
                 {tpl.category}
+              </span>
+              <span
+                className={`text-2xs px-1.5 py-0.5 rounded shrink-0 ${
+                  tpl.source === "designed"
+                    ? "bg-brand-soft text-brand-fg"
+                    : "bg-muted text-foreground-faint"
+                }`}
+              >
+                {tpl.source === "designed"
+                  ? t("styleLibrary.sourceDesigned")
+                  : t("styleLibrary.sourceExtracted")}
               </span>
               <span className="text-foreground-faint shrink-0">
                 {t("styleLibrary.layoutCount", { count: tpl.layouts.length })}

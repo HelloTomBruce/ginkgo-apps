@@ -8,6 +8,7 @@ import { pptServerLibrary } from "./server/pptServerLibrary";
 import { DEFAULT_SPEC_PATH, SLIDE_LAYOUTS } from "./pptSpec";
 import { STYLE_PROFILES } from "./server/deckStyles";
 import { workflowTable, type WorkflowPermission } from "./server/deckWorkflow";
+import { TEMPLATE_DESIGN_READONLY, TEMPLATE_DESIGN_FULL } from "./prompt-templateDesign";
 
 /**
  * 配图色板表（由 STYLE_PROFILES.imagery 动态生成——调色板/风格档改动时
@@ -163,7 +164,7 @@ spec 结构（version 固定为 1）：
 **card 玻璃卡片（容器原语）**：圆角半透明矩形（\`fill\` 色键 + \`opacity\` 0-1 + \`radius\` + 可选 \`border\`/\`borderColor\`），HTML 渲染为 rgba 圆角、PPTX 渲染为**可编辑矢量** roundRect + 透明度。**玻璃拟态配方**：页面 \`background\` 铺光斑/渐变底图 → 卡片区域放 card（fill: card、opacity 0.55-0.75、radius 16-24、border: true）→ 文字叠在 card 之上。**card 是背景层，必须排在所依附文字元素之前**（DOM 顺序即 z 序）——不要用 PIL 生成卡片贴片图来模拟。
 
 **版式库（spec-first 两阶段工作流——设计先落盘，确认的是磁盘上的 spec）**：
-deck 级声明 \`"layouts": [{ "id": "cover", "name": "封面", "compose": [ 元素，内容字段带 "slot": "hero" 标记 ] }, …]\`（3-5 个版式，坐标纪律同上）；页引用：\`{ "layout": "template", "template": "cover", "params": { "hero": "演示工坊" } }\`——params 按槽位注入 text/src，其余元素原样保留（装饰件复用）。版式推断依据：经典五类归并（封面 / 章节幕 / 正文要点 / 图文或数据 / 收尾）。**layouts 迭代用 edit_file 精准替换 layouts 数组段**（页引用不动），严禁为改版式而全档重写。**个人模板库**：若用户消息含【版式模板：名】，先读沙箱工作区根目录的 \`deck-templates.json\` 定位同名条目，以其 \`layouts\` 为 deck.layouts 基础（保留版式 id/坐标/槽位结构填内容，不另起炉灶重造版式）；条目含 palette/typeScale 时原值并入 deck 级覆盖（自定义 token 纪律同上）。`,
+deck 级声明 \`"layouts": [{ "id": "cover", "name": "封面", "compose": [ 元素，内容字段带 "slot": "hero" 标记 ] }, …]\`（3-5 个版式，坐标纪律同上）；页引用：\`{ "layout": "template", "template": "cover", "params": { "hero": "演示工坊" } }\`——params 按槽位注入 text/src，其余元素原样保留（装饰件复用）。版式推断依据：经典五类归并（封面 / 章节幕 / 正文要点 / 图文或数据 / 收尾）。**layouts 迭代用 edit_file 精准替换 layouts 数组段**（页引用不动），严禁为改版式而全档重写。**个人模板库（双来源）**：若用户消息含【版式模板：名】，先读沙箱工作区根目录的 \`deck-templates.json\` 定位同名条目；未命中则读 \`deck-templates.d/\` 目录（设计模板，一模板一 JSON 文件，name 字段比对）。命中后以其 \`layouts\` 为 deck.layouts 基础（保留版式 id/坐标/槽位结构填内容，不另起炉灶重造版式）；条目含 palette/typeScale 时原值并入 deck 级覆盖（自定义 token 纪律同上）。`,
   },
   {
     id: "previewDraft",
@@ -253,6 +254,13 @@ ${PREVIEW_PARAMS_TABLE}
 - trigger：afterPrevious（上项结束后自动播放，缺省）| withPrevious（与上项同时）| onClick（点击触发）；
 - "animations": [] 显式关闭该页动效。
 自定义编排示例（标题淡入后、要点自下而上擦除浮现）：[{"target":"title","effect":"fade","trigger":"onClick"},{"target":"content","effect":"wipeUp","trigger":"afterPrevious","delayMs":150}]`,
+  },
+  {
+    id: "templateDesign",
+    body: (permission) =>
+      permission === "readonly"
+        ? TEMPLATE_DESIGN_READONLY
+        : TEMPLATE_DESIGN_FULL,
   },
   {
     id: "revision",

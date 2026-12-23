@@ -4,4 +4,9 @@ publish/
 *.tsbuildinfo
 .DS_Store
 # 应用本地用户数据（看板/凭据/状态；storage.ts cwd 兜底会落在包根 data/）
-data/
+# 锚定到包根：无锚定的 data/ 会误伤源码目录（曾把 analytics dashboard-lib/data
+# 组件源码整个拦在库外，本地有文件 CI 缺文件——typecheck/test 双爆，潜伏到
+# CI 首次跑满流程才暴露）
+/data/
+apps/*/data/
+packages/*/data/

@@ -3,6 +3,7 @@
 import { useState, useEffect, useCallback, useMemo, useRef } from "react";
 import type { BoardDetail, DashboardArtifact } from "../server/cliBridge";
 import { isDesignArtifact, buildFileTree, type FileTreeNode } from "./designArtifacts";
+import type { StructuredAuditReport } from "../server/auditReport";
 
 /** 设计状态接口数据（网关 action=status 返回） */
 interface DesignStatusData {
@@ -15,6 +16,8 @@ interface DesignStatusData {
   systemPreviewUrl?: string;
   hasDesignSystem?: boolean;
   designSystem?: Record<string, unknown>;
+  /** project/tokens.json 结构化内容（Token 可视化数据面） */
+  tokens?: Record<string, unknown>;
 }
 
 /** 设计工坊文件清单项 */
@@ -55,8 +58,12 @@ export function useDesignWorkspace({ sessionId, appId, activeTab }: UseDesignWor
   const [hasCanvas, setHasCanvas] = useState<boolean>(false);
   const [hasDesignSystem, setHasDesignSystem] = useState<boolean>(false);
   const [designSystemData, setDesignSystemData] = useState<Record<string, unknown> | null>(null);
+  /** project/tokens.json 结构化内容（Token 可视化三视图数据面；缺失为 null 走引导态） */
+  const [tokensData, setTokensData] = useState<Record<string, unknown> | null>(null);
   const [auditReport, setAuditReport] = useState<string | null>(null);
   const [auditPassed, setAuditPassed] = useState<boolean | null>(null);
+  /** audit 结构化报告（解析失败为 null → 面板回落原文，不吞） */
+  const [auditStructured, setAuditStructured] = useState<StructuredAuditReport | null>(null);
   const [files, setFiles] = useState<DesignFileItem[]>([]);
   const [selectedFile, setSelectedFile] = useState<string | null>(null);
   const [fileContent, setFileContent] = useState<string>("");
@@ -116,6 +123,8 @@ export function useDesignWorkspace({ sessionId, appId, activeTab }: UseDesignWor
       if (data.systemPreviewUrl) setSystemPreviewUrl(data.systemPreviewUrl);
       setHasDesignSystem(Boolean(data.hasDesignSystem));
       if (data.designSystem) setDesignSystemData(data.designSystem);
+      // tokens.json 内容每次 status 刷新即覆盖（含删除后的清空，不做陈旧缓存）
+      setTokensData(data.tokens ?? null);
     } catch (err) {
       console.error("Failed to load design status:", err);
     } finally {
@@ -341,9 +350,17 @@ export function useDesignWorkspace({ sessionId, appId, activeTab }: UseDesignWor
       const data = await sendAppAction("audit");
       setAuditReport(typeof data.report === "string" ? data.report : "审查完成，未发现硬编码违规。");
       setAuditPassed(Boolean(data.passed));
+      setAuditStructured(
+        data.structured && typeof data.structured === "object"
+          ? (data.structured as StructuredAuditReport)
+          : null,
+      );
     } catch (err) {
       setAuditReport(`审查失败: ${String(err)}`);
       setAuditPassed(false);
+      // 清空上一轮结构化结果：失败时面板只显示失败原文，
+      // 不让旧审查的违规表/使用率冒充本轮结果
+      setAuditStructured(null);
     } finally {
       setIsLoading(false);
     }
@@ -362,8 +379,10 @@ export function useDesignWorkspace({ sessionId, appId, activeTab }: UseDesignWor
     hasCanvas,
     hasDesignSystem,
     designSystemData,
+    tokensData,
     auditReport,
     auditPassed,
+    auditStructured,
     files,
     selectedFile,
     fileContent,

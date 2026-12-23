@@ -1,0 +1,22 @@
+{
+  "v": 3,
+  "name": "Demo",
+  "order": [
+    "Main.dc.html",
+    "Ghost.dc.html"
+  ],
+  "boards": {
+    "Main.dc.html": {
+      "title": "Main",
+      "w": 880,
+      "h": 560,
+      "x": 0,
+      "y": 0
+    },
+    "Ghost.dc.html": {
+      "title": "Ghost",
+      "w": 400,
+      "h": 300
+    }
+  }
+}

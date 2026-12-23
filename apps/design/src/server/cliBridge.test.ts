@@ -82,6 +82,17 @@ describe("CliBridge 本地 bin 寻址与降级防护", () => {
     spy.mockRestore();
   });
 
+  it("checkCanvas 对 problems 字段缺失的畸形 JSON 不默认绿（issues 兜底计红）", async () => {
+    const spy = vi.spyOn(CliBridge, "runCommand").mockResolvedValueOnce({
+      code: 0,
+      stdout: JSON.stringify({ issues: [{ file: "canvas.json", message: "x" }] }),
+      stderr: "",
+    } as Awaited<ReturnType<typeof CliBridge.runCommand>>);
+    const res = await CliBridge.checkCanvas(tmpDir);
+    expect(res.problems).toBe(1);
+    spy.mockRestore();
+  });
+
   it("已知设计 CLI 的 bin 名映射到真实可安装的 scoped 包名（未知 bin 原样返回）", () => {
     expect(packageNameForBin("claude-design")).toBe("@hl/claude-design");
     expect(packageNameForBin("claude-design-system")).toBe("@hl/claude-design-system");

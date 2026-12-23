@@ -38,10 +38,18 @@
 | `src/prompt.ts` | 设计系统方法论 prompt（+ 快照锁定测试） |
 | `src/server/designSystemInit.ts` | **design-system.json 索引初始化**：工作区工程的样式事实来源（缺失/非法即报错——测试夹具 `project/design-system.json` 必须存在） |
 | `src/server/cliBridge.ts` | 设计 CLI 桥（token 提取/审计命令的进程封装） |
-| `src/server/designService.ts` | 设计域服务编排 |
+| `src/server/designService.ts` | 设计域服务编排（status 投影 tokens.json 结构化数据面与自愈遥测） |
+| `src/server/selfHeal.ts` | **自愈闭环上限与遥测**：`SELF_HEAL_RETRY_LIMIT=3` 单源（prompt 指令段同源生成）；check 计数遥测（只记次数），超限置位经 status `heal` 字段投影 |
+| `src/server/auditReport.ts` | audit 报告结构化解析（ANSI 剥离 / 通过+违规两形态 / 形态漂移守卫——解析失败 null 回落原文） |
+| `src/server/tokenDiff.ts` | **Token 变更 diff / changelog**（四类变更分类：新增/删除/值变更/语义变更；markdown 影响面提示）；`token_diff` 网关动作消费 |
 | `src/server/tools.ts` / `dispatchAction.ts` / `health.ts` | 工具装配 / 动作分发 / 健康检查 |
+| `src/test/fixtures/` | **校验器坏例夹具语料**（回归基线）：好例（canvas-good / ds-good）+ 坏例（语法错 / 索引错位 / 尺寸违规 / 引用悬空 / token 格式错等），经真实 `@hl/claude-design` / `@hl/claude-design-system` CLI 真校验（CLI 缺失自动跳过；designSystemInit 段纯本地必跑）。**新增校验规则先补坏例**：先在 `fixtureCorpus.test.ts` 的 EXPECTED 注册期望报错 → 测试红 → 实现 → 绿 |
 | `src/client/DesignStudioViewer.tsx` | 工作台主视图（画布 + 工具栏：标题/看板路径截断宽度走 scoped style `gk-ds-*`） |
+| `src/client/TokenVisualization.tsx` / `tokenViz.ts` | **Token 可视化三视图**（色板墙/字阶尺/间距刻度）+ 明暗双档切换 + 组件预览引导区（tokens.json 只读驱动，`gk-ds-tok-*` scoped） |
+| `src/client/AuditPanel.tsx` | **审计面板**（指标段 / 违规分布表高危置顶 / 原文兜底切换，`gk-ds-audit-*` scoped） |
 | `src/client/designArtifacts.tsx` / `useDesignWorkspace.ts` | 产物视图与工作台状态 |
+| `src/evals/` | **Tier-B 真模型 eval**（对齐 ppt/analytics：`tierBGates.ts` 纯函数闸门——L2 黄金锚点 / L3 轨迹尖峰无 Key 常跑；`tier-b.real-model.test.ts` 3 设计需求夹具 → check 全绿硬断言，自愈重试进轨迹；基线落 `baselines/<model>.json`，更新流程见文件头注释） |
+| `docs/screenshot-ingest-research.md` | 截图逆向提取预研结论（可行，触发条件记录） |
 
 ## 工作区数据模型
 
@@ -77,6 +85,15 @@ pnpm dev              # tsup watch（dev-link 时保持运行）
    `scripts/write-dist-manifest.mjs` 产出 `publish/`（package.json + dist/），
    CI 从 `publish/` 发布；tarball 解开 = package.json + dist/（宿主契约布局）。
 5. **publishConfig.exports 必须完整**（0.4.5 补齐——缺失时 CI 形态校验直接失败）。
+6. **平台 0.5 兼容门影响清单（design 侧，随全仓预研更新）**：
+   - 工作区只读投影：本应用文件树 / 代码预览走 `/api/workspace`（filePath+
+     appId+sessionId 查询参数），产物内嵌走网关 `action=status` 的 url 字段——
+     **未直接依赖 `workspaceFileUrl`**；0.5 若调整 workspace 查询契约，影响面
+     收敛在 `useDesignWorkspace.ts` 的 `loadFiles/loadFileContent` 两处。
+   - 交付物通道：design 产物（画板/看板/Tokens）走 `listArtifacts`
+     （AppArtifactItem 投影，install.ts 自带），0.5 关注该投影类型字段演进。
+   - 其余 API 点（manifest 三件套 / clientEntry IIFE / publish 布局）见速查
+     1-5 条，均为 0.4.x 实测教训，升级 0.5 时逐条复核。
 <!-- BEGIN:auto:manifest-contract（scripts/gen-docs.ts 从 manifestMeta 常量生成；手工编辑会红 docsContract.test） -->
 ### manifest 契约（自动生成区块）
 

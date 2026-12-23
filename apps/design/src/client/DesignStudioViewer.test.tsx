@@ -164,7 +164,9 @@ describe("DesignStudioViewer", () => {
     fireEvent.click(auditBtn);
 
     expect(screen.getByText("Design Token 合规性体检")).toBeInTheDocument();
-    expect(screen.getByText("全局 Design Tokens 概览")).toBeInTheDocument();
+    expect(screen.getByText("Design Tokens 工作台")).toBeInTheDocument();
+    // 默认渲染 Token 可视化（无 tokens 数据时走引导态，不空白）
+    expect(screen.getByText(/未检测到 project\/tokens\.json/)).toBeInTheDocument();
   });
 
   it("支持切换到源码与文件 Tab 并展示文件树", async () => {

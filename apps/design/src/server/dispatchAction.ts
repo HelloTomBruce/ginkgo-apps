@@ -38,6 +38,17 @@ export async function dispatchDesignAction(
     case "audit": {
       return await DesignService.audit(workspaceDir);
     }
+    /**
+     * Token 变更 diff / changelog（演进治理）：baseline 只收对象（客户端
+     * 透传路径一律拒绝——安全线约束同 ctx 解析纪律），域逻辑在 DesignService。
+     */
+    case "token_diff": {
+      const baseline = payload.baseline;
+      if (!baseline || typeof baseline !== "object" || Array.isArray(baseline)) {
+        throw new Error("token_diff 需要在 payload.baseline 提供基线 tokens.json 对象");
+      }
+      return await DesignService.tokenDiff(workspaceDir, baseline as Record<string, unknown>);
+    }
     default: {
       throw new Error(`Unknown design action: ${action}`);
     }

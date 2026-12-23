@@ -6,6 +6,7 @@ import { createSandboxTools, permissionForMode } from "@ginkgolab/sandbox";
 import type { AppServerContext } from "@ginkgolab/app-sdk";
 import { CliBridge } from "./cliBridge";
 import { initializeDesignSystem } from "./designSystemInit";
+import { recordCheckOutcome } from "./selfHeal";
 
 /**
  * 设计工坊工具集类型：
@@ -138,6 +139,8 @@ class Component extends DCLogic {
     inputSchema: z.object({}),
     execute: async () => {
       const result = await CliBridge.checkCanvas(workspaceDir);
+      // 自愈遥测：check 结果计数（只记次数，为自愈上限与 Tier-B 轨迹提供同源数据）
+      recordCheckOutcome(workspaceDir, result.problems);
       return result;
     },
   });
@@ -185,7 +188,12 @@ class Component extends DCLogic {
     description:
       "调用 claude-design-system check 校验设计系统产物（索引 v3 files、Tokens 列表格式等）。返回 problems/issues/notes；problems 为 0 后再启动预览服务。",
     inputSchema: z.object({}),
-    execute: async () => CliBridge.checkDesignSystem(workspaceDir),
+    execute: async () => {
+      const result = await CliBridge.checkDesignSystem(workspaceDir);
+      // 自愈遥测：check 结果计数（与 canvas 侧同源累计）
+      recordCheckOutcome(workspaceDir, result.problems);
+      return result;
+    },
   });
 
   const design_system_serve = zodTool({
@@ -249,8 +257,11 @@ class Component extends DCLogic {
  *
  * 存储根可能被显式配置或宿主引导（`GINKGO_RESOLVED_HOME`）外移；应用包禁止
  * import 宿主模块，故经环境变量契约对齐，避免兜底路径仍写 cwd 造成分裂存储。
+ * 注意优先级：GINKGO_HOME > GINKGO_DATA_DIR > GINKGO_RESOLVED_HOME > cwd
+ * （eval 侧沙箱目录推导必须复用本函数，禁止手推同式——曾因 GINKGO_HOME
+ * 优先级绕过 GINKGO_DATA_DIR 重定向导致 eval 写穿真实工作区，见 M7）。
  */
-function resolveWorkspaceRoot(appDir: string): string {
+export function resolveWorkspaceRoot(appDir: string): string {
   const explicit = process.env.GINKGO_HOME?.trim() || process.env.GINKGO_DATA_DIR?.trim();
   if (explicit) return path.join(path.resolve(explicit), "data", "workspaces", appDir);
   const resolved = process.env.GINKGO_RESOLVED_HOME?.trim();

@@ -1,5 +1,9 @@
+import fs from "node:fs/promises";
+import path from "node:path";
 import type { AppArtifactItem } from "@ginkgolab/app-sdk";
 import { CliBridge, type BoardDetail, type DashboardArtifact } from "./cliBridge";
+import { getHealStats, type HealStats } from "./selfHeal";
+import { diffTokens, buildChangelog } from "./tokenDiff";
 
 export interface DesignStatusResponse {
   hasCanvas: boolean;
@@ -14,6 +18,10 @@ export interface DesignStatusResponse {
   workspacePath?: string;
   hasDesignSystem: boolean;
   designSystem?: Record<string, unknown>;
+  /** project/tokens.json 结构化内容（列表格式 Token 数据面，可视化消费；缺失即 undefined） */
+  tokens?: Record<string, unknown>;
+  /** 自愈闭环遥测（只记次数不记内容；status 动作投影） */
+  heal?: HealStats;
   checkResult?: {
     problems: number;
     issues?: Array<{ file: string; message: string }>;
@@ -28,6 +36,20 @@ export class DesignService {
     const meta = await CliBridge.getWorkspaceDesignMeta(workspaceDir);
     let checkResult: DesignStatusResponse["checkResult"] = undefined;
     let previewUrl: string | undefined;
+    let tokens: Record<string, unknown> | undefined;
+
+    // Token 数据面：designSystemJson 可能就是 tokens.json（候选路径优先读
+    // design-system.json 索引），可视化需要真正的 tokens 内容——显式再读一次
+    // project/tokens.json（只读，不存在即 undefined，不吞解析错误到静默）。
+    try {
+      const tokensPath = path.join(workspaceDir, "project", "tokens.json");
+      const parsed: unknown = JSON.parse(await fs.readFile(tokensPath, "utf-8"));
+      if (parsed && typeof parsed === "object" && !Array.isArray(parsed)) {
+        tokens = parsed as Record<string, unknown>;
+      }
+    } catch {
+      // tokens.json 缺失或未生成：可视化走引导态
+    }
 
     if (meta.hasCanvas) {
       const check = await CliBridge.checkCanvas(workspaceDir);
@@ -65,6 +87,8 @@ export class DesignService {
       workspacePath: workspaceDir,
       hasDesignSystem: meta.hasDesignSystem,
       designSystem: meta.designSystemJson,
+      tokens,
+      heal: getHealStats(workspaceDir),
       checkResult,
     };
   }
@@ -151,5 +175,50 @@ export class DesignService {
    */
   static async audit(targetDir: string) {
     return CliBridge.auditDesignSystem(targetDir);
+  }
+
+  /**
+   * Token 变更 diff / changelog（演进治理）：
+   * baseline 为基线 tokens.json 对象（调用方保证；客户端透传路径一律拒绝——
+   * 安全线约束同 ctx 解析纪律）；当前 tokens.json 由服务端按会话沙箱读取。
+   * 影响面：扫描 project/*.dc.html 正文对变更 token 名的引用（字符串级）。
+   */
+  static async tokenDiff(workspaceDir: string, baseline: Record<string, unknown>) {
+    let current: unknown;
+    try {
+      current = JSON.parse(
+        await fs.readFile(path.join(workspaceDir, "project", "tokens.json"), "utf-8"),
+      );
+    } catch {
+      throw new Error("当前工作区不存在可解析的 project/tokens.json，无法对比");
+    }
+    const diff = diffTokens(baseline, current);
+    // 影响面：变更 token 名（删除/值变更/语义变更）在画板文件中的字符串引用；
+    // 纯新增（无变更名）时跳过扫描（O4：零命中不读文件）
+    const changedNames = new Set(
+      [...diff.removed, ...diff.valueChanged, ...diff.semanticChanged].map((c) => c.name),
+    );
+    const boards: string[] = [];
+    if (changedNames.size > 0) {
+      try {
+        const projectDir = path.join(workspaceDir, "project");
+        for (const entry of await fs.readdir(projectDir)) {
+          if (!entry.endsWith(".dc.html")) continue;
+          const content = await fs.readFile(path.join(projectDir, entry), "utf-8");
+          for (const name of changedNames) {
+            if (content.includes(name)) {
+              boards.push(`project/${entry}`);
+              break;
+            }
+          }
+        }
+      } catch {
+        // 无画板产物时影响面为空，不阻塞 diff
+      }
+    }
+    return {
+      diff,
+      changelog: buildChangelog(diff, "Design Tokens", { boards }),
+    };
   }
 }

@@ -3,6 +3,7 @@ import { promisify } from "node:util";
 import path from "node:path";
 import fs from "node:fs/promises";
 import fsSync from "node:fs";
+import { parseAuditReport } from "./auditReport";
 
 const execFileAsync = promisify(execFile);
 
@@ -249,7 +250,14 @@ export class CliBridge {
         root: json.root,
         title: json.title,
         boardCount: json.boardCount,
-        problems: typeof json.problems === "number" ? json.problems : 0,
+        // problems 字段缺失时不默认绿：有 issues 则按条数计红，防畸形输出
+        // 被自愈遥测计成全绿（review FYI）
+        problems:
+          typeof json.problems === "number"
+            ? json.problems
+            : Array.isArray(json.issues) && json.issues.length > 0
+              ? json.issues.length
+              : 0,
         issues: json.issues,
       };
     } catch {
@@ -307,14 +315,21 @@ export class CliBridge {
 
   /**
    * 扫描并审查前端代码中的 Design Token 规范 (claude-design-system audit <dir>)
+   * 结构化面：文本报告经 auditReport.parseAuditReport 解析（解析失败 structured
+   * 为 null，调用方回落原文显示，不吞）。
    */
-  static async auditDesignSystem(targetDir: string): Promise<{ report: string; passed: boolean }> {
+  static async auditDesignSystem(targetDir: string): Promise<{
+    report: string;
+    passed: boolean;
+    structured?: import("./auditReport").StructuredAuditReport | null;
+  }> {
     const res = await this.runCommand("claude-design-system", ["audit", targetDir], targetDir);
     const output = res.stdout + (res.stderr ? `\n${res.stderr}` : "");
     const passed = res.code === 0 || output.includes("审查通过");
     return {
       report: output.trim(),
       passed,
+      structured: parseAuditReport(output),
     };
   }
 

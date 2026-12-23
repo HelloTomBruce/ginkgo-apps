@@ -1,5 +1,6 @@
 import type { AppServerContext } from "@ginkgolab/app-sdk";
 import { outputLanguageInstruction } from "@ginkgolab/app-sdk";
+import { selfHealPromptSection } from "./server/selfHeal";
 
 export function buildDesignPrompt(ctx: AppServerContext): string {
   const isPlanMode = ctx.mode === "plan";
@@ -22,6 +23,8 @@ export function buildDesignPrompt(ctx: AppServerContext): string {
    - 步骤四：调用 \`design_canvas_serve\` 启动本地实时预览服务，右侧工作台将立即呈现交互式画板！
    - 步骤五：如需沉淀设计系统（Design Tokens / 组件规范），先调用 \`design_system_init\` 创建合法索引与 Tokens 骨架，再按下方「设计系统产物契约」编写 \`project/tokens.json\`、\`project/README.md\` 与组件预览；调用 \`design_system_check\` 直到 \`problems\` 为 0，最后调用 \`design_system_serve\` 启动右侧预览；
    - 步骤六：如有前端代码需要合规体检，调用 \`design_system_audit\` 扫描 Design Token 遵从度。
+
+${selfHealPromptSection()}
 `;
 
   return (

@@ -18,7 +18,6 @@ import {
   Minimize2,
   X,
   AlertCircle,
-  CheckCircle2,
   BarChart3,
   Eye,
   Code2,
@@ -29,6 +28,8 @@ import {
 
 import { getDesignFileIcon, type FileTreeNode, type DesignStudioTab } from "./designArtifacts";
 import { useDesignWorkspace } from "./useDesignWorkspace";
+import { TokenVisualization } from "./TokenVisualization";
+import { AuditPanel } from "./AuditPanel";
 
 export type { DesignStudioTab, FileTreeNode };
 export { isDesignArtifact, buildFileTree } from "./designArtifacts";
@@ -144,6 +145,8 @@ export function DesignStudioViewer({
   const [systemViewMode, setSystemViewMode] = useState<"preview" | "audit">("preview");
   const [selectedBoardKey, setSelectedBoardKey] = useState<string | null>(null);
   const [collapsedDirs, setCollapsedDirs] = useState<Record<string, boolean>>({});
+  /** Token 可视化 vs 原文 JSON 切换（原文视图兜底，不吞结构） */
+  const [showRawTokens, setShowRawTokens] = useState(false);
 
   const toggleDir = useCallback((dirPath: string) => {
     setCollapsedDirs((prev) => ({ ...prev, [dirPath]: !prev[dirPath] }));
@@ -161,8 +164,10 @@ export function DesignStudioViewer({
     hasCanvas,
     hasDesignSystem,
     designSystemData,
+    tokensData,
     auditReport,
     auditPassed,
+    auditStructured,
     actionError,
     files,
     selectedFile,
@@ -825,28 +830,7 @@ export function DesignStudioViewer({
                   </div>
 
                   {auditReport ? (
-                    <div
-                      className={`p-3 rounded-lg border text-xs font-mono whitespace-pre-wrap max-h-60 overflow-y-auto ${
-                        auditPassed
-                          ? "bg-success-soft/30 border-success-soft text-success-fg"
-                          : "bg-surface-sunken border-border text-foreground"
-                      }`}
-                    >
-                      <div className="flex items-center gap-1.5 mb-2 font-semibold">
-                        {auditPassed ? (
-                          <>
-                            <CheckCircle2 className="w-4 h-4 text-success-fg" />
-                            <span>审计通过：无硬编码样式违规</span>
-                          </>
-                        ) : (
-                          <>
-                            <AlertCircle className="w-4 h-4 text-warning-fg" />
-                            <span>发现样式违规或存在硬编码项：</span>
-                          </>
-                        )}
-                      </div>
-                      {auditReport}
-                    </div>
+                    <AuditPanel rawReport={auditReport} structured={auditStructured} passed={Boolean(auditPassed)} />
                   ) : (
                     <div className="p-4 text-center rounded-lg border border-dashed border-border bg-surface-sunken/40">
                       <p className="text-xs text-foreground-subtle">
@@ -861,32 +845,35 @@ export function DesignStudioViewer({
                   <div className="flex items-center justify-between">
                     <h4 className="font-semibold text-xs text-foreground flex items-center gap-1.5">
                       <Palette className="w-4 h-4 text-primary" />
-                      <span>全局 Design Tokens 概览</span>
+                      <span>Design Tokens 工作台</span>
                     </h4>
-                    {hasDesignSystem && (
-                      <span className="text-2xs px-2 py-0.5 rounded-full bg-brand-soft text-brand-fg font-medium">
-                        已加载 design-system.json
-                      </span>
-                    )}
+                    <div className="flex items-center gap-1.5">
+                      <button
+                        onClick={() => setShowRawTokens((prev) => !prev)}
+                        className="px-2 py-0.5 rounded text-2xs font-medium transition-colors bg-muted/60 text-foreground-subtle hover:text-foreground hover:bg-muted"
+                        title={showRawTokens ? "切换回 Token 可视化三视图" : "查看 tokens.json 原文（兜底）"}
+                      >
+                        {showRawTokens ? "可视化" : "原文"}
+                      </button>
+                      {hasDesignSystem && (
+                        <span className="text-2xs px-2 py-0.5 rounded-full bg-brand-soft text-brand-fg font-medium">
+                          已加载设计系统
+                        </span>
+                      )}
+                    </div>
                   </div>
 
-                  {hasDesignSystem && designSystemData ? (
-                    <div className="space-y-4">
-                      <div className="bg-surface-sunken p-3 rounded-lg border border-border">
-                        <span className="text-xs font-medium text-foreground block mb-2">Token 数据概览</span>
-                        <pre className="text-11 font-mono text-foreground-subtle max-h-72 overflow-y-auto">
-                          {JSON.stringify(designSystemData, null, 2)}
-                        </pre>
-                      </div>
+                  {showRawTokens ? (
+                    <div className="bg-surface-sunken p-3 rounded-lg border border-border">
+                      <span className="text-xs font-medium text-foreground block mb-2">
+                        tokens.json 原文（解析失败时的兜底视图）
+                      </span>
+                      <pre className="text-11 font-mono text-foreground-subtle max-h-72 overflow-y-auto">
+                        {JSON.stringify(tokensData ?? designSystemData ?? {}, null, 2)}
+                      </pre>
                     </div>
                   ) : (
-                    <div className="p-6 text-center rounded-lg border border-dashed border-border bg-surface-sunken/40">
-                      <Palette className="w-8 h-8 text-foreground-subtle mx-auto mb-2 opacity-50" />
-                      <p className="text-xs text-foreground font-medium mb-1">未检测到 design-system.json</p>
-                      <p className="text-11 text-foreground-subtle">
-                        在左侧与 Agent 沟通创建全局 Tokens，Agent 将在此生成结构化样式规范。
-                      </p>
-                    </div>
+                    <TokenVisualization tokens={tokensData} />
                   )}
                 </div>
               </div>

@@ -1,0 +1,14 @@
+{
+  "v": 3,
+  "layout": "files",
+  "createdOnFiles": { "v": 1, "at": "2026-12-23T00:00:00.000Z" },
+  "title": "Acme DS",
+  "namespace": "Acme",
+  "libraries": [],
+  "sections": {},
+  "groups": [],
+  "assetGroups": {},
+  "blobs": {},
+  "docs": { "readme": "project/README.md", "sections": [] },
+  "lastChange": { "by": "Agent", "at": "2026-12-23T00:00:00.000Z", "via": "Ginkgo Design Studio", "note": "Initialize design system" }
+}

@@ -39,11 +39,11 @@ importers:
   apps/analytics:
     dependencies:
       '@ginkgolab/datasources':
-        specifier: ^0.4.3
-        version: 0.4.3(@types/node@24.19.5)(ai@5.0.299(zod@4.6.7))(react@19.3.1)
+        specifier: ^0.5.0
+        version: 0.5.0(@types/node@24.19.5)(ai@5.0.299(zod@4.6.7))(react@19.3.1)
       '@ginkgolab/sandbox':
-        specifier: ^0.4.3
-        version: 0.4.3(react@19.3.1)(supports-color@7.2.0)
+        specifier: ^0.5.0
+        version: 0.5.0(react@19.3.1)(supports-color@7.2.0)
       '@openuidev/lang-core':
         specifier: ^0.3.1
         version: 0.3.2(@modelcontextprotocol/sdk@1.32.2(supports-color@7.2.0)(zod@4.6.7))(zod@4.6.7)
@@ -58,26 +58,26 @@ importers:
         version: 19.3.1
     devDependencies:
       '@ginkgolab/app-build':
-        specifier: ^0.4.3
-        version: 0.4.3(tsup@8.5.1(postcss@8.5.35)(supports-color@7.2.0)(typescript@5.9.3))
+        specifier: ^0.5.0
+        version: 0.5.0(tsup@8.5.1(postcss@8.5.35)(supports-color@7.2.0)(typescript@5.9.3))
       '@ginkgolab/app-sdk':
-        specifier: ^0.4.3
-        version: 0.4.3(react@19.3.1)
+        specifier: ^0.5.0
+        version: 0.5.0(react@19.3.1)
       '@ginkgolab/chart-spec':
         specifier: workspace:*
         version: link:../../packages/chart-spec
       '@ginkgolab/components':
-        specifier: ^0.4.3
-        version: 0.4.3(@modelcontextprotocol/sdk@1.32.2(supports-color@7.2.0)(zod@4.6.7))(@types/react-dom@19.3.0(@types/react@19.3.4))(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react-is@19.3.1)(react@19.3.1)(redux@5.0.1)
+        specifier: ^0.5.0
+        version: 0.5.0(@modelcontextprotocol/sdk@1.32.2(supports-color@7.2.0)(zod@4.6.7))(@types/react-dom@19.3.0(@types/react@19.3.4))(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react-is@19.3.1)(react@19.3.1)(redux@5.0.1)
       '@ginkgolab/harness-core':
-        specifier: ^0.4.3
-        version: 0.4.3(react@19.3.1)(supports-color@7.2.0)
+        specifier: ^0.5.0
+        version: 0.5.0(react@19.3.1)(supports-color@7.2.0)
       '@ginkgolab/llm':
-        specifier: ^0.4.3
-        version: 0.4.3(react@19.3.1)(supports-color@7.2.0)
+        specifier: ^0.5.0
+        version: 0.5.0(react@19.3.1)(supports-color@7.2.0)
       '@ginkgolab/models':
-        specifier: ^0.4.3
-        version: 0.4.3
+        specifier: ^0.5.0
+        version: 0.5.0
       '@testing-library/jest-dom':
         specifier: ^6.6.0
         version: 6.9.1
@@ -121,17 +121,20 @@ importers:
   apps/design:
     devDependencies:
       '@ginkgolab/app-build':
-        specifier: ^0.4.3
-        version: 0.4.3(tsup@8.5.1(postcss@8.5.35)(supports-color@7.2.0)(typescript@5.9.3))
+        specifier: ^0.5.0
+        version: 0.5.0(tsup@8.5.1(postcss@8.5.35)(supports-color@7.2.0)(typescript@5.9.3))
       '@ginkgolab/app-sdk':
-        specifier: ^0.4.3
-        version: 0.4.3(react@19.3.1)
+        specifier: ^0.5.0
+        version: 0.5.0(react@19.3.1)
       '@ginkgolab/harness-core':
-        specifier: ^0.4.3
-        version: 0.4.3(react@19.3.1)(supports-color@7.2.0)
+        specifier: ^0.5.0
+        version: 0.5.0(react@19.3.1)(supports-color@7.2.0)
+      '@ginkgolab/llm':
+        specifier: ^0.5.0
+        version: 0.5.0(react@19.3.1)(supports-color@7.2.0)
       '@ginkgolab/sandbox':
-        specifier: ^0.4.3
-        version: 0.4.3(react@19.3.1)(supports-color@7.2.0)
+        specifier: ^0.5.0
+        version: 0.5.0(react@19.3.1)(supports-color@7.2.0)
       '@testing-library/jest-dom':
         specifier: ^6.6.0
         version: 6.9.1
@@ -185,29 +188,29 @@ importers:
         version: 0.35.5(@types/node@24.19.5)
     devDependencies:
       '@ginkgolab/app-build':
-        specifier: ^0.4.3
-        version: 0.4.3(tsup@8.5.1(postcss@8.5.35)(supports-color@7.2.0)(typescript@5.9.3))
+        specifier: ^0.5.0
+        version: 0.5.0(tsup@8.5.1(postcss@8.5.35)(supports-color@7.2.0)(typescript@5.9.3))
       '@ginkgolab/app-sdk':
-        specifier: ^0.4.3
-        version: 0.4.3(react@19.3.1)
+        specifier: ^0.5.0
+        version: 0.5.0(react@19.3.1)
       '@ginkgolab/components':
-        specifier: ^0.4.3
-        version: 0.4.3(@modelcontextprotocol/sdk@1.32.2(supports-color@7.2.0)(zod@4.6.7))(@types/react-dom@19.3.0(@types/react@19.3.4))(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react-is@19.3.1)(react@19.3.1)(redux@5.0.1)
+        specifier: ^0.5.0
+        version: 0.5.0(@modelcontextprotocol/sdk@1.32.2(supports-color@7.2.0)(zod@4.6.7))(@types/react-dom@19.3.0(@types/react@19.3.4))(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react-is@19.3.1)(react@19.3.1)(redux@5.0.1)
       '@ginkgolab/diagram':
-        specifier: ^0.4.3
-        version: 0.4.3(@types/node@24.19.5)(lucide-react@1.92.0(@types/react@19.3.4)(react@19.3.1))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(supports-color@7.2.0)
+        specifier: ^0.5.0
+        version: 0.5.0(@types/node@24.19.5)(lucide-react@1.92.0(@types/react@19.3.4)(react@19.3.1))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(supports-color@7.2.0)
       '@ginkgolab/harness-core':
-        specifier: ^0.4.3
-        version: 0.4.3(react@19.3.1)(supports-color@7.2.0)
+        specifier: ^0.5.0
+        version: 0.5.0(react@19.3.1)(supports-color@7.2.0)
       '@ginkgolab/llm':
-        specifier: ^0.4.3
-        version: 0.4.3(react@19.3.1)(supports-color@7.2.0)
+        specifier: ^0.5.0
+        version: 0.5.0(react@19.3.1)(supports-color@7.2.0)
       '@ginkgolab/models':
-        specifier: ^0.4.3
-        version: 0.4.3
+        specifier: ^0.5.0
+        version: 0.5.0
       '@ginkgolab/sandbox':
-        specifier: ^0.4.3
-        version: 0.4.3(react@19.3.1)(supports-color@7.2.0)
+        specifier: ^0.5.0
+        version: 0.5.0(react@19.3.1)(supports-color@7.2.0)
       '@openuidev/react-lang':
         specifier: ^0.3.1
         version: 0.3.2(@modelcontextprotocol/sdk@1.32.2(supports-color@7.2.0)(zod@4.6.7))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(zod@4.6.7)
@@ -279,23 +282,23 @@ importers:
         version: 0.10.46(@types/node@24.19.5)(supports-color@7.2.0)
     devDependencies:
       '@ginkgolab/app-build':
-        specifier: ^0.4.3
-        version: 0.4.3(tsup@8.5.1(postcss@8.5.35)(supports-color@7.2.0)(typescript@5.9.3))
+        specifier: ^0.5.0
+        version: 0.5.0(tsup@8.5.1(postcss@8.5.35)(supports-color@7.2.0)(typescript@5.9.3))
       '@ginkgolab/app-sdk':
-        specifier: ^0.4.3
-        version: 0.4.3(react@19.3.1)
+        specifier: ^0.5.0
+        version: 0.5.0(react@19.3.1)
       '@ginkgolab/components':
-        specifier: ^0.4.3
-        version: 0.4.3(@modelcontextprotocol/sdk@1.32.2(supports-color@7.2.0)(zod@4.6.7))(@types/react-dom@19.3.0(@types/react@19.3.4))(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react-is@19.3.1)(react@19.3.1)(redux@5.0.1)
+        specifier: ^0.5.0
+        version: 0.5.0(@modelcontextprotocol/sdk@1.32.2(supports-color@7.2.0)(zod@4.6.7))(@types/react-dom@19.3.0(@types/react@19.3.4))(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react-is@19.3.1)(react@19.3.1)(redux@5.0.1)
       '@ginkgolab/harness-core':
-        specifier: ^0.4.3
-        version: 0.4.3(react@19.3.1)(supports-color@7.2.0)
+        specifier: ^0.5.0
+        version: 0.5.0(react@19.3.1)(supports-color@7.2.0)
       '@ginkgolab/llm':
-        specifier: ^0.4.3
-        version: 0.4.3(react@19.3.1)(supports-color@7.2.0)
+        specifier: ^0.5.0
+        version: 0.5.0(react@19.3.1)(supports-color@7.2.0)
       '@ginkgolab/sandbox':
-        specifier: ^0.4.3
-        version: 0.4.3(react@19.3.1)(supports-color@7.2.0)
+        specifier: ^0.5.0
+        version: 0.5.0(react@19.3.1)(supports-color@7.2.0)
       '@openuidev/react-lang':
         specifier: ^0.3.1
         version: 0.3.2(@modelcontextprotocol/sdk@1.32.2(supports-color@7.2.0)(zod@4.6.7))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(zod@4.6.7)
@@ -975,8 +978,8 @@ packages:
   '@floating-ui/utils@0.2.12':
     resolution: {integrity: sha512-HpCo8tmWzLVad5s2d19EhAz5zqrrQ6s69qd6moPMQvkOuSwDT1YgRfWSVuc4ennqrgv3OHppiOGMQ7oC13yIww==}
 
-  '@ginkgolab/app-build@0.4.3':
-    resolution: {integrity: sha512-+n4TVr7sVm0lr0ULu9kfiHkds5MsoztmvmAitrNaxNcNegBwuIkjleoaE4qZol/nXSjFB/YvZpVZSvC89YHpXg==}
+  '@ginkgolab/app-build@0.5.0':
+    resolution: {integrity: sha512-tnkgeN48kJ0Xcj7lyzBnNQX6t4mT4ZJnJC68BiZLXP4xvzYilRAgeIFtzTksjMn9DhkKUSemN7IN1ec5bUq1sA==}
     engines: {node: '>=22.12'}
     peerDependencies:
       tsup: '>=8'
@@ -984,8 +987,8 @@ packages:
       tsup:
         optional: true
 
-  '@ginkgolab/app-sdk@0.4.3':
-    resolution: {integrity: sha512-0XF8rZc/mcd+9q93QPLxm8v+VOh4wgqZf4BUsYq6WG/m7Zbs/Qrr/rhGyZAiFkTAdDrkIt9SxjpI7QjCn/RhVA==}
+  '@ginkgolab/app-sdk@0.5.0':
+    resolution: {integrity: sha512-Wvo3U20EjcsTSxOoSyDgln65A3euL64Zignj6R9O4Zs8BjiI7oyKhNHy5ffQzGEbmyxXRJwX44I6fYhNEq5sbA==}
     engines: {node: '>=22.12'}
     peerDependencies:
       react: '>=18'
@@ -993,19 +996,15 @@ packages:
       react:
         optional: true
 
-  '@ginkgolab/chart-spec@0.4.3':
-    resolution: {integrity: sha512-h5Fo+7xTRfjZQVa5D+SZlUsd9dD/vcOqRGYAoL5GSSoTuAUuRYS0eXX10HzwmIUQ+1bMeep5pep8PtmWWP7DAA==}
-    engines: {node: '>=22.12'}
-
-  '@ginkgolab/components@0.4.3':
-    resolution: {integrity: sha512-BzI4Cd4eEf/9ek6Ve14/fA2tHX2stSXZJc7tvFT+by3sJaEriRDqKVPop83P9Gj0/S6ShHNXagOjziIO6d4ecg==}
+  '@ginkgolab/components@0.5.0':
+    resolution: {integrity: sha512-wWTimVHoQ+9p7IfM83vdO1qsNWbs+LsP80B+8DjIgo0/E+c0RNKihDd5bmwADH1DOYZD8ictojbFhPYZWlhRsg==}
     engines: {node: '>=22.12'}
     peerDependencies:
       react: '*'
       react-dom: '*'
 
-  '@ginkgolab/datasources@0.4.3':
-    resolution: {integrity: sha512-RTTszWv1SHvynhxvPIdY7VV/Ja0m/qf3CNWfHV/0QnVSJXOwB4j20DjH1PYNjAt6SLYR2Ub1SIZhFR9Kk6t5LA==}
+  '@ginkgolab/datasources@0.5.0':
+    resolution: {integrity: sha512-uQQ5UTnco3dd75O4/Ijqu0xtojOz8PX5ml/n1u+ry2XsEq+3oGTzXf9wb9aNrJZxradwgmyxIP9YiQU1f2mtUw==}
     engines: {node: '>=22.12'}
     peerDependencies:
       ai: 5.0.299
@@ -1013,8 +1012,8 @@ packages:
       ai:
         optional: true
 
-  '@ginkgolab/diagram@0.4.3':
-    resolution: {integrity: sha512-UJ3Zj9vdC5RcniMpQMYz3vnU/NA/TNclKdNhzzT6E77XiWFEtHXAtwInoXWYw5ZaaVGBbir4tOe280sdGjpCUg==}
+  '@ginkgolab/diagram@0.5.0':
+    resolution: {integrity: sha512-1RWP6c185En7p0rHgwBKVNtccIcfmI872srl0nBgkamhtS1oILDSJSu15srZPOHX3X/DZrHO77c2DWYBqQ2dqg==}
     engines: {node: '>=22.12'}
     peerDependencies:
       lucide-react: '>=0.400.0'
@@ -1028,20 +1027,20 @@ packages:
       react-dom:
         optional: true
 
-  '@ginkgolab/harness-core@0.4.3':
-    resolution: {integrity: sha512-Ggc3bLfGpX0bAcAgDA9WChh7GBWS/vWWkTmKft1IKaJ1twO9031jvxxtMkhEeV/k52BxId6h1BUqymKQPMgbCQ==}
+  '@ginkgolab/harness-core@0.5.0':
+    resolution: {integrity: sha512-VStgm43og3MQGf69bGMSWWD4OI6M+DCcX4f6bvEr0pEhgwbRBV5NhUmGk3snmAlupvZRK5PXUXhKgdpWANaOSQ==}
     engines: {node: '>=22.12'}
 
-  '@ginkgolab/llm@0.4.3':
-    resolution: {integrity: sha512-NgIFoA3vt0X4iuKk8/hCCQPL7L1sbr8ZDCchvSdZBzxxFpuFoLUn+o0RL/FsGwzVMvQjIfBDHdQNyze99/97Eg==}
+  '@ginkgolab/llm@0.5.0':
+    resolution: {integrity: sha512-r3+l4tT/a/f7otPoig7J/1X6NEduKdCetBf/qze2pmhkuzId0GKXqgOhmPZ/90l3tGaFQKJMD4MR5nSPqkbqyQ==}
     engines: {node: '>=22.12'}
 
-  '@ginkgolab/models@0.4.3':
-    resolution: {integrity: sha512-/u13CBzeycf9HXq4TBx/IX1qoopJgZQHVBXq1m6VR/lXJ5TR5jWPg9kMBveVWqJfSNZ9/IvnbeSFcb2ckNs2jg==}
+  '@ginkgolab/models@0.5.0':
+    resolution: {integrity: sha512-FjbJHr0rj6lq8DsWOx8uqFOCamt1ejm2UeMyQzdN2F/DU15uRFjStNVio5/72pPzg6vfh9uf1js2jbDaGrqIqg==}
     engines: {node: '>=22.12'}
 
-  '@ginkgolab/sandbox@0.4.3':
-    resolution: {integrity: sha512-yzEGSJzAOzWGZqr7R3JQIc+i9p5JVCkk5yEVSBi4gOrYK5eVkgZM0NWuAtuVKnEGGAlLYB2OCRfCZNIR67EmgA==}
+  '@ginkgolab/sandbox@0.5.0':
+    resolution: {integrity: sha512-8geqdN54csw3GRujbw9+n0SNI7H3S4SAt+7Gy6FKW/f6ilxPUC0QOfuLQUNNFAaLg86bEYXtx7odrYndOUdWdg==}
     engines: {node: '>=22.12'}
 
   '@hono/node-server@2.1.13':
@@ -5742,22 +5741,17 @@ snapshots:
 
   '@floating-ui/utils@0.2.12': {}
 
-  '@ginkgolab/app-build@0.4.3(tsup@8.5.1(postcss@8.5.35)(supports-color@7.2.0)(typescript@5.9.3))':
+  '@ginkgolab/app-build@0.5.0(tsup@8.5.1(postcss@8.5.35)(supports-color@7.2.0)(typescript@5.9.3))':
     optionalDependencies:
       tsup: 8.5.1(postcss@8.5.35)(supports-color@7.2.0)(typescript@5.9.3)
 
-  '@ginkgolab/app-sdk@0.4.3(react@19.3.1)':
+  '@ginkgolab/app-sdk@0.5.0(react@19.3.1)':
     optionalDependencies:
       react: 19.3.1
 
-  '@ginkgolab/chart-spec@0.4.3':
+  '@ginkgolab/components@0.5.0(@modelcontextprotocol/sdk@1.32.2(supports-color@7.2.0)(zod@4.6.7))(@types/react-dom@19.3.0(@types/react@19.3.4))(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react-is@19.3.1)(react@19.3.1)(redux@5.0.1)':
     dependencies:
-      zod: 4.6.7
-
-  '@ginkgolab/components@0.4.3(@modelcontextprotocol/sdk@1.32.2(supports-color@7.2.0)(zod@4.6.7))(@types/react-dom@19.3.0(@types/react@19.3.4))(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react-is@19.3.1)(react@19.3.1)(redux@5.0.1)':
-    dependencies:
-      '@ginkgolab/app-sdk': 0.4.3(react@19.3.1)
-      '@ginkgolab/chart-spec': 0.4.3
+      '@ginkgolab/app-sdk': 0.5.0(react@19.3.1)
       '@openuidev/lang-core': 0.3.2(@modelcontextprotocol/sdk@1.32.2(supports-color@7.2.0)(zod@4.6.7))(zod@4.6.7)
       '@openuidev/react-lang': 0.3.2(@modelcontextprotocol/sdk@1.32.2(supports-color@7.2.0)(zod@4.6.7))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(zod@4.6.7)
       class-variance-authority: 0.7.1
@@ -5775,11 +5769,11 @@ snapshots:
       - react-is
       - redux
 
-  '@ginkgolab/datasources@0.4.3(@types/node@24.19.5)(ai@5.0.299(zod@4.6.7))(react@19.3.1)':
+  '@ginkgolab/datasources@0.5.0(@types/node@24.19.5)(ai@5.0.299(zod@4.6.7))(react@19.3.1)':
     dependencies:
       '@clickhouse/client': 1.26.0
       '@duckdb/node-api': 2.0.0-r.1
-      '@ginkgolab/app-sdk': 0.4.3(react@19.3.1)
+      '@ginkgolab/app-sdk': 0.5.0(react@19.3.1)
       exceljs: 4.4.0
       mysql2: 3.27.0(@types/node@24.19.5)
       pg: 8.23.1
@@ -5790,10 +5784,10 @@ snapshots:
       - pg-native
       - react
 
-  '@ginkgolab/diagram@0.4.3(@types/node@24.19.5)(lucide-react@1.92.0(@types/react@19.3.4)(react@19.3.1))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(supports-color@7.2.0)':
+  '@ginkgolab/diagram@0.5.0(@types/node@24.19.5)(lucide-react@1.92.0(@types/react@19.3.4)(react@19.3.1))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(supports-color@7.2.0)':
     dependencies:
-      '@ginkgolab/app-sdk': 0.4.3(react@19.3.1)
-      '@ginkgolab/harness-core': 0.4.3(react@19.3.1)(supports-color@7.2.0)
+      '@ginkgolab/app-sdk': 0.5.0(react@19.3.1)
+      '@ginkgolab/harness-core': 0.5.0(react@19.3.1)(supports-color@7.2.0)
       ai: 5.0.299(zod@4.6.7)
       zod: 4.6.7
     optionalDependencies:
@@ -5806,12 +5800,12 @@ snapshots:
       - '@types/node'
       - supports-color
 
-  '@ginkgolab/harness-core@0.4.3(react@19.3.1)(supports-color@7.2.0)':
+  '@ginkgolab/harness-core@0.5.0(react@19.3.1)(supports-color@7.2.0)':
     dependencies:
       '@ai-sdk/anthropic': 2.0.117(zod@4.6.7)
       '@ai-sdk/openai': 2.0.146(zod@4.6.7)
-      '@ginkgolab/app-sdk': 0.4.3(react@19.3.1)
-      '@ginkgolab/models': 0.4.3
+      '@ginkgolab/app-sdk': 0.5.0(react@19.3.1)
+      '@ginkgolab/models': 0.5.0
       '@modelcontextprotocol/sdk': 1.32.2(supports-color@7.2.0)(zod@4.6.7)
       ai: 5.0.299(zod@4.6.7)
       zod: 4.6.7
@@ -5820,10 +5814,10 @@ snapshots:
       - react
       - supports-color
 
-  '@ginkgolab/llm@0.4.3(react@19.3.1)(supports-color@7.2.0)':
+  '@ginkgolab/llm@0.5.0(react@19.3.1)(supports-color@7.2.0)':
     dependencies:
-      '@ginkgolab/app-sdk': 0.4.3(react@19.3.1)
-      '@ginkgolab/harness-core': 0.4.3(react@19.3.1)(supports-color@7.2.0)
+      '@ginkgolab/app-sdk': 0.5.0(react@19.3.1)
+      '@ginkgolab/harness-core': 0.5.0(react@19.3.1)(supports-color@7.2.0)
       ai: 5.0.299(zod@4.6.7)
       zod: 4.6.7
     transitivePeerDependencies:
@@ -5831,11 +5825,11 @@ snapshots:
       - react
       - supports-color
 
-  '@ginkgolab/models@0.4.3': {}
+  '@ginkgolab/models@0.5.0': {}
 
-  '@ginkgolab/sandbox@0.4.3(react@19.3.1)(supports-color@7.2.0)':
+  '@ginkgolab/sandbox@0.5.0(react@19.3.1)(supports-color@7.2.0)':
     dependencies:
-      '@ginkgolab/harness-core': 0.4.3(react@19.3.1)(supports-color@7.2.0)
+      '@ginkgolab/harness-core': 0.5.0(react@19.3.1)(supports-color@7.2.0)
       ai: 5.0.299(zod@4.6.7)
       zod: 4.6.7
     transitivePeerDependencies:

@@ -1,6 +1,7 @@
 import PptxGenJS from "pptxgenjs";
 import { loadSharp } from "./sharpRuntime";
 import type { DeckPalette, TypeScale } from "./deckStyles";
+import { resolveComposeElement } from "../compose/renderHtml";
 import { applyDeckOverrides, STYLE_PROFILES } from "./deckStyles";
 import { applySlideTransitions, applySlideAnimations } from "./slideMotion";
 import type { ComposeColor, ComposeElement, SlidePage, SlideSpec } from "../pptSpec";
@@ -677,12 +678,14 @@ const px2pt = (px: number): number => Math.round(px * 0.75 * 10) / 10;
 function renderComposePptx(
   pptx: PptxGenJS,
   slide: PptxGenJS.Slide,
-  els: ComposeElement[],
+  elsRaw: ComposeElement[],
   ts: TypeScale,
   ST: PptxTheme,
   onImage: boolean,
   assets: DeckAssetMap,
 ): void {
+  // 语义锚点解析（P3）：grid → 像素（双端共享同一换算，HTML/PPTX 同位）
+  const els = elsRaw.map((el) => resolveComposeElement(el));
   // on-image 时正文/次要色切换白系（与 HTML on-image token 同规则）
   const C = (color: ComposeColor | undefined, fallback: keyof PptxTheme): string => {
     const key = (color ?? fallback) as keyof PptxTheme;
@@ -692,6 +695,41 @@ function renderComposePptx(
   };
   for (const el of els) {
     switch (el.type) {
+      case "kpi-strip": {
+        // 高阶复合原语（P3）：一排 KPI（大字数值 + 小标签）——双端同步渲染
+        const items = Array.isArray(el.items) ? el.items : [];
+        const n = Math.max(items.length, 1);
+        const stripW = el.w ?? 1184;
+        const stripH = el.h ?? 160;
+        const cellW = stripW / n;
+        items.forEach((it, i) => {
+          const cx = (el.x ?? 48) + i * cellW;
+          if (typeof it?.value === "string" && it.value) {
+            slide.addText(it.value, {
+              x: px2in(cx),
+              y: px2in(el.y ?? 48),
+              w: px2in(cellW),
+              h: px2in(stripH * 0.62),
+              fontSize: px2pt(56),
+              bold: true,
+              color: C(el.accent, "brand"),
+              align: "center",
+              valign: "bottom",
+            });
+            slide.addText(typeof it.label === "string" ? it.label : "", {
+              x: px2in(cx),
+              y: px2in((el.y ?? 48) + stripH * 0.62),
+              w: px2in(cellW),
+              h: px2in(stripH * 0.38),
+              fontSize: px2pt(14),
+              color: C("subtle", "subtle"),
+              align: "center",
+              valign: "top",
+            });
+          }
+        });
+        break;
+      }
       case "text": {
         const fs = ts[el.scale];
         const lh = el.lineHeight ?? 1.4;

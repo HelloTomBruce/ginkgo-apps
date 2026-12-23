@@ -104,6 +104,68 @@ describe("风格档与新布局（多样性优化）", () => {
     if (badStats.ok) expect(badStats.warnings?.join("; ")).toContain("2-4 项");
   });
 
+  it("compose 语义锚点与 kpi-strip 校验（P3）", () => {
+    const composeSpec: SlideSpec = {
+      version: 1,
+      deckId: "p3-grid",
+      meta: { title: "P3" },
+      style: "classic",
+      theme: "light",
+      pages: [],
+    };
+    // grid 越界 → error
+    const oob = validateSlideSpec({
+      ...composeSpec,
+      pages: [
+        {
+          layout: "compose",
+          notes: "n",
+          compose: [
+            { type: "text", grid: { col: 11, span: 3, row: 1 }, text: "x", scale: "body", color: "fg" },
+          ],
+        },
+      ],
+    } as SlideSpec);
+    expect(oob.ok).toBe(false);
+    if (!oob.ok) expect(oob.errors.join("; ")).toContain("grid 越界");
+
+    // grid 合法 + kpi-strip → 放行（kpi items 2-5）
+    const okGrid = validateSlideSpec({
+      ...composeSpec,
+      pages: [
+        {
+          layout: "compose",
+          notes: "n",
+          compose: [
+            {
+              type: "kpi-strip",
+              grid: { col: 1, span: 12, row: 5 },
+              items: [
+                { value: "83.5%", label: "通过率" },
+                { value: "32.5min", label: "耗时" },
+              ],
+            },
+          ],
+        },
+      ],
+    } as SlideSpec);
+    expect(okGrid.ok).toBe(true);
+
+    // kpi-strip items 数量越界（1 组）→ error
+    const badItems = validateSlideSpec({
+      ...composeSpec,
+      pages: [
+        {
+          layout: "compose",
+          notes: "n",
+          compose: [{ type: "kpi-strip", grid: { col: 1, row: 5 }, items: [{ value: "1", label: "x" }] }],
+        },
+      ],
+    } as SlideSpec);
+    expect(badItems.ok).toBe(false);
+    if (!badItems.ok) expect(badItems.errors.join("; ")).toContain("2-5 组");
+  });
+
   it("PPTX：布局感知缺省动效 + 新布局 + 风格几何", async () => {
     const sandbox = await fs.mkdtemp(path.join(os.tmpdir(), "ginkgo-ppt-variety-"));
     try {

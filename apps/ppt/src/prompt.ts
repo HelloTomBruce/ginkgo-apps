@@ -200,7 +200,9 @@ ${PREVIEW_PARAMS_TABLE}
 - \`scale\` 用字阶表键（hero/display/title/heading/body/small/tiny——每页至多 1 个 hero/display，层级递减）；\`color\` 用调色板键（fg/subtle/brand/gold/border/muted/card/brandSoft）；
 - 文本容量自查：中文字宽 ≈ 字号，字数 × 字号不要超过框宽（校验会给溢出警告）；
 - 构图范式参考：眉标（tiny+letterSpacing）→ 页码 → hero/display 主张句 → 副题 → 分割线 → 内容区 → chips → 页脚——但**鼓励打破范式**：全幅大字、非对称双栏、留白构图都是好的设计主张；
-- 常规要点页用 bullets/two-col 快捷布局——**值得独特构图的页面大胆用 compose**：内容页的构图变化是 deck 质感的主要来源。`,
+- 常规要点页用 bullets/two-col 快捷布局——**值得独特构图的页面大胆用 compose**：内容页的构图变化是 deck 质感的主要来源；
+- **语义锚点（推荐，替代手写像素）**：元素用 \`"grid": { "col": 1, "span": 6, "row": 2, "spanY": 2 }\` 定位（12 列 × 6 行网格，坐标纪律自动满足）——描述"放在第几栏占几格"，渲染器换算像素；\`x/y/w/h\` 像素坐标仍可用（二选一）；
+- **KPI 条（kpi-strip 高阶原语）**：\`{ "type": "kpi-strip", "grid": { "col": 1, "span": 12, "row": 5 }, "items": [{ "value": "83.5%", "label": "端到端通过率" }, …] }\`（2-5 组，accent 色键可选）——数据 KPI 页首选，替代手摆多个 big-number 页。`,
   },
   {
     id: "imagery",

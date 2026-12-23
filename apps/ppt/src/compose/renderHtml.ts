@@ -100,8 +100,59 @@ function composeTextHeight(text: string, w: number, fontSize: number, lineHeight
 export type ComposeImageResolver = (src: string) => string;
 
 /** 渲染单个 compose 元素为绝对定位 HTML 片段 */
+// ---------------------------------------------------------------------------
+// 语义锚点（P3）：compose 元素支持 12×6 网格定位替代像素坐标——模型描述
+// 结构（第几栏/占几格），渲染器换算像素。画布 1280×720，安全边距 48px。
+// ---------------------------------------------------------------------------
+
+export const COMPOSE_GRID_COLS = 12;
+export const COMPOSE_GRID_ROWS = 6;
+const GRID_MARGIN = 48;
+
+export interface ComposeGrid {
+  /** 起始列（1 起，共 12 列） */
+  col: number;
+  /** 跨列数（缺省 1） */
+  span?: number;
+  /** 起始行（1 起，共 6 行） */
+  row: number;
+  /** 跨行数（缺省 1） */
+  spanY?: number;
+}
+
+/**
+ * 解析元素定位：grid 语义锚点 → 像素（覆盖 x/y/w/h）；无 grid 时原样返回
+ * （沿用既有像素坐标行为，含缺省降级）。双端共享——内核与 deckPptx 均经
+ * 本函数解析，保证 HTML/PPTX 同位。
+ */
+export function resolveComposeElement<T extends ComposeElement>(
+  el: T,
+): T & { x: number; y: number } {
+  const grid = (el as { grid?: ComposeGrid }).grid;
+  const col = Number(grid?.col),
+    row = Number(grid?.row);
+  if (!grid || !Number.isFinite(col) || !Number.isFinite(row)) {
+    // 非 grid：x/y 缺省 0（与旧渲染 num(undefined)→0 行为一致）
+    return { ...el, x: (el as { x?: number }).x ?? 0, y: (el as { y?: number }).y ?? 0 } as T & {
+      x: number;
+      y: number;
+    };
+  }
+  const colW = (1280 - GRID_MARGIN * 2) / COMPOSE_GRID_COLS;
+  const rowH = (720 - GRID_MARGIN * 2) / COMPOSE_GRID_ROWS;
+  const span = posNum(Number(grid.span ?? 1), 1);
+  const spanY = posNum(Number(grid.spanY ?? 1), 1);
+  return {
+    ...el,
+    x: GRID_MARGIN + (col - 1) * colW,
+    y: GRID_MARGIN + (row - 1) * rowH,
+    w: span * colW,
+    h: spanY * rowH,
+  } as T & { x: number; y: number };
+}
+
 export function renderComposeElement(
-  el: ComposeElement,
+  el: ComposeElement & { x: number; y: number },
   ts: TypeScale,
   resolveImage?: ComposeImageResolver,
 ): string {
@@ -176,6 +227,36 @@ export function renderComposeElement(
       ].join(";");
       return `<div class="c-chip" style="${style}">${escapeHtml(text)}</div>`;
     }
+    case "kpi-strip": {
+      // 高阶复合原语（P3）：一排 2-5 组 大字数值 + 小标签——KPI 条的组件化表达
+      const itemsRaw = Array.isArray(el.items) ? el.items : [];
+      const items = itemsRaw
+        .map((it) => ({
+          value: typeof it?.value === "string" ? it.value : "",
+          label: typeof it?.label === "string" ? it.label : "",
+        }))
+        .filter((it) => it.value);
+      const h = num(el.h, Number.isFinite(Number(el.y)) ? 160 : 160);
+      const accent = composeColorVar(el.accent, "brand");
+      const cells = items
+        .map(
+          (it) =>
+            `<div class="c-kpi"><div class="c-kpi-value" style="color:${accent}">${escapeHtml(it.value)}</div><div class="c-kpi-label">${escapeHtml(it.label)}</div></div>`,
+        )
+        .join("");
+      const style = [
+        `left:${num(el.x, 48)}px`,
+        `top:${num(el.y, 48)}px`,
+        `width:${num(el.w, 1184)}px`,
+        `height:${h}px`,
+        "display:flex",
+        "align-items:stretch",
+        "justify-content:space-around",
+      ]
+        .filter(Boolean)
+        .join(";");
+      return `<div class="c-kpi-strip" style="${style}">${cells}</div>`;
+    }
     case "card": {
       // 玻璃卡片（容器原语）：绝对定位圆角矩形，z 序 = DOM 顺序（卡片须置于其上文字之前）
       const o = el.opacity === undefined ? 1 : Number(el.opacity);
@@ -209,7 +290,9 @@ export function renderComposeHtml(
   ts: TypeScale,
   resolveImage?: ComposeImageResolver,
 ): string {
-  return (elements ?? []).map((el) => renderComposeElement(el, ts, resolveImage)).join("");
+  return (elements ?? [])
+    .map((el) => renderComposeElement(resolveComposeElement(el), ts, resolveImage))
+    .join("");
 }
 
 /**
@@ -229,7 +312,9 @@ export const COMPOSE_IMAGE_CSS = `.deckimg { width: 100%; height: 100%; min-heig
 
 /** 预览组件一次性注入的完整 compose CSS（布局层 + deckimg 基座） */
 export const COMPOSE_CSS = `${COMPOSE_LAYOUT_CSS}
-${COMPOSE_IMAGE_CSS}`;
+${COMPOSE_IMAGE_CSS}
+.c-kpi-value { font-weight: 700; line-height: 1.15; letter-spacing: -0.01em; }
+.c-kpi-label { opacity: 0.72; margin-top: 6px; letter-spacing: 0.02em; }`;
 
 /** 风格档字体栈单一事实来源（同构导出，deckStyles / deckHtml / SlideThumbnails 共用） */
 /** 字阶（唯一合法字号来源；数值由 deckStyles 各风格档定义——类型归属 compose

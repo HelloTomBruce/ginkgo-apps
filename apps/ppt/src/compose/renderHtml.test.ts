@@ -1,5 +1,6 @@
 import { describe, it, expect } from "vitest";
 import {
+  resolveComposeElement,
   renderComposeElement,
   renderComposeHtml,
   COMPOSE_LAYOUT_CSS,
@@ -234,18 +235,18 @@ describe("compose 渲染内核（同构：server 产物与 client 预览共用�
   });
 
   it("image：resolveImage 命中 → 挂资产 class；缺失 → 虚线占位框（且带绝对定位）", () => {
-    const withAsset = renderComposeElement(ALL_ELEMENTS[5], ts, (src) =>
+    const withAsset = renderComposeElement(resolveComposeElement(ALL_ELEMENTS[5]), ts, (src) =>
       src === "assets/shot.png" ? "deckimg-0" : "",
     );
     expect(withAsset).toContain("deckimg-0");
     expect(withAsset).toContain("c-image"); // 绝对定位契约（旧实现缺失 position 掉回文档流）
     expect(withAsset).not.toContain("dashed");
 
-    const missing = renderComposeElement(ALL_ELEMENTS[5], ts, () => "");
+    const missing = renderComposeElement(resolveComposeElement(ALL_ELEMENTS[5]), ts, () => "");
     expect(missing).toContain("dashed");
     expect(missing).toContain("var(--deck-muted)");
     // 不传 resolver（预览组件形态）等同缺失
-    const preview = renderComposeElement(ALL_ELEMENTS[5], ts);
+    const preview = renderComposeElement(resolveComposeElement(ALL_ELEMENTS[5]), ts);
     expect(preview).toContain("dashed");
   });
 
@@ -255,7 +256,9 @@ describe("compose 渲染内核（同构：server 产物与 client 预览共用�
     expect(COMPOSE_LAYOUT_CSS).toContain("background: var(--deck-card)");
     expect(COMPOSE_IMAGE_CSS).toContain(".deckimg {");
     expect(COMPOSE_IMAGE_CSS).toContain(".c-image { position: absolute");
-    expect(COMPOSE_CSS).toBe(`${COMPOSE_LAYOUT_CSS}\n${COMPOSE_IMAGE_CSS}`);
+    // P3：合并段扩展为 布局 + 图片 + kpi（三段拼接）
+    expect(COMPOSE_CSS).toContain("c-kpi-value");
+    expect(COMPOSE_CSS.startsWith(`${COMPOSE_LAYOUT_CSS}\n${COMPOSE_IMAGE_CSS}`)).toBe(true);
     expect(STYLE_PREVIEW_FONTS.editorial).toContain("serif");
     expect(COMPOSE_PREVIEW_STYLE_CSS).toContain('[data-style="swiss"]');
   });
@@ -267,5 +270,50 @@ describe("compose 渲染内核（同构：server 产物与 client 预览共用�
     expect(src).not.toMatch(/from\s+["']node:/);
     expect(src).not.toMatch(/from\s+["']react["']/);
     expect(src).not.toMatch(/require\(/);
+  });
+});
+
+describe("compose 语义锚点与 kpi-strip（P3）", () => {
+  it("grid → 像素换算（12×6 网格 + 48px 安全边距）", () => {
+    const el = resolveComposeElement({
+      type: "text",
+      grid: { col: 1, span: 6, row: 1, spanY: 2 },
+      text: "x",
+      scale: "body",
+      color: "fg",
+    } as import("../pptSpec").ComposeElement);
+    // colW = (1280-96)/12 = 98.67；rowH = (720-96)/6 = 104
+    expect(el.x).toBeCloseTo(48, 1);
+    expect(el.w).toBeCloseTo(98.67 * 6, 1);
+    expect(el.y).toBeCloseTo(48, 1);
+  });
+
+  it("非 grid 元素：x/y 缺省 0（与旧渲染行为一致）", () => {
+    const el = resolveComposeElement({
+      type: "text",
+      text: "x",
+      scale: "body",
+      color: "fg",
+    } as import("../pptSpec").ComposeElement);
+    expect(el.x).toBe(0);
+    expect(el.y).toBe(0);
+  });
+
+  it("kpi-strip：渲染大字数值行（accent 色 + label）", () => {
+    const html = renderComposeElement(
+      resolveComposeElement({
+        type: "kpi-strip",
+        grid: { col: 1, span: 12, row: 5 },
+        items: [
+          { value: "83.5%", label: "端到端通过率" },
+          { value: "32.5min", label: "平均耗时" },
+        ],
+      }),
+      { hero: 96, display: 56, title: 40, heading: 28, body: 20, small: 16, tiny: 12 },
+    );
+    expect(html).toContain("83.5%");
+    expect(html).toContain("端到端通过率");
+    expect(html).toContain("c-kpi-value");
+    expect(html).toContain("c-kpi-label");
   });
 });

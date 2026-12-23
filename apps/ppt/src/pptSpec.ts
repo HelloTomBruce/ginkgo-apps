@@ -223,8 +223,17 @@ export const COMPOSE_COLORS = [
 export type ComposeColor = (typeof COMPOSE_COLORS)[number];
 
 interface ComposeBase {
-  x: number;
-  y: number;
+  /** 像素坐标（与 grid 二选一；grid 存在时以 grid 换算为准） */
+  x?: number;
+  y?: number;
+  /** 语义锚点（P3）：12×6 网格定位（col 1-12 / row 1-6，span 跨格）——
+   * 模型描述结构，渲染器换算像素（双端共享同一换算） */
+  grid?: {
+    col: number;
+    span?: number;
+    row: number;
+    spanY?: number;
+  };
 }
 
 export interface ComposeText extends ComposeBase {
@@ -299,7 +308,26 @@ export interface ComposeCard extends ComposeBase {
   borderColor?: ComposeColor;
 }
 
-export type ComposeElement = ComposeText | ComposeDivider | ComposeImage | ComposeChip | ComposeCard;
+/** KPI 条（P3 高阶复合原语）：一排 2-5 组大字数值 + 小标签 */
+export interface ComposeKpiStrip extends ComposeBase {
+  type: "kpi-strip";
+  /** 条内 KPI 组（2-5 组；value 大字、label 小字） */
+  items: Array<{ value: string; label: string }>;
+  /** 数值色键（缺省 brand） */
+  accent?: ComposeColor;
+  /** 条宽 px（grid 存在时由 span 换算；缺省 1184） */
+  w?: number;
+  /** 条高 px（缺省 160） */
+  h?: number;
+}
+
+export type ComposeElement =
+  | ComposeText
+  | ComposeDivider
+  | ComposeImage
+  | ComposeChip
+  | ComposeCard
+  | ComposeKpiStrip;
 
 /** compose 画布常量（双端统一坐标基准） */
 export const COMPOSE_CANVAS = { width: 1280, height: 720 } as const;
@@ -422,12 +450,55 @@ function validateComposeElementList(
     const x = Number(el.x),
       y = Number(el.y),
       w = Number(el.w);
-    if (!["text", "divider", "image", "chip", "card"].includes(type)) {
-      errors.push(`${et}.type 仅支持 text / divider / image / chip / card`);
+    if (!["text", "divider", "image", "chip", "card", "kpi-strip"].includes(type)) {
+      errors.push(`${et}.type 仅支持 text / divider / image / chip / card / kpi-strip`);
       continue;
     }
-    if (![x, y, w].every((n) => Number.isFinite(n) && n >= 0)) {
-      errors.push(`${et} 坐标必须为非负数字`);
+    // 语义锚点（P3）：grid 与像素坐标二选一
+    const grid = el.grid as Record<string, unknown> | undefined;
+    if (grid) {
+      const col = Number(grid.col),
+        row = Number(grid.row),
+        span = Number(grid.span ?? 1),
+        spanY = Number(grid.spanY ?? 1);
+      if (
+        !Number.isFinite(col) ||
+        !Number.isFinite(row) ||
+        col < 1 ||
+        col > 12 ||
+        row < 1 ||
+        row > 6 ||
+        span < 1 ||
+        col + span - 1 > 12 ||
+        spanY < 1 ||
+        row + spanY - 1 > 6
+      ) {
+        errors.push(`${et}.grid 越界（12 列 × 6 行：col 1-12 / row 1-6 / span 不越界）`);
+        continue;
+      }
+    } else if (![x, y, w].every((n) => Number.isFinite(n) && n >= 0)) {
+      errors.push(`${et} 坐标必须为非负数字（或提供 grid 语义锚点）`);
+      continue;
+    }
+    if (type === "kpi-strip") {
+      const items = el.items;
+      if (!Array.isArray(items) || items.length < 2 || items.length > 5) {
+        errors.push(`${et}（kpi-strip）需 2-5 组 { value, label }`);
+      } else {
+        for (const [ii, it] of items.entries()) {
+          if (
+            typeof it !== "object" ||
+            it === null ||
+            typeof (it as { value?: unknown }).value !== "string" ||
+            !(it as { value: string }).value.trim()
+          ) {
+            errors.push(`${et}.items[${ii}] 缺 value（大字数值文本）`);
+          }
+        }
+      }
+      if (el.accent !== undefined && !COMPOSE_COLORS.includes(el.accent as ComposeColor)) {
+        errors.push(`${et}.accent 仅支持调色板键：${COMPOSE_COLORS.join(" / ")}`);
+      }
       continue;
     }
     if ((type === "image" || type === "card") && !Number.isFinite(Number(el.h))) {
@@ -878,8 +949,9 @@ export function expandTemplates(spec: SlideSpec): SlideSpec {
     if (!tpl) return page; // 引用完整性由 validateSlideSpec 保证，此处兜底原样返回
     const params = page.params ?? {};
     const compose = tpl.compose.map((el) => {
-      // divider / card 无 slot 字段（装饰件与纯几何背景件），此判断同时完成类型收窄
-      if (el.type === "divider" || el.type === "card") return el;
+      // divider / card / kpi-strip 无 slot 字段（装饰件、纯几何背景件与高阶
+      // 复合原语），此判断同时完成类型收窄
+      if (el.type === "divider" || el.type === "card" || el.type === "kpi-strip") return el;
       if (!el.slot || !(el.slot in params)) return el;
       const value = params[el.slot];
       if (el.type === "text" || el.type === "chip") return { ...el, text: value };

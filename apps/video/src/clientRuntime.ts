@@ -22,6 +22,8 @@ export { videoLibrary as uiSpecLibrary } from "./client/videoLibrary";
 export const sidebarQuickActions: AppSidebarQuickActionSpec[] = [
   {
     key: "style-templates",
+    // 基础语言 label（zh）；en 经契约 messages["en-US"].sidebarQuickActions
+    // 按 key 覆盖（宿主 localizeClientContract 随语言切换重解析）
     label: "风格模板",
     icon: "Palette",
     Component: StyleTemplateModal,

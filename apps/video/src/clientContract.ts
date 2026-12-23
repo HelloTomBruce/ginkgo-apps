@@ -43,6 +43,11 @@ export const videoClientData: AppClientContract = {
       welcomeMessage:
         "Hi! I'm the Video Studio assistant. We collaborate through a preview ladder — concept cards, style frames, keyframe storyboard, then render: first align on three storylines and style frames (picking is revising; only confirmation starts production), then confirm level by level, and finally deterministically render the MP4. What video would you like to make?",
       streamingHint: "Streaming concept cards and style frames…",
+      // sidebar 快捷动作 / 工具结果卡标题覆盖（宿主 localizeClientContract
+      // 按 key/toolName 覆盖 label/title，随语言切换重解析；基础 zh label
+      // 在 clientRuntime 的 spec 声明处）
+      sidebarQuickActions: { "style-templates": "Style templates" },
+      toolRenderers: { video_timeline: "Project timeline" },
       presetQueries: {
         "launch-teaser":
           "Make a 10-second product launch teaser: opening hook, three feature beats, and a closing logo lockup",

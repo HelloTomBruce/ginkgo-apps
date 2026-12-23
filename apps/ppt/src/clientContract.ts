@@ -50,6 +50,10 @@ export const pptClientData: Pick<
         "Hi! I'm the Presentation Studio. Tell me about your presentation scenario and audience — I'll draft a narrative outline first, then design page by page after your confirmation, and deliver a .pptx file you can keep editing in PowerPoint / WPS (plus a presentable web version).",
       workspaceTitle: "Slide Artifacts",
       sidebarTabs: { presets: "Presets" },
+      // sidebar 快捷动作覆盖（宿主 localizeClientContract 按 key 覆盖 label；
+      // 基础 zh label 在 clientRuntime 的 spec 声明处）
+      sidebarQuickActions: { "style-library": "Style templates" },
+      toolRenderers: { write_file: "Slide writes", edit_file: "Spec page revisions" },
       presetQueries: {
         "launch-deck":
           "Create a 15-minute launch presentation for a new product — start with the narrative outline",

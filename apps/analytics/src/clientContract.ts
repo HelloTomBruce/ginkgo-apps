@@ -42,6 +42,9 @@ export const analyticsClientData: Pick<
       defaultSessionTitle: "Marketing & Business Analysis Session",
       workspaceTitle: "Analytics Canvas",
       sidebarTabs: { dashboards: "Dashboards", presets: "Presets" },
+      // sidebar 快捷动作覆盖（宿主 localizeClientContract 按 key 覆盖 label，
+      // 随语言切换重解析；基础 zh label 在上方 sidebarQuickActions 声明处）
+      sidebarQuickActions: { methodology: "Analysis methodology", components: "Visualization components" },
       presetQueries: {
         "explore-metrics": "Analyze core business metrics and anomaly fluctuations over the last 30 days",
         "channel-funnel": "Review acquisition cost and conversion funnel by channel",
@@ -90,5 +93,4 @@ export const analyticsClientData: Pick<
   settingsSections: [
     { key: "cross-source", label: "跨源映射", icon: "Link2" },
   ] as AppClientContract["settingsSections"],
-
 };

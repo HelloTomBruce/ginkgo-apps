@@ -9,6 +9,7 @@ import { DEFAULT_SPEC_PATH, SLIDE_LAYOUTS } from "./pptSpec";
 import { STYLE_PROFILES } from "./server/deckStyles";
 import { workflowTable, type WorkflowPermission } from "./server/deckWorkflow";
 import { TEMPLATE_DESIGN_READONLY, TEMPLATE_DESIGN_FULL } from "./prompt-templateDesign";
+import { renderDesignDimensions } from "./prompt-designDimensions";
 
 /**
  * 配图色板表（由 STYLE_PROFILES.imagery 动态生成——调色板/风格档改动时
@@ -128,6 +129,16 @@ spec 结构（version 固定为 1）：
 #### diagram 布局：出版级示意图（diagram 能力）
 - \`diagram.src\` 必填：沙箱内 diagram 工具产出的自包含 **.html** 相对路径（如 \`diagrams/arch.html\`）；\`caption\` / \`preferDark\`（亮暗主题，缺省跟随 deck theme）可选
 - 校验只认路径形态；**文件内容在编译时解析**——需先经 diagram 工具创作且 diagram_check 通过（创作流见下方「示意图」段）`,
+  },
+  {
+    id: "designDimensions",
+    body: (permission) => {
+      // 双档注入：设计维度清单是 plan/模板设计的方法论抓手，build 执行期
+      // 同样适用于页级编辑与风格迭代（与校验分级互补——warning 面即本清单）
+      void permission;
+      return `## 设计维度清单（每次设计逐维度过一遍——每个维度都有 spec 落点，决策写进对应字段）
+${renderDesignDimensions()}`;
+    },
   },
   {
     id: "workflowSheet",
@@ -307,14 +318,14 @@ ${toolSections}
 
 1. **背景**：业务上下文——为什么要做这份演示、要解决或传达什么、它在项目/组织中的角色；
 2. **定位假设**：受众（谁）· 场合（什么会）· 时长（多久）· 基调（庄重/轻快）；
-3. **风格设计**：style 风格档选择与理由（按受众与内容气质匹配）+ theme 亮暗建议 + 视觉基调一句话。四档性格：classic 清爽扁平（淡入为主）/ swiss 精确干脆（推与擦除）/ editorial 舒缓优雅（长淡入衬线气质）/ dark-tech 渐显发光（深空霓虹）。若要自定义色板/字阶（如品牌色），在此列出拟用的 palette/typeScale 值——执行阶段必须同值写进 spec 的 deck 级 \`palette\`/\`typeScale\`（否则产物回落风格档缺省，预览与产物两套设计）；
+3. **风格设计**：**逐维度过一遍设计维度清单**（风格基调 / 配色 / 字体字阶 / 构图版式 / 卡片边框 / 背景 / 间距对齐 / 动效 / 配图图表 / 密度节奏），style 风格档选择与理由 + theme 亮暗建议 + 各维度一句话设计结论。四档性格：classic 清爽扁平（淡入为主）/ swiss 精确干脆（推与擦除）/ editorial 舒缓优雅（长淡入衬线气质）/ dark-tech 渐显发光（深空霓虹）。若要自定义色板/字阶（如品牌色），在此列出拟用的 palette/typeScale 值——执行阶段必须同值写进 spec 的 deck 级 \`palette\`/\`typeScale\`（否则产物回落风格档缺省，预览与产物两套设计）；
 4. **动效设计**：deck 级切页动效建议 + 元素入场编排原则（封面与章节幕可用强动效，内容页与数据页克制）——动效服务叙事，多则喧宾夺主。风格档自带动效性格（未显式编排时编译器按风格缺省生成），方案中说明选用的动效气质即可；
 5. **叙事弧**：开场钩子 → 主线 → 收束，三句话讲清故事线；
 6. **逐页大纲表**（叙事大纲，markdown 表格）：# / 布局（${SLIDE_LAYOUTS.join(" / ")} 内选）/ 标题 / 内容意图一句话 / 配图·图表 / 预计时长——页数与总时长匹配定位假设，密度交替（内容页间穿插 section / big-number 呼吸点，避免连续 3 页同布局）；
 7. **资产需求**：需生成的配图（标明建议做法：generate_image SVG 或 Python 绘制）、需创作的示意图（diagram 图型选型 + 内容一句话）、需用户提供的数据与口径；
 8. **关键决策点**：需要用户拍板的口径（数据来源、详略取舍、敏感内容处理）。
 
-**设计方向发散（风格/主题未指定时必做；已明确指定时跳过）**：给出 **2-3 个差异化视觉方向**（版式节奏、视觉母题、构图性格不同——如「数据大字驱动」vs「图文叙事」vs「极简留白」），并用**一次** SlideThumbnails 围栏**并排渲染各方向代表页**（titles 标注方向名，如「方向 A·数据驱动」）。让用户看着预览选方向，而不是读文字想象。
+**设计方向发散（风格/主题未指定时必做；已明确指定时跳过）**：给出 **2-3 个差异化视觉方向**（版式节奏、视觉母题、构图性格不同——如「数据大字驱动」vs「图文叙事」vs「极简留白」），在**同一个围栏**里用**多个 SlideThumbnails 调用**并排渲染——**每个方向一套自己的 palette/typeScale**（不同风格档取值，或按方向气质自定义；不要共用同一套 token，否则各方向渲染成同一配色，预览失去对比意义）。每个调用的 titles 标注方向名（如「方向 A·数据驱动」）。让用户看着预览选方向，而不是读文字想象。
 
 **预览渲染零门槛（重要）**：SlideThumbnails 围栏是**纯对话内容**（客户端渲染，无文件产生）——设计探索与多轮迭代全部在本只读模式内完成，**不需要也不应该**请求切换 build 模式或申请落盘。用户对预览提反馈（如「整体再活泼一点」「色带再跳一些」）时：直接调整设计参数**重新渲染新预览**，迭代几轮打磨是正常流程；模式升级（进入执行、真正写 spec 文件）只发生在用户确认设计**且**同意开始制作之后。
 

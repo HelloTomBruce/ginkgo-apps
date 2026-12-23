@@ -288,6 +288,24 @@ describe("compose 语义锚点与 kpi-strip（P3）", () => {
     expect(el.y).toBeCloseTo(48, 1);
   });
 
+  it("text 缺 w → 默认填到画布右边界（防竖排，≥200）", () => {
+    const html = renderComposeElement(
+      // 宽进通道（模型 DSL 草稿）可能缺 w——内核必须兜底防竖排
+      resolveComposeElement({
+        type: "text",
+        x: 48,
+        y: 48,
+        text: "一段较长的中文演示文案不应竖排",
+        scale: "body",
+        color: "fg",
+      } as never),
+      { hero: 96, display: 56, title: 40, heading: 28, body: 20, small: 16, tiny: 12 },
+    );
+    const m = html.match(/width:(\d+)px/);
+    expect(Number(m?.[1])).toBeGreaterThanOrEqual(200);
+    expect(html).not.toContain("width:0px");
+  });
+
   it("非 grid 元素：x/y 缺省 0（与旧渲染行为一致）", () => {
     const el = resolveComposeElement({
       type: "text",

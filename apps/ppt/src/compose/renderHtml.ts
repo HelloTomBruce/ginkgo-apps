@@ -165,14 +165,17 @@ export function renderComposeElement(
       // 字阶经内核查表 + 正数收敛——typeScale 来自模型 DSL（宽进），字符串值不得进入 style
       const fs = posNum(ts[el.scale] ?? ts.body, 18);
       const lh = posNum(el.lineHeight, 1.4);
-      const h = num(el.h, composeTextHeight(text, num(el.w), fs, lh));
+      // 缺 w 防竖排（评审实测：宽度塌缩 → 中文逐字换行成竖排）：
+      // 默认填充到画布右边界（右缘留 48 边距），下限 200px
+      const w = Math.max(num(el.w, 1280 - num(el.x) - 48), 200);
+      const h = num(el.h, composeTextHeight(text, w, fs, lh));
       const ls =
         el.letterSpacing && Number.isFinite(Number(el.letterSpacing)) ? Number(el.letterSpacing) : NaN;
       const align = typeof el.align === "string" && ALIGN_VALUES.includes(el.align) ? el.align : "";
       const style = [
         `left:${num(el.x)}px`,
         `top:${num(el.y)}px`,
-        `width:${num(el.w)}px`,
+        `width:${w}px`,
         `height:${h}px`,
         `font-size:${fs}px`,
         `color:${composeColorVar(el.color, "fg")}`,
@@ -189,7 +192,7 @@ export function renderComposeElement(
       const style = [
         `left:${num(el.x)}px`,
         `top:${num(el.y)}px`,
-        `width:${num(el.w)}px`,
+        `width:${num(el.w, 240)}px`,
         `height:${num(el.thickness, 1)}px`,
         `background:${composeColorVar(el.color, "border")}`,
       ].join(";");
@@ -205,7 +208,7 @@ export function renderComposeElement(
       const style = [
         `left:${num(el.x)}px`,
         `top:${num(el.y)}px`,
-        `width:${num(el.w)}px`,
+        `width:${num(el.w, 240)}px`,
         `height:${num(el.h)}px`,
         `background-size:${enumOf(el.fit, FIT_VALUES, "cover")}`,
         placeholder,
@@ -220,7 +223,7 @@ export function renderComposeElement(
       const style = [
         `left:${num(el.x)}px`,
         `top:${num(el.y)}px`,
-        `width:${num(el.w)}px`,
+        `width:${num(el.w, 240)}px`,
         `height:${h}px`,
         `border-color:${composeColorVar(el.color, "brand")}`,
         `color:${composeColorVar(el.color, "fg")}`,
@@ -268,7 +271,7 @@ export function renderComposeElement(
       const style = [
         `left:${num(el.x)}px`,
         `top:${num(el.y)}px`,
-        `width:${num(el.w)}px`,
+        `width:${num(el.w, 240)}px`,
         `height:${num(el.h)}px`,
         `border-radius:${Math.min(Math.max(radius, 0), 200)}px`,
         `background:${composeColorVar(el.fill, "card")}`,
@@ -313,6 +316,7 @@ export const COMPOSE_IMAGE_CSS = `.deckimg { width: 100%; height: 100%; min-heig
 /** 预览组件一次性注入的完整 compose CSS（布局层 + deckimg 基座） */
 export const COMPOSE_CSS = `${COMPOSE_LAYOUT_CSS}
 ${COMPOSE_IMAGE_CSS}
+.c-text { min-width: 120px; word-break: break-word; }
 .c-kpi-value { font-weight: 700; line-height: 1.15; letter-spacing: -0.01em; }
 .c-kpi-label { opacity: 0.72; margin-top: 6px; letter-spacing: 0.02em; }`;
 

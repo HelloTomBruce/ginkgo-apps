@@ -1,5 +1,25 @@
 # @ginkgolab/app-analytics
 
+## 0.5.0
+
+### Minor Changes
+
+- 8b3c614: W1-W4 能力面落地——感知/遥测/画像推荐/追问链/重试/导出 + 路由组拆分（T2-T4/T6/T9-T12 + 评审整改）。
+- 1b64b60: 承接 0.5 契约——dashboard-lib 自持看板域闭环（chart-spec 私有副本 + charts/data/metrics/insight/timeline/interaction/layout/props/spec 全域）+ 四应用 clientAbi 1→2（uiSpecLibrary / MessageBlockExtension / sidebarTabs 插槽）。
+- d78b6cb: 客户端组件全量 i18n——外仓自持字典 + useAnalyticsT 面迁移。
+- 02d7fec: 工作台激活——看板文件工作集、多看板切换与交互闭环。
+
+### Patch Changes
+
+- 256399d: server 分层重组、prompt 域段落化与 dashboard-lib 边界收紧。
+- db7cb20: dashboard-lib 类型边界硬化——8 处 as-unknown-as-T 阻断清零。
+- 4873839: dev-link 环境防护——shim 重建脚本、eslint 边界规则、vitest 单 React 收敛。
+- 06dd40b: tier-b eval 测试 import 路径跟随 serverLibrary 迁移。
+- 0d1a5f1: Tier-B 闸门缺陷修复——L1 硬断言在指标入列前的顺序问题使合规率棘轮闸门此前恒不触发，前移后闸门生效。
+- a8ea78e: sidebar 快捷动作 en label 覆盖（分析方法论 / 可视化组件，契约 messages[locale] 机制）。
+- 5e89380: dashboard-lib/data 源码目录曾被 .gitignore 无锚定 data/ 规则误拦（CI registry 形态缺文件），锚定规则修复并入库。
+- d3cff0c: @ginkgolab 契约包成组升级 0.4.3 → 0.5.0（0.5 契约依赖面闭环，全量测试零回归裁决）。
+
 ## 0.4.6
 
 ### Patch Changes

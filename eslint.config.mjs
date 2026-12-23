@@ -171,4 +171,11 @@ export default [
     plugins: { ginkgo: ginkgoPlugin },
     rules: { "ginkgo/named-client-runtime": "error" },
   },
+  // 领域组件库边界（架构重构 Phase 3 / T3.1）：apps/*/src/*-lib/** 回归纯
+  // client 组件库——禁 import node: 内建（server 能力一律放 src/server/**，
+  // 参考实现 apps/analytics：dashboard-lib ↔ server/dsl 的分界）。
+  {
+    files: ["apps/*/src/*-lib/**"],
+    rules: { "no-restricted-imports": ["error", { patterns: [{ group: ["node:*", "node:"], message: "领域组件库必须保持 client 纯净：node: 内建属于 server 域（src/server/**）" }] }] },
+  },
 ];

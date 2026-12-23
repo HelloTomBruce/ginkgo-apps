@@ -38,6 +38,7 @@ pnpm --filter @ginkgolab/app-ppt run dev    # 单应用构建监听（dev-link �
 ```
 
 - **本地调试（dev-link）**：`pnpm dev:link`（四应用联调）或
+- **环境注意**：`pnpm install` 会把 `node_modules/@ginkgolab/*` 的基座 0.5.0 链接覆盖为 registry 0.4.3 副本，导致 dev-link 启动失败（datasources/sandbox exports 指向 TS 源码）。重装依赖后请运行 `node scripts/rebuild-devlink-shims.mjs` 重建 shim。
   `pnpm dev:link:<name>`（单应用，任一均可）。统一监听 :3007——同一时刻
   只开一个实例。脚本自动拉起应用 tsup --watch（`--build-cmd`），产物变化
   平台自动重启；数据根隔离在 `~/.ginkgo-dev`（不碰正式 `~/.ginkgo`，

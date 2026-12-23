@@ -14,6 +14,7 @@ import React, { useEffect, useMemo, useState } from "react";
 import { Palette, X } from "lucide-react";
 import { PlainDialog } from "@ginkgolab/components/ui/dialog-plain";
 import { Select } from "@ginkgolab/components/ui/select";
+import { WorkspaceTabs } from "@ginkgolab/components/ui/tabs";
 import type { AppQuickActionModalProps } from "@ginkgolab/app-sdk";
 import { STYLE_PRESETS, STYLE_PRESET_CATEGORIES, templateSnippet } from "./styleLibrary";
 import { StyleCatalogView } from "./StyleCatalogView";
@@ -175,7 +176,7 @@ export const StyleLibraryModal: React.FC<AppQuickActionModalProps> = ({ open, on
       {/* 插件布局关键尺寸用 scoped style 兜底：宿主 Tailwind content 扫描不含
           外仓源码，本组件私有的 max-h-[86vh] 不会进入宿主 CSS（实测 0 命中
           → 弹窗无高度上限撑出视口，header/footer 被裁掉）。gk- 前缀防冲突。 */}
-      <style>{`.gk-style-modal { max-height: 86vh; }`}</style>
+      <style>{`.gk-style-modal { height: 86vh; }`}</style>
       <div className="flex items-center justify-between px-5 py-4 border-b border-border shrink-0">
         <div className="flex items-center gap-2.5 min-w-0">
           <div className="w-8 h-8 rounded-lg bg-brand-solid flex items-center justify-center text-brand-on-solid shrink-0">
@@ -201,32 +202,17 @@ export const StyleLibraryModal: React.FC<AppQuickActionModalProps> = ({ open, on
       </div>
 
       {/* P4：tab 切换展示（风格库 / 模板库） */}
-      <nav
-        role="tablist"
-        aria-label={t("styleLibrary.title")}
-        className="flex items-stretch border-b border-border shrink-0"
-      >
-        {([
-          ["styles", t("styleLibrary.tabStyles")],
-          ["templates", t("styleLibrary.tabTemplates")],
-        ] as const).map(([key, label]) => (
-          <button
-            key={key}
-            type="button"
-            role="tab"
-            aria-selected={tab === key}
-            onClick={() => setTab(key)}
-            className={`px-5 py-2.5 text-xs font-medium transition-colors cursor-pointer border-b-2 -mb-px ${
-              tab === key
-                ? "text-foreground border-brand-solid"
-                : "text-foreground-subtle border-transparent hover:text-foreground"
-            }`}
-          >
-            {label}
-          </button>
-        ))}
-      </nav>
+      <WorkspaceTabs
+        value={tab}
+        onChange={setTab}
+        className="mx-5 mt-3 shrink-0"
+        tabs={[
+          { value: "styles", label: t("styleLibrary.tabStyles") },
+          { value: "templates", label: t("styleLibrary.tabTemplates"), badge: savedTemplates.length || undefined },
+        ]}
+      />
 
+      <div className="flex-1 min-h-0 overflow-y-auto">
       {tab === "templates" && (
         <>
       {/* T3 品牌定制区：主/辅色 → 从所选基底派生调色板，规范消息一键带入 */}
@@ -431,6 +417,7 @@ export const StyleLibraryModal: React.FC<AppQuickActionModalProps> = ({ open, on
         columns={3}
       />
       )}
+      </div>
     </PlainDialog>
   );
 };

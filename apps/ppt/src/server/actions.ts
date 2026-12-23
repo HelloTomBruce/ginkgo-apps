@@ -14,6 +14,8 @@ export const PPT_ACTIONS = {
   deckTemplateSave: "deck-template-save",
   deckTemplateList: "deck-template-list",
   deckTemplateDelete: "deck-template-delete",
+  /** deck 规格使用遥测投影（键计数，无内容） */
+  usageStats: "usage_stats",
   /** T4 页级重生成（沙箱锁三段式） */
   pageRegenStart: "page_regen_start",
   pageRegenVerify: "page_regen_verify",

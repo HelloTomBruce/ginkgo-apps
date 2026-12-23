@@ -42,7 +42,10 @@ export interface StyleImagery {
 }
 
 /** 字阶表（compose 元素的唯一合法字号来源；px） */
-export type TypeScale = Record<ComposeScale, number>;
+// TypeScale 归属迁移（P3 依赖方向收敛）：定义在 compose/renderHtml（字阶语义
+// 属 compose 渲染域，与 fonts 常量同域）；此处 re-export 兼容既有 server 消费方
+import type { TypeScale } from "../compose/renderHtml";
+export type { TypeScale };
 
 export interface StyleProfile {
   key: SlideStyle;

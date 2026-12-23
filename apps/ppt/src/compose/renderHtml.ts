@@ -1,6 +1,5 @@
 import type { ComposeColor, ComposeElement } from "../pptSpec";
 import { COMPOSE_COLORS } from "../pptSpec";
-import type { TypeScale } from "../server/deckStyles";
 
 /**
  * compose 渲染内核（同构模块：纯 TS，零 Node / React 依赖）。
@@ -233,6 +232,10 @@ export const COMPOSE_CSS = `${COMPOSE_LAYOUT_CSS}
 ${COMPOSE_IMAGE_CSS}`;
 
 /** 风格档字体栈单一事实来源（同构导出，deckStyles / deckHtml / SlideThumbnails 共用） */
+/** 字阶（唯一合法字号来源；数值由 deckStyles 各风格档定义——类型归属 compose
+ * 渲染域，评审 G5 依赖方向收敛：compose 不再反向 import server） */
+export type TypeScale = Record<import("../pptSpec").ComposeScale, number>;
+
 export const EDITORIAL_SERIF_FONT = 'Georgia, "Songti SC", "Noto Serif SC", serif';
 export const DARK_TECH_MONO_FONT = "ui-monospace, SFMono-Regular, Menlo, monospace";
 

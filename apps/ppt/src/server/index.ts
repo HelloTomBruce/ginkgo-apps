@@ -1,3 +1,4 @@
+import fs from "node:fs/promises";
 import path from "node:path";
 import { z } from "zod";
 import { zodTool } from "@ginkgolab/harness-core";
@@ -12,6 +13,7 @@ import { checkDiagramHealth, createDiagramTools, type DiagramToolsPackage } from
 import { compileDeckInSandbox } from "./compileDeck";
 import { buildGenerateImageTool } from "./imageGen";
 import { dispatchPptAction } from "./dispatchAction";
+import { recordSpecUsage } from "./specUsage";
 import { inspectDeckStage, validateDeckInSandbox } from "./deckStage";
 import { pptDeliverable } from "../deliverable";
 import { DEFAULT_SPEC_PATH } from "../pptSpec";
@@ -116,7 +118,19 @@ function buildCompileDeckTool(sandboxDir: string) {
     }),
     execute: async ({ specPath }) => {
       try {
-        return await compileDeckInSandbox(sandboxDir, specPath || DEFAULT_SPEC_PATH);
+        const result = await compileDeckInSandbox(sandboxDir, specPath || DEFAULT_SPEC_PATH);
+        // 规格使用遥测（G4：键计数面，零内容；失败静默不阻断交付）
+        try {
+          const raw = await fs.readFile(
+            path.join(sandboxDir, specPath || DEFAULT_SPEC_PATH),
+            "utf-8",
+          );
+          const parsed = JSON.parse(raw) as Parameters<typeof recordSpecUsage>[0];
+          void recordSpecUsage(parsed);
+        } catch {
+          /* 遥测失败静默 */
+        }
+        return result;
       } catch (err) {
         // AbortError 必须透传（取消语义优先于错误收敛）
         if (err instanceof Error && err.name === "AbortError") throw err;

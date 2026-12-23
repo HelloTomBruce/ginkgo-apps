@@ -117,7 +117,7 @@ describe("artifactProtocol（P1 产物协议）", () => {
 
 describe("PPT_ACTIONS 常量表（P1）", () => {
   it("10 个动作全员登记且 isPptAction 收敛", () => {
-    expect(Object.keys(A)).toHaveLength(10);
+    expect(Object.keys(A)).toHaveLength(11);
     expect(isPptAction(A.deckStatus)).toBe(true);
     expect(isPptAction("nope")).toBe(false);
   });

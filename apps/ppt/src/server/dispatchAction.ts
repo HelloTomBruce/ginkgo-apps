@@ -160,6 +160,11 @@ export async function dispatchPptAction(
   if (!isPptAction(action)) {
     throw new Error(`Unknown ppt action: ${action}（合法动作见 server/actions.ts）`);
   }
+  if (action === PPT_ACTIONS.usageStats) {
+    const { readSpecUsage } = await import("./specUsage");
+    return { ok: true, usage: await readSpecUsage() };
+  }
+
   if (action === PPT_ACTIONS.deckStatus) {
     try {
       // payload.dir 允许指定任意沙箱内子目录（缺省 DECKS_DIR），校验后实际生效

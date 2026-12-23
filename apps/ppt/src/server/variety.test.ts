@@ -1,4 +1,5 @@
 import { describe, it, expect } from "vitest";
+import { layoutVariety, varietyViolations } from "./varietyMetrics";
 import fs from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
@@ -102,6 +103,12 @@ describe("风格档与新布局（多样性优化）", () => {
     // P1 松绑：数量约束降 warning（放行 + 提示，创作自由交给模型）
     expect(badStats.ok).toBe(true);
     if (badStats.ok) expect(badStats.warnings?.join("; ")).toContain("2-4 项");
+  });
+
+  it("版式分布多样性度量（P5 闭环）：variedSpec 通过熵/种类/连跑断言", () => {
+    const r = layoutVariety(variedSpec);
+    expect(r.distinct).toBeGreaterThanOrEqual(3);
+    expect(varietyViolations(variedSpec)).toEqual([]);
   });
 
   it("compose 语义锚点与 kpi-strip 校验（P3）", () => {

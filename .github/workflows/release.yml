@@ -99,8 +99,17 @@ jobs:
         env:
           VERSION: ${{ env.VERSION }}
 
-      - name: Publish to npm
-        run: npm publish
-        working-directory: apps/${{ env.APP }}/publish
+      # 幂等发布：同 scope 并发发布存在 packument 竞态（后发覆盖写会丢先发
+      # 索引，且 tag 重触发重发会 409）——先查 registry，已存在则跳过并标绿
+      - name: Publish to npm (idempotent)
+        working-directory: apps/${{ env.APP }}
         env:
           NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
+        run: |
+          NAME=$(node -p "require('./package.json').name")
+          if npm view "${NAME}@${VERSION}" version >/dev/null 2>&1; then
+            echo "::notice::${NAME}@${VERSION} 已在 registry（此前 run 已发布）——跳过幂等"
+            exit 0
+          fi
+          cd publish
+          npm publish

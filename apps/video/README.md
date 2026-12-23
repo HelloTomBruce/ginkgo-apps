@@ -35,7 +35,7 @@
 | `src/install.ts` | npm 安装根出口（`.`）：install 定义 = manifest + **纯数据 client 契约** + server 全量（含 `needsWorkspace: true` + filesystem/bash 工具能力） |
 | `src/manifestMeta.ts` | 纯元数据（`engines.platform: ">=0.3.0 <0.5.0"` / `clientAbi: 2` / `clientEntry`） |
 | `src/clientContract.ts` | 纯数据客户端契约（welcomeMessage / presetQueries / planConfirm 等 messageExtensions；工作台七 Tab 属 VideoWorkspace 组件） |
-| `src/clientRuntime.ts` | 插件 IIFE 入口：`WorkspaceComponent`（VideoWorkspace）+ `dashboardLibrary`（videoLibrary）+ `sidebarQuickActions`（T2 风格模板库入口，Palette 弹层）。**必须具名导出**——`const __GINKGO_PLUGIN__ = {...}` 再导出会被 tsup 双层包裹（design 踩过） |
+| `src/clientRuntime.ts` | 插件 IIFE 入口：`WorkspaceComponent`（VideoWorkspace）+ `uiSpecLibrary`（videoLibrary，0.5 承接由 dashboardLibrary 改名）+ `sidebarQuickActions`（T2 风格模板库入口，Palette 弹层；en label 经契约 `messages["en-US"].sidebarQuickActions` 覆盖）+ `toolRenderers`（video_timeline 时间线卡，en title 同机制）。**必须具名导出**——`const __GINKGO_PLUGIN__ = {...}` 再导出会被 tsup 双层包裹（design 踩过） |
 | `src/prompt.ts` | 七段构造 prompt（两态差异化）+ **快照展示 urls 硬规则**（禁止工程相对路径进 markdown，见下）+ prompt.test 快照锁定（变更需显式评审 `-u` 重录） |
 | `src/server/tools.ts` | `video_*` 命令族：register_project / stage（事实推导）/ check（lint 门禁）/ snapshot / snapshot_strip（关键帧→storyboard）/ render（后台作业）/ render_status / preview_link / timeline / list_projects/snapshots/renders |
 | `src/server/snapshotSync.ts` | **关键帧同步链**：hyperframes 只写 `.hyperframes/artifacts/snapshots/<run>/`，本模块把新增 PNG 同步到工程 `snapshots/`（风格帧）与 `storyboard/`（L3 门禁数据源） |
@@ -48,7 +48,8 @@
 | `src/client/VideoWorkspace.tsx` | 工作台（七 Tab 容器 + 工程切换） |
 | `src/client/panels/` | 概览 / 预览 / 故事板（SnapshotStrip + Lightbox）/ 变量 / 时间线（`parseTimeline` 可视化：lane 色块用 `var(--chart-*)` + 内联定位）/ 检查 / 成片 |
 | `src/client/videoLibrary.ts` | dashboardLibrary（Root / StorylineCard / StyleBoardCard——方案卡渲染） |
-| `src/client/workspaceTypes.ts` | `workspaceFileUrl`（沙箱文件只读投影 URL：`/api/workspace?...&raw=true`——**所有帧图/成片展示必须走它**） |
+| `src/client/workspaceTypes.ts` | `workspaceFileUrl`（沙箱文件只读投影 URL：`/api/workspace?...&raw=true`——**所有帧图/成片展示必须走它**）+ 工作台 Tab 类型（ASCII 判别值，label 走字典） |
+| `src/client/i18n.ts` / `i18n/` | **自持双语字典**（ppt/analytics/design 同款机制）：`<locale>.<domain>.ts`（zh-CN/en-US × common/workspace/cards）+ `useVideoT`（宿主 `__GINKGO_RUNTIME__.useT` 优先，中文回落；纯函数消费经 `videoFallbackT` 参数化）；`i18n.gate.test.ts` 防回归门——生产代码非注释无中文 + zh/en 键集一致 |
 | `src/cliBridge.ts` / `src/compose/renderHtml.ts` | hyperframes CLI 桥 / 同构 compose 渲染（`COMPOSE_LAYOUT_CSS`） |
 
 ## 关键链路

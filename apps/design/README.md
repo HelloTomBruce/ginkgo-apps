@@ -64,8 +64,12 @@
 
 ```bash
 pnpm build            # tsup 多入口 + client-runtime IIFE + publish/ 暂存
-pnpm test             # vitest（init 索引 / cliBridge / dispatchAction / 工作台）
+pnpm test             # vitest（init 索引 / cliBridge / dispatchAction / 工作台 / 坏例语料 / i18n 门）
 pnpm dev              # tsup watch（dev-link 时保持运行）
+
+# Tier-B 真模型 eval（需 OPENAI_API_KEY / LLM_API_KEY，无 Key 自动跳过；
+# 基线落 src/evals/baselines/<model>*.json，更新流程见 evals 文件头注释）
+pnpm --filter @ginkgolab/app-design exec vitest run src/evals/tier-b.real-model.test.ts
 ```
 
 - **dev-link 调试**：`ginkgo dev apps/design --home <隔离home> -p <端口>`

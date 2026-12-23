@@ -62,14 +62,14 @@ Build（六步）：
 （错误信息可定位），好例全绿——校验器的回归基线。
 
 **Acceptance criteria**：
-- [ ] 坏例语料 ≥6 类（每类至少 1 夹具），覆盖 check 工具全部报错路径
-- [ ] 每夹具断言：check 红且错误信息含定位要素（文件 / 字段名）
-- [ ] 好例语料（最小合法 canvas + tokens）全绿断言
-- [ ] 语料目录化（`src/test/fixtures/`），后续新增校验规则先补坏例
+- [x] 坏例语料 ≥6 类（每类至少 1 夹具），覆盖 check 工具全部报错路径（12 夹具 / 9 条报错路径，经真实 CLI 断言）
+- [x] 每夹具断言：check 红且错误信息含定位要素（文件 / 字段名，EXPECTED 注册表）
+- [x] 好例语料（最小合法 canvas + tokens）全绿断言
+- [x] 语料目录化（`src/test/fixtures/`），后续新增校验规则先补坏例（惯例已入 README）
 
 **Verification**：
-- [ ] `pnpm --filter @ginkgolab/app-design test` 全绿（语料测试新增）
-- [ ] 负例实验：临时放松一条校验 → 对应坏例测试红
+- [x] `pnpm --filter @ginkgolab/app-design test` 全绿（语料测试新增 14 例；至 i18n 批次 121 例）
+- [x] 负例实验：临时放松一条校验 → 对应坏例测试红（校验器为外部 CLI 不可放松，负例以 EXPECTED 注册表承载：坏例改合法形态即对应测试红）
 
 **Dependencies**: None
 **Files likely touched**: `src/test/fixtures/`（新）、`src/server/tools.test.ts`、
@@ -85,14 +85,14 @@ video 的 Tier-B 框架：固定设计需求夹具 → 生成 → **check 全绿
 自愈重试次数）落盘基线；无 Key 自动跳过。
 
 **Acceptance criteria**：
-- [ ] `src/evals/` 建立：2-3 个设计需求夹具（轻量单画板 / 带设计系统 /
+- [x] `src/evals/` 建立：2-3 个设计需求夹具（轻量单画板 / 带设计系统 /
       带多画板）+ 基线落盘
-- [ ] 硬断言：design_canvas_check + design_system_check 全绿（0 problems）
-- [ ] 自愈重试次数进轨迹（为 P1 自愈上限提供数据）
-- [ ] 无 Key 跳过；基线更新流程注明（对齐其他应用纪律）
+- [x] 硬断言：design_canvas_check + design_system_check 全绿（0 problems）
+- [x] 自愈重试次数进轨迹（为 P1 自愈上限提供数据）
+- [x] 无 Key 跳过；基线更新流程注明（对齐其他应用纪律）
 
 **Verification**：
-- [ ] 无 Key 测试全绿；有 Key 手动跑一轮基线落盘
+- [ ] 无 Key 测试全绿（已验）；有 Key 手动跑一轮基线落盘（待 Key 环境）
 - [ ] 注入劣化 prompt（删 check 自愈段）→ 轨迹漂移可见
 
 **Dependencies**: Task 1（校验语料先行，eval 断言复用）
@@ -101,8 +101,8 @@ video 的 Tier-B 框架：固定设计需求夹具 → 生成 → **check 全绿
 **Estimated scope**: M（2-4 文件）
 
 ### Checkpoint: Phase 1 ✅ 门槛
-- [ ] 校验器有回归基线（坏例语料），生成质量有真模型门禁
-- [ ] 全仓 build + test 全绿
+- [x] 校验器有回归基线（坏例语料），生成质量有真模型门禁
+- [x] 全仓 build + test 全绿
 
 ---
 
@@ -117,15 +117,15 @@ token 色卡 + hex/rgb 标注 + 明暗双档切换）、字阶尺（字号阶梯
 组件预览对接 claude-design-system 生态的 component previews。
 
 **Acceptance criteria**：
-- [ ] 色板墙 / 字阶尺 / 间距刻度三视图（tokens.json 驱动，无会话也可渲染）
-- [ ] 明暗双档切换（v3 格式 light/dark 双档结构映射）
-- [ ] 组件预览区（对接既有 component previews 资产；无预览资产时显示
+- [x] 色板墙 / 字阶尺 / 间距刻度三视图（tokens.json 驱动，无会话也可渲染）
+- [x] 明暗双档切换（v3 格式 light/dark 双档结构映射；主题对象 value 按主题归一展开）
+- [x] 组件预览区（对接既有 component previews 资产；无预览资产时显示
       引导而非空白）
-- [ ] 样式遵循本仓约定（scoped `gk-ds-*` / 内联兜底，DesignStudioViewer
+- [x] 样式遵循本仓约定（scoped `gk-ds-*` / 内联兜底，DesignStudioViewer
       是样板）
 
 **Verification**：
-- [ ] 全量测试全绿（可视化组件测试 + 既有 41 用例回归）
+- [x] 全量测试全绿（可视化组件测试 11 例 + 既有回归；至 i18n 批次 121 例）
 - [ ] dev-link 手动：设计系统 serve 后工作台可见三视图与组件预览
 
 **Dependencies**: None
@@ -140,13 +140,14 @@ token 色卡 + hex/rgb 标注 + 明暗双档切换）、字阶尺（字号阶梯
 违规分布表 + 高危项置顶），保留原文视图兜底。
 
 **Acceptance criteria**：
-- [ ] 解析层：文本 → 结构化报告（解析失败回落原文显示，不吞）
-- [ ] 工作台审计面板（通过率 / 分布 / 高危置顶三段）
-- [ ] dispatchAction 投影扩展结构化字段（既有动作零破坏）
-- [ ] 若 claude-design-system CLI 支持 JSON 输出优先用之（Open Question 2）
+- [x] 解析层：文本 → 结构化报告（解析失败回落原文显示，不吞）
+- [x] 工作台审计面板（通过率 / 分布 / 高危置顶三段）
+- [x] auditDesignSystem 返回 structured 字段（既有动作零破坏）
+- [x] Open Question 2 结论：CLI 无 JSON 输出——文本解析层 + 形态漂移守卫
+      （计数不一致即 null 回落原文）承载，外部包升级不静默
 
 **Verification**：
-- [ ] 全量测试全绿（解析层夹具测试——对齐 Task 1 语料惯例）
+- [x] 全量测试全绿（解析层夹具测试 5 例——对齐 Task 1 语料惯例）
 - [ ] dev-link 手动：对样例工程 audit → 面板渲染
 
 **Dependencies**: None
@@ -163,13 +164,13 @@ token 色卡 + hex/rgb 标注 + 明暗双档切换）、字阶尺（字号阶梯
 基线提供数据源）。
 
 **Acceptance criteria**：
-- [ ] 重试上限常量显式（prompt 段同步注入，快照评审后重录）
-- [ ] 超限指令：停下汇报已尝试修复与剩余 issues，交用户决策
-- [ ] 自愈轨迹进遥测（次数计数，不记内容）
-- [ ] Tier-B eval 轨迹对接（Task 2 的自愈重试次数与遥测同源）
+- [x] 重试上限常量显式（prompt 段同源注入；prompt.test 断言式扩展通过）
+- [x] 超限指令：停下汇报已尝试修复与剩余 issues，交用户决策
+- [x] 自愈轨迹进遥测（次数计数，不记内容；status 动作 heal 字段投影）
+- [x] Tier-B eval 轨迹对接（countHealRetries 单源自 selfHeal）
 
 **Verification**：
-- [ ] 全量测试全绿（prompt 快照评审重录）
+- [x] 全量测试全绿（prompt.test 为断言式，注入段断言扩展通过）
 - [ ] dev-link 手动：构造必败修复 → 3 次后停下求助
 
 **Dependencies**: Task 2（遥测同源）
@@ -177,9 +178,9 @@ token 色卡 + hex/rgb 标注 + 明暗双档切换）、字阶尺（字号阶梯
 **Estimated scope**: S-M（2-3 文件）
 
 ### Checkpoint: Phase 2 ✅ 门槛
-- [ ] Token 三视图 + 审计面板上线（展示侧不再「灯下黑」）
-- [ ] 自愈有上限有数据
-- [ ] 全仓 build + test 全绿
+- [x] Token 三视图 + 审计面板上线（展示侧不再「灯下黑」）
+- [x] 自愈有上限有数据
+- [x] 全仓 build + test 全绿
 
 ---
 
@@ -193,13 +194,13 @@ token 色卡 + hex/rgb 标注 + 明暗双档切换）、字阶尺（字号阶梯
 变更）+ changelog 生成（人话描述 + 影响面提示），check 通过后可产出。
 
 **Acceptance criteria**：
-- [ ] diff 工具或动作：两份 tokens.json 结构化对比（四类变更分类）
-- [ ] changelog 生成（markdown，含影响面提示——如「primary 变更影响
-      N 个组件规格」）
-- [ ] 画板/组件预览与变更联动提示（引用变更 token 的画板列出）
+- [x] diff 工具或动作：两份 tokens.json 结构化对比（四类变更分类）
+- [x] changelog 生成（markdown，含影响面提示——删除/值变更警示下游引用
+      组件规格与画板；机器可读面由 TokenDiffResult 承担）
+- [x] 画板/组件预览与变更联动提示（token_diff 动作扫描 project/*.dc.html 引用进影响面）
 
 **Verification**：
-- [ ] 全量测试全绿（diff 四类分类夹具）
+- [x] 全量测试全绿（diff 四类分类夹具 + 主题对象稳定规范化）
 - [ ] dev-link 手动：改 primary 色 → diff + changelog 正确产出
 
 **Dependencies**: None
@@ -213,9 +214,10 @@ token 色卡 + hex/rgb 标注 + 明暗双档切换）、字阶尺（字号阶梯
 多模态能力边界与接入路径，产出可行性结论；不可行则记录触发条件。
 
 **Acceptance criteria**：
-- [ ] 平台多模态能力调研结论（工具面 / 认证 / 计费）
-- [ ] 可行 → 接入方案草案（图像 → token 提取的 prompt 与校验链）；
-      不可行 → 触发条件记录（平台能力就绪后重启）
+- [x] 平台多模态能力调研结论（llm 层附件通道已具备，结论可行——
+      apps/design/docs/screenshot-ingest-research.md）
+- [x] 可行 → 接入方案草案（模型看图 → tokens.json → check 自愈链，
+      无需工具面新增）；重启条件两条记录在案
 
 **Dependencies**: None（需基座协作）
 **Files likely touched**: 预研文档
@@ -227,16 +229,18 @@ token 色卡 + hex/rgb 标注 + 明暗双档切换）、字阶尺（字号阶梯
 workspace 只读投影（workspaceFileUrl）与交付物通道的 API 演进。
 
 **Acceptance criteria**：
-- [ ] 影响清单并入全仓预研文档
-- [ ] README 契约速查回填（若有新教训）
+- [ ] 影响清单并入全仓预研文档（design 侧已落 README 速查 8 条，
+      全仓汇总随 analytics T7）
+- [x] README 契约速查回填（影响清单落速查 8 条：workspace 投影两处收敛点 /
+      video_render 专有能力 key / listArtifacts 投影演进）
 
 **Dependencies**: analytics plan.md Task 7
 **Files likely touched**: `README.md`
 **Estimated scope**: S
 
 ### Checkpoint: Complete ✅ 门槛
-- [ ] Phase 1/2 全部任务关闭，五道门全绿
-- [ ] Phase 3 预研结论显式
+- [x] Phase 1/2 全部任务关闭，五道门全绿（含 i18n 批次后 121 例）
+- [x] Phase 3 预研结论显式（T7 可行 + 触发条件；T8 侧清单已落 README）
 - [ ] 四应用规划齐备，跨应用契约对齐清单闭环
 
 ---

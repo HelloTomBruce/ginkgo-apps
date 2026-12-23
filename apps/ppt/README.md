@@ -35,11 +35,11 @@
 | `src/install.ts` | npm 安装根出口（`.`）：install 定义 = manifest + **纯数据 client 契约** + server 全量 |
 | `src/manifestMeta.ts` | 纯元数据（`engines.platform` / `clientAbi` / `clientEntry`） |
 | `src/clientContract.ts` | 纯数据客户端契约（JSON 投影可承载） |
-| `src/clientRuntime.ts` | 插件 IIFE 入口：`WorkspaceComponent`（PptWorkspace 工作台）+ `dashboardLibrary`（pptLibrary） |
+| `src/clientRuntime.ts` | 插件 IIFE 入口：`WorkspaceComponent`（PptWorkspace 工作台）+ `uiSpecLibrary`（pptLibrary，0.5 承接由 dashboardLibrary 改名）+ `sidebarQuickActions`（风格模板库入口；en label 经契约 `messages["en-US"].sidebarQuickActions` 覆盖）。**必须具名导出**（双层包裹坑见 design/clientRuntime.ts 注释） |
 | `src/pptSpec.ts` / `src/prompt.ts` | spec 契约（DSL 字段全景）+ 七段 prompt（previewDsl 机械回出、阶段机规则） |
 | `src/compose/` | **同构渲染内核**：`renderHtml.ts`（`renderComposeHtml` + `COMPOSE_LAYOUT_CSS`——服务端产物与客户端卡片预览共用）、`composeStyleDom.ts`、`stylePresets.ts` |
 | `src/server/` | `compileDeck.ts`（spec → PPTX+HTML 确定性编译）、`deckHtml/deckPptx/deckStyles.ts`（双交付物生成）、`deckStage/deckWorkflow.ts`（阶段机状态投影）、`tools.ts`（plan 档只读工具 + full 档 `compile_deck`/`generate_image`）、`dispatchAction.ts`、`health.ts` |
-| `src/client/` | `PptWorkspace`（工作台）、`pptLibrary.ts`（dashboardLibrary：方案卡渲染）、`SlideThumbnails`（幻灯片缩略图——用 `layout-compose` scoped CSS 的缩放预览）、`StyleLibraryModal/StyleCatalogView/StylePreviewCard/StyleDetailDialog`（风格模板四件套）、`DeckArtifactsPanel`（产物面板）、`composeStyleDom.ts` |
+| `src/client/` | `PptWorkspace`（工作台）、`pptLibrary.ts`（uiSpecLibrary：方案卡渲染）、`SlideThumbnails`（幻灯片缩略图——用 `layout-compose` scoped CSS 的缩放预览）、`StyleLibraryModal/StyleCatalogView/StylePreviewCard/StyleDetailDialog`（风格模板四件套）、`DeckArtifactsPanel`（产物面板）、`composeStyleDom.ts`；`i18n.ts` + `i18n/`（自持双语字典 usePptT：宿主 `__GINKGO_RUNTIME__.useT` 优先、zh 回落，`i18n.gate.test.ts` 防回归门） |
 | `src/styleLibrary.ts` | `STYLE_PRESETS` 同构数据（无活跃会话也可预览）+ `STYLE_PROMPT_PREFIX` |
 
 ## 功能契约

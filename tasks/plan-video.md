@@ -294,8 +294,11 @@ plan.md Task 7 全仓预研；video 侧特别关注 needsWorkspace / filesystem/
 工具能力面的 API 演进。
 
 **Acceptance criteria**：
-- [ ] 影响清单（并入全仓预研文档）
-- [ ] README 契约速查回填（若有新教训）
+- [x] 影响清单（design 先例同款落 README 速查 8 条：workspace 只读投影
+      两处收敛点 / video_render 专有能力 key / listArtifacts 投影演进 / T7 状态；
+      全仓汇总随 analytics T7）
+- [x] README 契约速查回填（第 7 条双 React 收敛坑 + clientAbi 1→2 漂移修正，
+      「以 gen-docs 自动区块为准」教训入速查）
 
 **Dependencies**: analytics plan.md Task 7
 **Files likely touched**: `README.md`

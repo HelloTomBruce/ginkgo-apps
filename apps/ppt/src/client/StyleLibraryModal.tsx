@@ -13,6 +13,7 @@
 import React, { useEffect, useMemo, useState } from "react";
 import { Palette, X } from "lucide-react";
 import { PlainDialog } from "@ginkgolab/components/ui/dialog-plain";
+import { Select } from "@ginkgolab/components/ui/select";
 import type { AppQuickActionModalProps } from "@ginkgolab/app-sdk";
 import { STYLE_PRESETS, STYLE_PRESET_CATEGORIES, templateSnippet } from "./styleLibrary";
 import { StyleCatalogView } from "./StyleCatalogView";
@@ -227,23 +228,34 @@ export const StyleLibraryModal: React.FC<AppQuickActionModalProps> = ({ open, on
 
       {/* T3 品牌定制区：主/辅色 → 从所选基底派生调色板，规范消息一键带入 */}
       <div
-        className="border-b border-border px-5 py-3.5 space-y-2 shrink-0"
+        className="border-b border-border px-5 py-3.5 space-y-2.5 shrink-0"
         data-testid="brand-custom-section"
       >
-        <div className="text-xs font-medium text-foreground">{t("styleLibrary.brandSection")}</div>
+        <div className="flex items-center justify-between">
+          <span className="text-11 font-medium uppercase tracking-[0.08em] text-foreground-faint">
+            {t("styleLibrary.brandSection")}
+          </span>
+          {derivedBrand && (
+            <button
+              type="button"
+              onClick={saveDerived}
+              className="text-11 text-foreground-subtle hover:text-foreground hover:underline cursor-pointer"
+            >
+              {t("styleLibrary.saveAsBrand")}
+            </button>
+          )}
+        </div>
         <div className="flex items-center gap-2 flex-wrap text-11">
-          <select
+          <Select
             value={brandBaseKey}
-            onChange={(e) => setBrandBaseKey(e.target.value)}
-            aria-label={t("styleLibrary.brandBaseAria")}
-            className="h-7 px-2 rounded-lg border border-border bg-card text-foreground-subtle text-11 cursor-pointer"
-          >
-            {STYLE_PRESETS.map((p) => (
-              <option key={p.key} value={p.key}>
-                {t("styleLibrary.baseOption", { label: p.label })}
-              </option>
-            ))}
-          </select>
+            onChange={setBrandBaseKey}
+            ariaLabel={t("styleLibrary.brandBaseAria")}
+            className="w-44"
+            options={STYLE_PRESETS.map((p) => ({
+              value: p.key,
+              label: t("styleLibrary.baseOption", { label: p.label }),
+            }))}
+          />
           <label className="flex items-center gap-1 text-foreground-subtle">
             {t("styleLibrary.primaryColor")}
             <input
@@ -291,15 +303,6 @@ export const StyleLibraryModal: React.FC<AppQuickActionModalProps> = ({ open, on
             <span className="text-2xs text-foreground-faint ml-1">{t("styleLibrary.derivedPreview")}</span>
           </div>
         )}
-        {derivedBrand && (
-          <button
-            type="button"
-            onClick={saveDerived}
-            className="text-11 text-foreground-subtle hover:text-foreground hover:underline cursor-pointer"
-          >
-            {t("styleLibrary.saveAsBrand")}
-          </button>
-        )}
       </div>
 
       {/* 已存派生档（savedLoaded 门控：网关未达时不渲染空态避免闪烁） */}
@@ -310,7 +313,10 @@ export const StyleLibraryModal: React.FC<AppQuickActionModalProps> = ({ open, on
         >
           <div className="text-xs font-medium text-foreground">{t("styleLibrary.savedBrandTitle")}</div>
           {savedStyles.map((s) => (
-            <div key={s.id} className="flex items-center gap-2 text-11">
+            <div
+              key={s.id}
+              className="flex items-center gap-2 text-11 rounded-lg px-1.5 -mx-1.5 py-1 hover:bg-muted/60 transition-colors"
+            >
               <button
                 type="button"
                 onClick={() => applySaved(s.promptSnippet)}
@@ -318,6 +324,16 @@ export const StyleLibraryModal: React.FC<AppQuickActionModalProps> = ({ open, on
               >
                 {s.name}
               </button>
+              <span className="ml-auto shrink-0" />
+              <span className="flex shrink-0 gap-0.5">
+                {(["brand", "gold", "bg"] as const).map((slot) => (
+                  <span
+                    key={slot}
+                    className="w-2.5 h-2.5 rounded-sm ring-1 ring-inset ring-border"
+                    style={{ background: s.paletteLight[slot] }}
+                  />
+                ))}
+              </span>
               <button
                 type="button"
                 onClick={() => removeSaved(s.id)}
@@ -337,40 +353,34 @@ export const StyleLibraryModal: React.FC<AppQuickActionModalProps> = ({ open, on
           className="border-b border-border px-5 py-3 space-y-1.5 shrink-0"
           data-testid="my-templates-section"
         >
-          <div className="text-xs font-medium text-foreground">{t("styleLibrary.myTemplatesTitle", { count: savedTemplates.length })}</div>
-          <div className="flex items-center gap-1.5 flex-wrap text-11">
-            <select
-              value={tplDeckId}
-              onChange={(e) => setTplDeckId(e.target.value)}
-              aria-label={t("styleLibrary.templateSourceAria")}
-              className="h-7 px-2 rounded-lg border border-border bg-card text-foreground-subtle text-11 cursor-pointer"
-            >
-              {deckOptions.length === 0 && <option value="">{t("styleLibrary.noDecksOption")}</option>}
-              {deckOptions.map((d) => (
-                <option key={d} value={d}>
-                  {d}
-                </option>
-              ))}
-            </select>
-            <input
-              value={tplName}
-              onChange={(e) => setTplName(e.target.value)}
-              placeholder={t("styleLibrary.templateNamePlaceholder")}
-              aria-label={t("styleLibrary.templateNameAria")}
-              className="h-7 px-2 rounded-lg border border-border bg-card text-foreground-subtle text-11 w-36"
-            />
-            <select
-              value={tplCategory}
-              onChange={(e) => setTplCategory(e.target.value)}
-              aria-label={t("styleLibrary.templateCategoryAria")}
-              className="h-7 px-2 rounded-lg border border-border bg-card text-foreground-subtle text-11 cursor-pointer"
-            >
-              {STYLE_PRESET_CATEGORIES.map((c) => (
-                <option key={c} value={c}>
-                  {c}
-                </option>
-              ))}
-            </select>
+          <div className="flex items-center justify-between">
+          <span className="text-11 font-medium uppercase tracking-[0.08em] text-foreground-faint">
+            {t("styleLibrary.myTemplatesTitle", { count: savedTemplates.length })}
+          </span>
+        </div>
+        <div className="flex items-center gap-1.5 text-11">
+          <Select
+            value={tplDeckId}
+            onChange={setTplDeckId}
+            ariaLabel={t("styleLibrary.templateSourceAria")}
+            placeholder={t("styleLibrary.noDecksOption")}
+            className="flex-1 min-w-0"
+            options={deckOptions.map((d) => ({ value: d, label: d }))}
+          />
+          <input
+            value={tplName}
+            onChange={(e) => setTplName(e.target.value)}
+            placeholder={t("styleLibrary.templateNamePlaceholder")}
+            aria-label={t("styleLibrary.templateNameAria")}
+            className="h-7 px-2 rounded-lg border border-border bg-card text-foreground-subtle text-11 w-32 shrink-0"
+          />
+          <Select
+            value={tplCategory}
+            onChange={setTplCategory}
+            ariaLabel={t("styleLibrary.templateCategoryAria")}
+            className="w-28 shrink-0"
+            options={STYLE_PRESET_CATEGORIES.map((c) => ({ value: c, label: c }))}
+          />
             <button
               type="button"
               onClick={saveTemplate}
@@ -381,7 +391,10 @@ export const StyleLibraryModal: React.FC<AppQuickActionModalProps> = ({ open, on
             </button>
           </div>
           {savedTemplates.map((tpl) => (
-            <div key={tpl.id} className="flex items-center gap-2 text-11">
+            <div
+              key={tpl.id}
+              className="flex items-center gap-2 text-11 rounded-lg px-1.5 -mx-1.5 py-1 hover:bg-muted/60 transition-colors"
+            >
               <button
                 type="button"
                 onClick={() => applyTemplate(tpl)}
@@ -389,8 +402,12 @@ export const StyleLibraryModal: React.FC<AppQuickActionModalProps> = ({ open, on
               >
                 {tpl.name}
               </button>
-              <span className="text-foreground-faint">
-                {tpl.category} · {t("styleLibrary.layoutCount", { count: tpl.layouts.length })}
+              <span className="ml-auto shrink-0" />
+              <span className="text-2xs px-1.5 py-0.5 rounded bg-muted text-foreground-subtle shrink-0">
+                {tpl.category}
+              </span>
+              <span className="text-foreground-faint shrink-0">
+                {t("styleLibrary.layoutCount", { count: tpl.layouts.length })}
               </span>
               <button
                 type="button"

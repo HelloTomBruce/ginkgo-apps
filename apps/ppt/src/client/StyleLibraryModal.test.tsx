@@ -112,7 +112,8 @@ describe("StyleLibraryModal 左侧栏风格模板预览与带入", () => {
     // 我的模板分区渲染（savedLoaded 门控，等待网关返回）
     expect(await screen.findByTestId("my-templates-section")).toBeTruthy();
     expect(screen.getByText("季度经营汇报版式")).toBeTruthy();
-    expect(screen.getByText(/商务汇报 · 3 版式/)).toBeTruthy();
+    // 新结构：category 为独立 chip、版式数独立 span
+    expect(screen.getByText(/3 版式/)).toBeTruthy();
 
     // 带入 → 规范消息（prompt 版式库规则按名定位）
     fireEvent.click(screen.getByRole("button", { name: "季度经营汇报版式" }));
@@ -125,18 +126,25 @@ describe("StyleLibraryModal 左侧栏风格模板预览与带入", () => {
       expect(calls.some((c) => c.action === "deck-template-delete")).toBe(true);
     });
 
-    // 抽取保存：deck 下拉仅含已落盘 spec 的 deck（z9 spec:null 被滤除）+ 命名必填
-    const deckSelect = screen.getByLabelText("模板来源 deck") as HTMLSelectElement;
-    const deckOptions = Array.from(deckSelect.options).map((o) => o.value);
+    // 抽取保存：deck 选择器（基座 Select combobox）仅含已落盘 spec 的 deck
+    //（z9 spec:null 被滤除）+ 命名必填
+    fireEvent.click(screen.getByLabelText("模板来源 deck")); // 展开下拉面板
+    const deckOptions = screen.getAllByRole("option").map((o) => o.textContent);
     expect(deckOptions).toEqual(["q1"]);
+    fireEvent.click(screen.getAllByRole("option")[0]); // 选中 q1
     const saveBtn = screen.getByRole("button", { name: "从 deck 抽取保存" }) as HTMLButtonElement;
     expect(saveBtn.disabled).toBe(true); // 模板名未填 → 禁用
 
     fireEvent.change(screen.getByLabelText("模板名"), { target: { value: "新模板" } });
-    fireEvent.change(screen.getByLabelText("模板分类"), { target: { value: "科技发布" } });
+    // 分类选择（基座 Select）：展开 → 选「科技发布」
+    fireEvent.click(screen.getByLabelText("模板分类"));
+    fireEvent.click(
+      screen.getAllByRole("option").find((o) => o.textContent === "科技发布") as HTMLElement,
+    );
     expect((screen.getByRole("button", { name: "从 deck 抽取保存" }) as HTMLButtonElement).disabled).toBe(
       false,
     );
+
     fireEvent.click(screen.getByRole("button", { name: "从 deck 抽取保存" }));
     await waitFor(() => {
       const save = calls.find((c) => c.action === "deck-template-save");

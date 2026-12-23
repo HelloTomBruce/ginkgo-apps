@@ -15,6 +15,9 @@ import { usePptT } from "./i18n";
 
 export function PptBlockExtension(props: MessageBlockExtensionProps) {
   if (props.kind !== "fenced" || props.language !== "ginkgo") return null;
+  // 评审 R3：流式中的半成品禁复制；ginkgo 围栏含 previewDsl 与 plan 草稿 DSL
+  // 两种形态，提示文案中性化（不说"原样粘贴回确认"）
+  if (props.isStreaming) return null;
   return <PreviewDslToolbar raw={props.raw} />;
 }
 
@@ -23,7 +26,7 @@ function PreviewDslToolbar({ raw }: { raw: string }) {
   return (
     <div className="flex items-center gap-2 px-3 py-1.5 border-x border-b border-border bg-muted/30 rounded-b-lg">
       <span className="text-2xs text-muted-foreground truncate">
-        {t("fence.previewDslHint")}
+        {t("fence.dslHint")}
       </span>
       <span className="flex-1" />
       <CopyButton text={raw} label={t("fence.copyDsl")} variant="compact" />

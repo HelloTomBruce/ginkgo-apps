@@ -37,7 +37,7 @@ type RuntimeI18n = {
 };
 
 function fallbackT(key: string, vars?: Record<string, string | number>): string {
-  let text = DICTS["zh-CN"][key] ?? key;
+  let text = DICTS["zh-CN"][key] || key;
   if (vars) {
     for (const [k, v] of Object.entries(vars)) {
       text = text.replaceAll(`{${k}}`, String(v));
@@ -55,7 +55,8 @@ export function usePptT(): (key: string, vars?: Record<string, string | number>)
   if (typeof runtime?.useT === "function") {
     const raw = runtime.useT(DICTS);
     return (key, vars) => {
-      const template = raw(key) ?? key;
+      // 两级回落（评审 C-4）：宿主缺键/空串 → zh 字典 → key
+      const template = raw(key) || DICTS["zh-CN"][key] || key;
       if (!vars) return template;
       let text = template;
       for (const [k, v] of Object.entries(vars)) {

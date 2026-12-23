@@ -7,6 +7,6 @@ export const en_US_common: Record<string, string> = {
   "common.closeWorkspace": "Close workspace",
   "common.layoutPreview": "Layout preview",
   "common.layoutPreviewN": "Layout preview {n}",
-  "fence.previewDslHint": "Layout preview DSL — paste it back into the chat to confirm layouts",
+  "fence.dslHint": "Layout DSL — copy to reference or edit in the chat",
   "fence.copyDsl": "Copy preview DSL"
 };

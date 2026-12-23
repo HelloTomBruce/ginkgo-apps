@@ -20,11 +20,22 @@ function ctxOf(mode: AppServerContext["mode"], confirm?: boolean): AppServerCont
   return { appId: "ppt", sessionId: "golden-sess", mode, ...(confirm ? { confirm } : {}) };
 }
 
+// 评审 C-1：locale 分叉入基线（outputLanguageInstruction 依赖 ctx.locale）——
+// 锁定 en 界面语言下的输出指令字符面
+const ctxEn = (): AppServerContext => ({
+  appId: "ppt",
+  sessionId: "golden-sess",
+  mode: "build",
+  confirm: true,
+  locale: "en-US",
+});
+
 function buildAllPrompts(): Record<string, string> {
   return {
     plan: buildPptSystemPrompt(ctxOf("plan")),
     "build-direct": buildPptSystemPrompt(ctxOf("build")),
     "build-confirm": buildPptSystemPrompt(ctxOf("build", true)),
+    "build-confirm-en": buildPptSystemPrompt(ctxEn()),
   };
 }
 

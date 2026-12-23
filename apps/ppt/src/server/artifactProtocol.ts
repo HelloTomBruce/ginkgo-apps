@@ -13,7 +13,7 @@ import fs from "node:fs/promises";
 import type { AppWorkspaceContext } from "@ginkgolab/app-sdk";
 import { DECKS_DIR } from "../pptSpec";
 import { assertSafePath } from "@ginkgolab/sandbox";
-import { readDeckStatus } from "./dispatchAction";
+import { readDeckStatus } from "./deckStatus";
 import {
   expandTemplates,
   validateSlideSpec,

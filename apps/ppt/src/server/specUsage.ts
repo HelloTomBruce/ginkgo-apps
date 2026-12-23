@@ -49,7 +49,7 @@ function bump(totals: Record<string, number>, key: string): void {
   totals[key] = (totals[key] ?? 0) + 1;
 }
 
-/** 从 spec 提取键面（展开后形态：compose 元素/模板引用/图表型已定型） */
+/** 从 spec 提取键面（入参 = 编译器已校验/已模板展开的 spec——评审 C4 口径对齐） */
 export function extractSpecUsageKeys(spec: SlideSpec): {
   style: string;
   theme: string;
@@ -75,29 +75,56 @@ export function extractSpecUsageKeys(spec: SlideSpec): {
   };
 }
 
+/** 键防御：截断 64 字符（评审 R1——遥测键面必须有界） */
+function safeKey(key: string): string {
+  return key.length > 64 ? key.slice(0, 64) : key;
+}
+
+/**
+ * 进程内串行队列（评审 R2）：compile_deck 并发成功时 read-modify-write
+ * 交错会丢计数——单进程遥测用链式 promise 串行化足够。
+ */
+let writeQueue: Promise<void> = Promise.resolve();
+
 /** 计数一次（compile_deck 成功后调用）；失败静默（遥测零副作用） */
 export async function recordSpecUsage(spec: SlideSpec): Promise<void> {
+  writeQueue = writeQueue
+    .then(() => doRecord(spec))
+    .catch(() => {
+      /* 遥测绝不阻断交付（含队列内前序失败） */
+    });
+  return writeQueue;
+}
+
+async function doRecord(spec: SlideSpec): Promise<void> {
+  const keys = extractSpecUsageKeys(spec);
+  const file = path.join(resolveAppDataDir(), USAGE_REL);
+  let current: SpecUsageFile = { totals: emptyTotals(), updatedAt: 0 };
   try {
-    const keys = extractSpecUsageKeys(spec);
-    const file = path.join(resolveAppDataDir(), USAGE_REL);
-    let current: SpecUsageFile = { totals: emptyTotals(), updatedAt: 0 };
-    try {
-      current = JSON.parse(await fs.readFile(file, "utf-8")) as SpecUsageFile;
-      current.totals = { ...emptyTotals(), ...current.totals };
-    } catch {
-      /* 首次或坏文件：从零开始 */
+    current = JSON.parse(await fs.readFile(file, "utf-8")) as SpecUsageFile;
+    current.totals = { ...emptyTotals(), ...current.totals };
+  } catch (err) {
+    // 坏文件隔离（评审 R2）：解析失败 = 历史不可信，quarantine 后从零起 + 留痕
+    if ((err as NodeJS.ErrnoException).code !== "ENOENT") {
+      try {
+        await fs.rename(file, `${file}.corrupt-${Date.now()}`);
+      } catch {
+        /* 隔离失败也无妨：写覆盖即 */
+      }
+      console.warn("[ppt:usage] 遥测文件损坏，已隔离并从零重建");
     }
-    bump(current.totals.style, keys.style);
-    bump(current.totals.theme, keys.theme);
-    for (const k of keys.layout) bump(current.totals.layout, k);
-    for (const k of keys.template) bump(current.totals.template, k);
-    for (const k of keys.chart) bump(current.totals.chart, k);
-    current.updatedAt = Date.now();
-    await fs.mkdir(path.dirname(file), { recursive: true });
-    await fs.writeFile(file, JSON.stringify(current, null, 2), "utf-8");
-  } catch {
-    /* 遥测绝不阻断交付 */
   }
+  bump(current.totals.style, safeKey(keys.style));
+  bump(current.totals.theme, safeKey(keys.theme));
+  for (const k of keys.layout) bump(current.totals.layout, safeKey(k));
+  for (const k of keys.template) bump(current.totals.template, safeKey(k));
+  for (const k of keys.chart) bump(current.totals.chart, safeKey(k));
+  current.updatedAt = Date.now();
+  await fs.mkdir(path.dirname(file), { recursive: true });
+  // 原子写：tmp + rename（评审 R2——进程中断不留截断 JSON）
+  const tmp = `${file}.${Date.now()}.tmp`;
+  await fs.writeFile(tmp, JSON.stringify(current, null, 2), "utf-8");
+  await fs.rename(tmp, file);
 }
 
 /** 读取聚合（usage_stats 动作投影） */

@@ -183,6 +183,8 @@ export async function resolveDiagramAssets(spec: SlideSpec, sandboxDir: string):
 export interface CompileDeckResult {
   success: true;
   deckId: string;
+  /** 已校验 + 模板展开后的 spec（遥测消费唯一事实——调用方不得自行重读文件） */
+  spec: SlideSpec;
   htmlPath: string;
   pptxPath: string;
   pageCount: number;
@@ -269,6 +271,7 @@ export async function compileDeckInSandbox(
   return {
     success: true,
     deckId,
+    spec,
     htmlPath: htmlRel,
     pptxPath: pptxRel,
     pageCount: spec.pages.length,

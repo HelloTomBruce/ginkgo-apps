@@ -7,6 +7,6 @@ export const zh_CN_common: Record<string, string> = {
   "common.closeWorkspace": "关闭工作台",
   "common.layoutPreview": "版式预览",
   "common.layoutPreviewN": "版式预览 {n}",
-  "fence.previewDslHint": "版式预览 DSL——请原样粘贴回对话确认版式",
+  "fence.dslHint": "版式 DSL——可复制后在对话中引用或编辑",
   "fence.copyDsl": "复制预览 DSL"
 };

@@ -108,27 +108,37 @@ describe.skipIf(!hasApiKey)("Tier B build 档工程搭建评测（需 OPENAI_API
   });
 
   afterAll(() => {
-    // 聚合闸门（P2）：L2 合规率棘轮 + L3 轨迹尖峰——纯函数判定，红即整组红
-    if (fixtureMetrics.length === 0) return; // 全 skip（无 Key）时无事可判
-    const baselinePath = path.join(baselineDir, `${safeModel}.json`);
-    let fileState: Record<string, unknown> = {};
+    // 聚合闸门（P2）：L2 合规率棘轮 + L3 轨迹尖峰。评审 C1/R2 修正：
+    // - 违规以 Error 抛出（expect.fail 在部分 vitest 版本不存在）；
+    // - 清理放 try/finally（抛出不泄漏临时目录与 env）；
+    // - 违规红 run **不写基线推进**（evaluatePptRun 已返回未推进状态）
+    let violationText: string | null = null;
     try {
-      fileState = JSON.parse(fs.readFileSync(baselinePath, "utf8")) as Record<string, unknown>;
-    } catch {
-      /* 基线文件缺失 = 首轮，无锚点不红 */
+      if (fixtureMetrics.length === 0) return; // 全 skip（无 Key）时无事可判
+      const baselinePath = path.join(baselineDir, `${safeModel}.json`);
+      let fileState: Record<string, unknown> = {};
+      try {
+        fileState = JSON.parse(fs.readFileSync(baselinePath, "utf8")) as Record<string, unknown>;
+      } catch {
+        /* 基线文件缺失 = 首轮，无锚点不红 */
+      }
+      const evaluation = evaluatePptRun(fixtureMetrics, baselineState);
+      if (evaluation.violations.length > 0) {
+        violationText = evaluation.violations
+          .map((v) => `闸门违规（${v.code}）：${v.detail}`)
+          .join("；");
+        return; // 红 run 不写基线推进（评审 R2）
+      }
+      const merged = { ...fileState, ...evaluation.nextBaseline } as Record<string, unknown>;
+      fs.writeFileSync(baselinePath, JSON.stringify(merged, null, 2));
+      console.log(
+        `[tier-b 闸门] 通过率 ${evaluation.passRate.toFixed(3)}（锚点 ${evaluation.nextBaseline.bestPassRate?.toFixed(3) ?? "首轮"}）；违规 0`,
+      );
+    } finally {
+      delete process.env.GINKGO_DATA_DIR;
+      fs.rmSync(dataRoot, { recursive: true, force: true });
     }
-    const evaluation = evaluatePptRun(fixtureMetrics, baselineState);
-    const merged = { ...fileState, ...evaluation.nextBaseline } as Record<string, unknown>;
-    fs.writeFileSync(baselinePath, JSON.stringify(merged, null, 2));
-    for (const v of evaluation.violations) {
-      expect.fail(`闸门违规（${v.code}）：${v.detail}`);
-    }
-    console.log(
-      `[tier-b 闸门] 通过率 ${evaluation.passRate.toFixed(3)}（锚点 ${evaluation.nextBaseline.bestPassRate?.toFixed(3) ?? "首轮"}）；违规 ${evaluation.violations.length}`,
-    );
-
-    delete process.env.GINKGO_DATA_DIR;
-    fs.rmSync(dataRoot, { recursive: true, force: true });
+    if (violationText) throw new Error(violationText);
   });
 
   for (const preset of STYLE_PRESETS) {

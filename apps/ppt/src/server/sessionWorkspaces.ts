@@ -6,6 +6,10 @@
  * sessionId → sandboxDir，refreshArtifact 据此解析落盘位置。
  *
  * 生命周期：onSessionEnd 清理（防长驻进程 Map 无界增长）。
+ *
+ * 已知失效模式（评审 C6，取舍合理）：注册表为进程内单例——宿主进程重启后，
+ * 存活会话的 refreshArtifact 会 not-found，直到该会话下一轮
+ * getTools/buildSystemPrompt 重新登记（会话恢复语义依赖宿主回调时序）。
  */
 
 const registry = new Map<string, string>();

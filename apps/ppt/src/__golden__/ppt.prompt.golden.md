@@ -35,6 +35,13 @@
   - 卡片是内容分组器：玻璃拟态 = 低 opacity card + 圆角 16-24 + 描边
   - card 是背景层，必须排在所依附文字元素之前（DOM 顺序即 z 序）
   - 不用卡片贴图模拟——PPTX 端渲染为可编辑矢量
+- **装饰与形状**（落点：`chip（徽标/标签）/ divider（分割线）/ card 描边圆角 / background 色块与 scrim / 风格档 decor 页眉装饰 / generate_image 图标素材`）
+  - 装饰是页面性格的来源：斜向色带（card 旋转叠压）、chip 串（标签组）、几何色块、金色点缀线都是可用的装饰语言
+  - chip 串：一排小徽标（关键词/标签/状态），比 bullets 更轻的密度表达
+  - divider 分割线做信息分区；card 描边（border + borderColor）替代重底色做轻量分组
+  - 风格档自带 decor 页眉装饰（随 style 生效，无需逐页声明）
+  - 图标走 generate_image 矢量素材（SVG 转 PNG），或 chip 短标签替代——deck 渲染无 icon 字体原语
+  - 克制度：装饰服务层级与情绪，每页 1-2 处装饰焦点即可，多则变噪音
 - **背景**（落点：`每页 background（src 图片 / color 纯色 + scrim 遮罩 0-1）`）
   - 封面/章节幕可用图片背景（编译自动裁 16:9 cover）+ scrim 遮罩保文字可读（≥0.3 自动切白字）
   - 纯色背景 = background.color（内容页常用，弱化存在感）
@@ -204,6 +211,13 @@ spec 结构（version 固定为 1）：
   - 卡片是内容分组器：玻璃拟态 = 低 opacity card + 圆角 16-24 + 描边
   - card 是背景层，必须排在所依附文字元素之前（DOM 顺序即 z 序）
   - 不用卡片贴图模拟——PPTX 端渲染为可编辑矢量
+- **装饰与形状**（落点：`chip（徽标/标签）/ divider（分割线）/ card 描边圆角 / background 色块与 scrim / 风格档 decor 页眉装饰 / generate_image 图标素材`）
+  - 装饰是页面性格的来源：斜向色带（card 旋转叠压）、chip 串（标签组）、几何色块、金色点缀线都是可用的装饰语言
+  - chip 串：一排小徽标（关键词/标签/状态），比 bullets 更轻的密度表达
+  - divider 分割线做信息分区；card 描边（border + borderColor）替代重底色做轻量分组
+  - 风格档自带 decor 页眉装饰（随 style 生效，无需逐页声明）
+  - 图标走 generate_image 矢量素材（SVG 转 PNG），或 chip 短标签替代——deck 渲染无 icon 字体原语
+  - 克制度：装饰服务层级与情绪，每页 1-2 处装饰焦点即可，多则变噪音
 - **背景**（落点：`每页 background（src 图片 / color 纯色 + scrim 遮罩 0-1）`）
   - 封面/章节幕可用图片背景（编译自动裁 16:9 cover）+ scrim 遮罩保文字可读（≥0.3 自动切白字）
   - 纯色背景 = background.color（内容页常用，弱化存在感）
@@ -324,8 +338,8 @@ You have a rich set of declarative components available:
 自定义编排示例（标题淡入后、要点自下而上擦除浮现）：[{"target":"title","effect":"fade","trigger":"onClick"},{"target":"content","effect":"wipeUp","trigger":"afterPrevious","delayMs":150}]
 
 ## 模板设计落盘（用户已确认设计后执行）
-把确认的模板写入模板库（设计模板目录，一模板一文件）：
-- 路径：`deck-templates.d/<模板名 slug>.json`（write_file；目录不存在会自动创建）
+把确认的模板写入模板库（save_template 工具；应用规定相对目录，写入由基座完成）：
+- 路径：`templates/<模板名 slug>.json`（相对模板数据区，用 save_template 工具写入；一模板一文件）
 - JSON 形状（逐字段）：
 ```json
 {
@@ -445,6 +459,13 @@ spec 结构（version 固定为 1）：
   - 卡片是内容分组器：玻璃拟态 = 低 opacity card + 圆角 16-24 + 描边
   - card 是背景层，必须排在所依附文字元素之前（DOM 顺序即 z 序）
   - 不用卡片贴图模拟——PPTX 端渲染为可编辑矢量
+- **装饰与形状**（落点：`chip（徽标/标签）/ divider（分割线）/ card 描边圆角 / background 色块与 scrim / 风格档 decor 页眉装饰 / generate_image 图标素材`）
+  - 装饰是页面性格的来源：斜向色带（card 旋转叠压）、chip 串（标签组）、几何色块、金色点缀线都是可用的装饰语言
+  - chip 串：一排小徽标（关键词/标签/状态），比 bullets 更轻的密度表达
+  - divider 分割线做信息分区；card 描边（border + borderColor）替代重底色做轻量分组
+  - 风格档自带 decor 页眉装饰（随 style 生效，无需逐页声明）
+  - 图标走 generate_image 矢量素材（SVG 转 PNG），或 chip 短标签替代——deck 渲染无 icon 字体原语
+  - 克制度：装饰服务层级与情绪，每页 1-2 处装饰焦点即可，多则变噪音
 - **背景**（落点：`每页 background（src 图片 / color 纯色 + scrim 遮罩 0-1）`）
   - 封面/章节幕可用图片背景（编译自动裁 16:9 cover）+ scrim 遮罩保文字可读（≥0.3 自动切白字）
   - 纯色背景 = background.color（内容页常用，弱化存在感）
@@ -565,8 +586,8 @@ You have a rich set of declarative components available:
 自定义编排示例（标题淡入后、要点自下而上擦除浮现）：[{"target":"title","effect":"fade","trigger":"onClick"},{"target":"content","effect":"wipeUp","trigger":"afterPrevious","delayMs":150}]
 
 ## 模板设计落盘（用户已确认设计后执行）
-把确认的模板写入模板库（设计模板目录，一模板一文件）：
-- 路径：`deck-templates.d/<模板名 slug>.json`（write_file；目录不存在会自动创建）
+把确认的模板写入模板库（save_template 工具；应用规定相对目录，写入由基座完成）：
+- 路径：`templates/<模板名 slug>.json`（相对模板数据区，用 save_template 工具写入；一模板一文件）
 - JSON 形状（逐字段）：
 ```json
 {
@@ -692,6 +713,13 @@ spec 结构（version 固定为 1）：
   - 卡片是内容分组器：玻璃拟态 = 低 opacity card + 圆角 16-24 + 描边
   - card 是背景层，必须排在所依附文字元素之前（DOM 顺序即 z 序）
   - 不用卡片贴图模拟——PPTX 端渲染为可编辑矢量
+- **装饰与形状**（落点：`chip（徽标/标签）/ divider（分割线）/ card 描边圆角 / background 色块与 scrim / 风格档 decor 页眉装饰 / generate_image 图标素材`）
+  - 装饰是页面性格的来源：斜向色带（card 旋转叠压）、chip 串（标签组）、几何色块、金色点缀线都是可用的装饰语言
+  - chip 串：一排小徽标（关键词/标签/状态），比 bullets 更轻的密度表达
+  - divider 分割线做信息分区；card 描边（border + borderColor）替代重底色做轻量分组
+  - 风格档自带 decor 页眉装饰（随 style 生效，无需逐页声明）
+  - 图标走 generate_image 矢量素材（SVG 转 PNG），或 chip 短标签替代——deck 渲染无 icon 字体原语
+  - 克制度：装饰服务层级与情绪，每页 1-2 处装饰焦点即可，多则变噪音
 - **背景**（落点：`每页 background（src 图片 / color 纯色 + scrim 遮罩 0-1）`）
   - 封面/章节幕可用图片背景（编译自动裁 16:9 cover）+ scrim 遮罩保文字可读（≥0.3 自动切白字）
   - 纯色背景 = background.color（内容页常用，弱化存在感）
@@ -812,8 +840,8 @@ You have a rich set of declarative components available:
 自定义编排示例（标题淡入后、要点自下而上擦除浮现）：[{"target":"title","effect":"fade","trigger":"onClick"},{"target":"content","effect":"wipeUp","trigger":"afterPrevious","delayMs":150}]
 
 ## 模板设计落盘（用户已确认设计后执行）
-把确认的模板写入模板库（设计模板目录，一模板一文件）：
-- 路径：`deck-templates.d/<模板名 slug>.json`（write_file；目录不存在会自动创建）
+把确认的模板写入模板库（save_template 工具；应用规定相对目录，写入由基座完成）：
+- 路径：`templates/<模板名 slug>.json`（相对模板数据区，用 save_template 工具写入；一模板一文件）
 - JSON 形状（逐字段）：
 ```json
 {

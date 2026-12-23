@@ -10,8 +10,8 @@ export const TEMPLATE_DESIGN_READONLY = `## 模板设计（独立流程，与做
 4. 用户确认设计后，告知“我将把模板写入模板库”，下一轮（执行权限）落盘入库——之后任何 deck 都能用【版式模板：名】引用它。`;
 
 export const TEMPLATE_DESIGN_FULL = `## 模板设计落盘（用户已确认设计后执行）
-把确认的模板写入模板库（设计模板目录，一模板一文件）：
-- 路径：\`deck-templates.d/<模板名 slug>.json\`（write_file；目录不存在会自动创建）
+把确认的模板写入模板库（save_template 工具；应用规定相对目录，写入由基座完成）：
+- 路径：\`templates/<模板名 slug>.json\`（相对模板数据区，用 save_template 工具写入；一模板一文件）
 - JSON 形状（逐字段）：
 \`\`\`json
 {

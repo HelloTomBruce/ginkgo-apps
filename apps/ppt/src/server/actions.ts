@@ -10,8 +10,8 @@ export const PPT_ACTIONS = {
   brandStyleSave: "brand-style-save",
   brandStyleList: "brand-style-list",
   brandStyleDelete: "brand-style-delete",
-  /** 个人模板库：已交付 deck 沉淀为可复用条目 */
-  deckTemplateSave: "deck-template-save",
+  /** 模板设计流程落盘（模型产 JSON → 用户点击保存 → 应用级全局库） */
+  deckTemplateDesignedSave: "deck-template-designed-save",
   deckTemplateList: "deck-template-list",
   deckTemplateDelete: "deck-template-delete",
   /** deck 规格使用遥测投影（键计数，无内容） */

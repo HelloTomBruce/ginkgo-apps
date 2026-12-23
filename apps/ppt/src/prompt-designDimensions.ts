@@ -62,6 +62,18 @@ export const DESIGN_DIMENSIONS: DesignDimension[] = [
     ],
   },
   {
+    name: "装饰与形状",
+    specField: "chip（徽标/标签）/ divider（分割线）/ card 描边圆角 / background 色块与 scrim / 风格档 decor 页眉装饰 / generate_image 图标素材",
+    handles: [
+      "装饰是页面性格的来源：斜向色带（card 旋转叠压）、chip 串（标签组）、几何色块、金色点缀线都是可用的装饰语言",
+      "chip 串：一排小徽标（关键词/标签/状态），比 bullets 更轻的密度表达",
+      "divider 分割线做信息分区；card 描边（border + borderColor）替代重底色做轻量分组",
+      "风格档自带 decor 页眉装饰（随 style 生效，无需逐页声明）",
+      "图标走 generate_image 矢量素材（SVG 转 PNG），或 chip 短标签替代——deck 渲染无 icon 字体原语",
+      "克制度：装饰服务层级与情绪，每页 1-2 处装饰焦点即可，多则变噪音",
+    ],
+  },
+  {
     name: "背景",
     specField: "每页 background（src 图片 / color 纯色 + scrim 遮罩 0-1）",
     handles: [

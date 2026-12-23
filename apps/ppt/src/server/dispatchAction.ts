@@ -6,12 +6,11 @@ import { assertSafePath } from "@ginkgolab/sandbox";
 import { DECKS_DIR } from "../pptSpec";
 import { PPT_ACTIONS, isPptAction } from "./actions";
 import { readDeckStatus, type DeckStatusPayload } from "./deckStatus";
+import { saveDeckTemplate } from "./deckTemplateStore";
 import { hasCompletePaletteSlots, listBrandStyles, removeBrandStyle, saveBrandStyle } from "./brandStyleStore";
 import {
-  extractTemplateFromSpec,
   listDeckTemplates,
   removeDeckTemplate,
-  saveDeckTemplate,
 } from "./deckTemplateStore";
 import { STYLE_PRESET_CATEGORIES } from "../compose/stylePresets";
 import { cancelPageRegen, readPageRegenLock, startPageRegen, verifyPageRegen } from "./pageRegen";
@@ -110,44 +109,31 @@ export async function dispatchPptAction(
 
   // T5：个人模板库——已交付 deck 的 layouts + palette/typeScale 沉淀为可复用条目
   // （沙箱会话域 deck-templates.json；跨会话持久化见 OQ1 随基座）
-  if (action === PPT_ACTIONS.deckTemplateSave) {
-    const deckId = typeof payload.deckId === "string" ? payload.deckId : "";
-    const name = typeof payload.name === "string" ? payload.name : "";
-    const categoryRaw = typeof payload.category === "string" ? payload.category : "";
-    const category = (STYLE_PRESET_CATEGORIES as readonly string[]).includes(categoryRaw)
-      ? (categoryRaw as (typeof STYLE_PRESET_CATEGORIES)[number])
-      : STYLE_PRESET_CATEGORIES[0];
-    if (!/^[A-Za-z0-9][A-Za-z0-9._-]*$/.test(deckId) || deckId.includes("..")) {
-      return toolFailure("deck-template-save", "deckId 非法（仅字母数字与 .-_，禁止路径穿越）");
+  if (action === PPT_ACTIONS.deckTemplateDesignedSave) {
+    // 模板设计流程落盘（P4 双流程）：模型产 JSON 围栏 → 用户点击保存 →
+    // 应用级全局库（跨会话/跨工作区复用；写入经应用通道，模型不直接写存储）
+    const body = payload as Record<string, unknown>;
+    const tpl = body.template as unknown;
+    if (typeof tpl !== "object" || tpl === null) {
+      return toolFailure("deck-template-designed-save", "缺 template 对象");
     }
-    if (!name.trim()) return toolFailure("deck-template-save", "缺少 name（模板命名必填）");
     try {
-      const raw = await fs.readFile(path.join(ctx.workspaceDir, DECKS_DIR, `${deckId}.spec.json`), "utf-8");
-      const spec = JSON.parse(raw) as unknown;
-      const extracted = extractTemplateFromSpec(spec);
-      const entry = await saveDeckTemplate(ctx.workspaceDir, {
-        name,
-        category,
-        ...(typeof payload.description === "string" && payload.description.trim()
-          ? { description: payload.description.trim() }
-          : {}),
-        ...extracted,
-      });
+      const entry = await saveDeckTemplate(tpl as Parameters<typeof saveDeckTemplate>[0]);
       return { ok: true, entry };
     } catch (err) {
       if (err instanceof Error && err.name === "AbortError") throw err;
-      return toolFailure("deck-template-save", err instanceof Error ? err.message : String(err));
+      return toolFailure("deck-template-designed-save", err instanceof Error ? err.message : String(err));
     }
   }
 
   if (action === PPT_ACTIONS.deckTemplateList) {
-    return { ok: true, templates: await listDeckTemplates(ctx.workspaceDir) };
+    return { ok: true, templates: await listDeckTemplates() };
   }
 
   if (action === PPT_ACTIONS.deckTemplateDelete) {
     const id = typeof payload.id === "string" ? payload.id : "";
     if (!id) return toolFailure("deck-template-delete", "缺少 id");
-    await removeDeckTemplate(ctx.workspaceDir, id);
+    await removeDeckTemplate(id);
     return { ok: true };
   }
 

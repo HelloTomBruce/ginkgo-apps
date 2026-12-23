@@ -42,17 +42,28 @@ interface SavedDeckTemplateEntry {
 
 
 /** action 网关调用（同源；网关做鉴权与沙箱归一化） */
-async function postAction(action: string, payload?: Record<string, unknown>): Promise<unknown> {
+async function postAction(
+  action: string,
+  args: { sessionId?: string; payload?: Record<string, unknown> },
+): Promise<unknown> {
   const res = await fetch("/api/apps/ppt/action", {
     method: "POST",
     headers: { "content-type": "application/json" },
-    body: JSON.stringify(payload ? { action, payload } : { action }),
+    body: JSON.stringify({
+      action,
+      ...(args.payload ? { payload: args.payload } : {}),
+      sessionId: args.sessionId,
+    }),
   });
   if (!res.ok) throw new Error(`action ${action} failed: ${res.status}`);
   return res.json();
 }
 
-export const StyleLibraryModal: React.FC<AppQuickActionModalProps> = ({ open, onClose, onSelectPrompt }) => {
+export const StyleLibraryModal: React.FC<AppQuickActionModalProps> = (props) => {
+  const { open, onClose, onSelectPrompt } = props;
+  // 会话 id（前向兼容：基座 AppQuickActionModalProps 尚未声明该字段——宿主
+  // 传入后立即生效，用于 action 请求定位会话工作区；缺省 = default 工作区）
+  const sessionId = (props as { sessionId?: string }).sessionId;
   const t = usePptT();
   // T3 品牌定制：基底预设 + 品牌主色（辅色可缺省沿用基底 gold 槽）
   const [brandBaseKey, setBrandBaseKey] = useState(STYLE_PRESETS[0].key);
@@ -81,7 +92,7 @@ export const StyleLibraryModal: React.FC<AppQuickActionModalProps> = ({ open, on
     if (!open) return;
     let cancelled = false;
     setSavedLoaded(false);
-    postAction("brand-style-list")
+    postAction("brand-style-list", { sessionId })
       .then((body) => {
         if (!cancelled) {
           setSavedStyles((body as { styles?: SavedBrandStyleEntry[] }).styles ?? []);
@@ -94,7 +105,7 @@ export const StyleLibraryModal: React.FC<AppQuickActionModalProps> = ({ open, on
           setSavedLoaded(true);
         }
       });
-    postAction("deck-template-list")
+    postAction("deck-template-list", { sessionId })
       .then((body) => {
         if (!cancelled) {
           setSavedTemplates((body as { templates?: SavedDeckTemplateEntry[] }).templates ?? []);
@@ -122,6 +133,8 @@ export const StyleLibraryModal: React.FC<AppQuickActionModalProps> = ({ open, on
   const saveDerived = () => {
     if (!derivedBrand) return;
     postAction("brand-style-save", {
+      sessionId,
+      payload: {
       name: derivedBrand.name,
       baseKey: derivedBrand.baseKey,
       baseStyle: derivedBrand.baseStyle,
@@ -130,8 +143,9 @@ export const StyleLibraryModal: React.FC<AppQuickActionModalProps> = ({ open, on
       paletteLight: derivedBrand.paletteLight,
       paletteDark: derivedBrand.paletteDark,
       promptSnippet: derivedBrand.promptSnippet,
+      },
     })
-      .then(() => postAction("brand-style-list"))
+      .then(() => postAction("brand-style-list", { sessionId }))
       .then((body) => setSavedStyles((body as { styles?: SavedBrandStyleEntry[] }).styles ?? []))
       .catch(() => {
         /* 保存失败静默——下次打开弹层重试 */
@@ -139,7 +153,7 @@ export const StyleLibraryModal: React.FC<AppQuickActionModalProps> = ({ open, on
   };
 
   const removeSaved = (id: string) => {
-    postAction("brand-style-delete", { id })
+    postAction("brand-style-delete", { sessionId, payload: { id } })
       .then(() => setSavedStyles((list) => list.filter((s) => s.id !== id)))
       .catch(() => {
         /* 删除失败静默——条目保留，用户可重试 */
@@ -159,7 +173,7 @@ export const StyleLibraryModal: React.FC<AppQuickActionModalProps> = ({ open, on
   };
 
   const removeTemplate = (id: string) => {
-    postAction("deck-template-delete", { id })
+    postAction("deck-template-delete", { sessionId, payload: { id } })
       .then(() => setSavedTemplates((list) => list.filter((t) => t.id !== id)))
       .catch(() => {
         /* 删除失败静默——条目保留，用户可重试 */

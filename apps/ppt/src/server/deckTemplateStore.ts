@@ -2,32 +2,27 @@ import fs from "node:fs/promises";
 import path from "node:path";
 import type { DeckLayoutTemplate } from "../pptSpec";
 import type { StylePresetCategory } from "../compose/stylePresets";
+import { templateStoreRoot } from "./pptDataRoot";
 
 /**
- * 个人模板库存储（plan-ppt.md Task 5，沙箱内会话域）。
+ * 个人模板库存储（P4 修订·裁决版：**根目录由基座决定，应用只声明相对目录**）。
  *
- * 已交付 deck 的 layouts（3-5 个版式模板）+ palette/typeScale 是一次性资产；
- * 本模块把它们沉淀为可复用模板条目（命名必填 / 分类沿用风格品类），下次
- * 生成时以 deck 级 layouts 注入 spec（既有 template 版式机制，零编译改动）。
- *
- * 位置与双来源（模板设计流程 P-A）：
- * - deck-templates.json：会话抽取条目（T5 原有，UI 网关写入）
- * - deck-templates.d/*.json：**设计模板目录**（模板设计流程：LLM 经基座
- *   write_file 一模板一文件落盘；坏文件跳过 + warn，不拖垮列表）
- * listDeckTemplates 双来源合并（同 id designed 优先）。存储语义与
- * brandStyleStore 同款：宽容读、savedAt 倒序、同 id 覆盖、删除幂等。
+ * 一模板一文件：templates/deck-templates.d/<slug>.json（模板设计流程由 LLM
+ * 经基座 save_template 写原语落盘；弹窗删除/列表经本模块同目录读写）。
+ * 目录不存在 = 尚无模板（正常态）；坏文件跳过 + warn（不拖垮列表）。
+ * savedAt 倒序；同 id 覆盖；删除幂等（unlink）。
  */
 
 export interface DeckTemplate {
   id: string;
-  /** 来源（P4/T-A 双流程）：extracted = 从已交付 deck 抽取；designed = 模板设计流程落盘 */
-  source?: "extracted" | "designed";
-  /** 模板名（必填，唯一性不做强制——同 id 覆盖是唯一更新通道） */
+  /** 来源（模板设计流程单源时代恒为 designed；字段保留供 UI 投影） */
+  source?: "designed";
+  /** 模板名（必填；【版式模板：名】引用键） */
   name: string;
   /** 分类沿用风格品类（商务汇报 | 科技发布 | 品牌故事 | 极简学术） */
   category: StylePresetCategory;
   description?: string;
-  /** deck.layouts 原样（版式模板数组，非空） */
+  /** layouts 原样（版式模板数组，非空） */
   layouts: DeckLayoutTemplate[];
   /** deck 级调色板覆盖原样（可能缺省） */
   palette?: Partial<Record<string, string>>;
@@ -36,100 +31,75 @@ export interface DeckTemplate {
   savedAt: number;
 }
 
-const STORE_FILE = "deck-templates.json";
-/** 设计模板目录（模板设计流程 P-B：LLM 经基座 write_file 一模板一文件落盘） */
-const DESIGNED_DIR = "deck-templates.d";
 const MAX_LAYOUTS = 8;
 const CATEGORIES: readonly string[] = ["商务汇报", "科技发布", "品牌故事", "极简学术"];
+const ID_RE = /^[A-Za-z0-9][A-Za-z0-9._-]*$/;
 
-/** designed 条目形态校验（LLM 写入宽进——不合格跳过 + warn，不拖垮列表） */
-async function loadDesignedTemplates(workspaceDir: string): Promise<DeckTemplate[]> {
-  const dir = path.join(workspaceDir, DESIGNED_DIR);
+export function templateStoreDir(): string {
+  return templateStoreRoot();
+}
+
+function fileFor(id: string): string {
+  if (!ID_RE.test(id)) throw new Error(`非法模板 id: ${id}`);
+  return path.join(templateStoreDir(), `${id}.json`);
+}
+
+/** 单文件形态校验（LLM 写入宽进——不合格跳过 + warn，不拖垮列表） */
+function normalizeEntry(raw: Record<string, unknown>, fallbackId: string): DeckTemplate | null {
+  const layouts = raw.layouts;
+  if (typeof raw.name !== "string" || !raw.name.trim()) return null;
+  if (!Array.isArray(layouts) || layouts.length < 1 || layouts.length > MAX_LAYOUTS) return null;
+  if (!layouts.every((l) => l && typeof l === "object" && !Array.isArray(l))) return null;
+  const rawCategory = typeof raw.category === "string" ? raw.category : "";
+  const id = typeof raw.id === "string" && raw.id ? raw.id : fallbackId;
+  if (!ID_RE.test(id)) return null;
+  return {
+    id,
+    name: raw.name,
+    category: (CATEGORIES.includes(rawCategory) ? rawCategory : CATEGORIES[0]) as StylePresetCategory,
+    description: typeof raw.description === "string" ? raw.description : undefined,
+    layouts: layouts as DeckLayoutTemplate[],
+    ...(raw.palette && typeof raw.palette === "object" ? { palette: raw.palette as DeckTemplate["palette"] } : {}),
+    ...(raw.typeScale && typeof raw.typeScale === "object" ? { typeScale: raw.typeScale as DeckTemplate["typeScale"] } : {}),
+    savedAt: typeof raw.savedAt === "number" ? raw.savedAt : 0,
+    source: "designed",
+  } as DeckTemplate;
+}
+
+/** 列表（目录扫描；savedAt 倒序；坏文件跳过 + warn） */
+export async function listDeckTemplates(): Promise<DeckTemplate[]> {
+  const dir = templateStoreDir();
   let names: string[] = [];
   try {
     names = (await fs.readdir(dir)).filter((n) => n.endsWith(".json"));
   } catch {
-    return []; // 目录不存在 = 尚无设计模板（正常态）
+    return []; // 目录不存在 = 尚无模板（正常态）
   }
   const out: DeckTemplate[] = [];
   for (const fileName of names) {
     try {
-      const parsed = JSON.parse(await fs.readFile(path.join(dir, fileName), "utf-8")) as Record<string, unknown>;
-      const layouts = parsed.layouts;
-      if (
-        typeof parsed.name !== "string" ||
-        !parsed.name.trim() ||
-        !Array.isArray(layouts) ||
-        layouts.length < 1 ||
-        layouts.length > MAX_LAYOUTS
-      ) {
-        console.warn(`[ppt:templates] 跳过不合格设计模板 ${fileName}（name/layouts 形态不完整）`);
+      const raw = JSON.parse(await fs.readFile(path.join(dir, fileName), "utf-8")) as Record<string, unknown>;
+      const entry = normalizeEntry(raw, fileName.replace(/\.json$/, ""));
+      if (!entry) {
+        console.warn(`[ppt:templates] 跳过不合格模板 ${fileName}（name/layouts 形态不完整）`);
         continue;
       }
-      const rawCategory = typeof parsed.category === "string" ? parsed.category : "";
-      out.push({
-        id: (typeof parsed.id === "string" && parsed.id) || fileName.replace(/\.json$/, ""),
-        name: parsed.name,
-        category: (CATEGORIES.includes(rawCategory) ? rawCategory : CATEGORIES[0]) as StylePresetCategory,
-        description: typeof parsed.description === "string" ? parsed.description : undefined,
-        layouts: layouts as DeckLayoutTemplate[],
-        ...(parsed.palette && typeof parsed.palette === "object" ? { palette: parsed.palette as DeckTemplate["palette"] } : {}),
-        ...(parsed.typeScale && typeof parsed.typeScale === "object" ? { typeScale: parsed.typeScale as DeckTemplate["typeScale"] } : {}),
-        savedAt: typeof parsed.savedAt === "number" ? parsed.savedAt : 0,
-        source: "designed",
-      });
+      out.push(entry);
     } catch (err) {
-      console.warn(`[ppt:templates] 跳过坏设计模板文件 ${fileName}: ${err instanceof Error ? err.message : err}`);
+      console.warn(`[ppt:templates] 跳过坏模板文件 ${fileName}: ${err instanceof Error ? err.message : err}`);
     }
   }
-  return out;
+  return out.sort((a, b) => b.savedAt - a.savedAt || a.id.localeCompare(b.id));
 }
 
-/** designed 条目落盘路径（按条目 id 命名） */
-function designedFilePath(workspaceDir: string, id: string): string {
-  return path.join(workspaceDir, DESIGNED_DIR, `${id}.json`);
-}
-
-/** 删除 designed 条目文件；存在返回 true */
-async function removeDesignedTemplate(workspaceDir: string, id: string): Promise<boolean> {
+/** 读单个模板（含 layouts 全文） */
+export async function getDeckTemplate(id: string): Promise<DeckTemplate | null> {
   try {
-    await fs.unlink(designedFilePath(workspaceDir, id));
-    return true;
+    const raw = JSON.parse(await fs.readFile(fileFor(id), "utf-8")) as Record<string, unknown>;
+    return normalizeEntry(raw, id);
   } catch {
-    return false;
+    return null;
   }
-}
-
-function storePath(workspaceDir: string): string {
-  return path.join(workspaceDir, STORE_FILE);
-}
-
-async function readStore(workspaceDir: string): Promise<DeckTemplate[]> {
-  try {
-    const raw = await fs.readFile(storePath(workspaceDir), "utf-8");
-    const parsed = JSON.parse(raw) as { templates?: DeckTemplate[] };
-    return Array.isArray(parsed.templates) ? parsed.templates : [];
-  } catch {
-    return [];
-  }
-}
-
-async function writeStore(workspaceDir: string, templates: DeckTemplate[]): Promise<void> {
-  await fs.mkdir(workspaceDir, { recursive: true });
-  await fs.writeFile(storePath(workspaceDir), JSON.stringify({ templates }, null, 2), "utf-8");
-}
-
-/** 列表（双来源合并：抽取 + 设计；savedAt 倒序——最新的在前）。
- * 同 id 冲突时 designed 覆盖 extracted（刻意产出优先于顺带抽取）。 */
-export async function listDeckTemplates(workspaceDir: string): Promise<DeckTemplate[]> {
-  const [extracted, designed] = await Promise.all([
-    readStore(workspaceDir),
-    loadDesignedTemplates(workspaceDir),
-  ]);
-  const merged = new Map<string, DeckTemplate>();
-  for (const t of extracted) merged.set(t.id, { ...t, source: "extracted" });
-  for (const t of designed) merged.set(t.id, { ...t, source: "designed" });
-  return [...merged.values()].sort((a, b) => b.savedAt - a.savedAt);
 }
 
 export interface SaveDeckTemplateInput {
@@ -142,9 +112,8 @@ export interface SaveDeckTemplateInput {
   typeScale?: Partial<Record<string, number>>;
 }
 
-/** 保存（同 id 覆盖更新；id 省略自动生成）；形态不合法抛错（网关转 toolFailure） */
+/** 保存（同 id 覆盖；id 省略自动生成；原子写 tmp+rename）；形态不合法抛错 */
 export async function saveDeckTemplate(
-  workspaceDir: string,
   entry: SaveDeckTemplateInput,
 ): Promise<DeckTemplate> {
   if (!entry.name?.trim()) throw new Error("name 不能为空");
@@ -154,54 +123,27 @@ export async function saveDeckTemplate(
   if (!entry.layouts.every((l) => l && typeof l === "object" && !Array.isArray(l))) {
     throw new Error("layouts 条目必须为版式对象");
   }
-  const templates = await readStore(workspaceDir);
+  const dir = templateStoreDir();
+  await fs.mkdir(dir, { recursive: true });
   const id = entry.id?.trim() || `tpl_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 8)}`;
-  const savedAt = Date.now();
-  const next: DeckTemplate = { ...entry, id, name: entry.name.trim(), savedAt, source: "extracted" };
-  const idx = templates.findIndex((t) => t.id === id);
-  if (idx >= 0) templates[idx] = next;
-  else templates.push(next);
-  await writeStore(workspaceDir, templates);
+  const next: DeckTemplate = {
+    ...entry,
+    id,
+    name: entry.name.trim(),
+    savedAt: Date.now(),
+    source: "designed",
+  } as DeckTemplate;
+  const tmp = path.join(dir, `${id}.tmp`);
+  await fs.writeFile(tmp, JSON.stringify(next, null, 2), "utf-8");
+  await fs.rename(tmp, fileFor(id));
   return next;
 }
 
-/** 删除（幂等：不存在也成功；双来源路由——designed 条目删文件） */
-export async function removeDeckTemplate(workspaceDir: string, id: string): Promise<void> {
-  const removedDesigned = await removeDesignedTemplate(workspaceDir, id);
-  const templates = await readStore(workspaceDir);
-  const stillThere = templates.some((t) => t.id === id);
-  if (removedDesigned && !stillThere) return; // designed 文件命中即完成
-  await writeStore(
-    workspaceDir,
-    templates.filter((t) => t.id !== id),
-  );
-}
-
-/**
- * 从已落盘的 deck spec 抽取模板条目（layouts + palette/typeScale 原样沉淀）。
- * spec 形态不完整（无 layouts）抛错——抽取必须来自已确认版式的 deck。
- */
-export function extractTemplateFromSpec(
-  spec: unknown,
-): Pick<DeckTemplate, "layouts" | "palette" | "typeScale"> {
-  const rec = (spec ?? {}) as Record<string, unknown>;
-  const layouts = rec.layouts;
-  if (!Array.isArray(layouts) || layouts.length < 1) {
-    throw new Error("deck spec 无 layouts（版式未确认），不能抽取模板");
+/** 删除（幂等：不存在也成功） */
+export async function removeDeckTemplate(id: string): Promise<void> {
+  try {
+    await fs.unlink(fileFor(id));
+  } catch {
+    /* 不存在 = 幂等成功 */
   }
-  if (layouts.length > MAX_LAYOUTS) {
-    throw new Error(`layouts 超过 ${MAX_LAYOUTS} 个，异常 spec`);
-  }
-  if (!layouts.every((l) => l && typeof l === "object" && !Array.isArray(l))) {
-    throw new Error("layouts 条目形态异常，不能抽取模板");
-  }
-  return {
-    layouts: layouts as DeckLayoutTemplate[],
-    ...(rec.palette && typeof rec.palette === "object" && !Array.isArray(rec.palette)
-      ? { palette: rec.palette as Partial<Record<string, string>> }
-      : {}),
-    ...(rec.typeScale && typeof rec.typeScale === "object" && !Array.isArray(rec.typeScale)
-      ? { typeScale: rec.typeScale as Partial<Record<string, number>> }
-      : {}),
-  };
 }

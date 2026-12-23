@@ -4,10 +4,10 @@ import { DESIGN_DIMENSIONS, renderDesignDimensions } from "./prompt-designDimens
 describe("设计维度清单（P 松绑·抓手面）", () => {
   it("十个维度覆盖：风格/配色/字体/构图/边框/背景/间距/动效/配图图表/密度", () => {
     const names = DESIGN_DIMENSIONS.map((d) => d.name);
-    for (const required of ["风格基调", "配色", "字体与字阶", "构图与版式", "卡片与边框", "背景", "间距与对齐", "动效", "配图与图表", "信息密度与节奏"]) {
+    for (const required of ["风格基调", "配色", "字体与字阶", "构图与版式", "卡片与边框", "装饰与形状", "背景", "间距与对齐", "动效", "配图与图表", "信息密度与节奏"]) {
       expect(names).toContain(required);
     }
-    expect(DESIGN_DIMENSIONS).toHaveLength(10);
+    expect(DESIGN_DIMENSIONS.length).toBeGreaterThanOrEqual(11);
   });
 
   it("每个维度都有 spec 落点与抓手（防空维度）", () => {

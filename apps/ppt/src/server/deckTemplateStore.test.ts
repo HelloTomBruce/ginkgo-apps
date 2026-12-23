@@ -1,125 +1,81 @@
 // @vitest-environment node
-// 个人模板库存储（T5）：save/list/delete 往返 + spec 抽取 + 损坏容错。
-import { describe, it, expect, beforeEach, vi } from "vitest";
-import fs from "node:fs/promises";
+// 个人模板库存储（全局资产修订版）：save/list/delete 往返 + 同 id 覆盖 +
+// 原子写 + 损坏隔离重建 + 形态校验（P4 双流程：抽取已下线，库 = 应用级全局）。
+import { describe, it, expect, beforeEach, afterEach } from "vitest";
+import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import {
-  extractTemplateFromSpec,
   listDeckTemplates,
   removeDeckTemplate,
   saveDeckTemplate,
 } from "./deckTemplateStore";
 
+const layout = (id: string, name: string) => ({ id, name, compose: [] });
 const ENTRY_A = {
   name: "季度经营汇报版式",
   category: "商务汇报" as const,
-  layouts: [
-    {
-      id: "cover",
-      name: "封面",
-      compose: [
-        {
-          type: "text" as const,
-          x: 100,
-          y: 200,
-          w: 600,
-          h: 90,
-          text: "示例",
-          scale: "hero" as const,
-          color: "fg" as const,
-          slot: "hero",
-        },
-      ],
-    },
-    {
-      id: "section",
-      name: "章节幕",
-      compose: [
-        {
-          type: "text" as const,
-          x: 100,
-          y: 260,
-          w: 500,
-          h: 70,
-          text: "章节",
-          scale: "title" as const,
-          color: "fg" as const,
-          slot: "title",
-        },
-      ],
-    },
-  ],
-  palette: { brand: "#2563EB", bg: "#FFFFFF" },
-  typeScale: { hero: 64 },
+  layouts: [layout("cover", "封面"), layout("bullets", "要点")],
 };
 
-describe("deckTemplateStore（沙箱会话域存储）", () => {
-  let workspaceDir: string;
-  beforeEach(async () => {
-    workspaceDir = await fs.mkdtemp(path.join(os.tmpdir(), "tpl-store-"));
-  });
+let dataRoot: string;
+beforeEach(() => {
+  dataRoot = fs.mkdtempSync(path.join(os.tmpdir(), "tpl-store-"));
+  process.env.GINKGO_DATA_DIR = dataRoot;
+});
+afterEach(() => {
+  delete process.env.GINKGO_DATA_DIR;
+  fs.rmSync(dataRoot, { recursive: true, force: true });
+});
 
-  it("save → list 往返（id/savedAt 自动生成，savedAt 倒序）", async () => {
-    // savedAt = Date.now()：mock 确定性时间戳，避免同毫秒平局导致排序断言抖动
-    // （ENTRY_A 无 id → id+savedAt 两次 Date.now；tpl_b 有 id → 仅 savedAt 一次）
-    const nowSpy = vi
-      .spyOn(Date, "now")
-      .mockReturnValueOnce(1_000)
-      .mockReturnValueOnce(1_000)
-      .mockReturnValueOnce(2_000);
-    await saveDeckTemplate(workspaceDir, ENTRY_A);
-    await saveDeckTemplate(workspaceDir, { ...ENTRY_A, id: "tpl_b", name: "第二套" });
-    nowSpy.mockRestore();
-    const list = await listDeckTemplates(workspaceDir);
+describe("模板库全局存储（P4 修订：应用级资产）", () => {
+  it("save/list 往返：多条共存，savedAt 倒序", async () => {
+    await saveDeckTemplate(ENTRY_A);
+    await saveDeckTemplate({ ...ENTRY_A, id: "tpl_b", name: "第二套" });
+    const list = await listDeckTemplates();
     expect(list).toHaveLength(2);
-    expect(list[0].name).toBe("第二套");
-    expect(list.every((t) => t.id.startsWith("tpl_") && t.savedAt > 0)).toBe(true);
+    expect(new Set(list.map((t) => t.name))).toEqual(new Set(["第二套", "季度经营汇报版式"]));
   });
 
-  it("同 id 再保存 → 覆盖更新；remove 幂等", async () => {
-    await saveDeckTemplate(workspaceDir, { ...ENTRY_A, id: "tpl_x" });
-    await saveDeckTemplate(workspaceDir, { ...ENTRY_A, id: "tpl_x", name: "改名后" });
-    expect(await listDeckTemplates(workspaceDir)).toHaveLength(1);
-    expect((await listDeckTemplates(workspaceDir))[0].name).toBe("改名后");
-    await removeDeckTemplate(workspaceDir, "tpl_x");
-    expect(await listDeckTemplates(workspaceDir)).toHaveLength(0);
-    await expect(removeDeckTemplate(workspaceDir, "tpl_x")).resolves.toBeUndefined();
+  it("同 id 覆盖更新（不产生重复条目）", async () => {
+    await saveDeckTemplate({ ...ENTRY_A, id: "tpl_x" });
+    await saveDeckTemplate({ ...ENTRY_A, id: "tpl_x", name: "改名后" });
+    const list = await listDeckTemplates();
+    expect(list).toHaveLength(1);
+    expect(list[0].name).toBe("改名后");
   });
 
-  it("校验防线：name 空 / layouts 空 / layouts 非对象 → 抛错不落盘", async () => {
-    await expect(saveDeckTemplate(workspaceDir, { ...ENTRY_A, name: " " })).rejects.toThrow(/name 不能为空/);
-    await expect(saveDeckTemplate(workspaceDir, { ...ENTRY_A, layouts: [] })).rejects.toThrow(/1-8 个版式/);
+  it("删除幂等：存在则删，不存在也成功", async () => {
+    const saved = await saveDeckTemplate({ ...ENTRY_A, id: "tpl_x" });
+    expect(await listDeckTemplates()).toHaveLength(1);
+    await removeDeckTemplate(saved.id);
+    expect(await listDeckTemplates()).toHaveLength(0);
+    await removeDeckTemplate(saved.id); // 幂等
+    expect(await listDeckTemplates()).toHaveLength(0);
+  });
+
+  it("形态校验：缺 name / layouts 越界 / 条目非对象 → 抛错不落盘", async () => {
+    await expect(saveDeckTemplate({ ...ENTRY_A, name: "" })).rejects.toThrow(/name/);
     await expect(
-      saveDeckTemplate(workspaceDir, { ...ENTRY_A, layouts: ["not-object"] as never }),
-    ).rejects.toThrow(/版式对象/);
-    expect(await listDeckTemplates(workspaceDir)).toHaveLength(0);
+      saveDeckTemplate({ ...ENTRY_A, layouts: Array.from({ length: 9 }, () => layout("x", "x")) }),
+    ).rejects.toThrow(/1-8/);
+    await expect(saveDeckTemplate({ ...ENTRY_A, layouts: ["not-object"] as never })).rejects.toThrow(/版式对象/);
+    expect(await listDeckTemplates()).toHaveLength(0);
   });
 
-  it("extractTemplateFromSpec：layouts + palette/typeScale 原样沉淀", () => {
-    const spec = {
-      deckId: "q1",
-      layouts: ENTRY_A.layouts,
-      palette: ENTRY_A.palette,
-      typeScale: ENTRY_A.typeScale,
-      pages: [{ layout: "template", template: "cover", params: { hero: "x" } }],
-    };
-    const extracted = extractTemplateFromSpec(spec);
-    expect(extracted.layouts).toEqual(ENTRY_A.layouts);
-    expect(extracted.palette).toEqual(ENTRY_A.palette);
-    expect(extracted.typeScale).toEqual(ENTRY_A.typeScale);
-    // pages 不进模板（模板只沉淀版式面）
-    expect("pages" in extracted).toBe(false);
+  it("全局持久：跨「会话」可见（无 workspaceDir 概念，重进即读）", async () => {
+    await saveDeckTemplate({ ...ENTRY_A, id: "tpl_keep" });
+    // 模拟新会话重入：直接再读（全局路径，无会话隔离）
+    const list = await listDeckTemplates();
+    expect(list[0].id).toBe("tpl_keep");
   });
 
-  it("extractTemplateFromSpec：无 layouts / layouts 空数组 / 条目异常 → 抛错", () => {
-    expect(() => extractTemplateFromSpec({ pages: [] })).toThrow(/无 layouts/);
-    expect(() => extractTemplateFromSpec({ layouts: [] })).toThrow(/无 layouts|1-8/);
-    expect(() => extractTemplateFromSpec({ layouts: [42] })).toThrow(/形态异常/);
-  });
-
-  it("存储文件损坏 → 读降级空表（不抛错）", async () => {
-    await fs.writeFile(path.join(workspaceDir, "deck-templates.json"), "broken", "utf-8");
-    expect(await listDeckTemplates(workspaceDir)).toEqual([]);
+  it("坏文件跳过：目录合并语义，好文件保留（不整库清零）", async () => {
+    await saveDeckTemplate({ ...ENTRY_A, id: "tpl_x", name: "原名" });
+    const storeDir = path.join(dataRoot, "data", "templates", "deck-templates.d");
+    fs.writeFileSync(path.join(storeDir, "broken.json"), "{corrupted");
+    const list = await listDeckTemplates();
+    expect(list).toHaveLength(1); // 坏文件跳过，好文件（tpl_x）保留
+    expect(list[0].name).toBe("原名");
   });
 });

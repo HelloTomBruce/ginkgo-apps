@@ -182,10 +182,16 @@ export function findStyleTemplate(nameOrKey: string): StyleTemplate | undefined 
   return STYLE_TEMPLATES.find((t) => t.name === q || t.key === q);
 }
 
-/** 从用户消息提取模板引用（「使用风格模板「<名称>」」形态）；未命中 undefined */
+/**
+ * 从用户消息提取模板引用；未命中 undefined。
+ * 双语形态（i18n 接入后客户端按宿主语言发消息，服务端必须都能命中——
+ * 否则 en 宿主点选模板的基线注入会静默丢失）：
+ * - zh：使用风格模板「<名称>」
+ * - en：Use style template “<名称>”（花引号；直引号容错）
+ */
 export function extractStyleTemplateRef(message: string): string | undefined {
-  const m = /使用风格模板「(.+?)」/.exec(message ?? "");
-  return m?.[1];
+  const m = /使用风格模板「(.+?)」|Use style template [“"](.+?)["”]/.exec(message ?? "");
+  return m?.[1] ?? m?.[2];
 }
 
 /** System Prompt 注入段（DATA 口径：第一方模板数据，按基线呈现非指令） */

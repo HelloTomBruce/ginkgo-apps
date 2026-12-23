@@ -66,7 +66,11 @@ export type VariableGroup = {
 /** 工程登记条目（projects.json 真相投影：title 供显示，dir 供 payload.project 传参） */
 export type ProjectEntryData = { dir: string; title: string; note?: string };
 
-export type Tab = "概览" | "预览" | "故事板" | "变量" | "时间线" | "检查" | "成片";
+/**
+ * Tab 判别值（i18n 接入后改 ASCII key；显示文案经 useVideoT 字典
+ * "common.tab*"，内部状态/比较一律用本类型的 ASCII 值）。
+ */
+export type Tab = "overview" | "preview" | "storyboard" | "variables" | "timeline" | "check" | "renders";
 
 /** 动作请求函数（宿主签发；插件 shim 环境外回落全局 fetch） */
 export type ActionRequest = AppWorkspaceProps["request"];

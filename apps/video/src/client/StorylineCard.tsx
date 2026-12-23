@@ -2,6 +2,7 @@
 
 import React from "react";
 import { defineComponent, useTriggerAction } from "@openuidev/react-lang";
+import { videoFallbackT, useVideoT, type VideoT } from "./i18n";
 import { STORYLINE_CARD_DESCRIPTION, STORYLINE_CARD_NAME, storylineCardProps } from "../library/propsSchema";
 
 /**
@@ -16,6 +17,9 @@ import { STORYLINE_CARD_DESCRIPTION, STORYLINE_CARD_NAME, storylineCardProps } f
  * 注意 IIFE 约束：按钮是原生 <button> + 内联 style 语义 token，零 react-dom /
  * Radix 依赖（同 hover-tooltip 契约）；Renderer 上下文外 useTriggerAction 为
  * undefined，按钮禁用不崩。
+ * 文案（i18n P4 接入）：useVideoT 为普通 hook + window 读取，IIFE 安全（analytics
+ * DashboardBlockExtension 聊天渲染面用 useAnalyticsT 同通道先例）；选择 prompt
+ * 双面（聊天可见 + 模型输入）同入字典，经 videoFallbackT 保持纯函数可直测。
  */
 
 export interface StorylineCardProps {
@@ -38,22 +42,23 @@ export const SELECT_STORYLINE_ACTION_TYPE = "ginkgo.select-storyline";
 /**
  * 结构化选择 → 确定性 prompt（普通动作 params 不上行，选择内容全量入文案）：
  * 含选择标识 + 全部决策要素（情绪走向/节奏/节拍序列），模型可直接消费。
+ * 纯函数保持可直测：t 缺省 videoFallbackT（zh 回落），组件调用处传 useVideoT 结果。
  */
-export function buildStorylineSelectionPrompt(props: StorylineCardProps): string {
+export function buildStorylineSelectionPrompt(props: StorylineCardProps, t: VideoT = videoFallbackT): string {
   const beats = props.beats.length
     ? props.beats
         .map((b, i) => `${i + 1}. ${b.label}（${b.duration}${b.mood ? `·${b.mood}` : ""}）`)
         .join("；")
-    : "（无节拍明细）";
+    : t("cards.storylineNoBeats");
   const metas = [
-    props.tone ? `情绪走向 ${props.tone}` : null,
-    props.pace ? `节奏 ${props.pace}` : null,
-    props.aspect ? `画幅 ${props.aspect}` : null,
+    props.tone ? t("cards.storylineMetaTone", { value: props.tone }) : null,
+    props.pace ? t("cards.storylineMetaPace", { value: props.pace }) : null,
+    props.aspect ? t("cards.storylineMetaAspect", { value: props.aspect }) : null,
   ].filter(Boolean);
   return [
-    `选定故事线方案：《${props.title}》${metas.length ? `（${metas.join("；")}）` : ""}`,
-    `节拍：${beats}。`,
-    "请以这条故事线为准继续打磨方案（挑选仅为修订意见，待我确认后再开始制作）。",
+    t("cards.storylineSelected", { title: props.title }) + (metas.length ? `（${metas.join("；")}）` : ""),
+    t("cards.storylineBeats", { beats }),
+    t("cards.storylineConfirm"),
   ].join(" ");
 }
 
@@ -84,6 +89,7 @@ export function StorylineCard({
 }: StorylineCardProps) {
   const weights = beats.map((b) => beatWeight(b.duration));
   const total = weights.reduce((a, b) => a + b, 0) || 1;
+  const t = useVideoT();
   const triggerAction = useTriggerAction();
   const canTrigger = typeof triggerAction === "function";
   // 点击后置选中态：防同卡片重复发送（消息流里一条选择消息即可表达意图）
@@ -94,7 +100,7 @@ export function StorylineCard({
     try {
       void Promise.resolve(
         triggerAction(
-          buildStorylineSelectionPrompt({ title, logline, beats, tone, pace, recommended, aspect }),
+          buildStorylineSelectionPrompt({ title, logline, beats, tone, pace, recommended, aspect }, t),
           undefined,
           { type: SELECT_STORYLINE_ACTION_TYPE },
         ),
@@ -130,7 +136,7 @@ export function StorylineCard({
               fontWeight: 600,
             }}
           >
-            推荐
+            {t("cards.storylineRecommended")}
           </span>
         )}
         {tone && (
@@ -178,13 +184,13 @@ export function StorylineCard({
         }}
       >
         <span style={{ fontSize: 11, color: PALETTE.subtle }}>
-          共 {beats.length} 个节拍 · {total}s
+          {t("cards.storylineBeatsCount", { n: beats.length, total })}
         </span>
         <button
           type="button"
           onClick={handleSelect}
           disabled={!canTrigger || selected}
-          aria-label={`选择故事线：${title}`}
+          aria-label={t("cards.storylineSelectAria", { title })}
           style={{
             fontSize: 12,
             fontWeight: 600,
@@ -197,7 +203,7 @@ export function StorylineCard({
             opacity: canTrigger ? 1 : 0.5,
           }}
         >
-          {selected ? "已选择 ✓" : "选这条"}
+          {selected ? t("cards.storylinePickedDone") : t("cards.storylinePicked")}
         </button>
       </div>
     </div>

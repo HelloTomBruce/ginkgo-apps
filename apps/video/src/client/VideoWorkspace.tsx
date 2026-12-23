@@ -15,8 +15,11 @@
  * - useWorkspaceActions               动作网关 + 清单/预览/工程切换编排
  * - useVariableForm                   变量表单草稿状态机
  * - panels/*                          七个展示型面板（props 注入，无自有动作）
+ *
+ * 文案（i18n P4 接入，design 同款机制）：经 useVideoT 自持双语字典；Tab
+ * 判别值改 ASCII key，显示 label 经 "common.tab*" 字典。
  */
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useState, type ReactNode } from "react";
 import {
   Clapperboard,
   Film,
@@ -33,6 +36,7 @@ import { WorkspaceTabs, type WorkspaceTabItem } from "@ginkgolab/components/ui/t
 // 插件 IIFE 内无宿主 react-dom：下拉用零依赖 Select（自绘 listbox，无 Portal/
 // 原生弹层）——Radix Select 的 Portal 在插件 shim 环境会崩
 import { Select } from "@ginkgolab/components/ui/select";
+import { useVideoT } from "./i18n";
 import { useWorkspaceActions } from "./useWorkspaceActions";
 import { useVariableForm } from "./useVariableForm";
 import type { Tab } from "./workspaceTypes";
@@ -45,28 +49,34 @@ import { TimelinePanel } from "./panels/TimelinePanel";
 import { CheckPanel } from "./panels/CheckPanel";
 import { RendersPanel } from "./panels/RendersPanel";
 
-/** Tab 定义（图标 + 标签）：视觉由平台 WorkspaceTabs 原语统一 */
-const TABS: WorkspaceTabItem<Tab>[] = [
-  { value: "概览", label: "概览", icon: <LayoutGrid className="w-3.5 h-3.5" /> },
-  { value: "预览", label: "预览", icon: <MonitorPlay className="w-3.5 h-3.5" /> },
-  { value: "故事板", label: "故事板", icon: <Images className="w-3.5 h-3.5" /> },
-  { value: "变量", label: "变量", icon: <SlidersHorizontal className="w-3.5 h-3.5" /> },
-  { value: "时间线", label: "时间线", icon: <ListTree className="w-3.5 h-3.5" /> },
-  { value: "检查", label: "检查", icon: <ListChecks className="w-3.5 h-3.5" /> },
-  { value: "成片", label: "成片", icon: <Film className="w-3.5 h-3.5" /> },
+/** Tab 定义（ASCII 判别值 + 字典键 + 图标）：label 渲染时经 t 解析，视觉由平台 WorkspaceTabs 原语统一 */
+const TAB_DEFS: { value: Tab; key: string; icon: ReactNode }[] = [
+  { value: "overview", key: "common.tabOverview", icon: <LayoutGrid className="w-3.5 h-3.5" /> },
+  { value: "preview", key: "common.tabPreview", icon: <MonitorPlay className="w-3.5 h-3.5" /> },
+  { value: "storyboard", key: "common.tabStoryboard", icon: <Images className="w-3.5 h-3.5" /> },
+  { value: "variables", key: "common.tabVariables", icon: <SlidersHorizontal className="w-3.5 h-3.5" /> },
+  { value: "timeline", key: "common.tabTimeline", icon: <ListTree className="w-3.5 h-3.5" /> },
+  { value: "check", key: "common.tabCheck", icon: <ListChecks className="w-3.5 h-3.5" /> },
+  { value: "renders", key: "common.tabRenders", icon: <Film className="w-3.5 h-3.5" /> },
 ];
 
 export function VideoWorkspace({ appId, sessionId, request, onClose }: AppWorkspaceProps) {
+  const t = useVideoT();
   const actions = useWorkspaceActions(appId, sessionId, request);
   const vars = useVariableForm(actions.callAction, actions.setError, actions.reloadSnapshots);
-  const [tab, setTab] = useState<Tab>("概览");
+  const [tab, setTab] = useState<Tab>("overview");
   const appIdStr = String(appId ?? "video");
+  const tabs: WorkspaceTabItem<Tab>[] = TAB_DEFS.map((d) => ({
+    value: d.value,
+    label: t(d.key),
+    icon: d.icon,
+  }));
 
   const reloadSnapshots = actions.reloadSnapshots;
   // 故事板自动同步：Agent 在对话中生成关键帧后，工作台无需手动刷新；
   // 进入该 Tab 立即重拉 + 停留期间轻量轮询（隐藏标签页不轮询）。
   useEffect(() => {
-    if (tab !== "故事板") return;
+    if (tab !== "storyboard") return;
     void reloadSnapshots();
     const timer = setInterval(() => {
       if (typeof document !== "undefined" && document.hidden) return;
@@ -77,29 +87,29 @@ export function VideoWorkspace({ appId, sessionId, request, onClose }: AppWorksp
 
   /** Tab 级懒加载编排：预览拉链接、变量拉声明、时间线/检查按缓存直通 CLI */
   const loadTab = useCallback(
-    async (t: Tab) => {
-      if (t === "预览" && !actions.previewUrl && !actions.previewLoading) void actions.loadPreview();
-      if (t === "变量") {
+    async (next: Tab) => {
+      if (next === "preview" && !actions.previewUrl && !actions.previewLoading) void actions.loadPreview();
+      if (next === "variables") {
         vars.setVarSavedMsg(null); // 初次进 Tab 清上次保存提示（保存路径内的加载不清）
         void vars.loadVariables();
       }
-      if ((t === "时间线" && !actions.timeline) || (t === "检查" && !actions.check)) {
-        actions.setTabLoading(t);
+      if ((next === "timeline" && !actions.timeline) || (next === "check" && !actions.check)) {
+        actions.setTabLoading(next);
         try {
-          if (t === "时间线") {
+          if (next === "timeline") {
             const r = await actions.callAction("video_timeline");
-            actions.setTimeline(r?.output ?? r?.error ?? "（暂无时间线：先在沙箱内搭建工程）");
+            actions.setTimeline(r?.output ?? r?.error ?? t("workspace.timelineEmpty"));
             actions.setTimelineLabels(r?.labels ?? {});
           } else {
             const r = await actions.callAction("video_check");
-            actions.setCheck(r?.output ?? r?.error ?? "（暂无检查结果）");
+            actions.setCheck(r?.output ?? r?.error ?? t("workspace.checkEmpty"));
           }
         } finally {
           actions.setTabLoading(null);
         }
       }
     },
-    [actions, vars],
+    [actions, vars, t],
   );
 
   return (
@@ -111,26 +121,29 @@ export function VideoWorkspace({ appId, sessionId, request, onClose }: AppWorksp
       <div className="flex items-center justify-between px-4 py-2 border-b border-border bg-muted/40 gap-3">
         <div className="flex items-center gap-2 min-w-0">
           <Clapperboard className="w-4 h-4 text-brand-fg shrink-0" />
-          <span className="text-xs font-semibold text-foreground truncate">视频工坊</span>
+          <span className="text-xs font-semibold text-foreground truncate">{t("common.brandTitle")}</span>
           {/* 工程选择器：多工程时显示（单工程「自动」与唯一项等价，不渲染降噪） */}
           {actions.projects.length > 1 && (
             <Select
               value={actions.activeProject}
               onChange={actions.switchProject}
               options={[
-                { value: "", label: "自动（登记顺序）" },
+                { value: "", label: t("common.projectAuto") },
                 ...actions.projects.map((p) => ({ value: p.dir, label: p.title })),
               ]}
               className="w-40"
-              title="目标工程：时间线 / 检查 / 预览 / 变量 / 清单都跟随此选择"
-              ariaLabel="目标工程"
+              title={t("common.projectSelectTitle")}
+              ariaLabel={t("common.projectSelectAria")}
               testId="video-project-select"
             />
           )}
           <span className="text-2xs bg-muted px-1.5 rounded-full text-foreground-subtle shrink-0">
             {actions.projects.length > 0
-              ? `${actions.projects.length} 工程 · ${actions.renders.length} 成片`
-              : "沙箱暂无工程"}
+              ? t("common.projectsRendersBadge", {
+                  projects: actions.projects.length,
+                  renders: actions.renders.length,
+                })
+              : t("common.noProjects")}
           </span>
         </div>
         <div className="flex items-center gap-1 shrink-0">
@@ -139,7 +152,7 @@ export function VideoWorkspace({ appId, sessionId, request, onClose }: AppWorksp
             onClick={() => void actions.refresh()}
             disabled={actions.loading}
             className="p-1.5 text-foreground-subtle hover:text-foreground hover:bg-muted rounded-md transition-colors disabled:opacity-30"
-            title="刷新工程与产物"
+            title={t("common.refreshProjects")}
             data-testid="video-refresh"
           >
             <RefreshCw className={`w-3.5 h-3.5 ${actions.loading ? "animate-spin" : ""}`} />
@@ -149,7 +162,7 @@ export function VideoWorkspace({ appId, sessionId, request, onClose }: AppWorksp
               type="button"
               onClick={onClose}
               className="p-1.5 text-foreground-subtle hover:text-foreground hover:bg-muted rounded-md transition-colors text-xs"
-              title="收起工作台"
+              title={t("common.collapseWorkspace")}
             >
               ✕
             </button>
@@ -160,11 +173,11 @@ export function VideoWorkspace({ appId, sessionId, request, onClose }: AppWorksp
       {/* Tab 行（平台 WorkspaceTabs 原语：托盘 + 激活片，与通用助手工作台一致） */}
       <div className="px-3 pt-2">
         <WorkspaceTabs
-          tabs={TABS}
+          tabs={tabs}
           value={tab}
-          onChange={(t) => {
-            setTab(t);
-            void loadTab(t);
+          onChange={(next) => {
+            setTab(next);
+            void loadTab(next);
           }}
         />
       </div>
@@ -173,9 +186,9 @@ export function VideoWorkspace({ appId, sessionId, request, onClose }: AppWorksp
       <div className="flex-1 overflow-auto p-4 text-xs text-foreground-subtle space-y-3">
         {actions.error && <div className="text-danger-fg">{actions.error}</div>}
 
-        {tab === "概览" && <OverviewPanel projects={actions.projects} renders={actions.renders} />}
+        {tab === "overview" && <OverviewPanel projects={actions.projects} renders={actions.renders} />}
 
-        {tab === "预览" && (
+        {tab === "preview" && (
           <PreviewPanel
             previewUrl={actions.previewUrl}
             previewLoading={actions.previewLoading}
@@ -187,7 +200,7 @@ export function VideoWorkspace({ appId, sessionId, request, onClose }: AppWorksp
           />
         )}
 
-        {tab === "故事板" && (
+        {tab === "storyboard" && (
           <StoryboardPanel
             snapshots={actions.snapshots}
             appId={appIdStr}
@@ -196,19 +209,19 @@ export function VideoWorkspace({ appId, sessionId, request, onClose }: AppWorksp
           />
         )}
 
-        {tab === "变量" && <VariablesPanel form={vars} />}
+        {tab === "variables" && <VariablesPanel form={vars} />}
 
-        {tab === "时间线" && (
+        {tab === "timeline" && (
           <TimelinePanel
             timeline={actions.timeline}
             labels={actions.timelineLabels}
-            loading={actions.tabLoading === "时间线"}
+            loading={actions.tabLoading === "timeline"}
           />
         )}
 
-        {tab === "检查" && <CheckPanel check={actions.check} loading={actions.tabLoading === "检查"} />}
+        {tab === "check" && <CheckPanel check={actions.check} loading={actions.tabLoading === "check"} />}
 
-        {tab === "成片" && (
+        {tab === "renders" && (
           <RendersPanel renders={actions.renders} appId={appIdStr} sessionId={actions.sid} />
         )}
       </div>

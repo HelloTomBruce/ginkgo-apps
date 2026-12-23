@@ -1,6 +1,7 @@
 "use client";
 
 /** 时间线 Tab：timeline --json 可视化（轨道色块 + clip 清单 + 原始 JSON）。 */
+import { useVideoT } from "../i18n";
 import { parseTimeline } from "../parseTimeline";
 import { TimelineLanes } from "../TimelineLanes";
 
@@ -14,11 +15,12 @@ export function TimelinePanel({
   /** 该 Tab 命令执行中（loadTab 触发的 video_timeline 调用） */
   loading: boolean;
 }) {
-  const parsed = parseTimeline(timeline, labels);
+  const t = useVideoT();
+  const parsed = parseTimeline(timeline, labels, t);
   if (!parsed) {
     return (
       <pre className="whitespace-pre-wrap font-mono text-11 text-foreground m-0">
-        {loading ? "正在读取时间线（hyperframes timeline，首次较慢）…" : timeline || "（点开本 Tab 加载）"}
+        {loading ? t("workspace.timelineLoading") : timeline || t("common.tabNotLoaded")}
       </pre>
     );
   }
@@ -43,7 +45,7 @@ export function TimelinePanel({
         ))}
       </div>
       <details className="pt-1">
-        <summary className="cursor-pointer text-foreground-subtle">原始 JSON</summary>
+        <summary className="cursor-pointer text-foreground-subtle">{t("common.rawJson")}</summary>
         <pre className="whitespace-pre-wrap font-mono text-2xs mt-1">{timeline}</pre>
       </details>
     </div>

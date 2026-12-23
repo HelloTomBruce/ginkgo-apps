@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { AlertTriangle } from "lucide-react";
 /** 成片 Tab：渲染产物列表（下载链接 + 内嵌播放器）+ 最近失败归因卡（T5）。 */
+import { useVideoT } from "../i18n";
 import { formatBytes, workspaceFileUrl, type RenderItem } from "../workspaceTypes";
 
 /** GET video_render_failure（dispatchAction 投影）负载 */
@@ -22,6 +23,7 @@ export function RendersPanel({
   appId: string;
   sessionId: string;
 }) {
+  const t = useVideoT();
   // T5 归因卡（增强面）：拉取最近一次失败渲染的分类归因；失败已过时
   // （后续渲染成功）/ 无失败 / fetch 失败 → 不渲染卡片
   const [failure, setFailure] = useState<FailurePayload | null>(null);
@@ -64,7 +66,7 @@ export function RendersPanel({
         >
           <div className="flex items-center gap-2 text-xs font-semibold" style={{ color: "#b91c1c" }}>
             <AlertTriangle className="w-3.5 h-3.5 shrink-0" />
-            最近一次渲染失败
+            {t("workspace.renderFailureTitle")}
             {failure?.attribution && (
               <span
                 className="text-2xs px-2 py-0.5 rounded-full border shrink-0"
@@ -81,19 +83,21 @@ export function RendersPanel({
           )}
           {failure?.attribution?.affectedFiles && failure.attribution.affectedFiles.length > 0 && (
             <div className="text-11 text-foreground-faint truncate">
-              涉及文件：{failure.attribution.affectedFiles.join("、")}
+              {t("workspace.renderFailureFiles", {
+                files: failure.attribution.affectedFiles.join("、"),
+              })}
             </div>
           )}
           {failure?.error && (
             <details className="text-11 text-muted-foreground">
-              <summary className="cursor-pointer">原始错误</summary>
+              <summary className="cursor-pointer">{t("common.rawError")}</summary>
               <pre className="mt-1 whitespace-pre-wrap break-all">{failure.error}</pre>
             </details>
           )}
         </div>
       )}
       {renders.length === 0 ? (
-        <div>还没有渲染产物：方案确认后我会渲染正片到 renders/。</div>
+        <div>{t("common.noRendersYet")}</div>
       ) : (
         renders.map((r) => {
           const url = workspaceFileUrl(appId, sessionId, r.path);
@@ -104,7 +108,7 @@ export function RendersPanel({
                 <span className="text-11">{formatBytes(r.sizeBytes)}</span>
                 {url && (
                   <a href={url} download={r.name} className="text-brand-fg text-11 hover:underline">
-                    下载
+                    {t("workspace.renderDownload")}
                   </a>
                 )}
               </div>

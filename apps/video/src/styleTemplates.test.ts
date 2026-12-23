@@ -61,9 +61,17 @@ describe("extractStyleTemplateRef（消息形态解析）", () => {
     expect(extractStyleTemplateRef(msg)).toBe("疾速发布");
   });
 
+  it("en 宿主形态（i18n 字典消息）→ 同样命中（双语正则，防基线注入静默丢失）", () => {
+    const en = "Use style template “疾速发布” (产品发布) to start plan design: produce plan cards first.";
+    expect(extractStyleTemplateRef(en)).toBe("疾速发布");
+    // 直引号容错
+    expect(extractStyleTemplateRef('Use style template "疾速发布" (产品发布)')).toBe("疾速发布");
+  });
+
   it("无引用 / 非规范形态 → undefined", () => {
     expect(extractStyleTemplateRef("帮我做一条产品视频")).toBeUndefined();
     expect(extractStyleTemplateRef("使用风格模板没有引号")).toBeUndefined();
+    expect(extractStyleTemplateRef("Use style template without quotes")).toBeUndefined();
     expect(extractStyleTemplateRef("")).toBeUndefined();
   });
 });

@@ -4,8 +4,10 @@
  * G2b 变量表单 hook（自 VideoWorkspace.tsx 抽出）：确定性编辑工程变量的
  * 草稿状态机——读取声明清单 → 草稿填充（保留未保存编辑）→ 保存写回
  * （零 LLM 往返）→ 故事板重拉 + 草稿对齐新 default。
+ * 文案经 useVideoT 自持字典（design useDesignWorkspace 同款 hook 内取 t）。
  */
 import { useCallback, useState } from "react";
+import { useVideoT } from "./i18n";
 import type { ActionResponse, VariableGroup } from "./workspaceTypes";
 
 export function useVariableForm(
@@ -13,6 +15,7 @@ export function useVariableForm(
   setError: (msg: string | null) => void,
   reloadSnapshots: () => Promise<void>,
 ) {
+  const t = useVideoT();
   const [varGroups, setVarGroups] = useState<VariableGroup[]>([]);
   const [varWarnings, setVarWarnings] = useState<string[]>([]);
   /** 草稿：key = `${file}#${id}`，值统一字符串（boolean 用 "true"/"false"，保存时还原） */
@@ -66,7 +69,7 @@ export function useVariableForm(
       }
     }
     if (updates.length === 0) {
-      setVarSavedMsg("没有改动需要保存");
+      setVarSavedMsg(t("workspace.varsNoChanges"));
       return;
     }
     setVarSaving(true);
@@ -74,19 +77,21 @@ export function useVariableForm(
     const r = await callAction("video_save_variables", { updates });
     if (r?.ok) {
       const count = r.resnapshots?.reduce((n, s) => n + (s.files?.length ?? 0), 0) ?? 0;
-      setVarSavedMsg(
-        `已保存 ${r.updated?.reduce((n, u) => n + u.ids.length, 0) ?? 0} 个变量` +
-          (count > 0 ? `，故事板已重拍 ${count} 帧` : "") +
-          (r.warnings?.length ? `；${r.warnings.join("；")}` : ""),
-      );
+      const saved = t("workspace.varsSaved", {
+        saved: r.updated?.reduce((n, u) => n + u.ids.length, 0) ?? 0,
+      });
+      const resnap = count > 0 ? t("workspace.varsResnapped", { frames: count }) : "";
+      // 警告段前缀/分隔符为纯标点，不在 CJK 约束面
+      const warn = r.warnings?.length ? `；${r.warnings.join("；")}` : "";
+      setVarSavedMsg(saved + resnap + warn);
       // 故事板缓存刷新 + 草稿对齐新 default（服务端已是真相）
       await reloadSnapshots();
       await loadVariables();
     } else if (r?.error) {
-      setVarSavedMsg(`保存失败：${r.error}`);
+      setVarSavedMsg(t("workspace.varsSaveFailed", { error: r.error }));
     }
     setVarSaving(false);
-  }, [varGroups, varDraft, callAction, loadVariables, reloadSnapshots]);
+  }, [varGroups, varDraft, callAction, loadVariables, reloadSnapshots, t]);
 
   return {
     varGroups,

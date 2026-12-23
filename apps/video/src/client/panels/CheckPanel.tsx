@@ -1,14 +1,16 @@
 "use client";
 
 /** 检查 Tab：check --json 结构化结论（通过/错误/警告横幅 + finding 卡片 + 原始 JSON）。 */
+import { useVideoT } from "../i18n";
 import { parseCheck } from "../parseCheck";
 
 export function CheckPanel({ check, loading }: { check: string; loading: boolean }) {
+  const t = useVideoT();
   const parsed = parseCheck(check);
   if (!parsed) {
     return (
       <pre className="whitespace-pre-wrap font-mono text-11 text-foreground m-0">
-        {loading ? "正在执行工程检查（hyperframes check，首次较慢）…" : check || "（点开本 Tab 加载）"}
+        {loading ? t("workspace.checkLoading") : check || t("common.tabNotLoaded")}
       </pre>
     );
   }
@@ -28,10 +30,10 @@ export function CheckPanel({ check, loading }: { check: string; loading: boolean
         }`}
       >
         {pass
-          ? "✓ check 全绿：可以 snapshot / render"
+          ? t("workspace.checkAllGreen")
           : errors > 0
-            ? `✗ ${errors} 个 error · ${warnings} 个 warning——修掉全部 error 后才能 snapshot / render`
-            : `⚠ ${warnings} 个 warning——建议权衡处理`}
+            ? t("workspace.checkErrors", { errors, warnings })
+            : t("workspace.checkWarnings", { warnings })}
       </div>
       {findings.map((f, i) => (
         <div
@@ -60,7 +62,7 @@ export function CheckPanel({ check, loading }: { check: string; loading: boolean
         </div>
       ))}
       <details className="pt-1">
-        <summary className="cursor-pointer text-foreground-subtle">原始 JSON</summary>
+        <summary className="cursor-pointer text-foreground-subtle">{t("common.rawJson")}</summary>
         <pre className="whitespace-pre-wrap font-mono text-2xs mt-1">{check}</pre>
       </details>
     </div>

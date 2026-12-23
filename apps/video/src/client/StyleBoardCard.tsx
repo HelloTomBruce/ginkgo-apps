@@ -2,6 +2,7 @@
 
 import React from "react";
 import { defineComponent, useTriggerAction } from "@openuidev/react-lang";
+import { videoFallbackT, useVideoT, type VideoT } from "./i18n";
 import {
   STYLE_BOARD_CARD_DESCRIPTION,
   STYLE_BOARD_CARD_NAME,
@@ -19,6 +20,8 @@ import {
  * 字体族 / 动效 / 画框全量入文案，模型可直接消费为工程变量。
  * IIFE 约束同 StorylineCard：原生 <button> + 内联 style 语义 token，零 react-dom
  * / Radix 依赖；Renderer 上下文外按钮禁用不崩。
+ * 文案（i18n P4 接入）：useVideoT 为普通 hook + window 读取，IIFE 安全；选择
+ * prompt 双面（聊天可见 + 模型输入）同入字典，纯函数经 videoFallbackT 可直测。
  */
 
 export interface StyleBoardCardProps {
@@ -39,8 +42,12 @@ export const SELECT_STYLE_BOARD_ACTION_TYPE = "ginkgo.select-styleboard";
 /**
  * 结构化选择 → 确定性 prompt（普通动作 params 不上行，选择内容全量入文案）：
  * 色板键值/字体族/动效关键词/画框全部随文案上行，模型可直接落为工程变量默认值。
+ * 纯函数保持可直测：t 缺省 videoFallbackT（zh 回落），组件调用处传 useVideoT 结果。
  */
-export function buildStyleBoardSelectionPrompt(props: StyleBoardCardProps): string {
+export function buildStyleBoardSelectionPrompt(
+  props: StyleBoardCardProps,
+  t: VideoT = videoFallbackT,
+): string {
   const palette = Object.entries(props.palette ?? {})
     .filter(([, v]) => typeof v === "string")
     .map(([k, v]) => `${k}=${v}`)
@@ -49,14 +56,14 @@ export function buildStyleBoardSelectionPrompt(props: StyleBoardCardProps): stri
     .map((f) => `${f.family}${f.weight ? `(${f.weight})` : ""}${f.role ? `·${f.role}` : ""}`)
     .join("、");
   const parts = [
-    `选定风格板方案：《${props.title}》`,
-    palette ? `色板 ${palette}` : null,
-    fonts ? `字体 ${fonts}` : null,
-    props.motion?.length ? `动效 ${props.motion.join("、")}` : null,
-    props.frame ? `画框 ${props.frame}` : null,
-    props.notes ? `备注：${props.notes}` : null,
+    t("cards.styleboardSelected", { title: props.title }),
+    palette ? t("cards.styleboardMetaPalette", { value: palette }) : null,
+    fonts ? t("cards.styleboardMetaFonts", { value: fonts }) : null,
+    props.motion?.length ? t("cards.styleboardMetaMotion", { value: props.motion.join("、") }) : null,
+    props.frame ? t("cards.styleboardMetaFrame", { value: props.frame }) : null,
+    props.notes ? t("cards.styleboardMetaNotes", { value: props.notes }) : null,
   ].filter(Boolean);
-  return `${parts.join("；")}。请以这套风格为准继续打磨方案（确认后色板/字体将落为工程变量默认值）。`;
+  return t("cards.styleboardFull", { parts: parts.join("；") });
 }
 
 // 语义 token（宿主运行时变量，亮暗双套自动跟随系统）
@@ -72,6 +79,7 @@ const PALETTE = {
 const HEX_RE = /^#[0-9a-fA-F]{3,8}$/;
 
 export function StyleBoardCard({ title, palette, fonts, motion, frame, notes }: StyleBoardCardProps) {
+  const t = useVideoT();
   const swatches = Object.entries(palette ?? {}).filter(([, v]) => typeof v === "string" && HEX_RE.test(v));
   const triggerAction = useTriggerAction();
   const canTrigger = typeof triggerAction === "function";
@@ -83,7 +91,7 @@ export function StyleBoardCard({ title, palette, fonts, motion, frame, notes }: 
     try {
       void Promise.resolve(
         triggerAction(
-          buildStyleBoardSelectionPrompt({ title, palette, fonts, motion, frame, notes }),
+          buildStyleBoardSelectionPrompt({ title, palette, fonts, motion, frame, notes }, t),
           undefined,
           { type: SELECT_STYLE_BOARD_ACTION_TYPE },
         ),
@@ -118,7 +126,7 @@ export function StyleBoardCard({ title, palette, fonts, motion, frame, notes }: 
               color: PALETTE.brand,
             }}
           >
-            画框 {frame}
+            {t("cards.styleboardFrameBadge", { value: frame })}
           </span>
         )}
       </div>
@@ -156,7 +164,7 @@ export function StyleBoardCard({ title, palette, fonts, motion, frame, notes }: 
                 fontSize: 16,
               }}
             >
-              {f.family} Aa 视频
+              {t("cards.styleboardFontSample", { family: f.family })}
             </span>
             <span style={{ color: PALETTE.subtle, fontSize: 11 }}>
               {f.weight ?? 400}
@@ -198,7 +206,7 @@ export function StyleBoardCard({ title, palette, fonts, motion, frame, notes }: 
           type="button"
           onClick={handleSelect}
           disabled={!canTrigger || selected}
-          aria-label={`选用风格板：${title}`}
+          aria-label={t("cards.styleboardSelectAria", { title })}
           style={{
             fontSize: 12,
             fontWeight: 600,
@@ -211,7 +219,7 @@ export function StyleBoardCard({ title, palette, fonts, motion, frame, notes }: 
             opacity: canTrigger ? 1 : 0.5,
           }}
         >
-          {selected ? "已选用 ✓" : "用这套"}
+          {selected ? t("cards.styleboardPickedDone") : t("cards.styleboardPicked")}
         </button>
       </div>
     </div>

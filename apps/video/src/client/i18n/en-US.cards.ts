@@ -1,0 +1,42 @@
+/** en-US · cards domain copy (plan cards + style template modal + chat-side timeline card; selection prompts are both chat-visible and model input) */
+export const en_US_cards: Record<string, string> = {
+  "cards.storylineNoBeats": "(no beat details)",
+  "cards.storylineMetaTone": "Mood {value}",
+  "cards.storylineMetaPace": "Pace {value}",
+  "cards.storylineMetaAspect": "Aspect {value}",
+  "cards.storylineSelected": "Storyline selected: “{title}”",
+  "cards.storylineBeats": "Beats: {beats}.",
+  "cards.storylineConfirm":
+    "Please keep refining the plan along this storyline (picking is only a revision hint; production starts after my confirmation).",
+  "cards.storylineRecommended": "Recommended",
+  "cards.storylineBeatsCount": "{n} beat(s) · {total}s in total",
+  "cards.storylineSelectAria": "Select storyline: {title}",
+  "cards.storylinePicked": "Pick this one",
+  "cards.storylinePickedDone": "Selected ✓",
+  "cards.styleboardSelected": "Style board selected: “{title}”",
+  "cards.styleboardMetaPalette": "Palette {value}",
+  "cards.styleboardMetaFonts": "Fonts {value}",
+  "cards.styleboardMetaMotion": "Motion {value}",
+  "cards.styleboardMetaFrame": "Frame {value}",
+  "cards.styleboardMetaNotes": "Notes: {value}",
+  "cards.styleboardFull":
+    "{parts}. Please keep refining the plan with this style as the baseline (once confirmed, the palette/fonts will land as project variable defaults).",
+  "cards.styleboardFrameBadge": "Frame {value}",
+  "cards.styleboardFontSample": "{family} Aa Video",
+  "cards.styleboardSelectAria": "Use style board: {title}",
+  "cards.styleboardPicked": "Use this set",
+  "cards.styleboardPickedDone": "In use ✓",
+  "cards.styleLibTemplatePrompt":
+    "Use style template “{name}” ({category}) to start plan design: color grading, font character, pacing and narrative structure follow this template as the baseline; produce plan cards first.",
+  "cards.styleLibLabel": "Video style template library",
+  "cards.styleLibHeading": "Video style template library ({n})",
+  "cards.styleLibSubtitle":
+    "Pick a preset to drop into the input in one click — plan cards will use its color / pacing / narrative structure as the baseline",
+  "cards.styleLibPaletteLabel": "Palette: ",
+  "cards.styleLibPacingLabel": "Pacing: ",
+  "cards.styleLibStorylineLabel": "Story: ",
+  "cards.timelineToolLoading": "Reading timeline (hyperframes timeline)…",
+  "cards.timelineToolRaw": "Timeline raw output",
+  "cards.timelineToolNoOutput": "(no output)",
+  "cards.timelineToolHeading": "Project timeline",
+};

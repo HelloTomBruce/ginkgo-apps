@@ -12,6 +12,7 @@
  */
 import { useCallback, useEffect, useState } from "react";
 import type { AppWorkspaceProps } from "@ginkgolab/app-sdk";
+import { useVideoT } from "./i18n";
 import type {
   ActionRequest,
   ActionResponse,
@@ -33,6 +34,8 @@ export function useWorkspaceActions(
   request: ActionRequest,
 ) {
   const sid = typeof sessionId === "string" ? sessionId : "default";
+  // hook 错误文案（超时/预览启动失败）经自持字典（design useDesignWorkspace 同款）
+  const t = useVideoT();
   const [projects, setProjects] = useState<ProjectEntryData[]>([]);
   // 工程选择器（TASK-055）：空串 = 自动（最近修改优先，现行为）；选中后随每次
   // action 经 payload.project 透传，服务端操作类动作与清单过滤全部跟随
@@ -75,7 +78,7 @@ export function useWorkspaceActions(
       } catch (err) {
         setError(
           err instanceof Error && err.name === "AbortError"
-            ? "请求超时（60s），请点刷新重试"
+            ? t("hook.requestTimeout")
             : err instanceof Error
               ? err.message
               : String(err),
@@ -85,7 +88,7 @@ export function useWorkspaceActions(
         clearTimeout(timer);
       }
     },
-    [appId, request, sid, activeProject],
+    [appId, request, sid, activeProject, t],
   );
 
   const loadData = useCallback(async () => {
@@ -150,9 +153,9 @@ export function useWorkspaceActions(
     setError(null);
     const r = await callAction("video_preview_link");
     setPreviewUrl(r?.url ?? null);
-    if (!r?.url) setError(r?.error ?? "预览服务启动超时，请稍后重试");
+    if (!r?.url) setError(r?.error ?? t("hook.previewStartTimeout"));
     setPreviewLoading(false);
-  }, [callAction]);
+  }, [callAction, t]);
 
   const stopPreview = useCallback(async () => {
     setPreviewLoading(true);

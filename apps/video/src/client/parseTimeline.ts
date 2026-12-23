@@ -3,12 +3,16 @@
  *
  * CLI 输出形状可能演进，这里深遍历收集「带数值 absStart/start 与 absEnd/end
  * 的对象」作为 clip，不锁定顶层结构；解析失败返回 null，Tab 回落展示原始 JSON。
+ * 用户可见的回退命名（主时间线）经 t 字典；直测/旧宿主走 videoFallbackT（zh）。
  */
+import { videoFallbackT, type VideoT } from "./i18n";
+
 export type TimelineClip = { idx: number; label: string; start: number; end: number; lane: number };
 
 export function parseTimeline(
   output: string,
   labels?: Record<string, string>,
+  t: VideoT = videoFallbackT,
 ): { clips: TimelineClip[]; total: number } | null {
   if (!output?.trim()) return null;
   let data: unknown;
@@ -47,7 +51,7 @@ export function parseTimeline(
       .replace(/^compositions\//, "")
       .replace(/\.html?$/, "");
     if (labels?.[s]) return labels[s];
-    return s === "index" ? "主时间线" : s || raw;
+    return s === "index" ? t("workspace.timelineMainClip") : s || raw;
   };
   for (const c of clips) c.label = prettify(c.label);
   const total = Math.max(...clips.map((c) => c.end));

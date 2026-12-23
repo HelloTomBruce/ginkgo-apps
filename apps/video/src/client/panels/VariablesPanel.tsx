@@ -2,18 +2,20 @@
 
 /** 变量 Tab：G2b 确定性编辑表单（string/number/color/boolean/enum 五类控件）。 */
 import { Select } from "@ginkgolab/components/ui/select";
+import { useVideoT } from "../i18n";
 import type { VariableForm } from "../useVariableForm";
 
 export function VariablesPanel({ form }: { form: VariableForm }) {
+  const t = useVideoT();
   const { varGroups, varWarnings, varDraft, setVarDraft, varLoading, varSaving, varSavedMsg, saveVariables } =
     form;
   return (
     <div className="space-y-3">
       <div className="flex items-center gap-2">
         <div className="font-medium text-foreground">
-          工程变量（{varGroups.reduce((n, g) => n + g.vars.length, 0)}）
+          {t("workspace.varsHeading", { n: varGroups.reduce((n, g) => n + g.vars.length, 0) })}
         </div>
-        <span className="text-2xs text-foreground-faint">改文案/换色零 LLM 往返：保存直接写回工程文件</span>
+        <span className="text-2xs text-foreground-faint">{t("workspace.varsHint")}</span>
         <button
           type="button"
           onClick={() => void saveVariables()}
@@ -21,7 +23,7 @@ export function VariablesPanel({ form }: { form: VariableForm }) {
           className="ml-auto px-3 py-1 rounded-md bg-brand-solid hover:bg-brand-solid-hover text-brand-on-solid text-11 font-medium transition-colors disabled:opacity-40"
           data-testid="video-vars-save"
         >
-          {varSaving ? "保存中…" : "保存并刷新故事板"}
+          {varSaving ? t("workspace.varsSaving") : t("workspace.varsSave")}
         </button>
       </div>
       {varSavedMsg && (
@@ -31,19 +33,18 @@ export function VariablesPanel({ form }: { form: VariableForm }) {
       )}
       {varWarnings.length > 0 && <div className="text-11 text-warning-fg">{varWarnings.join("；")}</div>}
       {varLoading ? (
-        <div>读取工程变量声明…</div>
+        <div>{t("workspace.varsLoading")}</div>
       ) : varGroups.length === 0 ? (
-        <div>
-          工程还没有声明变量：工程侧在 index.html / 场景文件的 data-composition-variables 里声明（string /
-          number / color / boolean / enum）后， 这里会出现可直改的表单。
-        </div>
+        <div>{t("workspace.varsEmpty")}</div>
       ) : (
         varGroups.map((g) => (
           <div key={g.file} className="rounded-lg border border-border p-3 space-y-2">
             <div className="flex items-center gap-2 text-11 text-foreground-faint font-mono">
               <span className="truncate">📄 {g.file}</span>
               {g.compositionId && (
-                <span className="bg-muted px-1.5 rounded-full shrink-0">合成 {g.compositionId}</span>
+                <span className="bg-muted px-1.5 rounded-full shrink-0">
+                  {t("workspace.compositionBadge", { id: g.compositionId })}
+                </span>
               )}
             </div>
             {g.vars.map((v) => {

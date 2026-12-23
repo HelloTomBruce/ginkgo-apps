@@ -1,6 +1,7 @@
 "use client";
 
 /** 概览 Tab：工程清单 + 成片摘要（前 5 条）。展示型组件，数据由主装配注入。 */
+import { useVideoT } from "../i18n";
 import { formatBytes, type ProjectEntryData, type RenderItem } from "../workspaceTypes";
 
 export function OverviewPanel({
@@ -10,11 +11,12 @@ export function OverviewPanel({
   projects: ProjectEntryData[];
   renders: RenderItem[];
 }) {
+  const t = useVideoT();
   return (
     <>
-      <div className="font-medium text-foreground">工程</div>
+      <div className="font-medium text-foreground">{t("workspace.projectsHeading")}</div>
       {projects.length === 0 ? (
-        <div>沙箱内还没有 HyperFrames 工程——在对话里描述你想做的视频即可开始。</div>
+        <div>{t("workspace.overviewNoProjects")}</div>
       ) : (
         projects.map((p) => (
           <div key={p.dir} className="py-0.5 truncate" title={p.dir}>
@@ -25,9 +27,11 @@ export function OverviewPanel({
           </div>
         ))
       )}
-      <div className="font-medium text-foreground pt-2">成片（{renders.length}）</div>
+      <div className="font-medium text-foreground pt-2">
+        {t("workspace.rendersHeading", { n: renders.length })}
+      </div>
       {renders.length === 0 ? (
-        <div>还没有渲染产物：方案确认后我会渲染正片到 renders/。</div>
+        <div>{t("common.noRendersYet")}</div>
       ) : (
         renders.slice(0, 5).map((r) => (
           <div key={r.id} className="py-0.5">

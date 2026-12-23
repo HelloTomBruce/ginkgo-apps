@@ -4,8 +4,10 @@
  * 关键帧大图预览灯箱（全屏遮罩）：Esc / 点击遮罩关闭，‹ › 键与按钮切换。
  * 键盘监听自含（挂载即生效，卸载清理）；下标状态归父组件（单一状态源），
  * 导航经 onNavigate 委托（越界裁剪在本组件完成）。
+ * 文案经 useVideoT 自持双语字典（i18n P4 接入）。
  */
 import { useCallback, useEffect } from "react";
+import { useVideoT } from "../i18n";
 import { workspaceFileUrl, type SnapshotItem } from "../workspaceTypes";
 
 export function SnapshotLightbox({
@@ -43,6 +45,7 @@ export function SnapshotLightbox({
     return () => window.removeEventListener("keydown", onKey);
   }, [go, index, onClose]);
 
+  const t = useVideoT();
   const current = snapshots[index];
   if (!current) return null;
 
@@ -57,7 +60,11 @@ export function SnapshotLightbox({
       onClick={onClose}
       role="dialog"
       aria-modal="true"
-      aria-label={`截图预览：${current.name}（${index + 1}/${snapshots.length}）`}
+      aria-label={t("workspace.lightboxAria", {
+        name: current.name,
+        index: index + 1,
+        total: snapshots.length,
+      })}
       data-testid="snapshot-preview"
     >
       <div
@@ -84,7 +91,7 @@ export function SnapshotLightbox({
             disabled={index === 0}
             className="px-2 py-1 rounded-md hover:bg-surface-inverse-foreground/10 disabled:opacity-30 transition-colors"
           >
-            ‹ 上一张
+            {t("workspace.lightboxPrev")}
           </button>
           <span>
             {index + 1} / {snapshots.length} · {current.name}
@@ -95,14 +102,14 @@ export function SnapshotLightbox({
             disabled={index === snapshots.length - 1}
             className="px-2 py-1 rounded-md hover:bg-surface-inverse-foreground/10 disabled:opacity-30 transition-colors"
           >
-            下一张 ›
+            {t("workspace.lightboxNext")}
           </button>
           <button
             type="button"
             onClick={onClose}
             className="px-2 py-1 rounded-md hover:bg-surface-inverse-foreground/10 transition-colors"
           >
-            关闭 (Esc)
+            {t("workspace.lightboxClose")}
           </button>
         </div>
       </div>

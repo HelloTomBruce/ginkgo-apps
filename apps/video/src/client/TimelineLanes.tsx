@@ -3,18 +3,22 @@
 /**
  * 时间线轨道可视化（lane 色块 + clip 清单）——工作台时间线 Tab 与对话面
  * video_timeline 渲染卡（toolRenderers）共用。纯展示：解析在调用方完成。
+ * 文案经 useVideoT 自持双语字典（i18n P4 接入）。
  */
 import { HoverTooltip } from "@ginkgolab/components/ui/hover-tooltip";
+import { useVideoT } from "./i18n";
 import type { TimelineClip } from "./parseTimeline";
 
 export function TimelineLanes({ clips, total }: { clips: TimelineClip[]; total: number }) {
+  const t = useVideoT();
   const lanes = [...new Set(clips.map((c) => c.lane))].sort((a, b) => a - b);
   const span = total;
   return (
     <div className="space-y-2">
       <div className="text-11">
-        总时长 <span className="text-foreground font-medium">{span}s</span> · {clips.length} 个
-        clip（悬停色块查看起止时间）
+        {/* 总时长数值保留强调层级（评审 #1：单串字典会丢 span 排版，拆前后键） */}
+        {t("workspace.lanesSummaryPrefix")} <span className="text-foreground font-medium">{span}s</span>
+        {t("workspace.lanesSummarySuffix", { n: clips.length })}
       </div>
       {lanes.map((lane) => {
         const laneClips = clips.filter((c) => c.lane === lane);

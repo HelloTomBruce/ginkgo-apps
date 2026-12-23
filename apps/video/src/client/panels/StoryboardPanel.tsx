@@ -1,6 +1,7 @@
 "use client";
 
 /** 故事板 Tab：关键帧网格（点击进灯箱）。展示型组件。 */
+import { useVideoT } from "../i18n";
 import { workspaceFileUrl, type SnapshotItem } from "../workspaceTypes";
 
 export function StoryboardPanel({
@@ -14,14 +15,14 @@ export function StoryboardPanel({
   sessionId: string;
   onOpenLightbox: (index: number) => void;
 }) {
+  const t = useVideoT();
   return (
     <div>
-      <div className="font-medium text-foreground mb-2">关键帧 / 快照（{snapshots.length}）</div>
+      <div className="font-medium text-foreground mb-2">
+        {t("workspace.snapshotsHeading", { n: snapshots.length })}
+      </div>
       {snapshots.length === 0 ? (
-        <div>
-          暂无关键帧：调用 video_snapshot_strip 生成故事板关键帧（project/storyboard/），或用 video_snapshot
-          生成单帧快照（project/snapshots/），生成后会自动显示在这里。
-        </div>
+        <div>{t("workspace.snapshotsEmpty")}</div>
       ) : (
         <div className="grid grid-cols-3 gap-2">
           {snapshots.map((s, i) => (
@@ -35,7 +36,7 @@ export function StoryboardPanel({
                   loading="lazy"
                   onClick={() => onOpenLightbox(i)}
                   className="w-full rounded-md border border-border cursor-pointer hover:opacity-80 transition-opacity"
-                  title="点击放大查看"
+                  title={t("workspace.snapshotZoomHint")}
                 />
               )}
               <span className="text-2xs truncate" title={s.name}>

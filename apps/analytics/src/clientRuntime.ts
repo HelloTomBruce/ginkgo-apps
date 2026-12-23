@@ -18,6 +18,8 @@
 import { setPreviewQueryUrl } from "./dashboard-lib/charts/chartServices";
 import { analyticsManifest } from "./manifestMeta";
 import { analyticsClientData } from "./clientContract";
+import type { ComponentType } from "react";
+import type { AppQuickActionModalProps, AppSettingsSectionProps } from "@ginkgolab/app-sdk";
 import { MethodologyModal } from "./client/MethodologyModal";
 import { ComponentCatalogModal } from "./client/ComponentCatalogModal";
 import { CrossSourceSettings } from "./client/CrossSourceSettings";
@@ -45,28 +47,23 @@ export const sidebarTabs = (analyticsClientData.sidebarTabs ?? []).map((tab) =>
 setPreviewQueryUrl(`/api/apps/${analyticsManifest.id}/dashboards/preview-query`);
 export { resolveMethodologyPresets as resolvePresetQueries } from "./client/methodologyPresets";
 
-// 快捷动作弹层与设置分区（组件由本 IIFE 供给；key/label/icon 纯数据在
-// install 定义的 clientContract 投影里缺省，合并时以 runtime 侧整条覆盖）
-export const sidebarQuickActions = [
-  {
-    key: "methodology",
-    label: "分析方法论",
-    icon: "BookOpen",
-    Component: MethodologyModal,
-  },
-  {
-    key: "components",
-    label: "可视化组件",
-    icon: "LayoutGrid",
-    Component: ComponentCatalogModal,
-  },
-];
+// 快捷动作弹层与设置分区（Phase 4 / T4.5 插槽声明统一）：key/label/icon 纯数据
+// 在 clientContract 投影，本 IIFE 按组件表挂载 Component 后整条覆盖——
+// 与 sidebarTabs 同一插槽体系（数据投影 + runtime 补组件），不再内联双份声明。
+const ACTION_COMPONENTS: Record<string, ComponentType<AppQuickActionModalProps>> = {
+  methodology: MethodologyModal,
+  components: ComponentCatalogModal,
+};
+const SECTION_COMPONENTS: Record<string, ComponentType<AppSettingsSectionProps>> = {
+  "cross-source": CrossSourceSettings,
+};
 
-export const settingsSections = [
-  {
-    key: "cross-source",
-    label: "跨源映射",
-    icon: "Link2",
-    Component: CrossSourceSettings,
-  },
-];
+export const sidebarQuickActions = (analyticsClientData.sidebarQuickActions ?? []).map((a) => ({
+  ...a,
+  Component: ACTION_COMPONENTS[a.key],
+}));
+
+export const settingsSections = (analyticsClientData.settingsSections ?? []).map((sec) => ({
+  ...sec,
+  Component: SECTION_COMPONENTS[sec.key],
+}));

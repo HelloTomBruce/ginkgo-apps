@@ -21,6 +21,8 @@ export const analyticsClientData: Pick<
   | "workspaceMount"
   | "hasInputAccessory"
   | "sidebarTabs"
+  | "sidebarQuickActions"
+  | "settingsSections"
   | "messageExtensions"
   | "messages"
 > = {
@@ -77,4 +79,16 @@ export const analyticsClientData: Pick<
     },
     toolSettledHint: "数据查询已完成，大模型正在组织分析洞察并构建视觉看板...",
   },
+  // 快捷动作 / 设置分区：纯数据（key/label/icon）在契约投影，组件由
+  // clientRuntime 按 key 合并补挂（与 sidebarTabs 同一插槽体系——Phase 4 / T4.5）
+  sidebarQuickActions: [
+    { key: "methodology", label: "分析方法论", icon: "BookOpen" },
+    { key: "components", label: "可视化组件", icon: "LayoutGrid" },
+  ],
+  // Component 必填属运行期通道（不可 JSON 化），投影侧仅承载数据面；
+  // 组件由 clientRuntime 按 key 合并补挂（AppSettingsSectionSpec 的 Component 必填）
+  settingsSections: [
+    { key: "cross-source", label: "跨源映射", icon: "Link2" },
+  ] as AppClientContract["settingsSections"],
+
 };

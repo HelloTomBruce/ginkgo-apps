@@ -1,0 +1,23 @@
+/** zh-CN · common 域文案（Phase 4 / T4.3 自 i18n.ts 按域拆分，聚合出口不变） */
+export const zh_CN_common: Record<string, string> = {
+  "followup.examplesLabel": "追问示例：",
+  "followup.chipDimension": "换一个维度",
+  "followup.chipDrill": "下钻 Top 贡献",
+  "followup.placeholder": "针对当前看板继续追问，例如：换一个维度",
+  "followup.inputAria": "追问输入",
+  "followup.send": "发送追问",
+  "followup.cancel": "取消",
+  "badge.failedText": "数据未更新",
+  "badge.failedTip": "上次刷新失败：取数查询重放失败，看板数据保持原样；建议基于原提问重新分析",
+  "badge.partialText": "部分组件未更新",
+  "badge.partialTip": "上次刷新部分组件数据未回填（源异常或查询已失效），其余数据已更新",
+  "modeSuggestion.largeData": "数据量较大（{rows} 行）",
+  "modeSuggestion.manyTables": "包含 {tables} 张表",
+  "time.justNow": "刚刚",
+  "time.minutesAgo": "{count} 分钟前",
+  "time.hoursAgo": "{count} 小时前",
+  "time.yesterday": "昨天",
+  "time.daysAgo": "{count} 天前",
+  "followup.filtersLabel": "当前筛选：",
+  "followup.chipFiltered": "为什么筛选后的结果是这个水平？",
+};

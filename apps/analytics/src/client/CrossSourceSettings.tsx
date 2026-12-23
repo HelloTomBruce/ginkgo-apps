@@ -1,6 +1,7 @@
 "use client";
 
-import React, { useCallback, useEffect, useId, useRef, useState } from "react";
+import React, { useEffect, useId, useRef, useState } from "react";
+import { useAsyncResource } from "./useAsyncResource";
 import { AlertTriangle, ArrowRight, Link2, Loader2, Pencil, Plus, RefreshCw, Trash2 } from "lucide-react";
 import type { AppSettingsSectionProps } from "@ginkgolab/app-sdk";
 import { Hint } from "@ginkgolab/components/ui/hint";
@@ -111,9 +112,25 @@ const CLOSED_FORM: null = null;
  */
 export function CrossSourceSettings({ request }: AppSettingsSectionProps) {
   const t = useAnalyticsT();
-  const [data, setData] = useState<CrossSourcePayload | null>(null);
-  const [loadError, setLoadError] = useState<string | null>(null);
-  /** 取数/保存进行中：按钮置灰并给出反馈 */
+  // request 经 ref 供挂载取数使用：宿主若传入非稳定引用，不会让取数 effect 反复重跑
+  const requestRef = useRef(request);
+  useEffect(() => {
+    requestRef.current = request;
+  }, [request]);
+
+  // 取数态（Phase 4 / T4.1：load/error/retry/取消收敛至 useAsyncResource）
+  const {
+    data,
+    error: loadError,
+    retry,
+    applyData,
+  } = useAsyncResource<CrossSourcePayload>(async () => {
+    const result = await fetchCrossSource(requestRef.current);
+    return typeof result === "string"
+      ? { ok: false as const, error: result }
+      : { ok: true as const, data: result };
+  });
+  /** 保存进行中：按钮置灰并给出反馈 */
   const [busy, setBusy] = useState(false);
   const [form, setForm] = useState<FormState | typeof CLOSED_FORM>(CLOSED_FORM);
   const [errors, setErrors] = useState<string[]>([]);
@@ -121,44 +138,13 @@ export function CrossSourceSettings({ request }: AppSettingsSectionProps) {
   const [confirmingIndex, setConfirmingIndex] = useState<number | null>(null);
   const baseId = useId();
 
-  // request 经 ref 供挂载取数使用：宿主若传入非稳定引用，不会让取数 effect 反复重跑
-  const requestRef = useRef(request);
-  useEffect(() => {
-    requestRef.current = request;
-  }, [request]);
-
-  const applyLoad = useCallback((result: LoadResult) => {
-    if (typeof result === "string") setLoadError(result);
-    else {
-      setData(result);
-      setLoadError(null);
-    }
-    setBusy(false);
-  }, []);
-
-  // 挂载取数：setState 只发生在 promise 回调中，避免 effect 内同步 setState 级联渲染
-  useEffect(() => {
-    let cancelled = false;
-    void fetchCrossSource(requestRef.current).then((result) => {
-      if (!cancelled) applyLoad(result);
-    });
-    return () => {
-      cancelled = true;
-    };
-  }, [applyLoad]);
-
-  const retry = () => {
-    setBusy(true);
-    void fetchCrossSource(request).then(applyLoad);
-  };
-
   /** 增/改/删共用：提交全量清单，成功后以服务端回传为准刷新 */
   const commit = async (mappings: MappingView[]): Promise<boolean> => {
     setBusy(true);
     try {
       const result = await putCrossSource(request, mappings);
       if (result.ok) {
-        setData(result.data);
+        applyData(result.data);
         setErrors([]);
         return true;
       }
@@ -228,7 +214,7 @@ export function CrossSourceSettings({ request }: AppSettingsSectionProps) {
     await commit((data?.mappings ?? []).filter((_, i) => i !== index));
   };
 
-  const loading = !data && !loadError;
+  const loading = !data && !loadError; // hook 的 loading 语义与首载等价（结果未至即 loading）
   const sourceById = new Map((data?.sources ?? []).map((s) => [s.id, s]));
   const projectListId = `${baseId}-project-sources`;
   const repoListId = `${baseId}-repo-sources`;

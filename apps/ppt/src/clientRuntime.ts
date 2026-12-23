@@ -15,6 +15,7 @@ import type { AppSidebarQuickActionSpec } from "@ginkgolab/app-sdk";
 import { StyleLibraryModal } from "./client/StyleLibraryModal";
 
 export { PptWorkspace as WorkspaceComponent } from "./client/PptWorkspace";
+export { PptBlockExtension as MessageBlockExtension } from "./client/PptBlockExtension";
 export { pptLibrary as uiSpecLibrary } from "./client/pptLibrary";
 
 export const sidebarQuickActions: AppSidebarQuickActionSpec[] = [

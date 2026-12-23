@@ -7,6 +7,7 @@
 import React, { useState } from "react";
 import { Check, Copy, Moon, Palette, Sparkles, Sun, X } from "lucide-react";
 import { PlainDialog } from "@ginkgolab/components/ui/dialog-plain";
+import { usePptT } from "./i18n";
 import { MiniSlideCanvas } from "./StylePreviewCard";
 import {
   BASE_STYLE_LABEL,
@@ -32,13 +33,14 @@ export const StyleDetailDialog: React.FC<StyleDetailDialogProps> = ({
   onApply,
   onClose,
 }) => {
+  const t = usePptT();
   const [previewScheme, setPreviewScheme] = useState<"light" | "dark">(st.forceDark ? "dark" : "light");
 
   return (
     <PlainDialog
       open
       onClose={onClose}
-      label={`${st.label} 风格详情`}
+      label={t("styleLibrary.detailLabel", { label: st.label })}
       panelClassName="gk-style-detail bg-card border border-border rounded-xl shadow-xl max-w-lg w-full max-h-[88vh] overflow-y-auto"
     >
       <style>{`.gk-style-detail { max-height: 88vh; }`}</style>
@@ -56,7 +58,7 @@ export const StyleDetailDialog: React.FC<StyleDetailDialogProps> = ({
                 type="button"
                 onClick={() => setPreviewScheme("light")}
                 className={`p-1 rounded text-11 cursor-pointer ${previewScheme === "light" ? "bg-card text-foreground shadow-2xs" : "text-foreground-subtle"}`}
-                title="亮色效果"
+                title={t("styleLibrary.lightPreviewTitle")}
               >
                 <Sun className="w-3.5 h-3.5" />
               </button>
@@ -64,7 +66,7 @@ export const StyleDetailDialog: React.FC<StyleDetailDialogProps> = ({
                 type="button"
                 onClick={() => setPreviewScheme("dark")}
                 className={`p-1 rounded text-11 cursor-pointer ${previewScheme === "dark" ? "bg-card text-foreground shadow-2xs" : "text-foreground-subtle"}`}
-                title="暗色效果"
+                title={t("styleLibrary.darkPreviewTitle")}
               >
                 <Moon className="w-3.5 h-3.5" />
               </button>
@@ -73,7 +75,7 @@ export const StyleDetailDialog: React.FC<StyleDetailDialogProps> = ({
           <button
             type="button"
             onClick={onClose}
-            aria-label="关闭风格详情"
+            aria-label={t("styleLibrary.closeDetailAria")}
             className="text-foreground-subtle hover:text-foreground cursor-pointer p-1"
           >
             <X className="w-4 h-4" />
@@ -90,33 +92,33 @@ export const StyleDetailDialog: React.FC<StyleDetailDialogProps> = ({
         {/* 徽标 */}
         <div className="flex gap-1.5 flex-wrap">
           <span className="text-2xs px-1.5 py-0.5 rounded bg-muted text-foreground-subtle">
-            场景：{st.category}
+            {t("styleLibrary.sceneLabel", { value: st.category })}
           </span>
           <span className="text-2xs px-1.5 py-0.5 rounded bg-muted text-foreground-subtle">
-            基底引擎：{BASE_STYLE_LABEL[st.baseStyle] ?? st.baseStyle}
+            {t("styleLibrary.baseEngineLabel", { value: BASE_STYLE_LABEL[st.baseStyle] ?? st.baseStyle })}
           </span>
           {st.forceDark && (
-            <span className="text-2xs px-1.5 py-0.5 rounded bg-brand-soft text-brand-fg">恒暗</span>
+            <span className="text-2xs px-1.5 py-0.5 rounded bg-brand-soft text-brand-fg">{t("styleLibrary.forceDark")}</span>
           )}
           <span className="text-2xs px-1.5 py-0.5 rounded bg-muted text-foreground-subtle">
-            页眉装饰：{DECOR_LABEL[st.decor] ?? st.decor}
+            {t("styleLibrary.decorLabel", { value: DECOR_LABEL[st.decor] ?? st.decor })}
           </span>
           <span className="text-2xs px-1.5 py-0.5 rounded bg-muted text-foreground-subtle">
-            切页动效：{TRANSITION_LABEL[st.motion.transition] ?? st.motion.transition}
+            {t("styleLibrary.transitionLabel", { value: TRANSITION_LABEL[st.motion.transition] ?? st.motion.transition })}
           </span>
         </div>
 
         {/* 风格提示词原文 */}
         <div>
           <div className="flex items-center justify-between mb-1">
-            <p className="text-11 font-medium text-foreground">风格提示词（可直接粘贴至输入框）</p>
+            <p className="text-11 font-medium text-foreground">{t("styleLibrary.promptTitle")}</p>
             <button
               type="button"
               onClick={onCopy}
               className="inline-flex items-center gap-1 text-11 text-brand-fg hover:underline cursor-pointer"
             >
               {copied ? <Check className="w-3 h-3" /> : <Copy className="w-3 h-3" />}
-              <span>{copied ? "已复制" : "复制提示词"}</span>
+              <span>{copied ? t("common.copied") : t("styleLibrary.copyPrompt")}</span>
             </button>
           </div>
           <pre className="text-11 leading-relaxed bg-surface-sunken border border-border rounded-lg p-2.5 text-foreground-subtle whitespace-pre-wrap font-mono select-text">
@@ -127,11 +129,11 @@ export const StyleDetailDialog: React.FC<StyleDetailDialogProps> = ({
         {/* 动效与配图 */}
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <div>
-            <p className="text-11 font-medium text-foreground mb-1">动效性格</p>
+            <p className="text-11 font-medium text-foreground mb-1">{t("styleLibrary.motionCharacter")}</p>
             <p className="text-xs text-foreground-subtle leading-relaxed">{st.motion.pacing}</p>
           </div>
           <div>
-            <p className="text-11 font-medium text-foreground mb-1">配图气质</p>
+            <p className="text-11 font-medium text-foreground mb-1">{t("styleLibrary.imageryTone")}</p>
             <p className="text-xs text-foreground-subtle leading-relaxed">{st.imagery.guidance}</p>
           </div>
         </div>
@@ -142,7 +144,7 @@ export const StyleDetailDialog: React.FC<StyleDetailDialogProps> = ({
           .map((scheme) => (
             <div key={scheme}>
               <p className="text-11 font-medium text-foreground mb-1">
-                {scheme === "light" ? "亮色调色板" : "暗色调色板"}
+                {scheme === "light" ? t("styleLibrary.lightPalette") : t("styleLibrary.darkPalette")}
               </p>
               <div className="grid grid-cols-3 gap-1">
                 {(Object.keys(COLOR_KEY_LABEL) as Array<keyof StyleColorSet>).map((k) => (
@@ -171,7 +173,7 @@ export const StyleDetailDialog: React.FC<StyleDetailDialogProps> = ({
             className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-border text-xs text-foreground hover:bg-muted transition-colors cursor-pointer"
           >
             {copied ? <Check className="w-3.5 h-3.5 text-success-fg" /> : <Copy className="w-3.5 h-3.5" />}
-            <span>{copied ? "已复制提示词" : "复制提示词"}</span>
+            <span>{copied ? t("styleLibrary.copiedPrompt") : t("styleLibrary.copyPrompt")}</span>
           </button>
           {onApply && (
             <button
@@ -180,7 +182,7 @@ export const StyleDetailDialog: React.FC<StyleDetailDialogProps> = ({
               className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-brand-solid hover:bg-brand-solid-hover text-brand-on-solid text-xs font-medium transition-colors cursor-pointer"
             >
               <Sparkles className="w-3.5 h-3.5" />
-              <span>应用此风格到输入框</span>
+              <span>{t("styleLibrary.applyToInput")}</span>
             </button>
           )}
         </div>

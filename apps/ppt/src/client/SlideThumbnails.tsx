@@ -7,6 +7,7 @@ import {
 } from "@ginkgolab/components/primitives/slideThumbnailsProps";
 import { paletteToCssVars, renderComposeHtml, STYLE_PREVIEW_FONTS } from "../compose/renderHtml";
 import { ensureComposeStyle } from "./composeStyleDom";
+import { usePptT } from "./i18n";
 import type { ComposeElement } from "../pptSpec";
 import type { ComposeScale } from "../pptSpec";
 
@@ -92,6 +93,7 @@ export const SlideThumbnails: React.FC<SlideThumbnailsProps> = ({
   scale = 0.4,
   style,
 }) => {
+  const t = usePptT();
   React.useEffect(() => {
     ensureComposeStyle();
   }, []);
@@ -122,7 +124,7 @@ export const SlideThumbnails: React.FC<SlideThumbnailsProps> = ({
             className="relative overflow-hidden rounded-md border"
             style={{ width: W, height: H }}
             role="img"
-            aria-label={`版式预览 ${i + 1}`}
+            aria-label={t("common.layoutPreviewN", { n: i + 1 })}
           >
             <div
               className="layout-compose"

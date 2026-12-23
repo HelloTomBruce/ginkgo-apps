@@ -53,3 +53,10 @@ export const COLOR_KEY_LABEL: Record<keyof StyleColorSet, string> = {
   border: "边框",
   muted: "弱底",
 };
+
+
+/** 模板带入的规范消息（prompt 版式库规则解析：读沙箱 deck-templates.json 按名定位） */
+/** 模板带入的规范消息（prompt 版式库规则解析：读沙箱 deck-templates.json 按名定位） */
+export function templateSnippet(name: string): string {
+  return `【版式模板：${name}】以模板库中「${name}」的版式为基础生成 deck：沿用其 layouts 结构填槽位（不重造版式），palette/typeScale 有则并入 deck 级覆盖。`;
+}

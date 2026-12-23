@@ -55,7 +55,8 @@ export interface PptWorkspaceData {
   refreshDecks: () => Promise<void>;
   downloadPptx: () => Promise<void>;
   downloadingPptx: boolean;
-  downloadError: string | null;
+  /** 下载失败的 i18n 键 + 插值参数（由组件层经字典翻译；null = 无错误） */
+  downloadError: { key: string; vars?: Record<string, string | number> } | null;
 }
 
 export function usePptWorkspaceData(
@@ -76,7 +77,7 @@ export function usePptWorkspaceData(
   const [htmlContent, setHtmlContent] = useState("");
   const [htmlLoading, setHtmlLoading] = useState(false);
   const [downloadingPptx, setDownloadingPptx] = useState(false);
-  const [downloadError, setDownloadError] = useState<string | null>(null);
+  const [downloadError, setDownloadError] = useState<{ key: string; vars?: Record<string, string | number> } | null>(null);
 
   // 会话/应用切换边界守卫：确保慢请求回包不会污染新会话状态
   const sessionKey = `${appId}::${sessionId}`;
@@ -107,7 +108,7 @@ export function usePptWorkspaceData(
       );
     } catch (err) {
       if (sessionKeyRef.current !== keyAtStart) return;
-      console.error("[PptWorkspace] 加载幻灯片产物失败:", err);
+      console.error("[PptWorkspace] Failed to load deck artifacts:", err);
       setDecks([]);
       setSelectedDeckId(null);
       setHtmlContent("");
@@ -180,7 +181,7 @@ export function usePptWorkspaceData(
         }
       } catch (err) {
         if (!cancelled && sessionKeyRef.current === keyAtStart) {
-          console.error("[PptWorkspace] 读取 deck HTML 失败:", err);
+          console.error("[PptWorkspace] Failed to read deck HTML:", err);
         }
       } finally {
         if (sessionKeyRef.current === keyAtStart) {
@@ -204,7 +205,7 @@ export function usePptWorkspaceData(
         `/api/workspace?appId=${encodeURIComponent(appId)}&sessionId=${encodeURIComponent(sessionId)}&filePath=${encodeURIComponent(pptxPath)}&raw=true`,
       );
       if (!res.ok) {
-        throw new Error(`下载失败（HTTP ${res.status}）`);
+        throw Object.assign(new Error(`HTTP ${res.status}`), { i18nKey: "workspace.downloadFailedHttp", i18nVars: { status: res.status } });
       }
       const blob = await res.blob();
       const url = URL.createObjectURL(blob);
@@ -217,7 +218,12 @@ export function usePptWorkspaceData(
       window.setTimeout(() => URL.revokeObjectURL(url), 10_000);
     } catch (err) {
       if (sessionKeyRef.current === keyAtStart) {
-        setDownloadError(err instanceof Error ? err.message : "PPTX 下载失败");
+        const tagged = err as (Error & { i18nKey?: string; i18nVars?: Record<string, string | number> }) | undefined;
+        if (tagged instanceof Error && tagged.i18nKey) {
+          setDownloadError({ key: tagged.i18nKey, vars: tagged.i18nVars });
+        } else {
+          setDownloadError({ key: "workspace.downloadFailed" });
+        }
       }
     } finally {
       if (sessionKeyRef.current === keyAtStart) {

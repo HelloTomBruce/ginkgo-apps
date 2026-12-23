@@ -14,9 +14,10 @@ import React, { useEffect, useMemo, useState } from "react";
 import { Palette, X } from "lucide-react";
 import { PlainDialog } from "@ginkgolab/components/ui/dialog-plain";
 import type { AppQuickActionModalProps } from "@ginkgolab/app-sdk";
-import { STYLE_PRESETS, STYLE_PRESET_CATEGORIES } from "./styleLibrary";
+import { STYLE_PRESETS, STYLE_PRESET_CATEGORIES, templateSnippet } from "./styleLibrary";
 import { StyleCatalogView } from "./StyleCatalogView";
 import { deriveBrandStyle } from "../compose/brandStyle";
+import { usePptT } from "./i18n";
 
 /** 已存品牌风格档条目（GET brand-style-list 投影） */
 interface SavedBrandStyleEntry {
@@ -35,10 +36,6 @@ interface SavedDeckTemplateEntry {
   layouts: unknown[];
 }
 
-/** 模板带入的规范消息（prompt 版式库规则解析：读沙箱 deck-templates.json 按名定位） */
-function templateSnippet(name: string): string {
-  return `【版式模板：${name}】以模板库中「${name}」的版式为基础生成 deck：沿用其 layouts 结构填槽位（不重造版式），palette/typeScale 有则并入 deck 级覆盖。`;
-}
 
 /** action 网关调用（同源；网关做鉴权与沙箱归一化） */
 async function postAction(action: string, payload?: Record<string, unknown>): Promise<unknown> {
@@ -47,11 +44,12 @@ async function postAction(action: string, payload?: Record<string, unknown>): Pr
     headers: { "content-type": "application/json" },
     body: JSON.stringify(payload ? { action, payload } : { action }),
   });
-  if (!res.ok) throw new Error(`action ${action} 失败: ${res.status}`);
+  if (!res.ok) throw new Error(`action ${action} failed: ${res.status}`);
   return res.json();
 }
 
 export const StyleLibraryModal: React.FC<AppQuickActionModalProps> = ({ open, onClose, onSelectPrompt }) => {
+  const t = usePptT();
   // T3 品牌定制：基底预设 + 品牌主色（辅色可缺省沿用基底 gold 槽）
   const [brandBaseKey, setBrandBaseKey] = useState(STYLE_PRESETS[0].key);
   const [brandColor, setBrandColor] = useState("#2563eb");
@@ -196,7 +194,7 @@ export const StyleLibraryModal: React.FC<AppQuickActionModalProps> = ({ open, on
     <PlainDialog
       open={open}
       onClose={onClose}
-      label="幻灯片风格模板库"
+      label={t("styleLibrary.title")}
       panelClassName="gk-style-modal bg-card border border-border rounded-2xl shadow-2xl max-w-4xl w-full max-h-[86vh] flex flex-col overflow-hidden"
     >
       {/* 插件布局关键尺寸用 scoped style 兜底：宿主 Tailwind content 扫描不含
@@ -210,17 +208,17 @@ export const StyleLibraryModal: React.FC<AppQuickActionModalProps> = ({ open, on
           </div>
           <div className="min-w-0">
             <h2 className="text-sm font-semibold text-foreground truncate">
-              幻灯片风格模板库（{STYLE_PRESETS.length} 套）
+              {t("styleLibrary.titleWithCount", { count: STYLE_PRESETS.length })}
             </h2>
             <p className="text-11 text-foreground-faint truncate">
-              挑选预设风格一键带入输入框，或复制提示词按需修改后粘贴使用
+              {t("styleLibrary.subtitle")}
             </p>
           </div>
         </div>
         <button
           type="button"
           onClick={onClose}
-          aria-label="关闭"
+          aria-label={t("common.close")}
           className="p-1.5 rounded-lg text-foreground-subtle hover:text-foreground hover:bg-muted transition-colors cursor-pointer"
         >
           <X className="w-4 h-4" />
@@ -232,37 +230,37 @@ export const StyleLibraryModal: React.FC<AppQuickActionModalProps> = ({ open, on
         className="border-b border-border px-5 py-3.5 space-y-2 shrink-0"
         data-testid="brand-custom-section"
       >
-        <div className="text-xs font-medium text-foreground">品牌定制</div>
+        <div className="text-xs font-medium text-foreground">{t("styleLibrary.brandSection")}</div>
         <div className="flex items-center gap-2 flex-wrap text-11">
           <select
             value={brandBaseKey}
             onChange={(e) => setBrandBaseKey(e.target.value)}
-            aria-label="品牌定制基底风格"
+            aria-label={t("styleLibrary.brandBaseAria")}
             className="h-7 px-2 rounded-lg border border-border bg-card text-foreground-subtle text-11 cursor-pointer"
           >
             {STYLE_PRESETS.map((p) => (
               <option key={p.key} value={p.key}>
-                {p.label}（基底）
+                {t("styleLibrary.baseOption", { label: p.label })}
               </option>
             ))}
           </select>
           <label className="flex items-center gap-1 text-foreground-subtle">
-            主色
+            {t("styleLibrary.primaryColor")}
             <input
               type="color"
               value={brandColor}
               onChange={(e) => setBrandColor(e.target.value)}
-              aria-label="品牌主色"
+              aria-label={t("styleLibrary.brandPrimaryAria")}
               className="w-7 h-7 rounded border border-border cursor-pointer bg-transparent"
             />
           </label>
           <label className="flex items-center gap-1 text-foreground-subtle">
-            辅色（可选）
+            {t("styleLibrary.accentColorOptional")}
             <input
               type="color"
               value={accentColor || derivedBrand?.paletteLight.gold || "#c9a227"}
               onChange={(e) => setAccentColor(e.target.value)}
-              aria-label="品牌辅色"
+              aria-label={t("styleLibrary.brandAccentAria")}
               className="w-7 h-7 rounded border border-border cursor-pointer bg-transparent"
             />
           </label>
@@ -272,7 +270,7 @@ export const StyleLibraryModal: React.FC<AppQuickActionModalProps> = ({ open, on
               onClick={applyBrandStyle}
               className="h-7 px-3 text-11 font-medium rounded-lg bg-brand-soft text-brand-fg border border-brand-border hover:bg-muted transition-colors cursor-pointer"
             >
-              带入品牌定制风格
+              {t("styleLibrary.applyBrand")}
             </button>
           )}
         </div>
@@ -280,7 +278,7 @@ export const StyleLibraryModal: React.FC<AppQuickActionModalProps> = ({ open, on
           <div
             className="flex items-center gap-1"
             data-testid="brand-palette-strip"
-            aria-label="派生调色板预览"
+            aria-label={t("styleLibrary.palettePreviewAria")}
           >
             {(["bg", "card", "fg", "brand", "gold", "muted"] as const).map((slot) => (
               <span
@@ -290,7 +288,7 @@ export const StyleLibraryModal: React.FC<AppQuickActionModalProps> = ({ open, on
                 style={{ background: derivedBrand.paletteLight[slot] }}
               />
             ))}
-            <span className="text-2xs text-foreground-faint ml-1">派生预览（浅色档）</span>
+            <span className="text-2xs text-foreground-faint ml-1">{t("styleLibrary.derivedPreview")}</span>
           </div>
         )}
         {derivedBrand && (
@@ -299,7 +297,7 @@ export const StyleLibraryModal: React.FC<AppQuickActionModalProps> = ({ open, on
             onClick={saveDerived}
             className="text-11 text-foreground-subtle hover:text-foreground hover:underline cursor-pointer"
           >
-            保存为品牌风格档（本会话）
+            {t("styleLibrary.saveAsBrand")}
           </button>
         )}
       </div>
@@ -310,7 +308,7 @@ export const StyleLibraryModal: React.FC<AppQuickActionModalProps> = ({ open, on
           className="border-b border-border px-5 py-3 space-y-1.5 shrink-0"
           data-testid="saved-brand-styles"
         >
-          <div className="text-xs font-medium text-foreground">已存品牌风格档</div>
+          <div className="text-xs font-medium text-foreground">{t("styleLibrary.savedBrandTitle")}</div>
           {savedStyles.map((s) => (
             <div key={s.id} className="flex items-center gap-2 text-11">
               <button
@@ -323,10 +321,10 @@ export const StyleLibraryModal: React.FC<AppQuickActionModalProps> = ({ open, on
               <button
                 type="button"
                 onClick={() => removeSaved(s.id)}
-                aria-label={`删除 ${s.name}`}
+                aria-label={t("styleLibrary.deleteNamed", { name: s.name })}
                 className="text-foreground-faint hover:text-foreground cursor-pointer"
               >
-                删除
+                {t("common.delete")}
               </button>
             </div>
           ))}
@@ -339,15 +337,15 @@ export const StyleLibraryModal: React.FC<AppQuickActionModalProps> = ({ open, on
           className="border-b border-border px-5 py-3 space-y-1.5 shrink-0"
           data-testid="my-templates-section"
         >
-          <div className="text-xs font-medium text-foreground">我的模板（{savedTemplates.length}）</div>
+          <div className="text-xs font-medium text-foreground">{t("styleLibrary.myTemplatesTitle", { count: savedTemplates.length })}</div>
           <div className="flex items-center gap-1.5 flex-wrap text-11">
             <select
               value={tplDeckId}
               onChange={(e) => setTplDeckId(e.target.value)}
-              aria-label="模板来源 deck"
+              aria-label={t("styleLibrary.templateSourceAria")}
               className="h-7 px-2 rounded-lg border border-border bg-card text-foreground-subtle text-11 cursor-pointer"
             >
-              {deckOptions.length === 0 && <option value="">（无已落盘 deck）</option>}
+              {deckOptions.length === 0 && <option value="">{t("styleLibrary.noDecksOption")}</option>}
               {deckOptions.map((d) => (
                 <option key={d} value={d}>
                   {d}
@@ -357,14 +355,14 @@ export const StyleLibraryModal: React.FC<AppQuickActionModalProps> = ({ open, on
             <input
               value={tplName}
               onChange={(e) => setTplName(e.target.value)}
-              placeholder="模板名（必填）"
-              aria-label="模板名"
+              placeholder={t("styleLibrary.templateNamePlaceholder")}
+              aria-label={t("styleLibrary.templateNameAria")}
               className="h-7 px-2 rounded-lg border border-border bg-card text-foreground-subtle text-11 w-36"
             />
             <select
               value={tplCategory}
               onChange={(e) => setTplCategory(e.target.value)}
-              aria-label="模板分类"
+              aria-label={t("styleLibrary.templateCategoryAria")}
               className="h-7 px-2 rounded-lg border border-border bg-card text-foreground-subtle text-11 cursor-pointer"
             >
               {STYLE_PRESET_CATEGORIES.map((c) => (
@@ -379,28 +377,28 @@ export const StyleLibraryModal: React.FC<AppQuickActionModalProps> = ({ open, on
               disabled={!tplDeckId || !tplName.trim()}
               className="h-7 px-3 text-11 font-medium rounded-lg bg-brand-soft text-brand-fg border border-brand-border hover:bg-muted transition-colors cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
             >
-              从 deck 抽取保存
+              {t("styleLibrary.saveFromDeck")}
             </button>
           </div>
-          {savedTemplates.map((t) => (
-            <div key={t.id} className="flex items-center gap-2 text-11">
+          {savedTemplates.map((tpl) => (
+            <div key={tpl.id} className="flex items-center gap-2 text-11">
               <button
                 type="button"
-                onClick={() => applyTemplate(t)}
+                onClick={() => applyTemplate(tpl)}
                 className="truncate text-foreground-subtle hover:text-foreground hover:underline cursor-pointer"
               >
-                {t.name}
+                {tpl.name}
               </button>
               <span className="text-foreground-faint">
-                {t.category} · {t.layouts.length} 版式
+                {tpl.category} · {t("styleLibrary.layoutCount", { count: tpl.layouts.length })}
               </span>
               <button
                 type="button"
-                onClick={() => removeTemplate(t.id)}
-                aria-label={`删除模板 ${t.name}`}
+                onClick={() => removeTemplate(tpl.id)}
+                aria-label={t("styleLibrary.deleteTemplateNamed", { name: tpl.name })}
                 className="text-foreground-faint hover:text-foreground cursor-pointer"
               >
-                删除
+                {t("common.delete")}
               </button>
             </div>
           ))}

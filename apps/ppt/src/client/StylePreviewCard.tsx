@@ -7,6 +7,7 @@ import React, { useEffect, useMemo, useRef, useState } from "react";
 import { Check, Copy, Sparkles } from "lucide-react";
 import { paletteToCssVars, renderComposeHtml, STYLE_PREVIEW_FONTS } from "../compose/renderHtml";
 import { ensureComposeStyle } from "./composeStyleDom";
+import { usePptT } from "./i18n";
 import { activePalette, BASE_STYLE_LABEL, buildStylePreviewSlide, type StyleItem } from "./styleLibrary";
 
 const SLIDE_W = 1280;
@@ -93,6 +94,7 @@ export const StylePreviewCard: React.FC<StylePreviewCardProps> = ({
   onCopy,
   onApply,
 }) => {
+  const t = usePptT();
   const pal = activePalette(st);
 
   return (
@@ -100,12 +102,12 @@ export const StylePreviewCard: React.FC<StylePreviewCardProps> = ({
       <button
         type="button"
         onClick={onPreview}
-        aria-label={`预览风格 ${st.label}`}
+        aria-label={t("styleLibrary.previewAria", { label: st.label })}
         className="relative w-full text-left cursor-pointer border-b border-border overflow-hidden focus:outline-none"
       >
         <MiniSlideCanvas styleItem={st} />
         <span className="absolute top-2 right-2 text-2xs px-1.5 py-0.5 rounded bg-black/55 text-white backdrop-blur-xs">
-          {st.forceDark ? "恒暗" : (BASE_STYLE_LABEL[st.baseStyle] ?? st.baseStyle)}
+          {st.forceDark ? t("styleLibrary.forceDark") : (BASE_STYLE_LABEL[st.baseStyle] ?? st.baseStyle)}
         </span>
       </button>
 
@@ -137,17 +139,17 @@ export const StylePreviewCard: React.FC<StylePreviewCardProps> = ({
               type="button"
               onClick={onCopy}
               className="inline-flex items-center gap-1 px-2 py-1 rounded-md text-11 text-foreground-subtle hover:text-foreground hover:bg-muted transition-colors cursor-pointer"
-              title="复制风格提示词，可自由粘贴或修改"
+              title={t("styleLibrary.copyTitle")}
             >
               {copied ? (
                 <>
                   <Check className="w-3 h-3 text-success-fg" />
-                  <span className="text-success-fg">已复制</span>
+                  <span className="text-success-fg">{t("common.copied")}</span>
                 </>
               ) : (
                 <>
                   <Copy className="w-3 h-3" />
-                  <span>复制</span>
+                  <span>{t("common.copy")}</span>
                 </>
               )}
             </button>
@@ -158,7 +160,7 @@ export const StylePreviewCard: React.FC<StylePreviewCardProps> = ({
                 className="inline-flex items-center gap-1 px-2 py-1 rounded-md text-11 font-medium bg-brand-solid hover:bg-brand-solid-hover text-brand-on-solid transition-colors cursor-pointer"
               >
                 <Sparkles className="w-3 h-3" />
-                <span>应用风格</span>
+                <span>{t("styleLibrary.applyStyle")}</span>
               </button>
             )}
           </div>

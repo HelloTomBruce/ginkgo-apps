@@ -9,6 +9,7 @@ import { Search } from "lucide-react";
 import type { AppQuickActionModalProps } from "@ginkgolab/app-sdk";
 import { StyleDetailDialog } from "./StyleDetailDialog";
 import { StylePreviewCard } from "./StylePreviewCard";
+import { usePptT } from "./i18n";
 import {
   STYLE_PRESET_CATEGORIES,
   STYLE_PROMPT_PREFIX,
@@ -25,6 +26,9 @@ interface StyleCatalogViewProps {
   /** 网格列布局：弹层宽屏 3 列，窄容器 2 列 */
   columns?: 2 | 3;
 }
+
+/** 分类筛选「全部」哨兵值（展示文案经 styleLibrary.filterAll 翻译） */
+const FILTER_ALL = "__all__";
 
 async function writeClipboard(text: string): Promise<boolean> {
   try {
@@ -44,7 +48,8 @@ export const StyleCatalogView: React.FC<StyleCatalogViewProps> = ({
   onApplied,
   columns = 2,
 }) => {
-  const [category, setCategory] = useState<"全部" | StylePresetCategory>("全部");
+  const t = usePptT();
+  const [category, setCategory] = useState<string>(FILTER_ALL);
   const [keyword, setKeyword] = useState("");
   const [detail, setDetail] = useState<StyleItem | null>(null);
   const [copiedKey, setCopiedKey] = useState<string | null>(null);
@@ -52,7 +57,7 @@ export const StyleCatalogView: React.FC<StyleCatalogViewProps> = ({
   const filtered = useMemo(() => {
     const kw = keyword.trim().toLowerCase();
     return styles.filter((st) => {
-      if (category !== "全部" && st.category !== category) return false;
+      if (category !== FILTER_ALL && st.category !== category) return false;
       if (!kw) return true;
       return (
         st.label.toLowerCase().includes(kw) ||
@@ -88,7 +93,7 @@ export const StyleCatalogView: React.FC<StyleCatalogViewProps> = ({
         {/* 筛选条：场景分类 + 关键词检索 */}
         <div className="px-4 pt-3 pb-2.5 border-b border-border/60 space-y-2 shrink-0 bg-surface-sunken/30">
           <div className="flex items-center gap-1.5 flex-wrap">
-            {(["全部", ...STYLE_PRESET_CATEGORIES] as const).map((cat) => {
+            {([FILTER_ALL, ...STYLE_PRESET_CATEGORIES] as const).map((cat) => {
               const active = category === cat;
               return (
                 <button
@@ -101,7 +106,7 @@ export const StyleCatalogView: React.FC<StyleCatalogViewProps> = ({
                       : "bg-muted text-foreground-subtle hover:text-foreground"
                   }`}
                 >
-                  {cat}
+                  {cat === FILTER_ALL ? t("styleLibrary.filterAll") : cat}
                 </button>
               );
             })}
@@ -111,8 +116,8 @@ export const StyleCatalogView: React.FC<StyleCatalogViewProps> = ({
                 type="text"
                 value={keyword}
                 onChange={(e) => setKeyword(e.target.value)}
-                placeholder="筛选风格、色调或场景..."
-                aria-label="筛选风格"
+                placeholder={t("styleLibrary.searchPlaceholder")}
+                aria-label={t("styleLibrary.searchAria")}
                 className="w-full h-7 pl-7 pr-2.5 rounded-lg bg-card border border-border text-xs text-foreground placeholder:text-foreground-faint focus:outline-none focus:ring-1 focus:ring-ring"
               />
             </div>
@@ -141,16 +146,14 @@ export const StyleCatalogView: React.FC<StyleCatalogViewProps> = ({
                 className="text-center py-10 text-xs text-foreground-subtle px-2 col-span-full"
                 style={{ gridColumn: "1 / -1" }}
               >
-                没有匹配的风格模板，试试切换分类或清空筛选词
+                {t("styleLibrary.emptyState")}
               </div>
             )}
           </div>
 
           <div className="text-11 text-foreground-faint px-1 pt-3 leading-relaxed">
-            提示：
-            {onSelectPrompt
-              ? "点击「应用风格」会把精炼风格提示词追加到左侧输入框（保留你已写的主题），也支持在输入框直接粘贴外部风格描述。"
-              : "点击「复制」获取风格提示词后，可直接粘贴到左侧对话输入框使用。"}
+            {t("styleLibrary.tipsLabel")}
+            {onSelectPrompt ? t("styleLibrary.tipApply") : t("styleLibrary.tipCopyOnly")}
           </div>
         </div>
       </div>

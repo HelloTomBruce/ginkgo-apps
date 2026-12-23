@@ -8,6 +8,7 @@
 import React from "react";
 import { Download, Loader2, MonitorPlay, Presentation } from "lucide-react";
 import type { DeckStatusItem } from "./usePptWorkspaceData";
+import { usePptT } from "./i18n";
 
 interface DeckArtifactsPanelProps {
   decks: DeckStatusItem[];
@@ -19,7 +20,8 @@ interface DeckArtifactsPanelProps {
   isLayoutsPreview?: boolean;
   onDownloadPptx?: () => void;
   downloadingPptx?: boolean;
-  downloadError?: string | null;
+  /** 下载失败（i18n 键 + 插值参数，由本组件经字典翻译；null = 无错误） */
+  downloadError?: { key: string; vars?: Record<string, string | number> } | null;
 }
 
 export const DeckArtifactsPanel: React.FC<DeckArtifactsPanelProps> = ({
@@ -34,6 +36,7 @@ export const DeckArtifactsPanel: React.FC<DeckArtifactsPanelProps> = ({
   downloadingPptx = false,
   downloadError = null,
 }) => {
+  const t = usePptT();
   const selectedHtmlPath = selectedDeck?.html?.path ?? selectedDeck?.preview?.path ?? null;
 
   return (
@@ -45,7 +48,7 @@ export const DeckArtifactsPanel: React.FC<DeckArtifactsPanelProps> = ({
         </div>
         <div className="flex-1 overflow-y-auto p-1.5 space-y-1">
           {decks.length === 0 ? (
-            <div className="text-center py-8 text-xs text-foreground-subtle px-2">暂无幻灯片产物</div>
+            <div className="text-center py-8 text-xs text-foreground-subtle px-2">{t("artifacts.emptyDecks")}</div>
           ) : (
             decks.map((deck) => {
               const isSelected = deck.deckId === selectedDeckId;
@@ -67,7 +70,7 @@ export const DeckArtifactsPanel: React.FC<DeckArtifactsPanelProps> = ({
                   <div className="flex items-center gap-1 mt-1 flex-wrap">
                     {deck.needsCompile && (
                       <span className="text-2xs font-bold px-1.5 py-0.5 rounded bg-warning-soft text-warning-fg">
-                        待重编译
+                        {t("artifacts.needsCompile")}
                       </span>
                     )}
                     {deck.html && (
@@ -77,7 +80,7 @@ export const DeckArtifactsPanel: React.FC<DeckArtifactsPanelProps> = ({
                     )}
                     {!deck.html && deck.preview && (
                       <span className="text-2xs px-1.5 py-0.5 rounded bg-brand-soft text-brand-fg">
-                        版式预览
+                        {t("common.layoutPreview")}
                       </span>
                     )}
                     {deck.pptx ? (
@@ -86,7 +89,7 @@ export const DeckArtifactsPanel: React.FC<DeckArtifactsPanelProps> = ({
                       </span>
                     ) : (
                       <span className="text-2xs px-1.5 py-0.5 rounded bg-muted text-foreground-subtle">
-                        未出 pptx
+                        {t("artifacts.noPptx")}
                       </span>
                     )}
                   </div>
@@ -106,18 +109,22 @@ export const DeckArtifactsPanel: React.FC<DeckArtifactsPanelProps> = ({
                 <span className="font-mono text-foreground font-medium truncate">{selectedHtmlPath}</span>
                 {isLayoutsPreview && (
                   <span className="shrink-0 text-2xs px-1.5 py-0.5 rounded bg-brand-soft text-brand-fg font-medium">
-                    版式预览
+                    {t("common.layoutPreview")}
                   </span>
                 )}
               </div>
               {selectedDeck.pptx && (
                 <div className="flex items-center gap-2 shrink-0">
-                  {downloadError && <span className="text-11 text-danger-fg">{downloadError}</span>}
+                  {downloadError && (
+                    <span className="text-11 text-danger-fg">
+                      {t(downloadError.key, downloadError.vars)}
+                    </span>
+                  )}
                   <button
                     type="button"
                     onClick={() => onDownloadPptx?.()}
                     disabled={downloadingPptx}
-                    title={`下载主交付物 ${selectedDeck.pptx.path}（可在 PowerPoint / WPS 打开继续编辑）`}
+                    title={t("artifacts.downloadPptxTitle", { path: selectedDeck.pptx.path })}
                     className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-brand-solid text-brand-on-solid hover:bg-brand-solid-hover text-11 font-medium transition-colors disabled:opacity-50 cursor-pointer"
                   >
                     {downloadingPptx ? (
@@ -125,7 +132,7 @@ export const DeckArtifactsPanel: React.FC<DeckArtifactsPanelProps> = ({
                     ) : (
                       <Download className="w-3 h-3" />
                     )}
-                    <span>下载 .pptx</span>
+                    <span>{t("artifacts.downloadPptx")}</span>
                   </button>
                 </div>
               )}
@@ -133,12 +140,12 @@ export const DeckArtifactsPanel: React.FC<DeckArtifactsPanelProps> = ({
             <div className="flex-1 min-h-0 bg-surface-sunken">
               {htmlLoading ? (
                 <div className="flex items-center justify-center h-full text-xs text-foreground-subtle">
-                  加载幻灯片中...
+                  {t("artifacts.loadingSlides")}
                 </div>
               ) : (
                 <iframe
                   key={`${selectedHtmlPath}-${htmlContent.length}`}
-                  title={`幻灯片预览：${selectedDeck.deckId}`}
+                  title={t("artifacts.iframeTitle", { deckId: selectedDeck.deckId })}
                   srcDoc={htmlContent}
                   sandbox="allow-scripts"
                   className="w-full h-full border-0"
@@ -147,8 +154,8 @@ export const DeckArtifactsPanel: React.FC<DeckArtifactsPanelProps> = ({
             </div>
             <div className="px-4 py-1.5 border-t border-border bg-muted/10 text-11 text-foreground-faint">
               {isLayoutsPreview
-                ? "版式预览投影：确认版式后让 agent 逐页填充并调用 compile_deck 生成正式产物。"
-                : "只读投影：翻页/备注在预览内用 ←→ 与 S 键；修改请回到左侧对话让 agent 页级修订并重编译。"}
+                ? t("artifacts.layoutsPreviewHint")
+                : t("artifacts.readonlyHint")}
             </div>
           </div>
         ) : (
@@ -157,18 +164,17 @@ export const DeckArtifactsPanel: React.FC<DeckArtifactsPanelProps> = ({
             {selectedDeck && !selectedHtmlPath ? (
               <>
                 <p className="text-sm font-medium text-foreground mb-1">
-                  「{selectedDeck.deckId}」的 spec 已就绪，尚未编译
+                  {t("artifacts.specReadyNotCompiled", { deckId: selectedDeck.deckId })}
                 </p>
                 <p className="text-xs max-w-sm text-foreground-subtle">
-                  回到左侧对话让 agent 调用 compile_deck 生成网页版与 PPTX 产物。
+                  {t("artifacts.compileHint")}
                 </p>
               </>
             ) : (
               <>
-                <p className="text-sm font-medium text-foreground mb-1">幻灯片工作台就绪</p>
+                <p className="text-sm font-medium text-foreground mb-1">{t("artifacts.readyTitle")}</p>
                 <p className="text-xs max-w-sm text-foreground-subtle">
-                  在左侧对话描述你的演示场景，agent 会先规划叙事大纲，确认后逐页设计并编译出 .pptx
-                  与可放映网页版；产物会实时投影在这里。
+                  {t("artifacts.readyDesc")}
                 </p>
               </>
             )}

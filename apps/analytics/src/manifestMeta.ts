@@ -12,7 +12,7 @@ export const analyticsManifest: AppManifest = {
   name: "智能数据分析师",
   description: "多源数据探查、指标计算、深度归因与敏捷可视化大屏",
   icon: "TrendingUp",
-  version: "1.0.0",
+  version: "0.5.1",
   /** 平台版本契约（W1）：针对平台 0.3.x + 客户端 ABI 2 构建与验证（0.5 契约换形起 ABI 2） */
   clientEntry: "dist/client-runtime.global.js",
   engines: { platform: ">=0.3.0 <0.5.0" },

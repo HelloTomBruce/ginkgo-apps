@@ -9,7 +9,7 @@ export const designManifest: AppManifest = {
   name: "体验设计工坊",
   description: "交互式画板视觉设计、Design System Token 规范管理与前端合规代码审查",
   icon: "Palette",
-  version: "1.0.0",
+  version: "0.5.1",
   /** 平台版本契约（W1）：针对平台 0.3.x + 客户端 ABI 1 构建与验证 */
   clientEntry: "dist/client-runtime.global.js",
   engines: { platform: ">=0.3.0 <0.5.0" },

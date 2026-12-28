@@ -62,7 +62,10 @@ export const PPT_TOOL_PERMISSIONS: Record<string, AppPermission> = {
   edit_file: "workspace.write",
   checkpoint: "workspace.write",
   run_command: "shell.execute",
-  // 模板库工具（锚定 pptDataRoot/ppt-templates：读会话无关、写应用数据区）
+  // 模板库工具（锚定 pptDataRoot/ppt-templates：写侧落应用数据区 → app.storage；
+  // 读侧无 storage 读桶词汇（AppPermission 无 storage.read）→ 归 workspace.read。
+  // 已知取舍：plan 档仅持 workspace.read 的会话可枚举应用级模板库（只读枚举、
+  // 路径锚定无逃逸面）——词汇表扩充 storage 读桶前维持此映射，勿当 bug 修。
   get_template: "workspace.read",
   save_template: "app.storage",
   // 流程与校验工具（只读、确定性）

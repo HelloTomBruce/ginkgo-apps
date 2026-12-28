@@ -3,6 +3,7 @@ import { mergeToolSets, type ActiveSourceSummary } from "@ginkgolab/datasources"
 import { toAiTools } from "@ginkgolab/datasources/adapters/ai";
 import { createSandboxTools, permissionForMode } from "@ginkgolab/sandbox";
 import type { AppServerContext } from "@ginkgolab/app-sdk";
+import type { CompositionDeps } from "../types";
 import path from "node:path";
 
 /** 会话沙箱根兜底（design/tools.ts 同式）：GINKGO_HOME 环境契约 → cwd/data */
@@ -13,7 +14,6 @@ function resolveWorkspaceRoot(appDir: string): string {
   if (resolved) return path.join(path.resolve(resolved), "data", "workspaces", appDir);
   return path.join(process.cwd(), "data", "workspaces", appDir);
 }
-import type { CompositionDeps } from "../types";
 
 /**
  * 数据源工具装配（原 server/index.ts 内联逻辑，Phase 1 / T1.1 迁入）：
@@ -72,20 +72,17 @@ export function buildTools(deps: CompositionDeps) {
     const { tools, summaries } = await loadDataTools(deps, ctx);
     // 基座沙箱工具面（工作台激活 M1 修订落地）：write_file/edit_file/read_file/
     // list_dir/run_command——看板文件写入的唯一通道（应用零 fs 面，权限随会话档位）。
-    // 与 prompt 段（dashboardToolsSection）同源判定：有沙箱才装配才宣称；
-    // readonly 档写工具缺席，纪律段指引自然失效（能力边界 = 工具集，ppt 同款）。
-    // 沙箱目录兜底（design/ppt 同款）：无 workspace 上下文（conformance 装配
-    // 评估/产物计算等非会话调用）回落存储根会话目录——缺兜底会让整族沙箱
-    // 工具不装配，conformance「声明 ⊆ 装配」交叉复核即误报
+    // 装配**无条件**（conformance「声明 ⊆ 装配」交叉复核需全量工具面；沙箱目录
+    // 兜底 design/ppt 同式：无 workspace 上下文的非会话调用回落存储根会话目录）。
+    // prompt 宣称段（dashboardToolsSection）仍按真实 workspace 上下文门控——
+    // 非会话上下文不宣称，装配与宣称分工（readonly 档写工具缺席，纪律段
+    // 指引自然失效，能力边界 = 工具集，ppt 同款）。
     const sandboxDir =
       ctx.workspace?.sandboxDir || path.join(resolveWorkspaceRoot("analytics"), ctx.sessionId || "default");
     const sandboxTools = createSandboxTools({
       sandboxDir,
       permission: permissionForMode(ctx.mode),
     });
-    if (!sandboxDir) {
-      ctx.warn?.("analytics.sandbox-tools-skipped", "无沙箱工作区上下文，沙箱工具面回落存储根会话目录装配");
-    }
     const crossSourcePairs = deps.crossSourceRegistry.resolveCrossSourcePairs(summaries.map((s) => s.id));
     if (crossSourcePairs.length === 0) return { ...tools, ...sandboxTools };
     const pairDesc = crossSourcePairs.map((p) => `${p.projectSource} ↔ ${p.repoSource}`).join(", ");

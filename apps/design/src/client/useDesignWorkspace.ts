@@ -118,34 +118,36 @@ export function useDesignWorkspace({ sessionId, appId, activeTab }: UseDesignWor
       if (!sessionId) return;
       try {
         if (!opts?.quiet) setIsLoading(true);
-      const data = (await sendAppAction("status")) as DesignStatusData;
-      setHasCanvas(Boolean(data.hasCanvas));
-      if (data.canvasTitle) setCanvasTitle(data.canvasTitle);
-      setBoardCount(data.boardCount || 0);
-      if (Array.isArray(data.boardsDetail)) {
-        setBoardsDetail(data.boardsDetail);
-      }
-      if (Array.isArray(data.dashboards)) {
-        setDashboards(data.dashboards);
-        // 函数式更新：已选中时返回同一引用（零 state 变更）——避免把
-        // selectedDashboardId 挂进本回调依赖造成身份链每轮抖动
-        if (data.dashboards.length > 0) {
-          const firstDashboardId = data.dashboards[0].id;
-          setSelectedDashboardId((prev) => prev ?? firstDashboardId);
+        const data = (await sendAppAction("status")) as DesignStatusData;
+        setHasCanvas(Boolean(data.hasCanvas));
+        if (data.canvasTitle) setCanvasTitle(data.canvasTitle);
+        setBoardCount(data.boardCount || 0);
+        if (Array.isArray(data.boardsDetail)) {
+          setBoardsDetail(data.boardsDetail);
         }
+        if (Array.isArray(data.dashboards)) {
+          setDashboards(data.dashboards);
+          // 函数式更新：已选中时返回同一引用（零 state 变更）——避免把
+          // selectedDashboardId 挂进本回调依赖造成身份链每轮抖动
+          if (data.dashboards.length > 0) {
+            const firstDashboardId = data.dashboards[0].id;
+            setSelectedDashboardId((prev) => prev ?? firstDashboardId);
+          }
+        }
+        if (data.previewUrl) setPreviewUrl(data.previewUrl);
+        if (data.systemPreviewUrl) setSystemPreviewUrl(data.systemPreviewUrl);
+        setHasDesignSystem(Boolean(data.hasDesignSystem));
+        if (data.designSystem) setDesignSystemData(data.designSystem);
+        // tokens.json 内容每次 status 刷新即覆盖（含删除后的清空，不做陈旧缓存）
+        setTokensData(data.tokens ?? null);
+      } catch (err) {
+        console.error("Failed to load design status:", err);
+      } finally {
+        setIsLoading(false);
       }
-      if (data.previewUrl) setPreviewUrl(data.previewUrl);
-      if (data.systemPreviewUrl) setSystemPreviewUrl(data.systemPreviewUrl);
-      setHasDesignSystem(Boolean(data.hasDesignSystem));
-      if (data.designSystem) setDesignSystemData(data.designSystem);
-      // tokens.json 内容每次 status 刷新即覆盖（含删除后的清空，不做陈旧缓存）
-      setTokensData(data.tokens ?? null);
-    } catch (err) {
-      console.error("Failed to load design status:", err);
-    } finally {
-      setIsLoading(false);
-    }
-  }, [sendAppAction, sessionId]);
+    },
+    [sendAppAction, sessionId],
+  );
 
   // 2. 加载工作区文件树（设计产物清单）
   const loadFiles = useCallback(async () => {

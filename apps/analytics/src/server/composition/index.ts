@@ -13,6 +13,7 @@ import { dashboardStore } from "../dashboardStore";
 import { analyticsDeliverable } from "../deliverable";
 import { analyticsNoApiKeyMessage, buildAnalyticsSummaryPrompt } from "../deliverable";
 import { buildTools } from "./buildTools";
+import { ANALYTICS_ACTION_POLICIES, ANALYTICS_TOOL_PERMISSIONS } from "../executionDeclarations";
 import { buildSystemPrompt } from "./buildSystemPrompt";
 import { buildTaskHooks } from "./buildTaskHooks";
 import { buildArtifactProtocol } from "./buildArtifactProtocol";
@@ -81,6 +82,14 @@ export function createAnalyticsServer(deps: AnalyticsServerDeps) {
 
     /** 应用自治工具装配：数据源直连工具 + 跨源映射工具（配对成立时） */
     getTools: buildTools(composition),
+
+    /**
+     * 权限模型 v2 四声明（②③）：静态可枚举工具面 + 动作策略（唯一事实源
+     * ../executionDeclarations）。动态数据源工具族（<sourceId>_*）走
+     * session 适配器 descriptor（F3.2）——宿主消费前 third-party 形态仍剥离。
+     */
+    toolPermissions: ANALYTICS_TOOL_PERMISSIONS,
+    actionPolicies: ANALYTICS_ACTION_POLICIES,
 
     /** 应用自治 System Prompt：plan / build(+confirm) 分发 + 各注入面组装 */
     buildSystemPrompt: buildSystemPrompt(composition),

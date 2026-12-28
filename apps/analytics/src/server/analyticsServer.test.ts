@@ -115,8 +115,11 @@ describe("createAnalyticsServer.getTools", () => {
 
     const tools = await server.getTools(makeCtx({ warn: warn as never }));
 
-    expect(Object.keys(tools)).toHaveLength(0);
-    expect(warn).toHaveBeenCalledWith("TOOL_LOAD_FAILED", expect.stringContaining("connection refused"));
+    // 沙箱兜底（storage-root 会话目录）后基座工具面恒装配；降级的是数据源族
+    const toolNames = Object.keys(tools);
+    expect(toolNames).toContain("read_file");
+    expect(toolNames.some((n) => n.endsWith("_execute_sql"))).toBe(false);
+    expect(warn).toHaveBeenCalledWith("analytics.tool-load-failed", expect.stringContaining("connection refused"));
   });
 
   it("enabledSources 未知 id 被忽略（resolveActive 语义），不装载任何源", async () => {

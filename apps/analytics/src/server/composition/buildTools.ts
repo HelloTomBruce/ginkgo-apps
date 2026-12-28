@@ -4,6 +4,15 @@ import { toAiTools } from "@ginkgolab/datasources/adapters/ai";
 import { createSandboxTools, permissionForMode } from "@ginkgolab/sandbox";
 import type { AppServerContext } from "@ginkgolab/app-sdk";
 import path from "node:path";
+
+/** 会话沙箱根兜底（design/tools.ts 同式）：GINKGO_HOME 环境契约 → cwd/data */
+function resolveWorkspaceRoot(appDir: string): string {
+  const explicit = process.env.GINKGO_HOME?.trim() || process.env.GINKGO_DATA_DIR?.trim();
+  if (explicit) return path.join(path.resolve(explicit), "data", "workspaces", appDir);
+  const resolved = process.env.GINKGO_RESOLVED_HOME?.trim();
+  if (resolved) return path.join(path.resolve(resolved), "data", "workspaces", appDir);
+  return path.join(process.cwd(), "data", "workspaces", appDir);
+}
 import type { CompositionDeps } from "../types";
 
 /**
@@ -35,7 +44,7 @@ export async function loadDataTools(
   settled.forEach((r, i) => {
     if (r.status === "rejected") {
       ctx.warn?.(
-        "TOOL_LOAD_FAILED",
+        "analytics.tool-load-failed",
         `${toolEntries[i].id} 工具加载失败，降级为空工具集: ${
           r.reason instanceof Error ? r.reason.message : String(r.reason)
         }`,
@@ -65,13 +74,17 @@ export function buildTools(deps: CompositionDeps) {
     // list_dir/run_command——看板文件写入的唯一通道（应用零 fs 面，权限随会话档位）。
     // 与 prompt 段（dashboardToolsSection）同源判定：有沙箱才装配才宣称；
     // readonly 档写工具缺席，纪律段指引自然失效（能力边界 = 工具集，ppt 同款）。
-    const sandboxDir = ctx.workspace?.sandboxDir;
-    const sandboxTools =
-      sandboxDir && path.isAbsolute(sandboxDir)
-        ? createSandboxTools({ sandboxDir, permission: permissionForMode(ctx.mode) })
-        : {};
+    // 沙箱目录兜底（design/ppt 同款）：无 workspace 上下文（conformance 装配
+    // 评估/产物计算等非会话调用）回落存储根会话目录——缺兜底会让整族沙箱
+    // 工具不装配，conformance「声明 ⊆ 装配」交叉复核即误报
+    const sandboxDir =
+      ctx.workspace?.sandboxDir || path.join(resolveWorkspaceRoot("analytics"), ctx.sessionId || "default");
+    const sandboxTools = createSandboxTools({
+      sandboxDir,
+      permission: permissionForMode(ctx.mode),
+    });
     if (!sandboxDir) {
-      ctx.warn?.("SANDBOX_TOOLS_SKIPPED", "无沙箱工作区，未装配 write_file 等沙箱工具面");
+      ctx.warn?.("analytics.sandbox-tools-skipped", "无沙箱工作区上下文，沙箱工具面回落存储根会话目录装配");
     }
     const crossSourcePairs = deps.crossSourceRegistry.resolveCrossSourcePairs(summaries.map((s) => s.id));
     if (crossSourcePairs.length === 0) return { ...tools, ...sandboxTools };

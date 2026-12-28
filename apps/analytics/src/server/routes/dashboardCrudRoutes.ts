@@ -1,4 +1,5 @@
 import type { AppHttpHandler } from "@ginkgolab/app-sdk";
+import { ANALYTICS_HTTP_POLICIES } from "../executionDeclarations";
 import { toSummary } from "../dashboardStore";
 import type { DashboardStore } from "../dashboardFsStore";
 import {
@@ -22,6 +23,7 @@ export function buildDashboardCrudRoutes(store: DashboardStore): AppHttpHandler[
     {
       method: "GET",
       pattern: "dashboards",
+      policy: ANALYTICS_HTTP_POLICIES.dashboardsList,
       handler: (req) =>
         guard(async () => {
           const appId = new URL(req.raw.url).searchParams.get("appId") ?? undefined;
@@ -37,6 +39,7 @@ export function buildDashboardCrudRoutes(store: DashboardStore): AppHttpHandler[
     {
       method: "POST",
       pattern: "dashboards",
+      policy: ANALYTICS_HTTP_POLICIES.dashboardsCreate,
       handler: (req) =>
         guard(async () => {
           const body = await req.raw.json().catch(() => null);
@@ -53,6 +56,7 @@ export function buildDashboardCrudRoutes(store: DashboardStore): AppHttpHandler[
     {
       method: "GET",
       pattern: "dashboards/:id",
+      policy: ANALYTICS_HTTP_POLICIES.dashboardsGet,
       handler: (req) =>
         guard(async () => {
           const record = await store.get(req.params.id);
@@ -67,6 +71,7 @@ export function buildDashboardCrudRoutes(store: DashboardStore): AppHttpHandler[
     {
       method: "PUT",
       pattern: "dashboards/:id",
+      policy: ANALYTICS_HTTP_POLICIES.dashboardsUpdate,
       handler: (req) =>
         guard(async () => {
           const body = await req.raw.json().catch(() => null);
@@ -80,6 +85,7 @@ export function buildDashboardCrudRoutes(store: DashboardStore): AppHttpHandler[
     {
       method: "DELETE",
       pattern: "dashboards/:id",
+      policy: ANALYTICS_HTTP_POLICIES.dashboardsDelete,
       handler: (req) =>
         guard(async () => {
           const removed = await store.remove(req.params.id);

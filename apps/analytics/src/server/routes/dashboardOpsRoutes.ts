@@ -5,6 +5,7 @@ import { buildExportPayload, EXPORT_IDS_MAX } from "../dashboardExport";
 import { toSummary } from "../dashboardStore";
 import { setRefreshStatus } from "../dashboardRefreshState";
 import { guard, type AnalyticsHttpRouteDeps, type RefreshArtifactFn } from "./shared";
+import { ANALYTICS_HTTP_POLICIES } from "../executionDeclarations";
 
 /**
  * 看板操作路由组（评审 Required 2 拆分）：活产物刷新 / 快照导出 / 模板派生 /
@@ -61,6 +62,7 @@ export function buildDashboardOpsRoutes(deps: AnalyticsHttpRouteDeps): AppHttpHa
     {
       method: "POST",
       pattern: "dashboards/export",
+      policy: ANALYTICS_HTTP_POLICIES.dashboardsExport,
       handler: (req) =>
         guard(async () => {
           // T6 供给面（契约草案 v1，待 ppt 评审对齐）：看板快照批量导出——
@@ -83,11 +85,13 @@ export function buildDashboardOpsRoutes(deps: AnalyticsHttpRouteDeps): AppHttpHa
     {
       method: "POST",
       pattern: "dashboards/:id/refresh",
+      policy: ANALYTICS_HTTP_POLICIES.dashboardsRefresh,
       handler: (req) => guard(() => refreshDashboardRoute(req.params.id, refreshArtifact)),
     },
     {
       method: "POST",
       pattern: "dashboards/:id/save-as-template",
+      policy: ANALYTICS_HTTP_POLICIES.dashboardsSaveAsTemplate,
       handler: (req) =>
         guard(async () => {
           const id = req.params.id;
@@ -115,11 +119,13 @@ export function buildDashboardOpsRoutes(deps: AnalyticsHttpRouteDeps): AppHttpHa
     {
       method: "POST",
       pattern: "dashboards/preview-query",
+      policy: ANALYTICS_HTTP_POLICIES.dashboardsPreviewQuery,
       handler: (req) => guard(() => handlePreviewQuery(req.raw, { datasources: deps.datasources })),
     },
     {
       method: "POST",
       pattern: "dashboards/from-template",
+      policy: ANALYTICS_HTTP_POLICIES.dashboardsFromTemplate,
       handler: (req) =>
         guard(() =>
           handleCreateFromTemplate(req.raw, {

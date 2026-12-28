@@ -14,6 +14,13 @@ allowBuilds:
 # 保留 ai 版本 pin：diagram(npm) 声明 ai@4.x，平台运行组合是 ai@5，强制单实例。
 overrides:
   "ai": "5.0.299"
+  # 本地契约联调（vendor tarball 过渡态）：权限模型 v2/执行策略契约
+  # （EXECUTION_POLICY_VERSION/actionPolicies/AppToolsContext）尚未发版，
+  # npm 0.5.0 无这些导出——指向基座仓 pnpm pack 产物（publishConfig 已应用，
+  # exports→dist 正经发布形态）。平台发版（app-sdk ≥ 含 execution 契约的
+  # 版本）后删除本行与 vendor/ 回退 registry。
+  # 重建：cd ~/code/ginkgo/packages/ginkgo-app-sdk && pnpm pack --pack-destination ~/code/ginkgo-apps/vendor/
+  "@ginkgolab/app-sdk": "file:vendor/ginkgolab-app-sdk-0.5.0.tgz"
 
 minimumReleaseAgeExclude:
   - "@ginkgolab/app-build@0.4.1 || 0.4.3"

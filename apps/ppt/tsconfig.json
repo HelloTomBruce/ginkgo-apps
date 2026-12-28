@@ -1,11 +1,4 @@
 {
   "extends": "../../tsconfig.base.json",
-  "compilerOptions": {
-    // app-sdk 新契约本地联调（与 tsup/vitest 的 SDK_SRC 别名同源注释）：
-    // 类型指向基座仓 app-sdk 源码，npm 0.5.0 尚无 execution 契约导出
-    "paths": {
-      "@ginkgolab/app-sdk": ["../../../ginkgo/packages/ginkgo-app-sdk/src/index.ts"]
-    }
-  },
   "include": ["src/**/*"]
 }

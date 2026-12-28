@@ -9,12 +9,6 @@ import path from "node:path";
 // 2) resolve.dedupe 强制 react 家族与 DSL 引擎单一实例。
 const RM = path.resolve(import.meta.dirname, "../../node_modules");
 
-// 本地契约联调：新契约（权限模型 v2 ExecutionPolicy/actionPolicies、
-// EXECUTION_POLICY_VERSION、AppToolsContext）尚未发版，npm @ginkgolab/app-sdk
-// 0.5.0 无这些导出——类型与常量指向基座仓 app-sdk 源码。构建时 tsup 同步 alias
-// 把新契约内联进产物；平台发版（app-sdk 含 execution 契约）后移除本条与
-// tsup/tsconfig 的对应别名，回退 registry 版本。
-const SDK_SRC = path.resolve(import.meta.dirname, "../../../ginkgo/packages/ginkgo-app-sdk/src/index.ts");
 
 export default defineConfig({
   resolve: {
@@ -37,8 +31,6 @@ export default defineConfig({
       { find: "@openuidev", replacement: `${RM}/@openuidev` },
       { find: "react-remove-scroll", replacement: `${RM}/react-remove-scroll` },
       { find: "react-style-singleton", replacement: `${RM}/react-style-singleton` },
-      // app-sdk 新契约（见 SDK_SRC 注释）
-      { find: /^@ginkgolab\/app-sdk$/, replacement: SDK_SRC },
     ],
   },
   test: {

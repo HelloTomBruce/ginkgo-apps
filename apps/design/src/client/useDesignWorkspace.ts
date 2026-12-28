@@ -104,10 +104,14 @@ export function useDesignWorkspace({ sessionId, appId, activeTab }: UseDesignWor
   );
 
   // 1. 加载设计状态
-  const loadDesignStatus = useCallback(async () => {
-    if (!sessionId) return;
-    try {
-      setIsLoading(true);
+  // quiet：后台探活轮询专用——不驱动全局 isLoading（启动按钮渲染该状态，
+  // 2.5s 探测一次会让按钮在「正在启动/立即启动」间闪烁）；用户手点刷新
+  // 保持忙碌反馈。
+  const loadDesignStatus = useCallback(
+    async (opts?: { quiet?: boolean }) => {
+      if (!sessionId) return;
+      try {
+        if (!opts?.quiet) setIsLoading(true);
       const data = (await sendAppAction("status")) as DesignStatusData;
       setHasCanvas(Boolean(data.hasCanvas));
       if (data.canvasTitle) setCanvasTitle(data.canvasTitle);
@@ -263,7 +267,7 @@ export function useDesignWorkspace({ sessionId, appId, activeTab }: UseDesignWor
         return;
       }
       pollTriesRef.current += 1;
-      void loadDesignStatus();
+      void loadDesignStatus({ quiet: true });
     }, 2500);
     return () => clearInterval(interval);
   }, [activeTab, previewUrl, systemPreviewUrl, hasDesignSystem, loadDesignStatus]);

@@ -448,7 +448,7 @@ export function DesignStudioViewer({
                   {previewUrl ? (
                     <>
                       <button
-                        onClick={loadDesignStatus}
+                        onClick={() => void loadDesignStatus()}
                         className="flex items-center gap-1 px-2 py-0.5 text-11 rounded text-foreground-subtle hover:text-foreground hover:bg-muted"
                         title={t("canvas.refreshServe")}
                       >
@@ -551,7 +551,7 @@ export function DesignStudioViewer({
                       <span>{isLoading ? t("common.starting") : t("canvas.startServeNow")}</span>
                     </button>
                     <button
-                      onClick={loadDesignStatus}
+                      onClick={() => void loadDesignStatus()}
                       disabled={isLoading}
                       className="flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium rounded-lg bg-muted text-foreground hover:bg-muted/80 transition-colors"
                     >
@@ -725,7 +725,7 @@ export function DesignStudioViewer({
                 {systemPreviewUrl ? (
                   <>
                     <button
-                      onClick={loadDesignStatus}
+                      onClick={() => void loadDesignStatus()}
                       className="flex items-center gap-1 px-2 py-0.5 text-11 rounded text-foreground-subtle hover:text-foreground hover:bg-muted"
                       title={t("system.refreshStatus")}
                     >

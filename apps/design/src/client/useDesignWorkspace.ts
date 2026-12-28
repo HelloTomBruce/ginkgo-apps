@@ -49,6 +49,12 @@ export interface UseDesignWorkspaceOptions {
  */
 export function useDesignWorkspace({ sessionId, appId, activeTab }: UseDesignWorkspaceOptions) {
   const t = useDesignT();
+  // 翻译函数经 ref 供稳定 useCallback 内部读取：useDesignT 每渲染返回新闭包
+  // （语言切换重渲染设计），若直连依赖链（sendAppAction→loadDesignStatus→
+  // refreshAll→mount effect），每次渲染依赖全变 → effect 以渲染速度自循环
+  // （实测 1150 请求/秒 + 按钮「正在启动」闪烁）。ref 保持语言响应性且链稳定。
+  const tRef = useRef(t);
+  tRef.current = t;
   const [previewUrl, setPreviewUrl] = useState<string | null>(null);
   const [systemPreviewUrl, setSystemPreviewUrl] = useState<string | null>(null);
   const [canvasTitle, setCanvasTitle] = useState<string>("");
@@ -85,7 +91,7 @@ export function useDesignWorkspace({ sessionId, appId, activeTab }: UseDesignWor
   const sendAppAction = useCallback(
     async (action: string, payload: Record<string, unknown> = {}): Promise<Record<string, unknown>> => {
       if (!sessionId) {
-        throw new Error(t("hook.noSessionId"));
+        throw new Error(tRef.current("hook.noSessionId"));
       }
       const res = await fetch("/api/apps/design/action", {
         method: "POST",
@@ -95,12 +101,12 @@ export function useDesignWorkspace({ sessionId, appId, activeTab }: UseDesignWor
       if (!res.ok) {
         const detail = await res.text().catch(() => "");
         throw new Error(
-          `${t("hook.gatewayFail", { action, status: res.status })}${detail ? `: ${detail.slice(0, 200)}` : ""}`,
+          `${tRef.current("hook.gatewayFail", { action, status: res.status })}${detail ? `: ${detail.slice(0, 200)}` : ""}`,
         );
       }
       return (await res.json()) as Record<string, unknown>;
     },
-    [sessionId, appId, t],
+    [sessionId, appId],
   );
 
   // 1. 加载设计状态
@@ -121,8 +127,11 @@ export function useDesignWorkspace({ sessionId, appId, activeTab }: UseDesignWor
       }
       if (Array.isArray(data.dashboards)) {
         setDashboards(data.dashboards);
-        if (data.dashboards.length > 0 && !selectedDashboardId) {
-          setSelectedDashboardId(data.dashboards[0].id);
+        // 函数式更新：已选中时返回同一引用（零 state 变更）——避免把
+        // selectedDashboardId 挂进本回调依赖造成身份链每轮抖动
+        if (data.dashboards.length > 0) {
+          const firstDashboardId = data.dashboards[0].id;
+          setSelectedDashboardId((prev) => prev ?? firstDashboardId);
         }
       }
       if (data.previewUrl) setPreviewUrl(data.previewUrl);
@@ -136,7 +145,7 @@ export function useDesignWorkspace({ sessionId, appId, activeTab }: UseDesignWor
     } finally {
       setIsLoading(false);
     }
-  }, [sendAppAction, sessionId, selectedDashboardId]);
+  }, [sendAppAction, sessionId]);
 
   // 2. 加载工作区文件树（设计产物清单）
   const loadFiles = useCallback(async () => {

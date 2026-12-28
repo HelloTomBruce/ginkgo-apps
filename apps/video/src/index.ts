@@ -6,7 +6,7 @@ import { videoLibrary } from "./client/videoLibrary";
 import { sidebarQuickActions, toolRenderers } from "./clientRuntime";
 import { videoDeliverable } from "./deliverable";
 import { buildVideoSystemPrompt } from "./prompt";
-import { videoToolPermissions } from "./toolPermissions";
+import { videoToolPermissions, VIDEO_ACTION_POLICIES } from "./toolPermissions";
 
 // 注意：server.getTools / dispatchAction / healthCheck 的运行时实现（含 Node
 // 内置模块与 cliBridge spawn）在 ./server 入口与安装根出口（install.ts）——
@@ -33,6 +33,7 @@ export const videoAppPackage: AppPackageDefinition = defineApp({
     requiredCapabilities: ["workspace_sandbox", "filesystem", "bash", "video_render"],
     // 单一事实来源：shared/toolPermissions（index 与 install 共用防漂移）
     toolPermissions: videoToolPermissions,
+    actionPolicies: VIDEO_ACTION_POLICIES,
   },
 });
 

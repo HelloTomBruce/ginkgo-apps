@@ -4,7 +4,7 @@ import { videoClientData } from "./clientContract";
 import { videoDeliverable } from "./deliverable";
 import { listVideoArtifacts } from "./server/artifacts";
 import { buildVideoSystemPrompt } from "./prompt";
-import { videoToolPermissions } from "./toolPermissions";
+import { videoToolPermissions, VIDEO_ACTION_POLICIES } from "./toolPermissions";
 import { checkVideoEnvironment } from "./envCheck";
 import { checkVideoHealth, dispatchVideoAction, getVideoTools, releaseSessionResources } from "./server";
 
@@ -50,6 +50,7 @@ export const videoInstallPackage: AppPackageDefinition = defineApp({
     requiredCapabilities: ["workspace_sandbox", "filesystem", "bash", "video_render"],
     // 单一事实来源：shared/toolPermissions（index 与 install 共用防漂移）
     toolPermissions: videoToolPermissions,
+    actionPolicies: VIDEO_ACTION_POLICIES,
   },
 });
 

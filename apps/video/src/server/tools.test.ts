@@ -55,9 +55,16 @@ describe("getVideoTools 权限档装配（plan 档写工具不注册）", () => 
   it("toolPermissions 覆盖全部可能装配的工具（default deny 不误伤）", async () => {
     const { videoInstallPackage } = await import("../install");
     const mapping = videoInstallPackage.server.toolPermissions ?? {};
+    // 刻意例外（与 ginkgo app verify 同口径）：conformance 以 **full 档装配面**
+    // 为基准做「声明 ⊆ 装配」交叉复核——readonly 档专属的 request_build_permission
+    // 在 full 档不装配，声明它反而报「声明了装配不出来」。strict 下该工具在
+    // plan 档会被剥离（default deny 误伤接受）：plan 档提权走宿主模式切换 UI
+    // （平台主路径），不依赖模型侧工具。
+    const READONLY_ONLY_TOOLS = new Set(["request_build_permission"]);
     for (const mode of ["plan", "build"] as const) {
       const tools = await getVideoTools(await makeCtx(mode));
       for (const name of Object.keys(tools)) {
+        if (READONLY_ONLY_TOOLS.has(name)) continue;
         expect(mapping[name], `工具 ${name} 未登记 toolPermissions（会被 default deny 丢弃）`).toBeTruthy();
       }
     }

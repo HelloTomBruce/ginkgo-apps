@@ -1,5 +1,5 @@
 import { toolFailure, type AppActionContext } from "@ginkgolab/app-sdk";
-import { assertSafePath } from "@ginkgolab/sandbox";
+import { assertPathWithinWorkspace } from "@ginkgolab/app-sdk/fs-guard";
 import { DECKS_DIR } from "../pptSpec";
 import { PPT_ACTIONS, isPptAction } from "./actions";
 import { readDeckStatus } from "./deckStatus";
@@ -39,7 +39,7 @@ export async function dispatchPptAction(
     try {
       // payload.dir 允许指定任意沙箱内子目录（缺省 DECKS_DIR），校验后实际生效
       const target = typeof payload.dir === "string" && payload.dir ? payload.dir : DECKS_DIR;
-      assertSafePath(ctx.workspaceDir, target);
+      await assertPathWithinWorkspace(ctx.workspaceDir, target);
       return await readDeckStatus(ctx.workspaceDir, target);
     } catch (err) {
       if (err instanceof Error && err.name === "AbortError") throw err;

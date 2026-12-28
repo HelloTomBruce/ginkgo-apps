@@ -3,7 +3,7 @@ import fs from "node:fs/promises";
 import { z } from "zod";
 import { zodTool } from "@ginkgolab/harness-core";
 import { toolFailure } from "@ginkgolab/app-sdk";
-import { assertSafePath } from "@ginkgolab/sandbox";
+import { assertPathWithinWorkspace } from "@ginkgolab/app-sdk/fs-guard";
 import { loadSharp } from "./sharpRuntime";
 
 /**
@@ -40,7 +40,7 @@ export function buildGenerateImageTool(sandboxDir: string): ReturnType<typeof zo
         }
         const slug = name.replace(/[^\w\u4e00-\u9fff-]+/g, "-").replace(/-{2,}/g, "-") || "image";
         const relPath = `${ASSETS_DIR}/${slug}.png`;
-        const target = assertSafePath(sandboxDir, relPath);
+        const target = await assertPathWithinWorkspace(sandboxDir, relPath);
         await fs.mkdir(path.join(sandboxDir, ASSETS_DIR), { recursive: true });
         // SVG 无固有时按 72dpi 栅格；width 参数经密度放大保持文字/线条清晰
         const density = width ? Math.max(72, Math.round((width / 1280) * 144)) : 144;

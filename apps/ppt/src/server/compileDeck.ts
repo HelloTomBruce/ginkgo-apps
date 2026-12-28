@@ -1,7 +1,7 @@
 import path from "node:path";
 import { loadSharp } from "./sharpRuntime";
 import fs from "node:fs/promises";
-import { assertSafePath } from "@ginkgolab/sandbox";
+import { assertPathWithinWorkspace } from "@ginkgolab/app-sdk/fs-guard";
 import { exportSvgDocument } from "@ginkgolab/diagram";
 import { DECKS_DIR, deckSlug, validateSlideSpec, expandTemplates, type SlideSpec } from "../pptSpec";
 import { renderDeckHtml, type DeckAssetMap, type DeckDiagramMap } from "./deckHtml";
@@ -24,7 +24,7 @@ const IMAGE_MIME: Record<string, string> = {
 
 /**
  * 收集 spec 声明的全部配图 → { src → dataURI } 资产表。
- * 路径经 assertSafePath 收敛在沙箱内；缺失/超限/非法格式抛出带提示的错误，
+ * 路径经 realpath 守卫收敛在沙箱内；缺失/超限/非法格式抛出带提示的错误，
  * 由工具层收敛给 agent 自修（先补图再重编译）。
  */
 export async function resolveImageAssets(
@@ -49,7 +49,7 @@ export async function resolveImageAssets(
   const assets: DeckAssetMap = {};
   for (const src of allSrcs) {
     if (assets[src]) continue;
-    const safePath = assertSafePath(sandboxDir, src);
+    const safePath = await assertPathWithinWorkspace(sandboxDir, src);
     const ext = path.extname(src).toLowerCase();
     const mime = IMAGE_MIME[ext];
     if (!mime) {
@@ -131,7 +131,7 @@ export async function resolveDiagramAssets(spec: SlideSpec, sandboxDir: string):
   const diagrams: DeckDiagramMap = {};
   const flattenWarnings: string[] = [];
   for (const [src, preferDark] of preferDarkBySrc) {
-    const safePath = assertSafePath(sandboxDir, src);
+    const safePath = await assertPathWithinWorkspace(sandboxDir, src);
     let html: string;
     try {
       html = await fs.readFile(safePath, "utf-8");
@@ -202,14 +202,14 @@ export interface CompileDeckResult {
 
 /**
  * 编译沙箱内的 spec 并落盘产物三件套。
- * 路径经 assertSafePath 收敛在沙箱内（防路径穿越）；校验失败抛出含错误清单的异常，
+ * 路径经 realpath 守卫收敛在沙箱内（防路径穿越，含 symlink）；校验失败抛出含错误清单的异常，
  * 由工具层经 toolFailure 收敛为失败结果。
  */
 export async function compileDeckInSandbox(
   sandboxDir: string,
   specRelPath: string,
 ): Promise<CompileDeckResult> {
-  const safeSpecPath = assertSafePath(sandboxDir, specRelPath);
+  const safeSpecPath = await assertPathWithinWorkspace(sandboxDir, specRelPath);
   const raw = await fs.readFile(safeSpecPath, "utf-8");
 
   let parsed: unknown;
@@ -250,7 +250,7 @@ export async function compileDeckInSandbox(
     };
     const previewRel = `${DECKS_DIR}/${deckId}-layouts-preview.html`;
     await fs.writeFile(
-      assertSafePath(sandboxDir, previewRel),
+      await assertPathWithinWorkspace(sandboxDir, previewRel),
       // 版式模板的 image 槽位在预览期常无实图——容忍缺失，渲染层以占位框呈现
       renderDeckHtml(
         previewSpec,
@@ -264,9 +264,9 @@ export async function compileDeckInSandbox(
   const assets = await resolveImageAssets(spec, sandboxDir);
   // diagram 页解析：自包含 .html → 展平 SVG（HTML 内联）+ 光栅化 PNG（PPTX 嵌图）
   const diagrams = await resolveDiagramAssets(spec, sandboxDir);
-  await fs.writeFile(assertSafePath(sandboxDir, htmlRel), renderDeckHtml(spec, assets, diagrams), "utf-8");
+  await fs.writeFile(await assertPathWithinWorkspace(sandboxDir, htmlRel), renderDeckHtml(spec, assets, diagrams), "utf-8");
   const pptxBuffer = await specToPptxBuffer(spec, { sandboxDir, assets, diagrams });
-  await fs.writeFile(assertSafePath(sandboxDir, pptxRel), pptxBuffer);
+  await fs.writeFile(await assertPathWithinWorkspace(sandboxDir, pptxRel), pptxBuffer);
 
   return {
     success: true,

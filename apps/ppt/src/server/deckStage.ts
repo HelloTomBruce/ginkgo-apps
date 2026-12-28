@@ -1,6 +1,6 @@
 import fs from "node:fs/promises";
 import path from "node:path";
-import { assertSafePath } from "@ginkgolab/sandbox";
+import { assertPathWithinWorkspace } from "@ginkgolab/app-sdk/fs-guard";
 import { deckSlug, validateSlideSpec, type SlideSpec } from "../pptSpec";
 import { nextActionFor, type DeckStageName, type WorkflowPermission } from "./deckWorkflow";
 import { buildLayoutsPreviewDsl } from "./previewDsl";
@@ -64,7 +64,7 @@ export async function inspectDeckStage(
   permission: WorkflowPermission,
 ): Promise<DeckStage> {
   const issues: string[] = [];
-  const safeSpecPath = assertSafePath(sandboxDir, specPath);
+  const safeSpecPath = await assertPathWithinWorkspace(sandboxDir, specPath);
 
   const stage = (name: DeckStageName, extra: Partial<DeckStage> = {}): DeckStage => ({
     stage: name,
@@ -181,7 +181,7 @@ export async function validateDeckInSandbox(
     }
   | { ok: false; errors: string[]; warnings: string[]; errorCount: number }
 > {
-  const raw = await fs.readFile(assertSafePath(sandboxDir, specPath), "utf-8");
+  const raw = await fs.readFile(await assertPathWithinWorkspace(sandboxDir, specPath), "utf-8");
   let parsed: unknown;
   try {
     parsed = JSON.parse(raw);

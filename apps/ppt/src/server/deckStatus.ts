@@ -6,7 +6,7 @@
 import fs from "node:fs/promises";
 import path from "node:path";
 import type { Dirent } from "node:fs";
-import { assertSafePath } from "@ginkgolab/sandbox";
+import { assertPathWithinWorkspace } from "@ginkgolab/app-sdk/fs-guard";
 import { DECKS_DIR } from "../pptSpec";
 import { readPageRegenLock } from "./pageRegen";
 
@@ -74,7 +74,7 @@ function deckArtifactOf(
 /** 三件套分组读取（产物协议 listArtifacts 与 deck_status 动作共用） */
 export async function readDeckStatus(workspaceDir: string, relDir = DECKS_DIR): Promise<DeckStatusPayload> {
   const normalizedDir = relDir.replace(/\/+$/, "") || DECKS_DIR;
-  const decksDirAbs = assertSafePath(workspaceDir, normalizedDir);
+  const decksDirAbs = await assertPathWithinWorkspace(workspaceDir, normalizedDir);
   let entries: Dirent[] = [];
   try {
     entries = await fs.readdir(decksDirAbs, { withFileTypes: true });

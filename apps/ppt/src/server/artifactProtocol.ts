@@ -12,7 +12,7 @@
 import fs from "node:fs/promises";
 import type { AppWorkspaceContext } from "@ginkgolab/app-sdk";
 import { DECKS_DIR } from "../pptSpec";
-import { assertSafePath } from "@ginkgolab/sandbox";
+import { assertPathWithinWorkspace } from "@ginkgolab/app-sdk/fs-guard";
 import { readDeckStatus } from "./deckStatus";
 import { expandTemplates, validateSlideSpec, type SlideSpec } from "../pptSpec";
 import { resolveDiagramAssets, resolveImageAssets } from "./compileDeck";
@@ -43,7 +43,7 @@ interface DeckSpecMeta {
 /** 读单个 deck spec（校验 + 模板展开）；坏文件返回 null */
 async function readDeckSpec(sandboxDir: string, deckId: string): Promise<DeckSpecMeta | null> {
   try {
-    const safe = assertSafePath(sandboxDir, `${DECKS_DIR}/${deckId}.spec.json`);
+    const safe = await assertPathWithinWorkspace(sandboxDir, `${DECKS_DIR}/${deckId}.spec.json`);
     const parsed: unknown = JSON.parse(await fs.readFile(safe, "utf-8"));
     const verdict = validateSlideSpec(parsed);
     if (!verdict.ok) return null;

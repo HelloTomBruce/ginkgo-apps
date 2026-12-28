@@ -53,14 +53,27 @@ describe("dispatchDesignAction", () => {
   });
 
   describe("token_diff（演进治理动作）", () => {
-    it("缺 baseline / baseline 传路径或数组一律抛错（防路径注入，负例）", async () => {
-      await expect(dispatchDesignAction("token_diff", {}, ctx)).rejects.toThrow("baseline");
-      await expect(dispatchDesignAction("token_diff", { baseline: "/etc/passwd" }, ctx)).rejects.toThrow(
-        "baseline",
-      );
-      await expect(dispatchDesignAction("token_diff", { baseline: ["/etc/passwd"] }, ctx)).rejects.toThrow(
-        "baseline",
-      );
+    it("缺 baseline / baseline 传路径或数组一律结构化拒绝（防路径注入，负例）", async () => {
+      // 动作面惯例（对齐 toolFailure 语义）：缺必需参数/非法形态返回结构化
+      // { ok:false, error } 而非抛异常——conformance 端到端冒烟以空 payload
+      // 调用全部只读动作，抛异常会被判为动作缺陷。安全属性不变：路径串 /
+      // 数组形态（注入负例）与缺席同样拒绝，均不触达 DesignService。
+      for (const bad of ["/etc/passwd", ["/etc/passwd"]] as unknown[]) {
+        const r = (await dispatchDesignAction(
+          "token_diff",
+          { baseline: bad },
+          ctx,
+        )) as { ok?: boolean; error?: string };
+        expect(r.ok).toBe(false);
+        expect(r.error).toContain("baseline");
+      }
+      // 缺 baseline（空 payload）同样结构化拒绝
+      const r = (await dispatchDesignAction("token_diff", {}, ctx)) as {
+        ok?: boolean;
+        error?: string;
+      };
+      expect(r.ok).toBe(false);
+      expect(r.error).toContain("baseline");
     });
   });
 });

@@ -45,7 +45,13 @@ export async function dispatchDesignAction(
     case "token_diff": {
       const baseline = payload.baseline;
       if (!baseline || typeof baseline !== "object" || Array.isArray(baseline)) {
-        throw new Error("token_diff 需要在 payload.baseline 提供基线 tokens.json 对象");
+        // 结构化拒绝而非抛异常（动作面惯例，对齐 toolFailure 语义）：conformance
+        // 端到端冒烟以空 payload 调用全部只读动作——缺必需参数属可预期调用错误，
+        // 抛异常会被 verifier 判为动作缺陷
+        return {
+          ok: false,
+          error: "token_diff 需要在 payload.baseline 提供基线 tokens.json 对象",
+        };
       }
       return await DesignService.tokenDiff(workspaceDir, baseline as Record<string, unknown>);
     }

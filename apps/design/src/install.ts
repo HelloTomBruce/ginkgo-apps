@@ -3,6 +3,7 @@ import { designManifest } from "./manifestMeta";
 import { designClientData } from "./clientContract";
 import { buildDesignPrompt } from "./prompt";
 import { getDesignTools, dispatchDesignAction, checkDesignHealth, DesignService } from "./server";
+import { DESIGN_TOOL_PERMISSIONS, DESIGN_ACTION_POLICIES } from "./server/executionDeclarations";
 
 /**
  * npm 安装入口（发布形态根出口 "." → dist/install.js）。
@@ -29,6 +30,10 @@ export const designInstallPackage: AppPackageDefinition = defineApp({
   server: {
     buildSystemPrompt: buildDesignPrompt,
     getTools: getDesignTools,
+    // 权限模型 v2 四声明（②③）：与 manifest.permissions 成对，strict 下
+    // 未登记即剥离/拒（唯一事实源 ./server/executionDeclarations）
+    toolPermissions: DESIGN_TOOL_PERMISSIONS,
+    actionPolicies: DESIGN_ACTION_POLICIES,
     dispatchAction: dispatchDesignAction,
     // 外部 CLI 依赖由应用自治探测（宿主不持有「能力→命令」映射）
     healthCheck: checkDesignHealth,

@@ -3,6 +3,7 @@ import { pptManifest, pptClient } from "./manifest";
 import { pptDeliverable } from "./deliverable";
 import { buildPptSystemPrompt } from "./prompt";
 import { getPptTools } from "./server";
+import { PPT_TOOL_PERMISSIONS, PPT_ACTION_POLICIES } from "./server/executionDeclarations";
 import { listArtifacts, refreshArtifact } from "./server/artifactProtocol";
 import { registerSessionWorkspace, dropSessionWorkspace } from "./server/sessionWorkspaces";
 
@@ -21,6 +22,10 @@ export const pptAppPackage: AppPackageDefinition = defineApp({
       registerSessionWorkspace(ctx.sessionId, ctx.workspace?.sandboxDir ?? "");
       return getPptTools(ctx);
     },
+    // 权限模型 v2 四声明（②③）：与 install 形态共用唯一事实源
+    // ./server/executionDeclarations（strict default-deny 下未登记即剥离/拒）
+    toolPermissions: PPT_TOOL_PERMISSIONS,
+    actionPolicies: PPT_ACTION_POLICIES,
     listArtifacts,
     refreshArtifact,
     onSessionEnd: async (sessionId) => dropSessionWorkspace(sessionId),

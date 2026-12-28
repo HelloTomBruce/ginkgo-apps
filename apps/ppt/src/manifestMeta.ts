@@ -12,6 +12,18 @@ export const pptManifest: AppManifest = {
     "把传统演示文稿应用改造为智能体应用：一句话需求到叙事大纲与逐页设计，交付可在 PowerPoint / WPS 打开继续编辑的 .pptx，附可放映网页版幻灯片；工作台只是沙箱产物的只读投影。",
   icon: "Presentation",
   version: "0.5.1",
+  /**
+   * 权限声明（权限模型 v2 · strict default-deny，指南 §4.9 / RFC-2 §10.2）。
+   * 与 server 面四声明成对（toolPermissions / actionPolicies；本应用无
+   * httpHandlers）——所需权限必须 ⊆ 本清单：
+   * - workspace.read/write：会话沙箱 deck 三件套、模板库与渲染产物读写
+   *   （sandbox 原子工具 + diagram 导出 + compile_deck 交付物）；
+   * - shell.execute：run_command 工具 + diagram_import 的 python3 导入增强；
+   * - app.storage：模板库落盘在平台数据区 ppt-templates/（pptDataRoot），
+   *   与 deck-template-* 动作、save_template 工具同源。
+   * 无 network.outbound：imageGen 是本地 SVG→PNG，不出网。
+   */
+  permissions: ["workspace.read", "workspace.write", "shell.execute", "app.storage"],
   /** 平台版本契约（W1）：针对平台 0.3.x + 客户端 ABI 1 构建与验证 */
   engines: { platform: ">=0.3.0 <0.5.0" },
   clientAbi: 2,

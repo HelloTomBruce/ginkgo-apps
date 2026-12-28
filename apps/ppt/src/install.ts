@@ -4,6 +4,7 @@ import { pptClientData } from "./clientContract";
 import { pptDeliverable } from "./deliverable";
 import { buildPptSystemPrompt } from "./prompt";
 import { getPptTools, dispatchPptAction, checkPptHealth } from "./server";
+import { PPT_TOOL_PERMISSIONS, PPT_ACTION_POLICIES } from "./server/executionDeclarations";
 import { listArtifacts, refreshArtifact } from "./server/artifactProtocol";
 import { registerSessionWorkspace, dropSessionWorkspace } from "./server/sessionWorkspaces";
 
@@ -41,6 +42,11 @@ export const pptInstallPackage: AppPackageDefinition = defineApp({
       registerSessionWorkspace(ctx.sessionId, ctx.workspace?.sandboxDir ?? "");
       return getPptTools(ctx);
     },
+    // 权限模型 v2 四声明（②③）：工具/动作 → 权限与执行策略，唯一事实源
+    // 在 ./server/executionDeclarations（与 manifest.permissions 成对，
+    // strict default-deny 下未登记即剥离/拒）。
+    toolPermissions: PPT_TOOL_PERMISSIONS,
+    actionPolicies: PPT_ACTION_POLICIES,
     dispatchAction: dispatchPptAction,
     // 产物协议（AppArtifactItem 投影 + compute-only 刷新，deck = spec 真源）
     listArtifacts,

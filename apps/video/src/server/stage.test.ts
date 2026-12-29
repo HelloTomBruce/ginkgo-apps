@@ -30,10 +30,25 @@ describe("deriveVideoStage（状态即产物）", () => {
     }
   });
 
+  it("普通 Web 静态目录（含 index.html 零特征）→ plan，不误报工程阶段", async () => {
+    const dir = await fs.mkdtemp(path.join(os.tmpdir(), "app-video-web-"));
+    try {
+      const web = path.join(dir, "static-app");
+      await fs.mkdir(web, { recursive: true });
+      const webApp = "<!doctype html><html><body><div id=app></div></body></html>";
+      await fs.writeFile(path.join(web, "index.html"), webApp);
+      const r = deriveVideoStage(dir);
+      expect(r.stage).toBe("plan");
+      expect(r.facts.project).toBe(false);
+    } finally {
+      await fs.rm(dir, { recursive: true, force: true });
+    }
+  });
+
   it("仅 index.html → styleframe", async () => {
     const p = path.join(sandbox, "styleframe-proj");
     await fs.mkdir(p, { recursive: true });
-    await fs.writeFile(path.join(p, "index.html"), "<html></html>");
+    await fs.writeFile(path.join(p, "index.html"), '<html data-composition-id="main"></html>');
     const r = deriveVideoStage(sandbox);
     expect(r.stage).toBe("styleframe");
     expect(r.facts.project).toBe(true);
@@ -42,7 +57,7 @@ describe("deriveVideoStage（状态即产物）", () => {
   it("+compositions → built，阻塞项含关键帧未出", async () => {
     const p = path.join(sandbox, "built-proj");
     await fs.mkdir(path.join(p, "compositions"), { recursive: true });
-    await fs.writeFile(path.join(p, "index.html"), "<html></html>");
+    await fs.writeFile(path.join(p, "index.html"), '<html data-composition-id="main"></html>');
     await fs.writeFile(path.join(p, "compositions", "s1.html"), "<div/>");
     const r = deriveVideoStage(sandbox);
     expect(r.stage).toBe("built");
@@ -53,7 +68,7 @@ describe("deriveVideoStage（状态即产物）", () => {
     const p = path.join(sandbox, "sb-proj");
     await fs.mkdir(path.join(p, "compositions"), { recursive: true });
     await fs.mkdir(path.join(p, "storyboard"), { recursive: true });
-    await fs.writeFile(path.join(p, "index.html"), "<html></html>");
+    await fs.writeFile(path.join(p, "index.html"), '<html data-composition-id="main"></html>');
     await fs.writeFile(path.join(p, "compositions", "s1.html"), "<div/>");
     for (const n of ["kf1.png", "kf2.png", "kf3.png"]) {
       await fs.writeFile(path.join(p, "storyboard", n), "png");
@@ -66,7 +81,7 @@ describe("deriveVideoStage（状态即产物）", () => {
     const p = path.join(sandbox, "done-proj");
     await fs.mkdir(path.join(p, "renders"), { recursive: true });
     await fs.mkdir(path.join(p, ".hyperframes", "artifacts", "checks"), { recursive: true });
-    await fs.writeFile(path.join(p, "index.html"), "<html></html>");
+    await fs.writeFile(path.join(p, "index.html"), '<html data-composition-id="main"></html>');
     await fs.writeFile(path.join(p, "renders", "final.mp4"), "mp4");
     await fs.writeFile(
       path.join(p, ".hyperframes", "artifacts", "checks", "latest.json"),

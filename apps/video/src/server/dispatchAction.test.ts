@@ -274,6 +274,17 @@ describe("工程选择器（payload.project 透传）", () => {
     expect(r.isError).toBe(true);
   });
 
+  it("project 不存在 → 结构化错误（存在性守卫，不再 spawn ENOENT / 500）", async () => {
+    const r = (await dispatchVideoAction(
+      "video_check",
+      { project: "kb-mcp-intro" },
+      makeCtx("sess-multi", dir),
+    )) as { success?: boolean; error?: string };
+    expect(r.success).toBe(false);
+    expect(r.error).toContain("工程目录不存在");
+    expect(r.error).not.toContain("ENOENT");
+  });
+
   it("video_list_renders / video_list_snapshots：按选中工程过滤清单", async () => {
     mkdirSync(path.join(dir, "proj-a", "storyboard"), { recursive: true });
     writeFileSync(path.join(dir, "proj-a", "storyboard", "frame.png"), "fake");

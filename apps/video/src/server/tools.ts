@@ -45,7 +45,8 @@ export function resolveSandboxDir(ctx: AppServerContext | AppWorkspaceContext): 
 
 /**
  * 定位 CLI 实际执行目录（工程目录）：工作区根含 index.html 用根；否则自动选
- * 包含 index.html 的子工程（最近修改优先）；找不到回落工作区根（让 CLI 给出
+ * 带 HyperFrames 特征的子工程（composition 声明 / compositions/ 等，最近修改
+ * 优先，判据见 artifacts 扫描）；找不到回落工作区根（让 CLI 给出
  * 自己的「No composition found」错误，而非静默失败）。工程可多层嵌套
  * （如绑定工作区下的 intro-video/），沙箱根直接跑会报 No composition found。
  */
@@ -67,6 +68,17 @@ export function safeProjectDir(sandboxDir: string, project?: string): string {
   const normalizedRoot = path.resolve(sandboxDir) + path.sep;
   if (resolved !== path.resolve(sandboxDir) && !resolved.startsWith(normalizedRoot)) {
     throw new Error(`project 路径越出沙箱：${project}`);
+  }
+  // 存在性守卫：显式路径必须已存在（目录）——否则 libuv 把 chdir 失败误标为
+  // `spawnSync <node> ENOENT`（Node 著名误导项，「工程目录不存在」曾被误读成
+  // Node 运行时缺失）。只查存在性、不做 HyperFrames 特征校验：作者中途写出的
+  // 裸工程也要能显式定位；特征校验只约束 resolveProjectDir 的自动探测面。
+  const st = statSync(resolved, { throwIfNoEntry: false });
+  if (!st?.isDirectory()) {
+    throw new Error(
+      `project 工程目录不存在或不是目录：${project}（沙箱内解析为 ${resolved}）。` +
+        "工程尚未创建时先用写工具落盘目录与 index.html 再调用本工具。",
+    );
   }
   return resolved;
 }

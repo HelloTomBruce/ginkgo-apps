@@ -31,7 +31,7 @@ describe("artifacts 产物走查", () => {
     // 工程 2：根级 PNG（契约收敛后不扫描工程根——素材/风格帧都不混入快照）
     const p2 = path.join(sandbox, "promo");
     await fs.mkdir(p2, { recursive: true });
-    await fs.writeFile(path.join(p2, "index.html"), "<html></html>");
+    await fs.writeFile(path.join(p2, "index.html"), '<html data-composition-id="promo"></html>');
     await fs.writeFile(path.join(p2, "look-frame.png"), "png");
     // 噪声：非快照命名的素材 PNG 不应混入
     await fs.writeFile(path.join(p2, "asset-logo.png"), "png");
@@ -39,16 +39,25 @@ describe("artifacts 产物走查", () => {
     const nm = path.join(sandbox, "intro-video", "node_modules", "somepkg");
     await fs.mkdir(nm, { recursive: true });
     await fs.writeFile(path.join(nm, "index.html"), "<html></html>");
+    // 误识别回归夹具：普通 Web 静态目录（同样含 index.html，零 HyperFrames 特征）
+    const web = path.join(sandbox, "static-app");
+    await fs.mkdir(web, { recursive: true });
+    const webApp = '<!doctype html><html><body><div class="clip-path-circle"></div><div id=app></div></body></html>';
+    await fs.writeFile(path.join(web, "index.html"), webApp);
+    await fs.writeFile(path.join(web, "app.js"), "console.log(1)");
   });
 
   afterAll(async () => {
     await fs.rm(sandbox, { recursive: true, force: true });
   });
 
-  it("listProjectDirs：发现两个工程，跳过 node_modules", () => {
+  it("listProjectDirs：发现两个工程，跳过 node_modules 与零特征静态目录", () => {
     const dirs = listProjectDirs(sandbox).map((d) => path.basename(d));
     expect(dirs).toContain("intro-video");
     expect(dirs).toContain("promo");
+    // 误识别回归：static-app 含 index.html 但零 HyperFrames 特征 → 不算工程
+    // （旧判据下它会进工程清单，video_stage 误报「built」、自动定位拿错 cwd）
+    expect(dirs).not.toContain("static-app");
     expect(dirs).toHaveLength(2);
   });
 

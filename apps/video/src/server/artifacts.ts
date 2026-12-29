@@ -1,4 +1,4 @@
-import { readdirSync, readFileSync, statSync, type Dirent } from "node:fs";
+import { closeSync, openSync, readdirSync, readFileSync, readSync, statSync, type Dirent } from "node:fs";
 import { join, relative } from "node:path";
 import { backfillCurrentRevisionSnapshots } from "./snapshotSync";
 import type { AppArtifactItem, AppWorkspaceContext } from "@ginkgolab/app-sdk";
@@ -6,7 +6,10 @@ import type { AppArtifactItem, AppWorkspaceContext } from "@ginkgolab/app-sdk";
 /**
  * 产物枚举：扫描会话沙箱内全部 HyperFrames 工程的 renders/*.mp4。
  *
- * 走查有界（深度 ≤ 5、跳过 node_modules/.git），工程判定 = 目录含 index.html；
+ * 走查有界（深度 ≤ 5、跳过 node_modules/.git），工程判定 = 目录含 index.html
+ * 且带 HyperFrames 特征（见 hasHyperframesSignature）——普通 Web 静态目录同样
+ * 含 index.html，零特征放行会被误识别为视频工程（video_stage 误报「built」、
+ * 自动定位拿错 cwd 的回归根因）。
  * 元数据取 fs stat（时长/分辨率探测属 refreshArtifact 的 compute-only 范畴，
  * MVP 不做——重渲染走 dispatchAction 的 render 动作，不混入产物刷新语义）。
  */
@@ -22,7 +25,50 @@ function existsIndexHtml(dir: string): boolean {
   }
 }
 
-/** 列出沙箱内全部 HyperFrames 工程目录（判定 = 目录含 index.html），按最近修改倒序 */
+/**
+ * HyperFrames 特征信号（任一命中即工程）：composition 声明、独立 token 的
+ * clip class、clip 时序属性、运行时脚本、compositions/ 子目录、package.json
+ * 依赖。有界读 index.html 前 64KB 判特征（readSync 定长缓冲，声明与脚本标签
+ * 都在文档头部区；组合 HTML 可能内联 base64 素材达数 MB，本函数在热扫描
+ * 路径逐候选目录调用，不得整读）。
+ */
+function hasHyperframesSignature(dir: string): boolean {
+  let html = "";
+  try {
+    const fd = openSync(join(dir, "index.html"), "r");
+    try {
+      const buf = Buffer.alloc(65_536);
+      const bytes = readSync(fd, buf, 0, buf.length, 0);
+      html = buf.toString("utf8", 0, bytes);
+    } finally {
+      closeSync(fd);
+    }
+  } catch {
+    return false;
+  }
+  if (html.includes("data-composition-id")) return true;
+  // clip 须为 class 值内的独立 token——clip-path/clip-* 等普通样式不算特征
+  if (/\bclass\s*=\s*["'][^"']*\bclip\b(?![\w-])/.test(html)) return true;
+  if (/\sdata-(?:in|out|duration)\s*=/.test(html)) return true;
+  if (html.toLowerCase().includes("hyperframes")) return true;
+  let hasCompositionsDir = false;
+  try {
+    hasCompositionsDir = statSync(join(dir, "compositions")).isDirectory();
+  } catch {
+    // 无 compositions 目录
+  }
+  if (hasCompositionsDir) return true;
+  try {
+    return readFileSync(join(dir, "package.json"), "utf8").includes("hyperframes");
+  } catch {
+    return false;
+  }
+}
+
+/**
+ * 列出沙箱内全部 HyperFrames 工程目录（index.html + HyperFrames 特征），
+ * 按最近修改倒序。
+ */
 export function listProjectDirs(root: string, depth = 0): string[] {
   if (depth > MAX_DEPTH) return [];
   let entries: Dirent[];
@@ -36,6 +82,10 @@ export function listProjectDirs(root: string, depth = 0): string[] {
     if (!entry.isDirectory() || SKIP_DIRS.has(entry.name)) continue;
     const full = join(root, entry.name);
     if (existsIndexHtml(full)) {
+      // 含 index.html 但零 HyperFrames 特征 = 普通 Web 静态目录（如绑定仓库自带
+      // 的前端构建产物）：不算工程也不深入——旧判据把它当工程，是 stage 误报
+      // 「built」与自动定位拿错 cwd 的直接来源
+      if (!hasHyperframesSignature(full)) continue;
       try {
         projects.push({ dir: full, mtime: statSync(full).mtimeMs });
       } catch {

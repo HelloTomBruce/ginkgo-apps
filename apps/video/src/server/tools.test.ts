@@ -3,7 +3,7 @@ import fs from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
 import type { AppServerContext } from "@ginkgolab/app-sdk";
-import { getVideoTools } from "./tools";
+import { getVideoTools, safeProjectDir } from "./tools";
 
 async function makeCtx(mode: AppServerContext["mode"]): Promise<AppServerContext> {
   const sandboxDir = await fs.mkdtemp(path.join(os.tmpdir(), "app-video-tools-"));
@@ -67,6 +67,39 @@ describe("getVideoTools 权限档装配（plan 档写工具不注册）", () => 
         if (READONLY_ONLY_TOOLS.has(name)) continue;
         expect(mapping[name], `工具 ${name} 未登记 toolPermissions（会被 default deny 丢弃）`).toBeTruthy();
       }
+    }
+  });
+});
+
+describe("safeProjectDir 显式工程路径守卫", () => {
+  it("显式 project 指向不存在的目录 → 结构化错误（cwd 缺失不再裸奔成 spawn ENOENT）", async () => {
+    const sandbox = await fs.mkdtemp(path.join(os.tmpdir(), "app-video-safeproj-"));
+    try {
+      expect(() => safeProjectDir(sandbox, "kb-mcp-intro")).toThrow(/工程目录不存在/);
+    } finally {
+      await fs.rm(sandbox, { recursive: true, force: true });
+    }
+  });
+
+  it("已存在的目录放行且不做特征校验（作者中途的裸工程可显式定位）", async () => {
+    const sandbox = await fs.mkdtemp(path.join(os.tmpdir(), "app-video-safeproj-"));
+    try {
+      const draft = path.join(sandbox, "draft");
+      await fs.mkdir(draft);
+      await fs.writeFile(path.join(draft, "index.html"), "<html></html>");
+      expect(safeProjectDir(sandbox, "draft")).toBe(draft);
+    } finally {
+      await fs.rm(sandbox, { recursive: true, force: true });
+    }
+  });
+
+  it("越界拒绝与缺省回落语义不变", async () => {
+    const sandbox = await fs.mkdtemp(path.join(os.tmpdir(), "app-video-safeproj-"));
+    try {
+      expect(() => safeProjectDir(sandbox, "../outside")).toThrow(/越出沙箱/);
+      expect(safeProjectDir(sandbox)).toBe(sandbox);
+    } finally {
+      await fs.rm(sandbox, { recursive: true, force: true });
     }
   });
 });

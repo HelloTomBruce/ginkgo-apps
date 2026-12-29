@@ -126,7 +126,12 @@ export async function dispatchVideoAction(
       // L4 活预览：会话级预览服务（复用既有实例）。cwd 必须是工程目录（含
       // index.html），否则 CLI 报 No composition found；project 由服务端解析
       //（工程真相归服务端，客户端不再自行拼 fragment）
-      const cwd = safeProjectDir(sandboxDir, project);
+      let cwd: string;
+      try {
+        cwd = safeProjectDir(sandboxDir, project);
+      } catch (err: unknown) {
+        return toolFailure("video_preview_link", err instanceof Error ? err.message : String(err));
+      }
       const link = await ensurePreviewLink(ctx.sessionId, cwd);
       if (link) return { ok: true, url: link.url, project: link.project };
       const tail = previewSessionOutputTail(ctx.sessionId);
@@ -143,7 +148,12 @@ export async function dispatchVideoAction(
 
     case "video_check": {
       // cwd 必须是工程目录（含 index.html），与 timeline/preview 同源定位
-      const cwd = safeProjectDir(sandboxDir, project);
+      let cwd: string;
+      try {
+        cwd = safeProjectDir(sandboxDir, project);
+      } catch (err: unknown) {
+        return toolFailure("video_check", err instanceof Error ? err.message : String(err));
+      }
       try {
         const r = await runHyperframes(["check", "--json"], {
           cwd,
@@ -177,7 +187,12 @@ export async function dispatchVideoAction(
     case "video_save_variables": {
       // G2b 确定性写回：改变量 default 零 LLM 往返；成功后自动对受影响合成
       // re-snapshot（新 PNG 拷入 storyboard/，故事板 Tab 同步刷新）
-      const cwd = safeProjectDir(sandboxDir, project);
+      let cwd: string;
+      try {
+        cwd = safeProjectDir(sandboxDir, project);
+      } catch (err: unknown) {
+        return toolFailure("video_save_variables", err instanceof Error ? err.message : String(err));
+      }
       const raw = payload?.updates;
       const updates: VariableUpdate[] = Array.isArray(raw) ? (raw as VariableUpdate[]) : [];
       try {

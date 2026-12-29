@@ -61,6 +61,14 @@
    → `video_render`（后台作业，`video_render_status` 轮询）→ MP4 落工程 `renders/`。
 3. **时间线可视化**：`video_timeline --json` → `parseTimeline`（容错深遍历）→
    lane 色块（定位/贴合内联兜底——`bottom-0.5` 类宿主 CSS 不含，实测塌 2px）。
+4. **工程定位与识别**：显式 `project=` 路径只做越界 + 存在性校验（**不做特征
+   校验**——作者中途的裸工程要能显式定位）；自动定位 / 扫描面
+   （`resolveProjectDir` / `listProjectDirs` / `video_stage` / artifacts 枚举）
+   一律要求「index.html + HyperFrames 特征」双判据（composition 声明 / 独立
+   token 的 clip class / 时序属性 / 运行时脚本 / `compositions/` 目录 /
+   package.json 依赖，`readSync` 有界读前 64KB 不整读）——普通 Web 静态目录
+   不算工程（video_stage 误报 built 回归）。登记真相归 `projects.json`
+   （`video_register_project`），扫描只作 seed 与产物枚举。
 
 ## 命令
 

@@ -264,7 +264,11 @@ export async function compileDeckInSandbox(
   const assets = await resolveImageAssets(spec, sandboxDir);
   // diagram 页解析：自包含 .html → 展平 SVG（HTML 内联）+ 光栅化 PNG（PPTX 嵌图）
   const diagrams = await resolveDiagramAssets(spec, sandboxDir);
-  await fs.writeFile(await assertPathWithinWorkspace(sandboxDir, htmlRel), renderDeckHtml(spec, assets, diagrams), "utf-8");
+  await fs.writeFile(
+    await assertPathWithinWorkspace(sandboxDir, htmlRel),
+    renderDeckHtml(spec, assets, diagrams),
+    "utf-8",
+  );
   const pptxBuffer = await specToPptxBuffer(spec, { sandboxDir, assets, diagrams });
   await fs.writeFile(await assertPathWithinWorkspace(sandboxDir, pptxRel), pptxBuffer);
 

@@ -42,7 +42,8 @@ describe("artifacts 产物走查", () => {
     // 误识别回归夹具：普通 Web 静态目录（同样含 index.html，零 HyperFrames 特征）
     const web = path.join(sandbox, "static-app");
     await fs.mkdir(web, { recursive: true });
-    const webApp = '<!doctype html><html><body><div class="clip-path-circle"></div><div id=app></div></body></html>';
+    const webApp =
+      '<!doctype html><html><body><div class="clip-path-circle"></div><div id=app></div></body></html>';
     await fs.writeFile(path.join(web, "index.html"), webApp);
     await fs.writeFile(path.join(web, "app.js"), "console.log(1)");
   });

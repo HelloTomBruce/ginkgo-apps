@@ -59,11 +59,10 @@ describe("dispatchDesignAction", () => {
       // 调用全部只读动作，抛异常会被判为动作缺陷。安全属性不变：路径串 /
       // 数组形态（注入负例）与缺席同样拒绝，均不触达 DesignService。
       for (const bad of ["/etc/passwd", ["/etc/passwd"]] as unknown[]) {
-        const r = (await dispatchDesignAction(
-          "token_diff",
-          { baseline: bad },
-          ctx,
-        )) as { ok?: boolean; error?: string };
+        const r = (await dispatchDesignAction("token_diff", { baseline: bad }, ctx)) as {
+          ok?: boolean;
+          error?: string;
+        };
         expect(r.ok).toBe(false);
         expect(r.error).toContain("baseline");
       }

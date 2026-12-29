@@ -1,8 +1,4 @@
-import {
-  EXECUTION_POLICY_VERSION,
-  type AppPermission,
-  type ExecutionPolicy,
-} from "@ginkgolab/app-sdk";
+import { EXECUTION_POLICY_VERSION, type AppPermission, type ExecutionPolicy } from "@ginkgolab/app-sdk";
 
 /**
  * 权限与执行策略声明（权限模型 v2 · strict default-deny，指南 §4.9 /

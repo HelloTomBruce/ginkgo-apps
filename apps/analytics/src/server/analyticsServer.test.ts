@@ -119,7 +119,10 @@ describe("createAnalyticsServer.getTools", () => {
     const toolNames = Object.keys(tools);
     expect(toolNames).toContain("read_file");
     expect(toolNames.some((n) => n.endsWith("_execute_sql"))).toBe(false);
-    expect(warn).toHaveBeenCalledWith("analytics.tool-load-failed", expect.stringContaining("connection refused"));
+    expect(warn).toHaveBeenCalledWith(
+      "analytics.tool-load-failed",
+      expect.stringContaining("connection refused"),
+    );
   });
 
   it("enabledSources 未知 id 被忽略（resolveActive 语义），不装载任何源", async () => {

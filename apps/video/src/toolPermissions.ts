@@ -1,8 +1,4 @@
-import {
-  EXECUTION_POLICY_VERSION,
-  type AppPermission,
-  type ExecutionPolicy,
-} from "@ginkgolab/app-sdk";
+import { EXECUTION_POLICY_VERSION, type AppPermission, type ExecutionPolicy } from "@ginkgolab/app-sdk";
 
 /**
  * video 工具 → 所需权限的单一事实来源（权限模型 v2 · strict default-deny）。

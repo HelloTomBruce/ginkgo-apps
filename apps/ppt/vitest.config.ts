@@ -9,7 +9,6 @@ import path from "node:path";
 // 2) resolve.dedupe 强制 react 家族与 DSL 引擎单一实例。
 const RM = path.resolve(import.meta.dirname, "../../node_modules");
 
-
 export default defineConfig({
   resolve: {
     dedupe: ["react", "react-dom", "react-is", "scheduler", "@openuidev/react-lang", "@openuidev/lang-core"],

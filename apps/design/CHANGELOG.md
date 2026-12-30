@@ -1,5 +1,16 @@
 # @ginkgolab/app-design
 
+## 0.5.2
+
+### Patch Changes
+
+- chore: 基座 0.7.0 兼容升级——@ginkgolab/* ^0.5.0 → ^0.7.0，vendor tarball 过渡态移除
+
+  - 全部 `@ginkgolab/*` 依赖升级到 `^0.7.0`（app-sdk 0.7.0 已含 execution 契约，权限模型 v2 导出改走 npm registry）；
+  - 删除 `pnpm-workspace.yaml` 中 `@ginkgolab/app-sdk` 的 `file:vendor/` override 与 `vendor/` 目录（挂账事项：平台发版后回退 registry）；
+  - `ai: 5.0.299` 单实例 pin 保留；
+  - 0.7.0 升级注意四项核对：应用未挂载宿主 MCP 工具面（无需 `mcp.tools`）、无自建 stdio server（env 白名单不涉及）、design 的 `approvalRules` 正则合法（fail-closed 语义安全）、token 预算缺省开启属宿主运行时行为。
+
 ## 0.5.0
 
 ### Minor Changes

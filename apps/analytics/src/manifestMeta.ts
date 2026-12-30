@@ -12,7 +12,7 @@ export const analyticsManifest: AppManifest = {
   name: "智能数据分析师",
   description: "多源数据探查、指标计算、深度归因与敏捷可视化大屏",
   icon: "TrendingUp",
-  version: "0.5.1",
+  version: "0.5.2",
   /**
    * 权限声明（权限模型 v2 · strict default-deny，指南 §4.9 / RFC-2 §10.2）。
    * 与 server 四声明成对（toolPermissions / actionPolicies / httpHandlers[].policy）：

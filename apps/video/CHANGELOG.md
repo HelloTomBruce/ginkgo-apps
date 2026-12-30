@@ -1,5 +1,23 @@
 # @ginkgolab/app-video
 
+## 0.5.2
+
+### Patch Changes
+
+- chore: 基座 0.7.0 兼容升级——@ginkgolab/* ^0.5.0 → ^0.7.0，vendor tarball 过渡态移除
+
+  - 全部 `@ginkgolab/*` 依赖升级到 `^0.7.0`（app-sdk 0.7.0 已含 execution 契约，权限模型 v2 导出改走 npm registry）；
+  - 删除 `pnpm-workspace.yaml` 中 `@ginkgolab/app-sdk` 的 `file:vendor/` override 与 `vendor/` 目录（挂账事项：平台发版后回退 registry）；
+  - `ai: 5.0.299` 单实例 pin 保留；
+  - 0.7.0 升级注意四项核对：应用未挂载宿主 MCP 工具面（无需 `mcp.tools`）、无自建 stdio server（env 白名单不涉及）、design 的 `approvalRules` 正则合法（fail-closed 语义安全）、token 预算缺省开启属宿主运行时行为。
+
+- 47cc467: fix(video): 工程定位双层防御——safeProjectDir 存在性守卫 + 扫描特征校验
+
+  - `safeProjectDir`：显式 project 路径必须已存在，缺失时报「工程目录不存在」结构化错误——此前 cwd 缺失被 libuv 误标为 `spawnSync node ENOENT`，曾被误读成 Node 运行时缺失；
+  - `listProjectDirs`：工程判定从「含 index.html」升级为「含 index.html + HyperFrames 特征」（composition 声明 / clip 时序属性 / 运行时脚本 / compositions/ 目录 / package.json 依赖）——普通 Web 静态目录不再被误识别为视频工程（video_stage 误报 built 回归）；
+  - 显式 project 路径不做特征校验：作者中途写出的裸工程仍可显式定位。
+  - 兼容性：扫描判据收紧后，极早期无任何 HyperFrames 特征的存量工程目录不再被自动识别（显式 project= 定位不受影响）。
+
 ## 0.5.0
 
 ### Minor Changes

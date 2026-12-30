@@ -11,7 +11,7 @@ export const pptManifest: AppManifest = {
   description:
     "把传统演示文稿应用改造为智能体应用：一句话需求到叙事大纲与逐页设计，交付可在 PowerPoint / WPS 打开继续编辑的 .pptx，附可放映网页版幻灯片；工作台只是沙箱产物的只读投影。",
   icon: "Presentation",
-  version: "0.5.1",
+  version: "0.5.2",
   /**
    * 权限声明（权限模型 v2 · strict default-deny，指南 §4.9 / RFC-2 §10.2）。
    * 与 server 面四声明成对（toolPermissions / actionPolicies；本应用无

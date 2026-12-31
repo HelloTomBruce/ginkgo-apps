@@ -39,7 +39,7 @@ describe("StyleLibraryModal 左侧栏风格模板预览与带入", () => {
     expect(screen.getByText(/12 套/)).toBeTruthy();
 
     // 分类筛选：切换到「科技发布」，仅保留该分类风格
-    fireEvent.click(screen.getByRole("button", { name: "科技发布" }));
+    fireEvent.click(screen.getByRole("radio", { name: "科技发布" }));
     expect(screen.getByText("发布会黑金（舞台大字冲击）")).toBeTruthy();
     expect(screen.queryByText("瑞士国际主义（红黑栅格）")).toBeNull();
 

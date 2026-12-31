@@ -9,6 +9,7 @@ import { Search } from "lucide-react";
 import type { AppQuickActionModalProps } from "@ginkgolab/app-sdk";
 import { StyleDetailDialog } from "./StyleDetailDialog";
 import { StylePreviewCard } from "./StylePreviewCard";
+import { ChoiceGroup } from "@ginkgolab/components/ui/choice-group";
 import { usePptT } from "./i18n";
 import { STYLE_PRESET_CATEGORIES, STYLE_PROMPT_PREFIX, type StyleItem } from "./styleLibrary";
 
@@ -88,23 +89,17 @@ export const StyleCatalogView: React.FC<StyleCatalogViewProps> = ({
         {/* 筛选条：场景分类 + 关键词检索 */}
         <div className="px-4 pt-3 pb-2.5 border-b border-border/60 space-y-2 shrink-0 bg-surface-sunken/30">
           <div className="flex items-center gap-1.5 flex-wrap">
-            {([FILTER_ALL, ...STYLE_PRESET_CATEGORIES] as const).map((cat) => {
-              const active = category === cat;
-              return (
-                <button
-                  key={cat}
-                  type="button"
-                  onClick={() => setCategory(cat)}
-                  className={`px-2.5 py-1 rounded-full text-11 font-medium transition-colors cursor-pointer ${
-                    active
-                      ? "bg-brand-solid text-brand-on-solid shadow-2xs"
-                      : "bg-muted text-foreground-subtle hover:text-foreground"
-                  }`}
-                >
-                  {cat === FILTER_ALL ? t("styleLibrary.filterAll") : cat}
-                </button>
-              );
-            })}
+            <ChoiceGroup
+              options={([FILTER_ALL, ...STYLE_PRESET_CATEGORIES] as const).map((cat) =>
+                cat === FILTER_ALL ? t("styleLibrary.filterAll") : cat
+              )}
+              value={[category === FILTER_ALL ? t("styleLibrary.filterAll") : category]}
+              onChange={(next) => {
+                const picked = next[next.length - 1] ?? "";
+                const allLabel = t("styleLibrary.filterAll");
+                setCategory(!picked || picked === allLabel ? FILTER_ALL : picked);
+              }}
+            />
             <div className="relative ml-auto min-w-[160px] flex-1 sm:flex-initial">
               <Search className="w-3.5 h-3.5 text-foreground-faint absolute left-2.5 top-1/2 -translate-y-1/2 pointer-events-none" />
               <input

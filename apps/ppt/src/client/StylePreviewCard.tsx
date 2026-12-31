@@ -5,6 +5,7 @@
  */
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import { Check, Copy, Sparkles } from "lucide-react";
+import { Button } from "@ginkgolab/components/ui/button";
 import { paletteToCssVars, renderComposeHtml, STYLE_PREVIEW_FONTS } from "../compose/renderHtml";
 import { ensureComposeStyle } from "./composeStyleDom";
 import { usePptT } from "./i18n";
@@ -154,14 +155,10 @@ export const StylePreviewCard: React.FC<StylePreviewCardProps> = ({
               )}
             </button>
             {canApply && (
-              <button
-                type="button"
-                onClick={onApply}
-                className="inline-flex items-center gap-1 px-2 py-1 rounded-md text-11 font-medium bg-brand-solid hover:bg-brand-solid-hover text-brand-on-solid transition-colors cursor-pointer"
-              >
+              <Button size="xs" onClick={onApply}>
                 <Sparkles className="w-3 h-3" />
                 <span>{t("styleLibrary.applyStyle")}</span>
-              </button>
+              </Button>
             )}
           </div>
         </div>

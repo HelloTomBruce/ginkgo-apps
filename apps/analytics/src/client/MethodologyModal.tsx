@@ -1,8 +1,8 @@
 "use client";
 
 import React, { useCallback, useEffect, useState } from "react";
-import { BookOpen, RefreshCw, AlertTriangle, Lightbulb, ListOrdered, PieChart } from "lucide-react";
-import { Dialog, DialogContent, DialogTitle } from "@ginkgolab/components/ui/dialog";
+import { BookOpen, RefreshCw, AlertTriangle, Lightbulb, ListOrdered, PieChart, X } from "lucide-react";
+import { PlainDialog } from "@ginkgolab/components/ui/dialog-plain";
 import { useAnalyticsT } from "./i18n";
 
 /** 查看契约：GET /api/apps/analytics/methodology 的 cards 项（不含 executeGuidance——LLM prompt 内部件） */
@@ -84,12 +84,7 @@ export function MethodologyModal({ open, onClose }: MethodologyModalProps) {
   };
 
   return (
-    <Dialog open={open} onOpenChange={(v) => !v && onClose()}>
-      <DialogContent
-        aria-describedby={undefined}
-        className="max-w-[calc(100%-2rem)] sm:max-w-2xl max-h-[85vh] w-full p-0 gap-0 rounded-2xl bg-card border border-border shadow-2xl overflow-hidden flex flex-col"
-      >
-        <DialogTitle className="sr-only">{t("methodology.title")}</DialogTitle>
+    <PlainDialog open={open} onClose={onClose} label={t("methodology.title")} closeLabel={t("methodology.closeAria")} panelClassName={"max-w-[calc(100%-2rem)] sm:max-w-2xl max-h-[85vh] w-full p-0 gap-0 rounded-2xl bg-card border border-border shadow-2xl overflow-hidden flex flex-col"}>
 
         {/* 头部 */}
         <div className="flex items-center gap-2.5 px-5 py-4 border-b border-border shrink-0">
@@ -100,9 +95,9 @@ export function MethodologyModal({ open, onClose }: MethodologyModalProps) {
             <h2 className="font-semibold text-sm">{t("methodology.title")}</h2>
             <p className="text-11 text-foreground-faint">{t("methodology.desc")}</p>
           </div>
+          <span className="w-4 shrink-0" />
           {data && (
             <div className="text-11 text-foreground-faint shrink-0 text-right leading-relaxed">
-              {t("methodology.counts.builtin", { builtin: data.counts.builtin })}
               {data.counts.user > 0 && t("methodology.counts.user", { user: data.counts.user })}
               {data.counts.overridden > 0 &&
                 t("methodology.counts.overridden", { overridden: data.counts.overridden })}
@@ -155,8 +150,7 @@ export function MethodologyModal({ open, onClose }: MethodologyModalProps) {
             放置卡定义（单卡对象或数组，同 id 覆盖内置），重启后生效。
           </p>
         </div>
-      </DialogContent>
-    </Dialog>
+    </PlainDialog>
   );
 }
 

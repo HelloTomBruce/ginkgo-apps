@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { ChoiceGroup } from "@ginkgolab/components/ui/choice-group";
 import { useAnalyticsT } from "./i18n";
 
 /**
@@ -74,25 +75,23 @@ export function FollowupPanel({
     <div className="border-b border-border px-4 py-3 space-y-2 shrink-0" data-testid="followup-panel">
       <div className="flex items-center gap-1.5 flex-wrap">
         <span className="text-2xs text-muted-foreground">{t("followup.examplesLabel")}</span>
-        {CHIP_KEYS.map((key) => (
-          <button
-            key={key}
-            type="button"
-            onClick={() => setText(t(key))}
-            className="text-2xs px-2 py-0.5 rounded-full border border-border text-foreground-subtle hover:text-foreground hover:bg-muted transition-colors"
-          >
-            {t(key)}
-          </button>
-        ))}
         {hasFilters && (
-          <button
-            type="button"
-            onClick={() => setText(t("followup.chipFiltered"))}
-            className="text-2xs px-2 py-0.5 rounded-full border border-brand-border text-brand-fg bg-brand-soft/60 hover:bg-brand-soft transition-colors"
-          >
-            {t("followup.chipFiltered")}
-          </button>
+          <ChoiceGroup
+            options={[t("followup.chipFiltered")]}
+            value={[]}
+            onChange={(next) => {
+              if (next.length > 0) setText(t("followup.chipFiltered"));
+            }}
+          />
         )}
+        <ChoiceGroup
+          options={CHIP_KEYS.map((key) => t(key))}
+          value={[]}
+          onChange={(next) => {
+            if (next.length > 0) setText(next[0]);
+          }}
+          aria-label={t("followup.examplesLabel")}
+        />
       </div>
       {hasFilters && (
         <div className="flex items-center gap-1.5 flex-wrap" aria-label={t("followup.filtersLabel")}>

@@ -156,12 +156,15 @@ describe("DashboardsTab 侧栏看板收藏面板", () => {
     expect(backend.request).toHaveBeenCalledWith("/api/apps/analytics/dashboards/d1", { cache: "no-store" });
   });
 
-  it("删除走菜单内二次确认：DELETE 后列表刷新移除该项", async () => {
+  it("删除走两次菜单确认（DropdownMenu 选中即收起语义）：DELETE 后列表刷新移除该项", async () => {
     renderTab();
     await openMenu("渠道复盘");
 
+    // 第一次：点「删除」→ 菜单收起并进入待确认态
     fireEvent.click(screen.getByRole("menuitem", { name: "删除看板 渠道复盘" }));
-    fireEvent.click(await screen.findByRole("menuitem", { name: "确认删除看板 渠道复盘" }));
+    // 第二次：重开菜单 → 删除项已变为「确认删除」
+    await openMenu("渠道复盘");
+    fireEvent.click(screen.getByRole("menuitem", { name: "确认删除看板 渠道复盘" }));
 
     await waitFor(() => {
       expect(notify).toHaveBeenCalledWith("已删除收藏", "success");

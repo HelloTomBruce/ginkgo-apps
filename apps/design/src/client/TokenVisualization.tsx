@@ -3,6 +3,7 @@
 import React, { useMemo, useState } from "react";
 import { Palette, Ruler, Type, Box, Sun, Moon, Puzzle } from "lucide-react";
 import { parseTokens, filterColorsByTheme, type ParsedTokens } from "./tokenViz";
+import { ChoiceGroup } from "@ginkgolab/components/ui/choice-group";
 import { useDesignT } from "./i18n";
 
 /**
@@ -94,26 +95,29 @@ export function TokenVisualization({ tokens, componentPreviews }: TokenVisualiza
       {hasThemes && (
         <div className="flex items-center gap-1.5" data-testid="gk-ds-tok-theme-switch">
           <span className="text-11 text-foreground-subtle mr-1">{t("viz.themeLabel")}</span>
-          {parsed.themes.map((theme) => {
-            const isDark = theme.id.toLowerCase().includes("dark");
-            const active = activeThemeId === theme.id;
-            return (
-              <button
-                key={theme.id}
-                type="button"
-                onClick={() => setActiveThemeId(theme.id)}
-                aria-pressed={active}
-                className={`flex items-center gap-1 px-2 py-0.5 rounded text-11 font-medium transition-colors ${
-                  active
-                    ? "bg-card text-foreground shadow-xs border border-border"
-                    : "text-foreground-subtle hover:text-foreground hover:bg-muted/60"
-                }`}
-              >
-                {isDark ? <Moon className="w-3 h-3" /> : <Sun className="w-3 h-3" />}
-                <span>{theme.name}</span>
-              </button>
-            );
-          })}
+          <ChoiceGroup
+            options={parsed.themes.map((theme) => ({
+              label: theme.name,
+              icon:
+                theme.id.toLowerCase().includes("dark") ? (
+                  <Moon className="w-3 h-3" />
+                ) : (
+                  <Sun className="w-3 h-3" />
+                ),
+            }))}
+            value={
+              activeThemeId
+                ? [parsed.themes.find((th) => th.id === activeThemeId)?.name ?? ""]
+                : []
+            }
+            onChange={(next) => {
+              if (next.length > 0) {
+                const picked = parsed.themes.find((th) => th.name === next[0]);
+                if (picked) setActiveThemeId(picked.id);
+              }
+            }}
+            aria-label={t("viz.themeLabel")}
+          />
         </div>
       )}
 

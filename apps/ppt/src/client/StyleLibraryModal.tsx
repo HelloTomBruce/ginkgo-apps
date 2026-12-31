@@ -13,6 +13,7 @@
 import React, { useEffect, useMemo, useState } from "react";
 import { Palette, X } from "lucide-react";
 import { PlainDialog } from "@ginkgolab/components/ui/dialog-plain";
+import { Button } from "@ginkgolab/components/ui/button";
 import { Select } from "@ginkgolab/components/ui/select";
 import { WorkspaceTabs } from "@ginkgolab/components/ui/tabs";
 import type { AppQuickActionModalProps } from "@ginkgolab/app-sdk";
@@ -202,14 +203,9 @@ export const StyleLibraryModal: React.FC<AppQuickActionModalProps> = (props) => 
             <p className="text-11 text-foreground-faint truncate">{t("styleLibrary.subtitle")}</p>
           </div>
         </div>
-        <button
-          type="button"
-          onClick={onClose}
-          aria-label={t("common.close")}
-          className="p-1.5 rounded-lg text-foreground-subtle hover:text-foreground hover:bg-muted transition-colors cursor-pointer"
-        >
+        <Button variant="ghost" size="icon-sm" onClick={onClose} aria-label={t("common.close")}>
           <X className="w-4 h-4" />
-        </button>
+        </Button>
       </div>
 
       {/* P4：tab 切换展示（风格库 / 模板库） */}
@@ -281,13 +277,13 @@ export const StyleLibraryModal: React.FC<AppQuickActionModalProps> = (props) => 
                   />
                 </label>
                 {derivedBrand && (
-                  <button
-                    type="button"
+                  <Button
+                    size="sm"
                     onClick={applyBrandStyle}
-                    className="h-7 px-3 text-11 font-medium rounded-lg bg-brand-soft text-brand-fg border border-brand-border hover:bg-muted transition-colors cursor-pointer"
+                    className="text-11 font-medium bg-brand-soft text-brand-fg border border-brand-border hover:bg-muted"
                   >
                     {t("styleLibrary.applyBrand")}
-                  </button>
+                  </Button>
                 )}
               </div>
               {derivedBrand && (

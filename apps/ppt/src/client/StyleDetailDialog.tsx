@@ -6,6 +6,8 @@
  */
 import React, { useState } from "react";
 import { Check, Copy, Moon, Palette, Sparkles, Sun, X } from "lucide-react";
+import { Button } from "@ginkgolab/components/ui/button";
+import { ChoiceGroup } from "@ginkgolab/components/ui/choice-group";
 import { PlainDialog } from "@ginkgolab/components/ui/dialog-plain";
 import { usePptT } from "./i18n";
 import { MiniSlideCanvas } from "./StylePreviewCard";
@@ -53,33 +55,28 @@ export const StyleDetailDialog: React.FC<StyleDetailDialogProps> = ({
         </div>
         <div className="flex items-center gap-1.5 shrink-0">
           {!st.forceDark && (
-            <div className="flex items-center bg-surface-sunken rounded-md p-0.5">
-              <button
-                type="button"
-                onClick={() => setPreviewScheme("light")}
-                className={`p-1 rounded text-11 cursor-pointer ${previewScheme === "light" ? "bg-card text-foreground shadow-2xs" : "text-foreground-subtle"}`}
-                title={t("styleLibrary.lightPreviewTitle")}
-              >
-                <Sun className="w-3.5 h-3.5" />
-              </button>
-              <button
-                type="button"
-                onClick={() => setPreviewScheme("dark")}
-                className={`p-1 rounded text-11 cursor-pointer ${previewScheme === "dark" ? "bg-card text-foreground shadow-2xs" : "text-foreground-subtle"}`}
-                title={t("styleLibrary.darkPreviewTitle")}
-              >
-                <Moon className="w-3.5 h-3.5" />
-              </button>
-            </div>
+            <ChoiceGroup
+              options={[
+                { label: t("styleLibrary.lightPreviewTitle"), icon: <Sun className="w-3.5 h-3.5" /> },
+                { label: t("styleLibrary.darkPreviewTitle"), icon: <Moon className="w-3.5 h-3.5" /> },
+              ]}
+              value={[
+                previewScheme === "light"
+                  ? t("styleLibrary.lightPreviewTitle")
+                  : t("styleLibrary.darkPreviewTitle"),
+              ]}
+              onChange={(next) => {
+                const labels = [
+                  t("styleLibrary.lightPreviewTitle"),
+                  t("styleLibrary.darkPreviewTitle"),
+                ];
+                setPreviewScheme(next[0] === labels[0] ? "light" : "dark");
+              }}
+            />
           )}
-          <button
-            type="button"
-            onClick={onClose}
-            aria-label={t("styleLibrary.closeDetailAria")}
-            className="text-foreground-subtle hover:text-foreground cursor-pointer p-1"
-          >
+          <Button variant="ghost" size="icon-xs" onClick={onClose} aria-label={t("styleLibrary.closeDetailAria")}>
             <X className="w-4 h-4" />
-          </button>
+          </Button>
         </div>
       </div>
 
@@ -171,23 +168,15 @@ export const StyleDetailDialog: React.FC<StyleDetailDialogProps> = ({
 
         {/* 底部动作条 */}
         <div className="flex items-center justify-end gap-2 pt-2 border-t border-border">
-          <button
-            type="button"
-            onClick={onCopy}
-            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-border text-xs text-foreground hover:bg-muted transition-colors cursor-pointer"
-          >
+          <Button variant="outline" size="sm" onClick={onCopy}>
             {copied ? <Check className="w-3.5 h-3.5 text-success-fg" /> : <Copy className="w-3.5 h-3.5" />}
             <span>{copied ? t("styleLibrary.copiedPrompt") : t("styleLibrary.copyPrompt")}</span>
-          </button>
+          </Button>
           {onApply && (
-            <button
-              type="button"
-              onClick={onApply}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-brand-solid hover:bg-brand-solid-hover text-brand-on-solid text-xs font-medium transition-colors cursor-pointer"
-            >
+            <Button size="sm" onClick={onApply}>
               <Sparkles className="w-3.5 h-3.5" />
               <span>{t("styleLibrary.applyToInput")}</span>
-            </button>
+            </Button>
           )}
         </div>
       </div>

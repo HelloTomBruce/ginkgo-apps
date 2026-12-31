@@ -7,6 +7,7 @@
  */
 import React from "react";
 import { Download, Loader2, MonitorPlay, Presentation } from "lucide-react";
+import { Button } from "@ginkgolab/components/ui/button";
 import type { DeckStatusItem } from "./usePptWorkspaceData";
 import { usePptT } from "./i18n";
 
@@ -120,12 +121,11 @@ export const DeckArtifactsPanel: React.FC<DeckArtifactsPanelProps> = ({
                   {downloadError && (
                     <span className="text-11 text-danger-fg">{t(downloadError.key, downloadError.vars)}</span>
                   )}
-                  <button
-                    type="button"
+                  <Button
+                    size="sm"
                     onClick={() => onDownloadPptx?.()}
                     disabled={downloadingPptx}
                     title={t("artifacts.downloadPptxTitle", { path: selectedDeck.pptx.path })}
-                    className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-brand-solid text-brand-on-solid hover:bg-brand-solid-hover text-11 font-medium transition-colors disabled:opacity-50 cursor-pointer"
                   >
                     {downloadingPptx ? (
                       <Loader2 className="w-3 h-3 animate-spin" />
@@ -133,7 +133,7 @@ export const DeckArtifactsPanel: React.FC<DeckArtifactsPanelProps> = ({
                       <Download className="w-3 h-3" />
                     )}
                     <span>{t("artifacts.downloadPptx")}</span>
-                  </button>
+                  </Button>
                 </div>
               )}
             </div>

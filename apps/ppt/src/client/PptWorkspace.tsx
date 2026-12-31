@@ -10,6 +10,7 @@
 import React from "react";
 import { ExternalLink, Maximize2, Minimize2, MonitorPlay, RefreshCw, X } from "lucide-react";
 import type { AppWorkspaceProps } from "@ginkgolab/app-sdk";
+import { Button } from "@ginkgolab/components/ui/button";
 import { DeckArtifactsPanel } from "./DeckArtifactsPanel";
 import { usePptT } from "./i18n";
 import { usePptWorkspaceData } from "./usePptWorkspaceData";
@@ -51,42 +52,42 @@ export function PptWorkspace({
           )}
         </div>
         <div className="flex items-center gap-1 shrink-0">
-          <button
-            type="button"
+          <Button
+            variant="ghost"
+            size="icon-sm"
             onClick={handleOpenInNewTab}
             disabled={!data.htmlContent}
-            className="p-1.5 text-foreground-subtle hover:text-foreground hover:bg-muted rounded-md transition-colors disabled:opacity-30"
             title={t("workspace.openWebVersion")}
           >
             <ExternalLink className="w-3.5 h-3.5" />
-          </button>
-          <button
-            type="button"
+          </Button>
+          <Button
+            variant="ghost"
+            size="icon-sm"
             onClick={() => void data.refreshDecks()}
             disabled={data.decksLoading}
-            className="p-1.5 text-foreground-subtle hover:text-foreground hover:bg-muted rounded-md transition-colors"
             title={t("workspace.refreshDecks")}
           >
             <RefreshCw className={`w-3.5 h-3.5 ${data.decksLoading ? "animate-spin" : ""}`} />
-          </button>
+          </Button>
           {onToggleExpand && (
-            <button
-              type="button"
+            <Button
+              variant="ghost"
+              size="icon-sm"
               onClick={onToggleExpand}
-              className="p-1.5 text-foreground-subtle hover:text-foreground hover:bg-muted rounded-md transition-colors"
               title={isExpanded ? t("workspace.restore") : t("workspace.expand")}
             >
               {isExpanded ? <Minimize2 className="w-3.5 h-3.5" /> : <Maximize2 className="w-3.5 h-3.5" />}
-            </button>
+            </Button>
           )}
-          <button
-            type="button"
+          <Button
+            variant="ghost"
+            size="icon-sm"
             onClick={onClose}
-            className="p-1.5 text-foreground-subtle hover:text-foreground hover:bg-muted rounded-md transition-colors"
             title={t("common.closeWorkspace")}
           >
             <X className="w-3.5 h-3.5" />
-          </button>
+          </Button>
         </div>
       </div>
 

@@ -5,9 +5,10 @@ export const en_US_methodology: Record<string, string> = {
   "picker.count": "Sources {selected}/{total}",
   "picker.aria": "Data source selection",
   "picker.empty": "No data sources available. Enable them in Settings → Data Sources",
+  "methodology.closeHint": "Close",
+  "methodology.closeAria": "Close",
   "methodology.title": "Analysis Methodology",
   "methodology.desc": "Analyst toolkit: method cards are matched automatically to organize your analysis",
-  "methodology.counts.builtin": "{builtin} built-in",
   "methodology.counts.user": " · {user} custom",
   "methodology.counts.overridden": " ({overridden} override built-in)",
   "methodology.loading": "Loading methodology library...",
@@ -19,6 +20,8 @@ export const en_US_methodology: Record<string, string> = {
   "methodology.footer":
     "Custom method cards: place definitions in {path} (single object or array, same-id overrides built-in). Restart to apply.",
   "methodology.badResponse": "Unexpected response format",
+  "catalog.closeHint": "Close",
+  "catalog.closeAria": "Close",
   "catalog.title": "Visual Components",
   "catalog.desc":
     "Charts and cards in analysis results are rendered by the components below — click to preview",

@@ -8,6 +8,7 @@
  * 文案经 useVideoT 自持双语字典（i18n P4 接入）。
  */
 import { useVideoT } from "../i18n";
+import { Button } from "@ginkgolab/components/ui/button";
 
 export function PreviewPanel({
   previewUrl,
@@ -32,26 +33,28 @@ export function PreviewPanel({
       <div className="flex items-center gap-2">
         <span className="text-11 text-foreground-subtle">{t("workspace.previewIntro")}</span>
         <span className="ml-auto flex items-center gap-2">
-          <button
-            type="button"
+          <Button
+            variant="outline"
+            size="sm"
             onClick={onLoad}
             disabled={previewLoading}
-            className="px-2.5 py-1 rounded-md border border-border text-foreground-subtle hover:text-foreground hover:bg-muted transition-colors disabled:opacity-40 text-11"
+            className="text-11 disabled:opacity-40"
           >
             {previewLoading
               ? t("workspace.previewStarting")
               : previewUrl
                 ? t("workspace.previewRefreshLink")
                 : t("workspace.previewStart")}
-          </button>
+          </Button>
           {previewUrl && (
-            <button
-              type="button"
+            <Button
+              variant="outline"
+              size="sm"
               onClick={onStop}
-              className="px-2.5 py-1 rounded-md border border-border text-foreground-subtle hover:text-foreground hover:bg-muted transition-colors text-11"
+              className="text-11"
             >
               {t("workspace.previewStop")}
-            </button>
+            </Button>
           )}
         </span>
       </div>
@@ -69,13 +72,13 @@ export function PreviewPanel({
             >
               {t("workspace.previewOpenNewWindow")}
             </a>
-            <button
+            <Button
               type="button"
               onClick={onCopy}
               className="px-3 py-1.5 rounded-md border border-border text-foreground-subtle hover:text-foreground transition-colors text-xs"
             >
               {copied ? t("workspace.previewCopied") : t("workspace.previewCopyLink")}
-            </button>
+            </Button>
           </div>
           <div className="text-11 text-foreground-subtle">{t("workspace.previewBestInWindow")}</div>
         </div>

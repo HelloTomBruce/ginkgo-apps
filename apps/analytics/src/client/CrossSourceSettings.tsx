@@ -5,6 +5,8 @@ import { useAsyncResource } from "./useAsyncResource";
 import { AlertTriangle, ArrowRight, Link2, Loader2, Pencil, Plus, RefreshCw, Trash2 } from "lucide-react";
 import type { AppSettingsSectionProps } from "@ginkgolab/app-sdk";
 import { Hint } from "@ginkgolab/components/ui/hint";
+import { FieldInput } from "@ginkgolab/components/ui/field-input";
+import { Input } from "@ginkgolab/components/ui/input";
 import { useAnalyticsT } from "./i18n";
 
 /** 查看契约：GET /api/cross-source 的 mappings 项（编排见 @ginkgolab/datasources/http 工厂） */
@@ -221,7 +223,6 @@ export function CrossSourceSettings({ request }: AppSettingsSectionProps) {
   const baseInputClass =
     "w-full p-2.5 rounded-lg border border-border bg-surface-sunken text-xs text-foreground focus:outline-none focus:ring-1 focus:ring-border-strong";
   const inputClass = `${baseInputClass} font-mono`;
-  const labelClass = "block text-muted-foreground mb-1 font-medium text-xs";
 
   const errorBox = (message: string) => (
     <div
@@ -393,69 +394,59 @@ export function CrossSourceSettings({ request }: AppSettingsSectionProps) {
 
               <div className="grid grid-cols-2 gap-2">
                 <div>
-                  <label htmlFor={`${baseId}-project-source`} className={labelClass}>
-                    项目管理侧数据源
-                  </label>
-                  <input
-                    id={`${baseId}-project-source`}
-                    list={projectListId}
-                    type="text"
+                  <FieldInput
+                    name="projectSource"
+                    label="项目管理侧数据源"
                     value={form.projectSource}
-                    onChange={(e) => setForm({ ...form, projectSource: e.target.value })}
+                    onChange={(next) => setForm({ ...form, projectSource: next })}
                     placeholder={t("crossSource.sourceIdPlaceholder")}
+                    required={false}
                     className={inputClass}
+                    list={projectListId}
                   />
                 </div>
                 <div>
-                  <label htmlFor={`${baseId}-project`} className={labelClass}>
-                    项目标识
-                  </label>
-                  <input
-                    id={`${baseId}-project`}
-                    type="text"
+                  <FieldInput
+                    name="project"
+                    label="项目标识"
                     value={form.project}
-                    onChange={(e) => setForm({ ...form, project: e.target.value })}
+                    onChange={(next) => setForm({ ...form, project: next })}
                     placeholder={t("crossSource.projectIdPlaceholder")}
+                    required={false}
                     className={inputClass}
                   />
                 </div>
                 <div>
-                  <label htmlFor={`${baseId}-repo-source`} className={labelClass}>
-                    代码仓库侧数据源
-                  </label>
-                  <input
-                    id={`${baseId}-repo-source`}
-                    list={repoListId}
-                    type="text"
+                  <FieldInput
+                    name="repoSource"
+                    label="代码仓库侧数据源"
                     value={form.repoSource}
-                    onChange={(e) => setForm({ ...form, repoSource: e.target.value })}
+                    onChange={(next) => setForm({ ...form, repoSource: next })}
                     placeholder={t("crossSource.sourceIdPlaceholder")}
+                    required={false}
                     className={inputClass}
+                    list={repoListId}
                   />
                 </div>
                 <div>
-                  <label htmlFor={`${baseId}-repo`} className={labelClass}>
-                    仓库路径
-                  </label>
-                  <input
-                    id={`${baseId}-repo`}
-                    type="text"
+                  <FieldInput
+                    name="repo"
+                    label="仓库路径"
                     value={form.repo}
-                    onChange={(e) => setForm({ ...form, repo: e.target.value })}
+                    onChange={(next) => setForm({ ...form, repo: next })}
                     placeholder={t("crossSource.repoPathPlaceholder")}
+                    required={false}
                     className={inputClass}
                   />
                 </div>
                 <div className="col-span-2">
-                  <label htmlFor={`${baseId}-project-name`} className={labelClass}>
-                    项目名称（可选）
-                  </label>
-                  <input
-                    id={`${baseId}-project-name`}
-                    type="text"
+                  <FieldInput
+                    name="projectName"
+                    label="项目名称（可选）"
                     value={form.projectName}
-                    onChange={(e) => setForm({ ...form, projectName: e.target.value })}
+                    onChange={(next) => setForm({ ...form, projectName: next })}
                     placeholder={t("crossSource.displayNamePlaceholder")}
+                    required={false}
                     className={baseInputClass}
                   />
                 </div>

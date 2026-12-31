@@ -1,8 +1,8 @@
 "use client";
 
 import React, { useState } from "react";
-import { LayoutGrid, ChevronDown } from "lucide-react";
-import { Dialog, DialogContent, DialogTitle } from "@ginkgolab/components/ui/dialog";
+import { LayoutGrid, ChevronDown, X } from "lucide-react";
+import { PlainDialog } from "@ginkgolab/components/ui/dialog-plain";
 import { Renderer } from "@openuidev/react-lang";
 import { ErrorBoundary } from "@ginkgolab/components";
 import { useAnalyticsT } from "./i18n";
@@ -41,11 +41,7 @@ export function ComponentCatalogModal({ open, onClose }: ComponentCatalogModalPr
     setCollapsed((prev) => ({ ...prev, [category]: !prev[category] }));
 
   return (
-    <Dialog open={open} onOpenChange={(v) => !v && onClose()}>
-      <DialogContent
-        aria-describedby={undefined}
-        className="gk-catalog-modal max-w-[calc(100%-2rem)] sm:max-w-4xl max-h-[85vh] w-full p-0 gap-0 rounded-2xl bg-card border border-border shadow-2xl overflow-hidden flex flex-col"
-      >
+    <PlainDialog open={open} onClose={onClose} label={t("catalog.title")} closeLabel={t("catalog.closeAria")} panelClassName={"gk-catalog-modal max-w-[calc(100%-2rem)] sm:max-w-4xl max-h-[85vh] w-full p-0 gap-0 rounded-2xl bg-card border border-border shadow-2xl overflow-hidden flex flex-col"}>
         {/* 插件布局关键尺寸用 scoped style 兜底：宿主 Tailwind 的 content 扫描
             不含外仓应用源码，本组件私有的 sm:w-52 / max-h-[85vh] 等工具类不会
             进入宿主 CSS（实测 w-52 在构建产物 0 命中 → 左栏被内容撑爆）。
@@ -59,7 +55,6 @@ export function ComponentCatalogModal({ open, onClose }: ComponentCatalogModalPr
             .gk-catalog-nav-scroll { max-height: 10rem; }
           }
         `}</style>
-        <DialogTitle className="sr-only">{t("catalog.title")}</DialogTitle>
 
         {/* 头部 */}
         <div className="flex items-center gap-2.5 px-5 py-4 border-b border-border shrink-0">
@@ -73,6 +68,7 @@ export function ComponentCatalogModal({ open, onClose }: ComponentCatalogModalPr
           <div className="text-11 text-foreground-faint shrink-0 text-right leading-relaxed">
             {t("catalog.counts", { groups: componentCatalog.length, total })}
           </div>
+          <span className="w-4 shrink-0" />
         </div>
 
         {/* 主从内容区：窄屏上下堆叠，sm 起左右分栏 */}
@@ -172,7 +168,6 @@ export function ComponentCatalogModal({ open, onClose }: ComponentCatalogModalPr
             {t("catalog.footer", { pkg: "@ginkgolab/components" })}
           </p>
         </div>
-      </DialogContent>
-    </Dialog>
+    </PlainDialog>
   );
 }

@@ -18,11 +18,14 @@ import {
   Edit3,
   Eye,
   MoreHorizontal,
+  Pencil,
   Star,
   Trash2,
   Upload,
 } from "lucide-react";
 import { Hint } from "@ginkgolab/components/ui/hint";
+import { DropdownMenu } from "@ginkgolab/components/ui/dropdown-menu";
+import { Button } from "@ginkgolab/components/ui/button";
 import type { AppSidebarTabProps, RendererAction } from "@ginkgolab/app-sdk";
 import { analyticsManifest } from "../manifestMeta";
 import { useDashboardLibrary } from "../dashboard-lib/dashboard/useDashboardLibrary";
@@ -468,98 +471,110 @@ function DashboardListItem({
           </Hint>
 
           <div className="relative" ref={menuRef}>
-            <Hint label={t("dashboards.noActions")}>
-              <button
-                onClick={() => (menuOpen ? closeMenu() : setMenuOpen(true))}
-                aria-label={t("dashboards.moreActionsNamed", { name: dashboard.title })}
-                aria-expanded={menuOpen}
-                aria-haspopup="menu"
-                className="p-1.5 rounded-lg text-foreground-faint hover:text-foreground-subtle hover:bg-muted"
-              >
-                <MoreHorizontal className="w-3.5 h-3.5" />
-              </button>
-            </Hint>
-
-            {menuOpen && (
-              <div
-                role="menu"
-                aria-label={t("dashboards.menuNamed", { name: dashboard.title })}
-                className="absolute right-0 top-full mt-1 z-30 w-40 rounded-xl border border-border bg-card shadow-lg py-1"
-              >
-                <button
-                  role="menuitem"
-                  onClick={() => runMenuAction(() => onToggleTemplate(dashboard.id))}
-                  aria-label={
-                    dashboard.kind === "template"
-                      ? t("dashboards.removeTemplateNamed", { name: dashboard.title })
-                      : t("dashboards.saveTemplateNamed", { name: dashboard.title })
+            <DropdownMenu
+            align="end"
+            ariaLabel={t("dashboards.menuNamed", { name: dashboard.title })}
+            onSelect={(value) => runMenuAction(async () => {
+              switch (value) {
+                case "toggle-template":
+                  onToggleTemplate(dashboard.id);
+                  break;
+                case "create-from-template":
+                  onCreateFromTemplate(dashboard.id);
+                  break;
+                case "export":
+                  onExport(dashboard.id);
+                  break;
+                case "rename":
+                  setDraft(dashboard.title);
+                  setEditing(true);
+                  break;
+                case "delete":
+                  if (confirmDelete) {
+                    onDelete(dashboard.id);
+                  } else {
+                    setConfirmDelete(true);
                   }
-                  className={menuItemClass}
-                >
-                  <Bookmark className="w-3.5 h-3.5 text-foreground-faint" />
-                  <span>
-                    {dashboard.kind === "template"
-                      ? t("dashboards.removeTemplate")
-                      : t("dashboards.saveTemplate")}
-                  </span>
-                </button>
-                {dashboard.kind === "template" && (
-                  <button
-                    role="menuitem"
-                    onClick={() => runMenuAction(() => onCreateFromTemplate(dashboard.id))}
-                    aria-label={t("dashboards.createFromTemplateNamed", { name: dashboard.title })}
-                    className={menuItemClass}
-                  >
-                    <Copy className="w-3.5 h-3.5 text-foreground-faint" />
-                    <span>{t("dashboards.createFromTemplate")}</span>
-                  </button>
-                )}
-                <button
-                  role="menuitem"
-                  onClick={() => runMenuAction(() => onExport(dashboard.id))}
-                  aria-label={t("dashboards.exportNamed", { name: dashboard.title })}
-                  className={menuItemClass}
-                >
-                  <Download className="w-3.5 h-3.5 text-foreground-faint" />
-                  <span>{t("dashboards.export")}</span>
-                </button>
-                <button
-                  role="menuitem"
-                  onClick={() => {
-                    closeMenu();
-                    setDraft(dashboard.title);
-                    setEditing(true);
-                  }}
-                  aria-label={t("dashboards.renameNamed", { name: dashboard.title })}
-                  className={menuItemClass}
-                >
-                  <Edit3 className="w-3.5 h-3.5 text-foreground-faint" />
-                  <span>{t("dashboards.rename")}</span>
-                </button>
-                <div className="my-1 border-t border-border-subtle" />
-                {confirmDelete ? (
-                  <button
-                    role="menuitem"
-                    onClick={() => runMenuAction(() => onDelete(dashboard.id))}
-                    aria-label={t("dashboards.confirmDeleteNamed", { name: dashboard.title })}
-                    className="w-full flex items-center gap-2 px-3 py-2 text-left text-xs text-danger-fg bg-danger-soft hover:bg-danger-soft-hover transition-colors"
-                  >
-                    <Trash2 className="w-3.5 h-3.5" />
-                    <span>{t("dashboards.confirmDelete")}</span>
-                  </button>
-                ) : (
-                  <button
-                    role="menuitem"
-                    onClick={() => setConfirmDelete(true)}
-                    aria-label={t("dashboards.deleteNamed", { name: dashboard.title })}
-                    className="w-full flex items-center gap-2 px-3 py-2 text-left text-xs text-danger-fg hover:bg-danger-soft transition-colors"
-                  >
-                    <Trash2 className="w-3.5 h-3.5" />
-                    <span>{t("dashboards.deleteFavorite")}</span>
-                  </button>
-                )}
-              </div>
-            )}
+                  break;
+              }
+            })}
+            items={[
+              {
+                value: "toggle-template",
+                ariaLabel: dashboard.kind === "template"
+                  ? t("dashboards.removeTemplateNamed", { name: dashboard.title })
+                  : t("dashboards.saveTemplateNamed", { name: dashboard.title }),
+                label: (
+                  <>
+                    <Bookmark className="w-3.5 h-3.5 text-foreground-faint" />
+                    <span>
+                      {dashboard.kind === "template"
+                        ? t("dashboards.removeTemplate")
+                        : t("dashboards.saveTemplate")}
+                    </span>
+                  </>
+                ),
+                separated: true,
+              },
+              ...(dashboard.kind === "template"
+                ? [
+                    {
+                      value: "create-from-template",
+                      ariaLabel: t("dashboards.createFromTemplateNamed", { name: dashboard.title }),
+                      label: (
+                        <>
+                          <Copy className="w-3.5 h-3.5 text-foreground-faint" />
+                          <span>{t("dashboards.createFromTemplate")}</span>
+                        </>
+                      ),
+                    },
+                  ]
+                : []),
+              {
+                value: "export",
+                ariaLabel: t("dashboards.exportNamed", { name: dashboard.title }),
+                label: (
+                  <>
+                    <Download className="w-3.5 h-3.5 text-foreground-faint" />
+                    <span>{t("dashboards.export")}</span>
+                  </>
+                ),
+              },
+              {
+                value: "rename",
+                ariaLabel: t("dashboards.renameNamed", { name: dashboard.title }),
+                label: (
+                  <>
+                    <Pencil className="w-3.5 h-3.5 text-foreground-faint" />
+                    <span>{t("dashboards.rename")}</span>
+                  </>
+                ),
+              },
+              {
+                value: "delete",
+                ariaLabel: confirmDelete
+                  ? t("dashboards.confirmDeleteNamed", { name: dashboard.title })
+                  : t("dashboards.deleteNamed", { name: dashboard.title }),
+                label: (
+                  <>
+                    <Trash2 className="w-3.5 h-3.5 text-foreground-faint" />
+                    <span>{confirmDelete ? t("dashboards.confirmDelete") : t("dashboards.deleteFavorite")}</span>
+                  </>
+                ),
+                danger: true,
+              },
+            ]}
+            trigger={
+              <Button
+                variant="ghost"
+                size="icon-xs"
+                aria-label={t("dashboards.moreActionsNamed", { name: dashboard.title })}
+                aria-haspopup="menu"
+              >
+                <MoreHorizontal />
+              </Button>
+            }
+          />
           </div>
         </div>
       )}

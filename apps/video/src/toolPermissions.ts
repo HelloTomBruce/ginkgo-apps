@@ -9,6 +9,10 @@ import { EXECUTION_POLICY_VERSION, type AppPermission, type ExecutionPolicy } fr
  * 沙箱/CLI 类操作统一归 workspace（文件域）与 shell（命令域）。
  */
 export const videoToolPermissions: Record<string, AppPermission> = {
+  // use_skill（@ginkgolab/skills 能力包，getSkillsTools 无条件装配）：读取用户
+  // 技能库 ~/.agents/skills 的只读面（node:fs 锚定 home，无写/无 shell）→
+  // 归 workspace.read。strict default-deny 下未登记即剥离，故显式声明。
+  use_skill: "workspace.read",
   // 注意：readonly 档专属的 request_build_permission **不在此声明**——conformance
   // 以 full 档装配面为基准做「声明 ⊆ 装配」交叉复核，声明只读档专属工具即报
   // 「声明了装配不出来」；strict 下该工具在 plan 档会被剥离，plan 档提权走宿主

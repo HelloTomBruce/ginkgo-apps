@@ -13,6 +13,8 @@ import { dashboardStore } from "../dashboardStore";
 import { analyticsDeliverable } from "../deliverable";
 import { analyticsNoApiKeyMessage, buildAnalyticsSummaryPrompt } from "../deliverable";
 import { buildTools } from "./buildTools";
+import type { AppServerContext } from "@ginkgolab/app-sdk";
+import { getSkillsCatalogSection, getSkillsTools } from "../skills";
 import { ANALYTICS_ACTION_POLICIES, ANALYTICS_TOOL_PERMISSIONS } from "../executionDeclarations";
 import { buildSystemPrompt } from "./buildSystemPrompt";
 import { buildTaskHooks } from "./buildTaskHooks";
@@ -80,8 +82,11 @@ export function createAnalyticsServer(deps: AnalyticsServerDeps) {
       dashboardStore,
     }),
 
-    /** 应用自治工具装配：数据源直连工具 + 跨源映射工具（配对成立时） */
-    getTools: buildTools(composition),
+    /** 应用自治工具装配：数据源直连工具 + 跨源映射工具 + 技能取用（use_skill） */
+    getTools: async (ctx: AppServerContext) => {
+      const tools = await buildTools(composition)(ctx);
+      return { ...tools, ...getSkillsTools() };
+    },
 
     /**
      * 权限模型 v2 四声明（②③）：静态可枚举工具面 + 动作策略（唯一事实源
@@ -92,7 +97,8 @@ export function createAnalyticsServer(deps: AnalyticsServerDeps) {
     actionPolicies: ANALYTICS_ACTION_POLICIES,
 
     /** 应用自治 System Prompt：plan / build(+confirm) 分发 + 各注入面组装 */
-    buildSystemPrompt: buildSystemPrompt(composition),
+    buildSystemPrompt: async (ctx: AppServerContext) =>
+      (await buildSystemPrompt(composition)(ctx)) + getSkillsCatalogSection(),
 
     /** 任务收尾钩子：plan 提取 pendingPlan + 组件使用遥测 */
     onTaskFinish: buildTaskHooks(),

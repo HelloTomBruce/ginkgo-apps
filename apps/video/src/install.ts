@@ -4,6 +4,7 @@ import { videoClientData } from "./clientContract";
 import { videoDeliverable } from "./deliverable";
 import { listVideoArtifacts } from "./server/artifacts";
 import { buildVideoSystemPrompt } from "./prompt";
+import { getSkillsCatalogSection, getSkillsTools } from "./server/skills";
 import { videoToolPermissions, VIDEO_ACTION_POLICIES } from "./toolPermissions";
 import { checkVideoEnvironment } from "./envCheck";
 import { checkVideoHealth, dispatchVideoAction, getVideoTools, releaseSessionResources } from "./server";
@@ -31,8 +32,8 @@ export const videoInstallPackage: AppPackageDefinition = defineApp({
     hasWorkspace: true,
   },
   server: {
-    buildSystemPrompt: buildVideoSystemPrompt,
-    getTools: getVideoTools,
+    buildSystemPrompt: (ctx) => buildVideoSystemPrompt(ctx) + getSkillsCatalogSection(),
+    getTools: (ctx) => ({ ...getVideoTools(ctx), ...getSkillsTools() }),
     dispatchAction: dispatchVideoAction,
     // 平台产物协议：渲染产物/快照经 AppArtifactItem 统一投影给宿主产物面板
     // （refreshArtifact 缓议——时长/分辨率 compute-only 探测未落地前不接线）

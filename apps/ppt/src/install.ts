@@ -7,6 +7,7 @@ import { getPptTools, dispatchPptAction, checkPptHealth } from "./server";
 import { PPT_TOOL_PERMISSIONS, PPT_ACTION_POLICIES } from "./server/executionDeclarations";
 import { listArtifacts, refreshArtifact } from "./server/artifactProtocol";
 import { registerSessionWorkspace, dropSessionWorkspace } from "./server/sessionWorkspaces";
+import { getSkillsCatalogSection, getSkillsTools } from "./server/skills";
 
 /**
  * npm 安装入口（发布形态根出口 "." → dist/install.js）。
@@ -36,11 +37,11 @@ export const pptInstallPackage: AppPackageDefinition = defineApp({
     // 沙箱位置在每次携带 ctx 的回调时登记（getTools/buildSystemPrompt 同源）
     buildSystemPrompt: (ctx) => {
       registerSessionWorkspace(ctx.sessionId, ctx.workspace?.sandboxDir ?? "");
-      return buildPptSystemPrompt(ctx);
+      return buildPptSystemPrompt(ctx) + getSkillsCatalogSection();
     },
     getTools: (ctx) => {
       registerSessionWorkspace(ctx.sessionId, ctx.workspace?.sandboxDir ?? "");
-      return getPptTools(ctx);
+      return { ...getPptTools(ctx), ...getSkillsTools() };
     },
     // 权限模型 v2 四声明（②③）：工具/动作 → 权限与执行策略，唯一事实源
     // 在 ./server/executionDeclarations（与 manifest.permissions 成对，

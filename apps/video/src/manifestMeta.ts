@@ -21,7 +21,7 @@ export const videoManifest: AppManifest = {
    * 外部供给（契约包走运行时白名单 / 数据库与原生依赖 registry 下载进
    * 私有树），无内联 dependencies——空集。
    */
-  bundledDeps: [],
+  bundledDeps: ["@ginkgolab/skills"], // use_skill 工具内联（server 面，node:fs 读取 ~/.agents/skills）
   /** npm 包名（宿主据此在 plugins 目录定位包与客户端入口） */
   package: "@ginkgolab/app-video",
   category: "视频创作",

@@ -11,14 +11,16 @@
     "test": "vitest run",
     "gen:docs": "node --experimental-strip-types scripts/gen-docs.ts"
   },
-  "dependencies": {},
+  "dependencies": {
+    "@ginkgolab/skills": "^0.9.1"
+  },
   "peerDependencies": {
     "react": ">=18",
     "react-dom": ">=18"
   },
   "devDependencies": {
     "@ginkgolab/app-build": "^0.7.0",
-    "@ginkgolab/app-sdk": "^0.7.0",
+    "@ginkgolab/app-sdk": "^0.9.1",
     "@ginkgolab/harness-core": "^0.7.0",
     "@ginkgolab/llm": "^0.7.0",
     "@ginkgolab/sandbox": "^0.7.0",

@@ -87,6 +87,10 @@ export const ANALYTICS_HTTP_POLICIES = {
 // ===== 工具 → 所需权限（server.toolPermissions，静态可枚举面） =====
 
 export const ANALYTICS_TOOL_PERMISSIONS: Record<string, AppPermission> = {
+  // use_skill（@ginkgolab/skills 能力包，getSkillsTools 无条件装配）：读取用户
+  // 技能库 ~/.agents/skills 的只读面（node:fs 锚定 home，无写/无 shell）→
+  // 归 workspace.read。strict default-deny 下未登记即剥离，故显式声明。
+  use_skill: "workspace.read",
   // sandbox 原子工具（看板文件写入唯一通道；readonly 档写面缺席即不装配）
   read_file: "workspace.read",
   list_dir: "workspace.read",

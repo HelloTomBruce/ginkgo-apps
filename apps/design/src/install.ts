@@ -2,6 +2,7 @@ import { defineApp, type AppPackageDefinition } from "@ginkgolab/app-sdk";
 import { designManifest } from "./manifestMeta";
 import { designClientData } from "./clientContract";
 import { buildDesignPrompt } from "./prompt";
+import { getSkillsCatalogSection, getSkillsTools } from "./server/skills";
 import { getDesignTools, dispatchDesignAction, checkDesignHealth, DesignService } from "./server";
 import { DESIGN_TOOL_PERMISSIONS, DESIGN_ACTION_POLICIES } from "./server/executionDeclarations";
 
@@ -28,8 +29,8 @@ export const designInstallPackage: AppPackageDefinition = defineApp({
   manifest: designManifest,
   client: designClientData,
   server: {
-    buildSystemPrompt: buildDesignPrompt,
-    getTools: getDesignTools,
+    buildSystemPrompt: (ctx) => buildDesignPrompt(ctx) + getSkillsCatalogSection(),
+    getTools: (ctx) => ({ ...getDesignTools(ctx), ...getSkillsTools() }),
     // 权限模型 v2 四声明（②③）：与 manifest.permissions 成对，strict 下
     // 未登记即剥离/拒（唯一事实源 ./server/executionDeclarations）
     toolPermissions: DESIGN_TOOL_PERMISSIONS,

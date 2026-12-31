@@ -21,6 +21,8 @@ const KNOWN_STATIC_ASSEMBLABLE = new Set([
   "request_build_permission", // readonly 档专属——刻意不声明（见声明表注释），此处仅标记已知名
   // 跨源联合映射（配置条件装配）
   "cross_source_link",
+  // 技能取用（@ginkgolab/skills，getSkillsTools 无条件装配）
+  "use_skill",
 ]);
 
 describe("ANALYTICS_TOOL_PERMISSIONS 静态面守卫", () => {

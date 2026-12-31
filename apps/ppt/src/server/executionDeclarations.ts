@@ -46,6 +46,10 @@ const BUILD_STORAGE_MUTATING: ExecutionPolicy = {
 // 根本不装配，声明留在原地无害）；宿主按本表过滤，未登记即剥离。
 
 export const PPT_TOOL_PERMISSIONS: Record<string, AppPermission> = {
+  // use_skill（@ginkgolab/skills 能力包，getSkillsTools 无条件装配）：读取用户
+  // 技能库 ~/.agents/skills 的只读面（node:fs 锚定 home，无写/无 shell）→
+  // 归 workspace.read。strict default-deny 下未登记即剥离，故显式声明。
+  use_skill: "workspace.read",
   // sandbox 只读原子工具（readonly/full 双档装配）
   read_file: "workspace.read",
   list_dir: "workspace.read",
